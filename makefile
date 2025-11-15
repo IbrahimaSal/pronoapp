@@ -158,29 +158,29 @@ db-baseline: ## Créer un baseline (DB existante)
 .PHONY: prisma-pull
 prisma-pull: ## Synchroniser Prisma avec la base de données
 	@echo "$(BLUE)🔄 Synchronisation Prisma depuis la DB...$(NC)"
-	cd $(API_DIR) && pnpm exec prisma db pull
+	pnpm exec prisma db pull --schema=prisma/schema.prisma
 	@echo "$(GREEN)✅ Prisma synchronisé !$(NC)"
 
 .PHONY: prisma-generate
 prisma-generate: ## Générer le client Prisma
 	@echo "$(BLUE)⚙️  Génération du client Prisma...$(NC)"
-	cd $(API_DIR) && pnpm exec prisma generate
+	pnpm exec prisma generate --schema=prisma/schema.prisma
 	@echo "$(GREEN)✅ Client Prisma généré !$(NC)"
 
 .PHONY: prisma-studio
 prisma-studio: ## Ouvrir Prisma Studio (interface graphique)
 	@echo "$(BLUE)🎨 Ouverture de Prisma Studio...$(NC)"
-	cd $(API_DIR) && pnpm exec prisma studio
+	pnpm exec prisma studio --schema=prisma/schema.prisma
 
 .PHONY: prisma-format
 prisma-format: ## Formater le schema Prisma
 	@echo "$(BLUE)✨ Formatage du schema Prisma...$(NC)"
-	cd $(API_DIR) && pnpm exec prisma format
+	pnpm exec prisma format --schema=prisma/schema.prisma
 
 .PHONY: prisma-validate
 prisma-validate: ## Valider le schema Prisma
 	@echo "$(BLUE)✅ Validation du schema Prisma...$(NC)"
-	cd $(API_DIR) && pnpm exec prisma validate
+	pnpm exec prisma validate --schema=prisma/schema.prisma
 
 .PHONY: prisma-sync
 prisma-sync: prisma-pull prisma-generate ## Synchroniser et générer Prisma (combo)
