@@ -2,11 +2,13 @@
   "name": "mobile",
   "version": "0.0.1",
   "private": true,
+  "scripts": {
+    "android": "nx run mobile:run-android",
+    "ios": "nx run mobile:run-ios"
+  },
   "dependencies": {
-    "@react-native/metro-config": "*",
-    "react": "*",
-    "react-native": "*",
-    "react-native-svg": "*",
-    "metro-config": "*"
+    "react": "19.0.0",
+    "react-native": "0.79.3",
+    "react-native-svg": "~15.11.2"
   }
 }
