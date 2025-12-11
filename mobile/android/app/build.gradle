@@ -2,6 +2,10 @@ apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: "kotlin-android"
 
+react {
+    // Empty for now, using defaults
+}
+
 android {
     namespace "com.pronoapp.mobile"
     compileSdkVersion 34
@@ -14,6 +18,10 @@ android {
         versionName "1.0"
 
         vectorDrawables.useSupportLibrary = true
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -38,6 +46,10 @@ android {
 }
 
 dependencies {
-    implementation "com.facebook.react:react-native:0.79.3"
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.22"
+    // The version of react-native is set by the React Native Gradle Plugin
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+
+    // Autolinked native modules
+    implementation project(":react-native-svg")
 }

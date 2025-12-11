@@ -1,6 +1,7 @@
-package com.mobile
+package com.pronoapp.mobile
 
 import android.app.Application
+import com.pronoapp.mobile.BuildConfig
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost

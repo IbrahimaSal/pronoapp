@@ -26,6 +26,7 @@
     "@react-native-community/cli-platform-android": "~18.0.0",
     "@react-native-community/cli-platform-ios": "~18.0.0",
     "@react-native/babel-preset": "~0.79.3",
+    "@react-native/codegen": "^0.83.0",
     "@react-native/metro-config": "~0.79.3",
     "@swc-node/register": "~1.9.1",
     "@swc/core": "~1.5.7",
