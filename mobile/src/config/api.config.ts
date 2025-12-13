@@ -9,12 +9,12 @@ export const API_CONFIG = {
 
   ENDPOINTS: {
     AUTH: {
-      LOGIN: '/auth/login',
-      REGISTER: '/auth/register',
-      REFRESH: '/auth/refresh',
-      LOGOUT: '/auth/logout',
-      LOGOUT_ALL: '/auth/logout-all',
-      ME: '/auth/me',
+      LOGIN: '/api/auth/login',
+      REGISTER: '/api/auth/register',
+      REFRESH: '/api/auth/refresh',
+      LOGOUT: '/api/auth/logout',
+      LOGOUT_ALL: '/api/auth/logout-all',
+      ME: '/api/auth/me',
     },
   },
 };
