@@ -9,8 +9,12 @@ import {
   ScrollView,
   StatusBar,
   Platform,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { authService } from '../services/auth.service';
+import type { ApiError } from '../types/auth.types';
 
 const RegisterScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -20,11 +24,100 @@ const RegisterScreen: React.FC = () => {
   const [lastName, setLastName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [acceptTerms, setAcceptTerms] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleRegister = () => {
-    // TODO: Implement registration logic
-    console.log('Register:', { pseudo, email, firstName, lastName });
+  const validateForm = () => {
+    // Reset error
+    setError('');
+
+    // Check all fields
+    if (!pseudo || !email || !firstName || !lastName || !dateOfBirth || !password || !confirmPassword) {
+      setError('Veuillez remplir tous les champs');
+      return false;
+    }
+
+    // Validate email
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setError('Email invalide');
+      return false;
+    }
+
+    // Validate username (3-50 chars, letters, numbers, underscore)
+    if (pseudo.length < 3 || pseudo.length > 50) {
+      setError('Le pseudo doit contenir entre 3 et 50 caractères');
+      return false;
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(pseudo)) {
+      setError('Le pseudo ne peut contenir que des lettres, chiffres et underscores');
+      return false;
+    }
+
+    // Validate password
+    if (password.length < 8) {
+      setError('Le mot de passe doit contenir au moins 8 caractères');
+      return false;
+    }
+
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
+      setError('Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre');
+      return false;
+    }
+
+    // Confirm password match
+    if (password !== confirmPassword) {
+      setError('Les mots de passe ne correspondent pas');
+      return false;
+    }
+
+    // Validate date format (YYYY-MM-DD)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) {
+      setError('Format de date invalide (AAAA-MM-JJ)');
+      return false;
+    }
+
+    // Check if user accepted terms
+    if (!acceptTerms) {
+      setError('Veuillez accepter les conditions d\'utilisation');
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleRegister = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await authService.register({
+        username: pseudo,
+        email,
+        firstName,
+        lastName,
+        dateOfBirth,
+        password,
+      });
+
+      console.log('Registration successful:', response.user);
+
+      // Navigate to Dashboard
+      navigation.navigate('Dashboard' as never);
+    } catch (err) {
+      const apiError = err as ApiError;
+      const errorMessage = apiError.message || 'Erreur lors de l\'inscription';
+
+      setError(errorMessage);
+      Alert.alert('Erreur d\'inscription', errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleAuth = () => {
@@ -103,6 +196,13 @@ const RegisterScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
+        {/* Error Message */}
+        {error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        ) : null}
+
         {/* Divider */}
         <View style={styles.divider}>
           <View style={styles.dividerLine} />
@@ -160,6 +260,18 @@ const RegisterScreen: React.FC = () => {
           </View>
 
           <View>
+            <Text style={styles.formLabel}>Date de naissance</Text>
+            <TextInput
+              style={styles.formInput}
+              placeholder="AAAA-MM-JJ (ex: 1990-01-15)"
+              placeholderTextColor="rgb(90, 55, 174)"
+              value={dateOfBirth}
+              onChangeText={setDateOfBirth}
+              keyboardType="numbers-and-punctuation"
+            />
+          </View>
+
+          <View>
             <Text style={styles.formLabel}>Mot de passe</Text>
             <TextInput
               style={styles.formInput}
@@ -200,11 +312,16 @@ const RegisterScreen: React.FC = () => {
 
           {/* Register Button */}
           <TouchableOpacity
-            style={styles.btnRegister}
+            style={[styles.btnRegister, loading && styles.btnRegisterDisabled]}
             onPress={handleRegister}
             activeOpacity={0.8}
+            disabled={loading}
           >
-            <Text style={styles.btnRegisterText}>S'INSCRIRE</Text>
+            {loading ? (
+              <ActivityIndicator color="#000" />
+            ) : (
+              <Text style={styles.btnRegisterText}>S'INSCRIRE</Text>
+            )}
           </TouchableOpacity>
 
           {/* Footer */}
@@ -423,6 +540,22 @@ const styles = StyleSheet.create({
   footerLink: {
     color: 'rgb(204, 183, 238)',
     textDecorationLine: 'underline',
+  },
+  errorContainer: {
+    padding: 12,
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+    marginBottom: 12,
+  },
+  errorText: {
+    color: 'rgb(252, 165, 165)',
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  btnRegisterDisabled: {
+    opacity: 0.6,
   },
 });
 

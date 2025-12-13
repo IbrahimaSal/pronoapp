@@ -1,0 +1,130 @@
+import { apiService } from './api.service';
+import { tokenStorage } from '../utils/tokenStorage';
+import { API_CONFIG } from '../config/api.config';
+import type {
+  LoginRequest,
+  RegisterRequest,
+  AuthResponse,
+  RefreshTokenResponse,
+  User,
+} from '../types/auth.types';
+
+export class AuthService {
+  /**
+   * Login user
+   */
+  async login(credentials: LoginRequest): Promise<AuthResponse> {
+    const response = await apiService.post<AuthResponse>(
+      API_CONFIG.ENDPOINTS.AUTH.LOGIN,
+      credentials
+    );
+
+    // Store tokens and user
+    await tokenStorage.setTokens(
+      response.accessToken,
+      response.refreshToken,
+      response.user
+    );
+
+    return response;
+  }
+
+  /**
+   * Register new user
+   */
+  async register(data: RegisterRequest): Promise<AuthResponse> {
+    const response = await apiService.post<AuthResponse>(
+      API_CONFIG.ENDPOINTS.AUTH.REGISTER,
+      data
+    );
+
+    // Store tokens and user
+    await tokenStorage.setTokens(
+      response.accessToken,
+      response.refreshToken,
+      response.user
+    );
+
+    return response;
+  }
+
+  /**
+   * Refresh access token
+   */
+  async refreshToken(): Promise<RefreshTokenResponse> {
+    const refreshToken = await tokenStorage.getRefreshToken();
+
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+
+    const response = await apiService.post<RefreshTokenResponse>(
+      API_CONFIG.ENDPOINTS.AUTH.REFRESH,
+      { refreshToken }
+    );
+
+    // Update tokens
+    await tokenStorage.setAccessToken(response.accessToken);
+    await tokenStorage.setRefreshToken(response.refreshToken);
+
+    return response;
+  }
+
+  /**
+   * Logout user
+   */
+  async logout(): Promise<void> {
+    try {
+      const refreshToken = await tokenStorage.getRefreshToken();
+
+      if (refreshToken) {
+        await apiService.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT, {
+          refreshToken,
+        });
+      }
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      // Always clear local tokens
+      await tokenStorage.clearTokens();
+    }
+  }
+
+  /**
+   * Logout from all devices
+   */
+  async logoutAll(): Promise<void> {
+    try {
+      await apiService.post(API_CONFIG.ENDPOINTS.AUTH.LOGOUT_ALL);
+    } catch (error) {
+      console.error('Logout all error:', error);
+    } finally {
+      // Always clear local tokens
+      await tokenStorage.clearTokens();
+    }
+  }
+
+  /**
+   * Get current user
+   */
+  async getCurrentUser(): Promise<User> {
+    return await apiService.get<User>(API_CONFIG.ENDPOINTS.AUTH.ME);
+  }
+
+  /**
+   * Check if user is authenticated
+   */
+  async isAuthenticated(): Promise<boolean> {
+    const accessToken = await tokenStorage.getAccessToken();
+    return !!accessToken;
+  }
+
+  /**
+   * Get stored user
+   */
+  async getStoredUser(): Promise<User | null> {
+    return await tokenStorage.getUser();
+  }
+}
+
+export const authService = new AuthService();

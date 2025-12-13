@@ -1,0 +1,171 @@
+import {
+    Controller,
+    Post,
+    Body,
+    HttpCode,
+    HttpStatus,
+    UseGuards,
+    Get
+  } from '@nestjs/common';
+  import {
+    ApiTags,
+    ApiOperation,
+    ApiResponse,
+    ApiBearerAuth,
+  } from '@nestjs/swagger';
+  import { AuthService } from '../application/auth.service';
+  import { RegisterDto } from './dto/register.dto';
+  import { LoginDto } from './dto/login.dto';
+  import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { JwtAuthGuard } from '../guards/jwt-auth-guard';
+import { CurrentUser } from '../../../common/decorators/current-user.decorator';
+import { Public } from '../../../common/decorators/public.decorator';
+  
+  /**
+   * Controller Auth
+   * 
+   * Endpoints:
+   * - POST /auth/register → Inscription
+   * - POST /auth/login → Connexion
+   * - POST /auth/refresh → Rafraîchir le token
+   * - POST /auth/logout → Déconnexion
+   * - GET /auth/me → Utilisateur connecté
+   */
+  @ApiTags('Authentication')
+  @Controller('auth')
+  export class AuthController {
+    constructor(private readonly authService: AuthService) {}
+  
+    /**
+     * Inscription d'un nouvel utilisateur
+     */
+    @Public()
+    @Post('register')
+    @HttpCode(HttpStatus.CREATED)
+    @ApiOperation({ summary: 'Inscrire un nouvel utilisateur' })
+    @ApiResponse({
+      status: 201,
+      description: 'Utilisateur créé avec succès',
+      schema: {
+        example: {
+          user: {
+            id: 'uuid',
+            email: 'john.doe@example.com',
+            username: 'johndoe',
+            firstName: 'John',
+            lastName: 'Doe',
+            dateOfBirth: '1990-01-15',
+            createdAt: '2025-01-14T10:00:00Z',
+          },
+          accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+          refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+          expiresIn: 900,
+        },
+      },
+    })
+    @ApiResponse({ status: 409, description: 'Email ou username déjà utilisé' })
+    @ApiResponse({ status: 400, description: 'Données invalides' })
+    async register(@Body() registerDto: RegisterDto) {
+      return this.authService.register({
+        ...registerDto,
+        dateOfBirth: new Date(registerDto.dateOfBirth),
+      });
+    }
+  
+    /**
+     * Connexion d'un utilisateur
+     */
+    @Public()
+    @Post('login')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Se connecter' })
+    @ApiResponse({
+      status: 200,
+      description: 'Connexion réussie',
+      schema: {
+        example: {
+          user: {
+            id: 'uuid',
+            email: 'john.doe@example.com',
+            username: 'johndoe',
+            firstName: 'John',
+            lastName: 'Doe',
+          },
+          accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+          refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+          expiresIn: 900,
+        },
+      },
+    })
+    @ApiResponse({ status: 401, description: 'Email ou mot de passe incorrect' })
+    async login(@Body() loginDto: LoginDto) {
+      return this.authService.login(loginDto);
+    }
+  
+    /**
+     * Rafraîchir l'access token
+     */
+    @Public()
+    @Post('refresh')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Rafraîchir l\'access token' })
+    @ApiResponse({
+      status: 200,
+      description: 'Token rafraîchi avec succès',
+    })
+    @ApiResponse({ status: 401, description: 'Refresh token invalide ou expiré' })
+    async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
+      return this.authService.refreshToken(refreshTokenDto.refreshToken);
+    }
+  
+    /**
+     * Déconnexion (supprime le refresh token)
+     */
+    @Post('logout')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Se déconnecter' })
+    @ApiResponse({ status: 204, description: 'Déconnexion réussie' })
+    async logout(@Body() refreshTokenDto: RefreshTokenDto) {
+      await this.authService.logout(refreshTokenDto.refreshToken);
+    }
+  
+    /**
+     * Déconnexion de tous les appareils
+     */
+    @Post('logout-all')
+    @HttpCode(HttpStatus.NO_CONTENT)
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Se déconnecter de tous les appareils' })
+    @ApiResponse({ status: 204, description: 'Déconnexion de tous les appareils réussie' })
+    async logoutAll(@CurrentUser('sub') userId: string) {
+      await this.authService.logoutAll(userId);
+    }
+  
+    /**
+     * Obtenir l'utilisateur connecté
+     */
+    @Get('me')
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Obtenir l\'utilisateur connecté' })
+    @ApiResponse({
+      status: 200,
+      description: 'Utilisateur connecté',
+      schema: {
+        example: {
+          id: 'uuid',
+          email: 'john.doe@example.com',
+          username: 'johndoe',
+          firstName: 'John',
+          lastName: 'Doe',
+        },
+      },
+    })
+    async getCurrentUser(@CurrentUser('sub') userId: string) {
+      // Appel direct au repository (query simple)
+      return this.authService.getCurrentUser(userId);
+    }
+  }

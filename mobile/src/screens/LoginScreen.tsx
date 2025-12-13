@@ -9,17 +9,53 @@ import {
   ScrollView,
   StatusBar,
   Platform,
+  Alert,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { authService } from '../services/auth.service';
+import type { ApiError } from '../types/auth.types';
 
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleLogin = () => {
-    // TODO: Implement login logic
-    console.log('Login:', { email });
+  const handleLogin = async () => {
+    // Reset error
+    setError('');
+
+    // Validation
+    if (!email || !password) {
+      setError('Veuillez remplir tous les champs');
+      return;
+    }
+
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      setError('Email invalide');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await authService.login({ email, password });
+
+      console.log('Login successful:', response.user);
+
+      // Navigate to Dashboard
+      navigation.navigate('Dashboard' as never);
+    } catch (err) {
+      const apiError = err as ApiError;
+      const errorMessage = apiError.message || 'Erreur de connexion';
+
+      setError(errorMessage);
+      Alert.alert('Erreur de connexion', errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoogleAuth = () => {
@@ -78,6 +114,13 @@ const LoginScreen: React.FC = () => {
 
         <Text style={styles.subtitle}>Bienvenue de retour!</Text>
 
+        {/* Error Message */}
+        {error ? (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+          </View>
+        ) : null}
+
         {/* Form */}
         <View style={styles.form}>
           <View>
@@ -107,11 +150,16 @@ const LoginScreen: React.FC = () => {
 
           {/* Login Button */}
           <TouchableOpacity
-            style={styles.btnLogin}
+            style={[styles.btnLogin, loading && styles.btnLoginDisabled]}
             onPress={handleLogin}
             activeOpacity={0.8}
+            disabled={loading}
           >
-            <Text style={styles.btnLoginText}>SE CONNECTER</Text>
+            {loading ? (
+              <ActivityIndicator color="rgb(37, 27, 94)" />
+            ) : (
+              <Text style={styles.btnLoginText}>SE CONNECTER</Text>
+            )}
           </TouchableOpacity>
 
           {/* Forgot Password */}
@@ -353,6 +401,21 @@ const styles = StyleSheet.create({
   footerLink: {
     color: 'rgb(204, 183, 238)',
     textDecorationLine: 'underline',
+  },
+  errorContainer: {
+    padding: 12,
+    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
+  },
+  errorText: {
+    color: 'rgb(252, 165, 165)',
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  btnLoginDisabled: {
+    opacity: 0.6,
   },
 });
 
