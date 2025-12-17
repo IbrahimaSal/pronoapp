@@ -120,9 +120,25 @@ const RegisterScreen: React.FC = () => {
     }
   };
 
-  const handleGoogleAuth = () => {
-    // TODO: Implement Google OAuth
-    console.log('Google Auth');
+  const handleGoogleAuth = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const { googleAuthService } = await import('../services/googleAuth.service');
+      const response = await googleAuthService.signIn();
+
+      console.log('Google sign-in successful:', response.user);
+
+      // Navigate to Dashboard
+      navigation.navigate('Dashboard' as never);
+    } catch (err: any) {
+      const errorMessage = err.message || 'Erreur lors de la connexion avec Google';
+      setError(errorMessage);
+      Alert.alert('Erreur Google', errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleAppleAuth = () => {

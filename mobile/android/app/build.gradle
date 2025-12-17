@@ -53,6 +53,8 @@ dependencies {
     implementation("com.facebook.react:hermes-android")
 
     // Autolinked native modules
+    implementation project(":react-native-async-storage_async-storage")
+    implementation project(":react-native-google-signin_google-signin")
     implementation project(":react-native-safe-area-context")
     implementation project(":react-native-screens")
     implementation project(":react-native-svg")

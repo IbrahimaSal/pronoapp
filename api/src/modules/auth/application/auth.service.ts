@@ -1,6 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { OAuth2Client } from 'google-auth-library';
 import { RegisterUserUseCase } from './use-cases/register-user.use-case';
 import { LoginUserUseCase } from './use-cases/login-user.use-case';
 import { RefreshTokenUseCase } from './use-cases/refresh-token.use-case';
@@ -116,6 +117,70 @@ export class AuthService {
   async getCurrentUser(userId: string) {
     const user = await this.userRepository.findById(userId);
     return user ? user.toJSON() : null;
+  }
+
+  /**
+   * Authentification Google (via idToken du SDK mobile)
+   */
+  async googleLogin(idToken: string) {
+    try {
+      // 1. Valider le token avec Google
+      const client = new OAuth2Client(
+        this.configService.get('GOOGLE_CLIENT_ID'),
+      );
+
+      const ticket = await client.verifyIdToken({
+        idToken,
+        audience: this.configService.get('GOOGLE_CLIENT_ID'),
+      });
+
+      const payload = ticket.getPayload();
+
+      if (!payload || !payload.email) {
+        throw new UnauthorizedException('Invalid Google token');
+      }
+
+      // 2. Extraire les informations
+      const {
+        email,
+        given_name: firstName,
+        family_name: lastName,
+        sub: googleId,
+      } = payload;
+
+      // 3. Chercher l'utilisateur par email
+      let user = await this.userRepository.findByEmail(email);
+
+      // 4. Si l'utilisateur n'existe pas, le créer
+      if (!user) {
+        // Générer un username unique basé sur l'email
+        const username = email.split('@')[0] + '_' + Math.random().toString(36).substring(7);
+
+        user = User.create({
+          id: randomUUID(),
+          email,
+          username,
+          firstName: firstName || 'User',
+          lastName: lastName || '',
+          passwordHash: null, // Pas de mot de passe pour OAuth
+          dateOfBirth: new Date('1990-01-01'), // Date par défaut
+        });
+
+        await this.userRepository.create(user);
+      }
+
+      // 5. Générer les tokens JWT
+      const tokens = await this.generateTokens(user);
+
+      // 6. Retourner la réponse
+      return {
+        user: user.toJSON(),
+        ...tokens,
+      };
+    } catch (error) {
+      console.error('Google login error:', error);
+      throw new UnauthorizedException('Failed to authenticate with Google');
+    }
   }
 
   /**
