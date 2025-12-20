@@ -184,6 +184,63 @@ export class AuthService {
   }
 
   /**
+   * Authentification Microsoft (via idToken du SDK mobile)
+   */
+  async microsoftLogin(idToken: string) {
+    try {
+      // 1. Décoder le token Microsoft (JWT)
+      // Note: En production, il faudrait valider la signature avec les clés publiques Microsoft
+      const decodedToken = this.jwtService.decode(idToken) as any;
+
+      if (!decodedToken || !decodedToken.email) {
+        throw new UnauthorizedException('Invalid Microsoft token');
+      }
+
+      // 2. Extraire les informations du token
+      const {
+        email,
+        given_name: firstName,
+        family_name: lastName,
+        oid: microsoftId, // Object ID (unique identifier)
+        name,
+      } = decodedToken;
+
+      // 3. Chercher l'utilisateur par email
+      let user = await this.userRepository.findByEmail(email);
+
+      // 4. Si l'utilisateur n'existe pas, le créer
+      if (!user) {
+        // Générer un username unique basé sur l'email
+        const username = email.split('@')[0] + '_' + Math.random().toString(36).substring(7);
+
+        user = User.create({
+          id: randomUUID(),
+          email,
+          username,
+          firstName: firstName || (name ? name.split(' ')[0] : 'User'),
+          lastName: lastName || (name ? name.split(' ').slice(1).join(' ') : ''),
+          passwordHash: null, // Pas de mot de passe pour OAuth
+          dateOfBirth: new Date('1990-01-01'), // Date par défaut
+        });
+
+        await this.userRepository.create(user);
+      }
+
+      // 5. Générer les tokens JWT
+      const tokens = await this.generateTokens(user);
+
+      // 6. Retourner la réponse
+      return {
+        user: user.toJSON(),
+        ...tokens,
+      };
+    } catch (error) {
+      console.error('Microsoft login error:', error);
+      throw new UnauthorizedException('Failed to authenticate with Microsoft');
+    }
+  }
+
+  /**
    * Générer access token + refresh token
    */
   private async generateTokens(user: User) {

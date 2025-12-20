@@ -18,6 +18,7 @@ import {
   import { LoginDto } from './dto/login.dto';
   import { RefreshTokenDto } from './dto/refresh-token.dto';
   import { GoogleTokenDto } from './dto/google-token.dto';
+  import { MicrosoftTokenDto } from './dto/microsoft-token.dto';
 import { JwtAuthGuard } from '../guards/jwt-auth-guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { Public } from '../../../common/decorators/public.decorator';
@@ -173,6 +174,36 @@ import { Public } from '../../../common/decorators/public.decorator';
     @ApiResponse({ status: 401, description: 'Token Google invalide' })
     async googleLogin(@Body() googleTokenDto: GoogleTokenDto) {
       return this.authService.googleLogin(googleTokenDto.idToken);
+    }
+
+    /**
+     * Se connecter avec Microsoft (mobile)
+     */
+    @Public()
+    @Post('microsoft')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Se connecter avec Microsoft (mobile SDK MSAL)' })
+    @ApiResponse({
+      status: 200,
+      description: 'Connexion Microsoft réussie',
+      schema: {
+        example: {
+          user: {
+            id: 'uuid',
+            email: 'john.doe@outlook.com',
+            username: 'johndoe_abc123',
+            firstName: 'John',
+            lastName: 'Doe',
+          },
+          accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+          refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+          expiresIn: 900,
+        },
+      },
+    })
+    @ApiResponse({ status: 401, description: 'Token Microsoft invalide' })
+    async microsoftLogin(@Body() microsoftTokenDto: MicrosoftTokenDto) {
+      return this.authService.microsoftLogin(microsoftTokenDto.idToken);
     }
 
     /**

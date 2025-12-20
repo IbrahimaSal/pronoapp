@@ -84,9 +84,25 @@ const LoginScreen: React.FC = () => {
     console.log('Apple Auth');
   };
 
-  const handleMicrosoftAuth = () => {
-    // TODO: Implement Microsoft OAuth
-    console.log('Microsoft Auth');
+  const handleMicrosoftAuth = async () => {
+    setLoading(true);
+    setError('');
+
+    try {
+      const { microsoftAuthService } = await import('../services/microsoftAuth.service');
+      const response = await microsoftAuthService.signIn();
+
+      console.log('Microsoft sign-in successful:', response.user);
+
+      // Navigate to Dashboard
+      navigation.navigate('Dashboard' as never);
+    } catch (err: any) {
+      const errorMessage = err.message || 'Erreur lors de la connexion avec Microsoft';
+      setError(errorMessage);
+      Alert.alert('Erreur Microsoft', errorMessage);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleGoToRegister = () => {
