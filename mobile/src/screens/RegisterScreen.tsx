@@ -15,6 +15,8 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { authService } from '../services/auth.service';
 import type { ApiError } from '../types/auth.types';
+import { MicrosoftAuthWebView } from '../components/MicrosoftAuthWebView';
+import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.service';
 
 const RegisterScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -28,6 +30,7 @@ const RegisterScreen: React.FC = () => {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showMicrosoftWebView, setShowMicrosoftWebView] = useState(false);
 
   const validateForm = () => {
     // Reset error
@@ -146,17 +149,20 @@ const RegisterScreen: React.FC = () => {
     console.log('Apple Auth');
   };
 
-  const handleMicrosoftAuth = async () => {
-    setLoading(true);
+  const handleMicrosoftAuth = () => {
     setError('');
+    setShowMicrosoftWebView(true);
+  };
+
+  const handleMicrosoftSuccess = async (idToken: string) => {
+    setShowMicrosoftWebView(false);
+    setLoading(true);
 
     try {
-      const { microsoftAuthService } = await import('../services/microsoftAuth.service');
-      const response = await microsoftAuthService.signIn();
+      const response = await microsoftAuthWebViewService.signIn(idToken);
 
       console.log('Microsoft sign-in successful:', response.user);
 
-      // Navigate to Dashboard
       navigation.navigate('Dashboard' as never);
     } catch (err: any) {
       const errorMessage = err.message || 'Erreur lors de la connexion avec Microsoft';
@@ -165,6 +171,17 @@ const RegisterScreen: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleMicrosoftError = (err: Error) => {
+    setShowMicrosoftWebView(false);
+    const errorMessage = err.message || 'Erreur lors de la connexion avec Microsoft';
+    setError(errorMessage);
+    Alert.alert('Erreur Microsoft', errorMessage);
+  };
+
+  const handleMicrosoftCancel = () => {
+    setShowMicrosoftWebView(false);
   };
 
   const handleGoToLogin = () => {
@@ -367,6 +384,14 @@ const RegisterScreen: React.FC = () => {
           </View>
         </View>
       </ScrollView>
+
+      {/* Microsoft Auth WebView Modal */}
+      <MicrosoftAuthWebView
+        visible={showMicrosoftWebView}
+        onSuccess={handleMicrosoftSuccess}
+        onError={handleMicrosoftError}
+        onCancel={handleMicrosoftCancel}
+      />
     </SafeAreaView>
   );
 };

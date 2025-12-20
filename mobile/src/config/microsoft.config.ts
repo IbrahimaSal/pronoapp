@@ -17,8 +17,8 @@ export const MICROSOFT_CONFIG = {
   CLIENT_ID: 'f6c33105-8eb7-4693-a69a-b68546c91b24',
 
   // Redirect URI (must match Azure AD configuration)
-  // Format: msauth.{BUNDLE_ID}://auth
-  REDIRECT_URI: 'msauth.com.pronoapp://auth',
+  // For WebView: use http://localhost/auth (works without SSL)
+  REDIRECT_URI: 'http://localhost/auth',
 
   // Tenant ID (or 'common' for multi-tenant, 'organizations', 'consumers')
   TENANT_ID: 'common',

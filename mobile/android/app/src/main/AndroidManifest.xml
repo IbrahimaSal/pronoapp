@@ -34,7 +34,7 @@
           <data
             android:scheme="msauth"
             android:host="com.pronoapp"
-            android:path="/YOUR_SIGNATURE_HASH_HERE" />
+            android:path="/QJwJh2wFFwfTsVICofX0a2jP5ZU=" />
         </intent-filter>
       </activity>
     </application>
