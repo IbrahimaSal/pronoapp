@@ -80,7 +80,8 @@ export class MicrosoftAuthWebViewService {
       await tokenStorage.setTokens(
         response.accessToken,
         response.refreshToken,
-        response.user
+        response.user,
+        response.expiresIn
       );
 
       console.log('[MicrosoftAuthWebView] User signed in:', response.user.email);

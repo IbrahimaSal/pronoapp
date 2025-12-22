@@ -23,7 +23,8 @@ export class AuthService {
     await tokenStorage.setTokens(
       response.accessToken,
       response.refreshToken,
-      response.user
+      response.user,
+      response.expiresIn
     );
 
     return response;
@@ -42,7 +43,8 @@ export class AuthService {
     await tokenStorage.setTokens(
       response.accessToken,
       response.refreshToken,
-      response.user
+      response.user,
+      response.expiresIn
     );
 
     return response;

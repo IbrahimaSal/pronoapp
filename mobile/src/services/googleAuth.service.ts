@@ -64,7 +64,8 @@ export class GoogleAuthService {
       await tokenStorage.setTokens(
         response.accessToken,
         response.refreshToken,
-        response.user
+        response.user,
+        response.expiresIn
       );
 
       return response;

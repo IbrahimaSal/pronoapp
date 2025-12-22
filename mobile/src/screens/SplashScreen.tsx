@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { tokenStorage } from '../utils/tokenStorage';
+import { apiService } from '../services/api.service';
+import { API_CONFIG } from '../config/api.config';
 
 type RootStackParamList = {
   Splash: undefined;
@@ -113,9 +116,11 @@ const SplashScreen: React.FC<SplashScreenProps> = () => {
 
       // Navigate based on user state
       if (isLoggedIn) {
+        // Utilisateur connecté avec token valide → aller directement au Dashboard
+        console.log('[SplashScreen] User authenticated, navigating to Dashboard');
         navigation.replace('Dashboard');
       } else {
-        // Check if onboarding was already viewed
+        // Pas de session valide → onboarding ou login
         const onboardingSkipped = await checkOnboardingStatus();
         if (onboardingSkipped) {
           navigation.replace('Auth');
@@ -130,8 +135,52 @@ const SplashScreen: React.FC<SplashScreenProps> = () => {
   };
 
   const checkUserSession = async (): Promise<boolean> => {
-    // TODO: Check AsyncStorage for auth token
-    return false;
+    try {
+      // 1. Vérifier si des tokens existent
+      const tokens = await tokenStorage.getTokens();
+      if (!tokens) {
+        console.log('[SplashScreen] No tokens found');
+        return false;
+      }
+
+      // 2. Vérifier si l'accessToken est encore valide
+      // Si expiré, tenter de refresh avec le refreshToken
+      const now = Date.now();
+      const expiresAt = await tokenStorage.getExpiresAt();
+
+      if (expiresAt && now < expiresAt) {
+        // Token encore valide
+        console.log('[SplashScreen] Access token still valid');
+        return true;
+      }
+
+      // 3. Token expiré, tenter un refresh
+      console.log('[SplashScreen] Access token expired, attempting refresh');
+      try {
+        const response = await apiService.post(API_CONFIG.ENDPOINTS.AUTH.REFRESH, {
+          refreshToken: tokens.refreshToken,
+        });
+
+        // Sauvegarder les nouveaux tokens
+        await tokenStorage.setTokens(
+          response.accessToken,
+          response.refreshToken,
+          response.user,
+          response.expiresIn
+        );
+
+        console.log('[SplashScreen] Token refreshed successfully');
+        return true;
+      } catch (refreshError) {
+        console.log('[SplashScreen] Refresh failed, user needs to login again');
+        // Refresh échoué, supprimer les tokens invalides
+        await tokenStorage.clearTokens();
+        return false;
+      }
+    } catch (error) {
+      console.error('[SplashScreen] Error checking session:', error);
+      return false;
+    }
   };
 
   const checkOnboardingStatus = async (): Promise<boolean> => {
