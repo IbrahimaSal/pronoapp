@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { GradientBorder } from '../components/GradientBorder';
 import { tokenStorage } from '../utils/tokenStorage';
 import { authService } from '../services/auth.service';
 import { googleAuthService } from '../services/googleAuth.service';
@@ -86,41 +87,70 @@ const ProfileScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        {/* Avatar et informations utilisateur */}
-        <View style={styles.profileSection}>
-          <View style={styles.avatarContainer}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {user ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase() : '?'}
-              </Text>
-            </View>
-          </View>
-
-          {user && (
-            <>
-              <Text style={styles.userName}>
-                {user.firstName} {user.lastName}
-              </Text>
-              <Text style={styles.userEmail}>{user.email}</Text>
-            </>
-          )}
+        {/* Header - Bouton fermeture */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={() => navigation.goBack()}
+          >
+            <Text style={styles.closeIcon}>✕</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Bouton de déconnexion */}
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={handleLogout}
-          disabled={isLoggingOut}
+        {/* Carte Profil avec bordure dégradée */}
+        <GradientBorder
+          colors={[colors.primary, colors.secondary]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.gradientBorder}
+          borderRadius={20}
+          borderWidth={1}
         >
-          {isLoggingOut ? (
-            <ActivityIndicator color="#ffffff" />
-          ) : (
-            <>
-              <Text style={styles.logoutIcon}>→</Text>
-              <Text style={styles.logoutText}>Déconnexion</Text>
-            </>
-          )}
-        </TouchableOpacity>
+          <View style={styles.profileCard}>
+            {/* Avatar utilisateur */}
+            <View style={styles.avatarContainer}>
+              <Text style={styles.avatarIcon}>👤</Text>
+            </View>
+
+            {/* Informations utilisateur */}
+            {user && (
+              <>
+                <Text style={styles.userName}>
+                  {user.firstName} {user.lastName}
+                </Text>
+                <Text style={styles.userEmail}>{user.email}</Text>
+              </>
+            )}
+
+            {/* Séparateur */}
+            <View style={styles.separator} />
+
+            {/* Actions utilisateur */}
+            <View style={styles.actionsContainer}>
+              {/* Paramètres */}
+              <TouchableOpacity style={styles.actionButton}>
+                <Text style={styles.actionIcon}>⚙️</Text>
+                <Text style={styles.actionText}>Paramètres</Text>
+              </TouchableOpacity>
+
+              {/* Déconnexion */}
+              <TouchableOpacity
+                style={styles.actionButton}
+                onPress={handleLogout}
+                disabled={isLoggingOut}
+              >
+                {isLoggingOut ? (
+                  <ActivityIndicator color="#ff4444" size="small" />
+                ) : (
+                  <>
+                    <Text style={styles.actionIcon}>🔒</Text>
+                    <Text style={styles.logoutText}>Déconnexion</Text>
+                  </>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </GradientBorder>
       </View>
     </SafeAreaView>
   );
@@ -129,69 +159,84 @@ const ProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a0e27',
+    backgroundColor: '#000000', // Noir pur
   },
   content: {
     flex: 1,
     paddingHorizontal: spacing[5],
-    paddingTop: spacing[10],
   },
-  profileSection: {
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    marginBottom: spacing[10],
+    paddingTop: spacing[4],
+    paddingBottom: spacing[6],
+  },
+  closeButton: {
+    padding: spacing[2],
+  },
+  closeIcon: {
+    fontSize: 24,
+    color: colors.textSecondary,
+  },
+  gradientBorder: {
+    borderRadius: 20,
+    padding: 1, // Épaisseur de la bordure dégradée
+    marginHorizontal: spacing[4],
+    marginTop: spacing[10],
+  },
+  profileCard: {
+    backgroundColor: colors.card, // #1a1a1a
+    borderRadius: 19,
+    padding: spacing[6],
   },
   avatarContainer: {
-    marginBottom: spacing[6],
-  },
-  avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: 'rgba(0, 217, 255, 0.2)',
-    borderWidth: 3,
-    borderColor: colors.primary,
-    justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: spacing[4],
   },
-  avatarText: {
-    fontSize: 40,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.primary,
+  avatarIcon: {
+    fontSize: 56,
   },
   userName: {
     fontSize: typography.fontSize['2xl'],
     fontWeight: typography.fontWeight.bold,
     color: colors.text,
+    textAlign: 'center',
     marginBottom: spacing[2],
   },
   userEmail: {
     fontSize: typography.fontSize.base,
     color: colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: spacing[6],
   },
-  logoutButton: {
+  separator: {
+    height: 1,
+    backgroundColor: '#333333',
+    marginVertical: spacing[4],
+  },
+  actionsContainer: {
+    gap: spacing[3],
+  },
+  actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#D946EF', // Rose/Magenta comme dans la maquette
-    paddingVertical: spacing[4],
-    paddingHorizontal: spacing[6],
-    borderRadius: 16,
-    gap: spacing[2],
-    shadowColor: '#D946EF',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 16,
-    elevation: 8,
+    paddingVertical: spacing[3],
+    paddingHorizontal: spacing[2],
   },
-  logoutIcon: {
-    fontSize: 20,
-    color: '#ffffff',
-    fontWeight: typography.fontWeight.bold,
+  actionIcon: {
+    fontSize: 24,
+    marginRight: spacing[3],
+  },
+  actionText: {
+    fontSize: typography.fontSize.base,
+    color: colors.text,
+    fontWeight: typography.fontWeight.normal,
   },
   logoutText: {
-    fontSize: typography.fontSize.lg,
+    fontSize: typography.fontSize.base,
+    color: '#ff4444', // Rouge pour déconnexion
     fontWeight: typography.fontWeight.semibold,
-    color: '#ffffff',
   },
 });
 

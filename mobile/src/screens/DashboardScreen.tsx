@@ -2,9 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, SafeAreaView, TouchableOpacity, ScrollView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { GradientBorder } from '../components/GradientBorder';
+import { GlowContainer } from '../components/GlowContainer';
 import { tokenStorage } from '../utils/tokenStorage';
 import { colors, typography, spacing } from '../theme';
 import type { User } from '../types/auth.types';
+import { GradientText } from '../components/GradientText';
 
 type RootStackParamList = {
   Dashboard: undefined;
@@ -37,61 +40,69 @@ const DashboardScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-        {/* Header avec avatar */}
+        {/* Header - Icône profil uniquement */}
         <View style={styles.header}>
-          <View style={styles.headerLeft} />
-          <TouchableOpacity style={styles.avatarButton} onPress={navigateToProfile}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {user ? `${user.firstName[0]}${user.lastName[0]}`.toUpperCase() : '?'}
-              </Text>
+          <TouchableOpacity style={styles.profileIconButton} onPress={navigateToProfile}>
+            <View style={styles.profileIcon}>
+              <Text style={styles.profileIconText}>👤</Text>
             </View>
           </TouchableOpacity>
         </View>
 
-        {/* Welcome section */}
+        {/* Bloc de bienvenue */}
         <View style={styles.welcomeSection}>
-          <Text style={styles.welcomeText}>Bienvenue</Text>
+          <GradientText colors={[colors.primary, colors.secondary]} style={styles.welcomeText}>Bienvenue</GradientText>
           {user && (
-            <Text style={styles.userName}>
-              {user.firstName} {user.lastName}
-            </Text>
+            <GradientText
+              colors={[colors.primary, colors.secondary]}
+              style={styles.userName}
+              children={`${user.firstName.toLowerCase()} ${user.lastName.toLowerCase()}`}
+            />
           )}
         </View>
 
-        {/* Stats cards */}
+        {/* Carte d'informations (Stats) - Une seule carte avec bordure dégradée */}
         <View style={styles.statsSection}>
-          <View style={styles.statsContainer}>
-            {/* Matchs joués */}
-            <TouchableOpacity style={styles.statCard}>
-              <View style={styles.statCardContent}>
-                <View style={styles.statIcon}>
-                  <Text style={styles.iconText}>⚽</Text>
-                </View>
-                <View style={styles.statInfo}>
-                  <Text style={styles.statValue}>0</Text>
-                  <Text style={styles.statLabel}>Matchs joués</Text>
-                </View>
-                <Text style={styles.chevron}>›</Text>
+          <GradientBorder
+            colors={[colors.primary, colors.secondary]}
+            start={{ x: 0, y: 0.2 }}
+            end={{ x: 0, y: 0.5}}
+            borderWidth={1}
+          >
+            <View style={styles.statsCard}>
+              {/* Ligne 1 - Matchs joués */}
+              <View style={styles.statRow}>
+                <GlowContainer
+                  glowColor={colors.primary}
+                  intensity={4}
+                  animated={false}
+                  borderRadius={20}
+                  style={styles.iconGlow}
+                >
+                  <Text style={styles.statEmoji}>⚽</Text>
+                </GlowContainer>
+                <Text style={styles.statTextPrimary}>
+                  <Text style={styles.statNumberPrimary}>0</Text> Matchs joués
+                </Text>
               </View>
-              <View style={styles.cardGradient} />
-            </TouchableOpacity>
 
-            {/* Points gagnés */}
-            <TouchableOpacity style={styles.statCard}>
-              <View style={styles.statCardContent}>
-                <View style={styles.statIcon}>
-                  <Text style={styles.iconText}>🏆</Text>
-                </View>
-                <View style={styles.statInfo}>
-                  <Text style={styles.statValue}>0</Text>
-                  <Text style={styles.statLabel}>Points gagnés</Text>
-                </View>
-                <Text style={styles.chevron}>›</Text>
+              {/* Ligne 2 - Points gagnés */}
+              <View style={styles.statRow}>
+                <GlowContainer
+                  glowColor={colors.secondary}
+                  intensity={4}
+                  animated={false}
+                  borderRadius={20}
+                  style={styles.iconGlow}
+                >
+                  <Text style={styles.statEmoji}>🏆</Text>
+                </GlowContainer>
+                <Text style={styles.statTextSecondary}>
+                  <Text style={styles.statNumberSecondary}>0</Text> Points gagnés
+                </Text>
               </View>
-              <View style={styles.cardGradient} />
-            </TouchableOpacity>
-          </View>
+            </View>
+          </GradientBorder>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -101,7 +112,7 @@ const DashboardScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a0e27', // Fond bleu très foncé comme dans la maquette
+    backgroundColor: '#000000', // Noir pur
   },
   scrollView: {
     flex: 1,
@@ -111,114 +122,91 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     paddingHorizontal: spacing[5],
     paddingTop: spacing[4],
-    marginBottom: spacing[6],
+    marginBottom: spacing[8],
   },
-  headerLeft: {
-    width: 50,
-  },
-  avatarButton: {
+  profileIconButton: {
     padding: spacing[1],
   },
-  avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 217, 255, 0.2)',
-    borderWidth: 2,
-    borderColor: colors.primary,
+  profileIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: colors.primary, // Bleu néon
+    backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  avatarText: {
-    fontSize: typography.fontSize.lg,
-    fontWeight: typography.fontWeight.bold,
-    color: colors.primary,
+  profileIconText: {
+    fontSize: 20,
   },
   welcomeSection: {
     paddingHorizontal: spacing[5],
     marginBottom: spacing[8],
   },
   welcomeText: {
-    fontSize: typography.fontSize['2xl'],
+    fontSize: typography.fontSize['3xl'],
     fontWeight: typography.fontWeight.bold,
     color: colors.text,
     marginBottom: spacing[2],
   },
   userName: {
-    fontSize: typography.fontSize['3xl'],
-    fontWeight: typography.fontWeight.extrabold,
-    color: colors.primary, // Cyan
+    fontSize: typography.fontSize['2xl'],
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.primary, // Bleu néon
+    marginBottom: spacing[2],
+  },
+  subtitle: {
+    fontSize: typography.fontSize.sm,
+    color: colors.textSecondary,
+    fontWeight: typography.fontWeight.normal,
   },
   statsSection: {
     paddingHorizontal: spacing[5],
   },
-  statsContainer: {
-    gap: spacing[4],
+  gradientBorder: {
+    borderRadius: 16,
+    padding: 1, // Épaisseur de la bordure dégradée
   },
-  statCard: {
-    position: 'relative',
-    backgroundColor: 'rgba(10, 14, 39, 0.8)',
-    borderRadius: 20,
+  statsCard: {
+    backgroundColor: colors.card, // #1a1a1a
+    borderRadius: 15,
     padding: spacing[5],
-    borderWidth: 2,
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    overflow: 'hidden',
   },
-  cardGradient: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: '50%',
-    backgroundColor: 'transparent',
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
-    opacity: 0.3,
-    // Effet gradient bleu/violet
-    shadowColor: '#D946EF',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
-    shadowRadius: 20,
-  },
-  statCardContent: {
+  statRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[4],
-    zIndex: 1,
+    marginBottom: spacing[5],
   },
-  statIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: 'rgba(0, 217, 255, 0.15)',
-    justifyContent: 'center',
-    alignItems: 'center',
+  iconGlow: {
+    marginRight: spacing[4],
   },
-  iconText: {
-    fontSize: 24,
+  statEmoji: {
+    fontSize: 28,
   },
-  statInfo: {
-    flex: 1,
-  },
-  statValue: {
-    fontSize: typography.fontSize['3xl'],
-    fontWeight: typography.fontWeight.extrabold,
-    color: colors.text,
-    marginBottom: spacing[1],
-  },
-  statLabel: {
+  statTextPrimary: {
     fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.medium,
-    color: colors.text,
-  },
-  chevron: {
-    fontSize: 32,
     color: colors.primary,
-    fontWeight: typography.fontWeight.bold,
+    fontWeight: typography.fontWeight.normal,
+  },
+  statTextSecondary: {
+    fontSize: typography.fontSize.base,
+    color: colors.secondary,
+    fontWeight: typography.fontWeight.normal,
+  },
+  statNumberPrimary: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.primary,
+  },
+  statNumberSecondary: {
+    fontSize: typography.fontSize.lg,
+    fontWeight: typography.fontWeight.semibold,
+    color: colors.secondary,
   },
 });
 
