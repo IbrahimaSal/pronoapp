@@ -74,7 +74,7 @@ const DashboardScreen: React.FC = () => {
               <View style={styles.statRow}>
                 <GlowContainer
                   glowColor={colors.primary}
-                  intensity={4}
+                  intensity={2}
                   animated={false}
                   borderRadius={20}
                   style={styles.iconGlow}
@@ -90,7 +90,7 @@ const DashboardScreen: React.FC = () => {
               <View style={styles.statRow}>
                 <GlowContainer
                   glowColor={colors.secondary}
-                  intensity={4}
+                  intensity={2}
                   animated={false}
                   borderRadius={20}
                   style={styles.iconGlow}

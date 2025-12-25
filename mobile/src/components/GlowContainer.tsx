@@ -74,7 +74,7 @@ export const GlowContainer: React.FC<GlowContainerProps> = ({
             styles.glowLayer,
             {
               backgroundColor: glowColor,
-              opacity: 0.15,
+              opacity: 0.08,
               width: 50,
               height: 50,
               borderRadius: 25,
@@ -86,7 +86,7 @@ export const GlowContainer: React.FC<GlowContainerProps> = ({
             styles.glowLayer,
             {
               backgroundColor: glowColor,
-              opacity: 0.25,
+              opacity: 0.12,
               width: 40,
               height: 40,
               borderRadius: 20,
@@ -98,7 +98,7 @@ export const GlowContainer: React.FC<GlowContainerProps> = ({
             styles.glowLayer,
             {
               backgroundColor: glowColor,
-              opacity: 0.35,
+              opacity: 0.18,
               width: 34,
               height: 34,
               borderRadius: 17,
