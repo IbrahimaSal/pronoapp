@@ -92,13 +92,15 @@ const HomeScreen: React.FC = () => {
             </TouchableOpacity>
           </View>
 
-          {/* Barre de recherche */}
+          {/* Barre de recherche - ÉCLAT MAXIMAL */}
           <GradientBorder
-            colors={[colors.primary, colors.secondary, '#FFFFFF']}
+            // L'ajout du blanc au centre crée l'effet "brillance"
+            colors={[colors.primary, '#FFFFFF', colors.secondary]}
+            // Diagonale complète pour éviter les zones sombres
             start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
+            end={{ x: 1, y: 1 }}
             borderRadius={25}
-            borderWidth={1.5}
+            borderWidth={1.2}
             style={styles.searchContainer}
           >
             <View style={styles.searchBar}>
@@ -120,6 +122,8 @@ const HomeScreen: React.FC = () => {
                 key={competition.id}
                 competition={competition}
                 onPress={() => console.log('Competition pressed:', competition.id)}
+                // Assure-toi que CompetitionCard utilise aussi GradientBorder 
+                // avec start={0,0} end={1,1} et glowIntensity={8}
               />
             ))}
           </View>
@@ -165,6 +169,8 @@ const HomeScreen: React.FC = () => {
     </ImageBackground>
   );
 };
+
+
 
 const styles = StyleSheet.create({
   container: {

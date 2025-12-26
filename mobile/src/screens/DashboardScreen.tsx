@@ -49,24 +49,13 @@ const DashboardScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
 
-        {/* Bloc de bienvenue */}
-        <View style={styles.welcomeSection}>
-          <GradientText colors={[colors.primary, colors.secondary]} style={styles.welcomeText}>Bienvenue</GradientText>
-          {user && (
-            <GradientText
-              colors={[colors.primary, colors.secondary]}
-              style={styles.userName}
-              children={`${user.firstName.toLowerCase()} ${user.lastName.toLowerCase()}`}
-            />
-          )}
-        </View>
 
         {/* Carte d'informations (Stats) - Une seule carte avec bordure dégradée */}
         <View style={styles.statsSection}>
           <GradientBorder
-            colors={[colors.primary, colors.secondary]}
+            colors={[colors.primary, 'white']}
             start={{ x: 0, y: 0.2 }}
-            end={{ x: 0, y: 0.5}}
+            end={{ x: 0, y: 0}}
             borderWidth={1}
           >
             <View style={styles.statsCard}>

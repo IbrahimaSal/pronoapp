@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, ViewStyle, StyleSheet } from 'react-native';
-import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Rect } from 'react-native-svg';
+import Svg, { Defs, LinearGradient as SvgLinearGradient, Stop, Rect, Filter, FeGaussianBlur, FeMerge, FeMergeNode } from 'react-native-svg';
 
 interface GradientBorderProps {
   colors: string[];
@@ -10,6 +10,7 @@ interface GradientBorderProps {
   children: React.ReactNode;
   borderRadius?: number;
   borderWidth?: number;
+  glowIntensity?: number;
 }
 
 export const GradientBorder: React.FC<GradientBorderProps> = ({
@@ -19,36 +20,28 @@ export const GradientBorder: React.FC<GradientBorderProps> = ({
   style,
   children,
   borderRadius = 16,
-  borderWidth = 1,
+  borderWidth = 1.5,
+  glowIntensity = 8,
 }) => {
-  const gradientId = `gradient-${Math.random().toString(36).substr(2, 9)}`;
+  const gradientId = useMemo(() => `grad-${Math.random().toString(36).substr(2, 5)}`, [colors]);
+  const filterId = useMemo(() => `glow-${Math.random().toString(36).substr(2, 5)}`, [glowIntensity]);
 
   return (
     <View style={[styles.container, style]}>
-      {/* Gradient border layer - stroke only, no fill */}
-      <Svg
-        style={StyleSheet.absoluteFill}
-        width="100%"
-        height="100%"
-        preserveAspectRatio="none"
-      >
+      <Svg style={styles.svgAbsolute} width="100%" height="100%">
         <Defs>
-          <SvgLinearGradient
-            id={gradientId}
-            x1={`${start.x * 100}%`}
-            y1={`${start.y * 100}%`}
-            x2={`${end.x * 100}%`}
-            y2={`${end.y * 100}%`}
-          >
+          <SvgLinearGradient id={gradientId} x1={`${start.x * 100}%`} y1={`${start.y * 100}%`} x2={`${end.x * 100}%`} y2={`${end.y * 100}%`}>
             {colors.map((color, index) => (
-              <Stop
-                key={index}
-                offset={`${(index / (colors.length - 1)) * 100}%`}
-                stopColor={color}
-                stopOpacity="1"
-              />
+              <Stop key={index} offset={`${(index / (colors.length - 1)) * 100}%`} stopColor={color} />
             ))}
           </SvgLinearGradient>
+          <Filter id={filterId} x="-30%" y="-30%" width="160%" height="160%">
+            <FeGaussianBlur in="SourceGraphic" stdDeviation={glowIntensity} result="blur" />
+            <FeMerge>
+              <FeMergeNode in="blur" />
+              <FeMergeNode in="SourceGraphic" />
+            </FeMerge>
+          </Filter>
         </Defs>
         <Rect
           x="1"
@@ -59,22 +52,17 @@ export const GradientBorder: React.FC<GradientBorderProps> = ({
           ry={borderRadius}
           fill="none"
           stroke={`url(#${gradientId})`}
-          strokeWidth={borderWidth * 2}
+          strokeWidth={borderWidth}
+          filter={`url(#${filterId})`}
         />
       </Svg>
-      {/* Content without extra margin */}
-      <View style={{
-        padding: borderWidth,
-      }}>
-        {children}
-      </View>
+      <View style={styles.content}>{children}</View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    position: 'relative',
-  },
+  container: { position: 'relative', overflow: 'visible' },
+  svgAbsolute: { position: 'absolute', top: 0, left: 0, overflow: 'visible' },
+  content: { zIndex: 1 },
 });
-
