@@ -25,7 +25,7 @@ export const GradientBorder: React.FC<GradientBorderProps> = ({
 
   return (
     <View style={[styles.container, style]}>
-      {/* Gradient background layer - always fills entire container */}
+      {/* Gradient border layer - stroke only, no fill */}
       <Svg
         style={StyleSheet.absoluteFill}
         width="100%"
@@ -51,19 +51,20 @@ export const GradientBorder: React.FC<GradientBorderProps> = ({
           </SvgLinearGradient>
         </Defs>
         <Rect
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
+          x="1"
+          y="1"
+          width="99%"
+          height="99%"
           rx={borderRadius}
           ry={borderRadius}
-          fill={`url(#${gradientId})`}
+          fill="none"
+          stroke={`url(#${gradientId})`}
+          strokeWidth={borderWidth * 2}
         />
       </Svg>
-      {/* Inner content with margin to create border effect */}
+      {/* Content without extra margin */}
       <View style={{
-        margin: borderWidth,
-        borderRadius: borderRadius - borderWidth,
+        padding: borderWidth,
       }}>
         {children}
       </View>
