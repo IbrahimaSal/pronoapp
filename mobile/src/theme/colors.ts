@@ -1,28 +1,33 @@
 /**
- * Palette de couleurs de l'application
- * Respecte strictement la charte graphique définie
+ * Palette de couleurs de l'application - Thème Pure Arena
+ * Style clair, aéré et professionnel
  */
 
 export const colors = {
   // Couleurs primaires
-  primary: '#00D9FF',        // Cyan - boutons d'action primaires
-  secondary: '#D946EF',      // Violet/Magenta - éléments secondaires
-  tertiary: '#E91E63',       // Rose/Magenta - bouton connexion
+  primary: '#003366',        // Bleu Marine profond - titres et texte principal
+  secondary: '#00AEEF',      // Bleu ciel - accentuation et éléments actifs
+  tertiary: '#00AEEF',       // Bleu ciel - bouton connexion
 
   // Arrière-plans
-  background: '#000000',     // Noir - arrière-plan principal
-  surface: '#0a0e27',        // Légèrement plus clair pour les surfaces
-  card: '#1a1a1a',          // Cartes et conteneurs
-  input: '#2A2A2A',         // Gris foncé - inputs
+  background: '#F2F4F7',     // Gris très clair - arrière-plan principal
+  surface: '#FFFFFF',        // Blanc - surfaces
+  card: '#FFFFFF',           // Blanc - cartes et conteneurs
+  input: '#FFFFFF',          // Blanc - inputs
 
   // Texte
-  text: '#FFFFFF',           // Blanc - texte principal
-  textSecondary: '#666666',  // Gris clair - texte secondaire
+  text: '#003366',           // Bleu Marine - texte principal
+  textSecondary: '#666666',  // Gris medium - texte secondaire
   textTertiary: '#999999',   // Gris plus clair
 
   // Bordures
-  border: '#333333',
-  inputBorder: '#404040',
+  border: '#E0E0E0',         // Gris clair pour bordures
+  inputBorder: '#CCCCCC',
+
+  // Couleurs de statut par sport
+  football: '#00CCFF',       // Cyan
+  basketball: '#FF9900',     // Orange
+  tennis: '#00FF00',         // Vert pur
 
   // États
   success: '#4CAF50',
@@ -32,7 +37,7 @@ export const colors = {
 
   // Transparence
   transparent: 'transparent',
-  overlay: 'rgba(0, 0, 0, 0.5)',
+  overlay: 'rgba(0, 0, 0, 0.3)',
 } as const;
 
 export type Colors = typeof colors;

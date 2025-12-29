@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { GradientBorder } from './GradientBorder';
 import { Competition } from '../types/competition.types';
 import { useCountdown } from '../hooks/useCountdown';
 import { colors, typography, spacing } from '../theme';
@@ -16,139 +15,163 @@ export const CompetitionCard: React.FC<CompetitionCardProps> = ({
 }) => {
   const countdown = useCountdown(competition.nextMatch.startTime);
 
+  const getSportColor = () => {
+    // Détermine la couleur basée sur le type de sport
+    if (competition.name.toLowerCase().includes('football') || competition.name.toLowerCase().includes('ligue')) {
+      return colors.football;
+    } else if (competition.name.toLowerCase().includes('basket')) {
+      return colors.basketball;
+    } else if (competition.name.toLowerCase().includes('tennis')) {
+      return colors.tennis;
+    }
+    return colors.secondary;
+  };
+
   const getStatusConfig = () => {
+    const sportColor = getSportColor();
+
     switch (competition.predictionStatus) {
       case 'to_do':
         return {
-          label: '⚡ Pronostic à faire',
-          colors: ['#D946EF', '#FFFFFF', '#FF1493'],
-          textColor: '#FF1493',
+          label: 'Pronostic à faire',
+          borderColor: sportColor,
+          statusColor: '#FF6B00',
         };
       case 'imminent':
         return {
-          label: '⏰ Pronostic imminent',
-          colors: ['#FF6B00', '#FFFFFF', '#FFD700'],
-          textColor: '#FF8C00',
+          label: 'Pronostic imminent',
+          borderColor: sportColor,
+          statusColor: '#FF8C00',
         };
       case 'done':
         return {
-          label: '✓ Pronostic enregistré',
-          colors: ['#00FF88', '#FFFFFF', '#00FF88'],
-          textColor: '#00FF88',
+          label: 'Pronostic enregistré',
+          borderColor: sportColor,
+          statusColor: colors.success,
         };
       default:
         return {
           label: '',
-          colors: [colors.primary, '#FFFFFF', colors.secondary],
-          textColor: colors.text,
+          borderColor: sportColor,
+          statusColor: colors.textSecondary,
         };
     }
   };
 
   const statusConfig = getStatusConfig();
 
+  const getStatusIcon = () => {
+    switch (competition.predictionStatus) {
+      case 'to_do':
+        return '⚡';
+      case 'imminent':
+        return '⚠️';
+      case 'done':
+        return '✓';
+      default:
+        return '';
+    }
+  };
+
   return (
-    <TouchableOpacity 
-      onPress={onPress} 
-      activeOpacity={0.85} 
-      style={styles.cardContainer}
+    <TouchableOpacity
+      onPress={onPress}
+      activeOpacity={0.8}
+      style={[styles.cardContainer, { borderColor: statusConfig.borderColor }]}
     >
-      <GradientBorder
-        colors={statusConfig.colors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        borderRadius={16}
-        borderWidth={1.5}
-        glowIntensity={8}
-      >
-        {/* Conteneur transparent pour voir le fond spatial */}
-        <View style={styles.cardInner}>
-          <View style={styles.header}>
-            <Text style={styles.icon}>{competition.icon}</Text>
-            <Text style={styles.competitionName}>{competition.name}</Text>
-            <Text style={styles.arrow}>›</Text>
-          </View>
-
-          <View style={styles.timerBadge}>
-            <Text style={[styles.timerText, { color: statusConfig.textColor }]}>
-              ⏱ Débute {countdown.formatted.toLowerCase()}
+      <View style={styles.cardInner}>
+        {/* Header avec countdown */}
+        <View style={styles.header}>
+          <View style={styles.countdownContainer}>
+            <Text style={[styles.countdownText, { color: statusConfig.borderColor }]}>
+              Débute dans : {countdown.formatted}
             </Text>
           </View>
-
-          <View style={styles.matchContainer}>
-            <Text style={styles.matchText}>
-              {competition.nextMatch.homeTeam} vs {competition.nextMatch.awayTeam}
-            </Text>
-          </View>
-
-          <GradientBorder
-            colors={statusConfig.colors}
-            borderRadius={10}
-            borderWidth={1.2}
-            glowIntensity={4}
-            // On peut aussi mettre un fond très léger ici pour le badge
-            style={{ backgroundColor: 'rgba(255, 255, 255, 0.03)' }}
-          >
-            <View style={styles.statusBadge}>
-              <Text style={[styles.statusText, { color: statusConfig.textColor }]}>
-                {statusConfig.label}
-              </Text>
-              <Text style={[styles.arrowSmall, { color: statusConfig.textColor }]}>›</Text>
-            </View>
-          </GradientBorder>
-
-          <View style={styles.statsContainer}>
-            <Text style={styles.statText}>
-              👑 Rang : {competition.userRank}  |  🎯 {competition.successRate}%  |  🧠 {competition.totalPredictions} pronos
-            </Text>
-          </View>
+          <Text style={styles.arrow}>›</Text>
         </View>
-      </GradientBorder>
+
+        {/* Match */}
+        <View style={styles.matchContainer}>
+          <Text style={styles.matchText}>
+            {competition.nextMatch.homeTeam} vs {competition.nextMatch.awayTeam}
+          </Text>
+        </View>
+
+        {/* Badge de statut */}
+        {statusConfig.label && (
+          <View style={[styles.statusBadge, {
+            backgroundColor: `${statusConfig.statusColor}20`,
+            borderColor: statusConfig.statusColor
+          }]}>
+            <Text style={[styles.statusText, { color: statusConfig.statusColor }]}>
+              {getStatusIcon()} {statusConfig.label}
+            </Text>
+            <Text style={[styles.arrowSmall, { color: statusConfig.statusColor }]}>›</Text>
+          </View>
+        )}
+      </View>
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   cardContainer: {
-    marginBottom: spacing[4],
+    marginBottom: spacing[5],
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    borderRadius: 20,
+    borderWidth: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 5,
   },
   cardInner: {
-    // Fond transparent pour voir le background spatial
-    backgroundColor: 'transparent',
-    borderRadius: 15,
     padding: spacing[4],
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing[1],
+    justifyContent: 'space-between',
+    marginBottom: spacing[4],
   },
-  icon: { fontSize: 18, marginRight: spacing[2] },
-  competitionName: {
+  countdownContainer: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#FFFFFF',
   },
-  arrow: { fontSize: 22, color: 'rgba(255,255,255,0.4)' },
-  timerBadge: { marginBottom: spacing[3] },
-  timerText: { fontSize: 13, fontWeight: '500' },
-  matchContainer: { marginBottom: spacing[4] },
-  matchText: {
-    fontSize: 18,
+  countdownText: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: typography.fontWeight.semibold,
+  },
+  arrow: {
+    fontSize: 28,
+    color: colors.secondary,
     fontWeight: 'bold',
-    color: '#FFFFFF',
+  },
+  matchContainer: {
+    marginBottom: spacing[4],
+    paddingVertical: spacing[2],
+  },
+  matchText: {
+    fontSize: typography.fontSize.xl,
+    fontWeight: typography.fontWeight.bold,
+    color: colors.text,
   },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: spacing[2],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[3],
+    borderRadius: 25,
+    borderWidth: 2,
+    marginBottom: spacing[2],
   },
-  statusText: { fontSize: 14, fontWeight: 'bold' },
-  arrowSmall: { fontSize: 16 },
-  statsContainer: {
-    marginTop: spacing[3],
+  statusText: {
+    fontSize: typography.fontSize.base,
+    fontWeight: typography.fontWeight.bold,
   },
-  statText: { fontSize: 11, color: 'rgba(255,255,255,0.5)' },
+  arrowSmall: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
 });

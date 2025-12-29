@@ -32,7 +32,7 @@ export const mockCompetitions: Competition[] = [
     },
     predictionStatus: 'imminent',
     userRank: 64,
-    successRate: 72,
+    successRate: 58,
     totalPredictions: 42,
   },
   {
@@ -48,7 +48,7 @@ export const mockCompetitions: Competition[] = [
     },
     predictionStatus: 'done',
     userRank: 52,
-    successRate: 76,
+    successRate: 21,
     totalPredictions: 34,
   },
 ];
