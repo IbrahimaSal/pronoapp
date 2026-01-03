@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { authService } from '../services/auth.service';
 import type { ApiError } from '../types/auth.types';
 import { MicrosoftAuthWebView } from '../components/MicrosoftAuthWebView';
@@ -20,6 +20,9 @@ import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.se
 
 const RegisterScreen: React.FC = () => {
   const navigation = useNavigation();
+  const route = useRoute();
+  const params = route.params as { email?: string } | undefined;
+
   const [pseudo, setPseudo] = useState('');
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -31,6 +34,13 @@ const RegisterScreen: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showMicrosoftWebView, setShowMicrosoftWebView] = useState(false);
+
+  useEffect(() => {
+    // Pré-remplir l'email s'il est passé en paramètre
+    if (params?.email) {
+      setEmail(params.email);
+    }
+  }, [params]);
 
   const validateForm = () => {
     // Reset error

@@ -10,6 +10,16 @@ import AuthChoiceScreen from '../screens/AuthChoiceScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 
+// Suppress react-native-screens warning with RN 0.79.x
+const originalWarn = console.warn;
+console.warn = (...args) => {
+  if (args[0]?.toString().includes('RNSScreenContentWrapper')) {
+    return;
+  }
+  originalWarn(...args);
+};
+
+
 type RootStackParamList = {
   Splash: undefined;
   Onboarding: undefined;

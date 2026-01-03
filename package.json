@@ -3,6 +3,8 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "start": "pnpm api:dev",
+    "dev": "pnpm api:dev",
     "prisma:generate": "pnpm exec prisma generate --schema=api/prisma/schema.prisma",
     "prisma:migrate": "pnpm exec prisma migrate dev --schema=api/prisma/schema.prisma",
     "prisma:studio": "pnpm exec prisma studio --schema=api/prisma/schema.prisma",

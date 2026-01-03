@@ -20,7 +20,7 @@ import { colors, typography, spacing } from '../theme';
 import type { User } from '../types/auth.types';
 
 type RootStackParamList = {
-  Auth: undefined;
+  AuthChoice: undefined;
   Profile: undefined;
 };
 
@@ -66,10 +66,10 @@ const ProfileScreen: React.FC = () => {
               // Déconnexion du backend et suppression des tokens
               await authService.logout();
 
-              // Navigation vers l'écran d'authentification
+              // Navigation vers l'écran de choix (inscription/connexion)
               navigation.reset({
                 index: 0,
-                routes: [{ name: 'Auth' }],
+                routes: [{ name: 'AuthChoice' }],
               });
             } catch (error) {
               console.error('Logout error:', error);
@@ -91,28 +91,36 @@ const ProfileScreen: React.FC = () => {
       <View style={styles.content}>
         {/* Header - Bouton fermeture */}
         <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.closeButton}
-            onPress={() => navigation.goBack()}
+          <GradientBorder
+            colors={['#00AEEF', '#0080FF']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            borderRadius={20}
+            borderWidth={1}
           >
-            <Text style={styles.closeIcon}>✕</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.closeButton}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={styles.closeIcon}>✕</Text>
+            </TouchableOpacity>
+          </GradientBorder>
         </View>
 
         {/* Carte Profil avec bordure dégradée */}
         <GradientBorder
-          colors={[colors.primary, colors.secondary]}
+          colors={['#00AEEF', '#0080FF']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           borderRadius={20}
-          borderWidth={1}
+          borderWidth={2}
         >
           <View style={styles.profileCard}>
             {/* Avatar utilisateur avec glow */}
             <View style={styles.avatarContainer}>
               <GlowContainer
-                glowColor={colors.primary}
-                intensity={3}
+                glowColor="#00AEEF"
+                intensity={4}
                 animated={true}
                 borderRadius={50}
               >
@@ -124,12 +132,17 @@ const ProfileScreen: React.FC = () => {
             {user && (
               <View style={styles.userInfoContainer}>
                 <GradientText
-                  colors={[colors.primary, colors.secondary]}
+                  colors={['#00AEEF', '#0080FF']}
                   style={styles.userName}
                 >
                   {`${user.firstName} ${user.lastName}`}
                 </GradientText>
-                <Text style={styles.userEmail}>{user.email}</Text>
+                <GradientText
+                  colors={['#00AEEF', '#0080FF']}
+                  style={styles.userEmail}
+                >
+                  {user.email}
+                </GradientText>
               </View>
             )}
 
@@ -140,17 +153,29 @@ const ProfileScreen: React.FC = () => {
             <View style={styles.actionsContainer}>
               {/* Paramètres */}
               <GradientBorder
-                colors={[colors.primary, colors.secondary]}
+                colors={['#00AEEF', '#0080FF']}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 borderRadius={12}
-                borderWidth={1}
+                borderWidth={2}
               >
                 <TouchableOpacity style={styles.actionButton}>
                   <View style={styles.iconContainer}>
-                    <Text style={styles.actionIcon}>⚙️</Text>
+                    <GlowContainer
+                      glowColor="#00AEEF"
+                      intensity={2}
+                      animated={true}
+                      borderRadius={20}
+                    >
+                      <Text style={styles.actionIcon}>⚙️</Text>
+                    </GlowContainer>
                   </View>
-                  <Text style={styles.actionText}>Paramètres</Text>
+                  <GradientText
+                    colors={['#00AEEF', '#0080FF']}
+                    style={styles.actionText}
+                  >
+                    Paramètres
+                  </GradientText>
                 </TouchableOpacity>
               </GradientBorder>
 
@@ -160,7 +185,7 @@ const ProfileScreen: React.FC = () => {
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
                 borderRadius={12}
-                borderWidth={1}
+                borderWidth={2}
               >
                 <TouchableOpacity
                   style={styles.logoutButton}
@@ -212,15 +237,26 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     padding: spacing[2],
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#000000',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   closeIcon: {
     fontSize: 24,
-    color: colors.textSecondary,
+    color: '#00AEEF',
   },
   profileCard: {
-    backgroundColor: colors.card, // #1a1a1a
+    backgroundColor: '#000000',
     borderRadius: 19,
     padding: spacing[6],
+    shadowColor: 'rgba(0, 174, 239, 0.5)',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 1,
+    shadowRadius: 20,
+    elevation: 10,
   },
   avatarContainer: {
     alignItems: 'center',
@@ -243,12 +279,12 @@ const styles = StyleSheet.create({
   },
   userEmail: {
     fontSize: typography.fontSize.base,
-    color: colors.textSecondary,
     textAlign: 'center',
+    opacity: 0.8,
   },
   separator: {
     height: 1,
-    backgroundColor: '#333333',
+    backgroundColor: 'rgba(0, 174, 239, 0.3)',
     marginVertical: spacing[5],
   },
   actionsContainer: {
@@ -259,7 +295,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing[3],
     paddingHorizontal: spacing[4],
-    backgroundColor: colors.card,
+    backgroundColor: '#000000',
     borderRadius: 11,
   },
   logoutButton: {
@@ -267,7 +303,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing[3],
     paddingHorizontal: spacing[4],
-    backgroundColor: colors.card,
+    backgroundColor: '#000000',
     borderRadius: 11,
   },
   iconContainer: {
@@ -282,7 +318,6 @@ const styles = StyleSheet.create({
   },
   actionText: {
     fontSize: typography.fontSize.base,
-    color: colors.text,
     fontWeight: typography.fontWeight.semibold,
     flex: 1,
   },

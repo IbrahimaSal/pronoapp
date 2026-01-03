@@ -19,6 +19,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth-guard';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -97,6 +98,7 @@ export class UsersController {
   /**
    * Vérifier si un email existe
    */
+  @Public()
   @Get('check/email')
   @ApiOperation({ summary: 'Vérifier si un email existe' })
   @ApiQuery({ name: 'email', description: 'Email à vérifier' })
