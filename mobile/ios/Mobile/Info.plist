@@ -56,11 +56,19 @@
 				<string>msauth.com.pronoapp</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.883025424914-g1cogd3rtplomcmth0jsqd4t4t41ebjh</string>
+			</array>
+		</dict>
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>msauthv2</string>
 		<string>msauthv3</string>
+		<string>googlegmail</string>
+		<string>google</string>
 	</array>
 </dict>
 </plist>
