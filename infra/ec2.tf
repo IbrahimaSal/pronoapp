@@ -61,7 +61,7 @@ data "aws_ami" "amazon_linux" {
 # --- EC2 Instance ---
 resource "aws_instance" "app" {
   ami                    = data.aws_ami.amazon_linux.id
-  instance_type          = var.instance_type
+  instance_type          = "t3.micro"
   key_name               = aws_key_pair.app.key_name
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.app.id]
@@ -74,7 +74,7 @@ resource "aws_instance" "app" {
   })
 
   root_block_device {
-    volume_size = 20
+    volume_size = 30
     volume_type = "gp3"
     encrypted   = true
   }
