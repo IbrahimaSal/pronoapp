@@ -1,0 +1,43 @@
+output "elastic_ip" {
+  description = "Public IP of the EC2 instance"
+  value       = aws_eip.app.public_ip
+}
+
+output "ecr_repository_url" {
+  description = "ECR repository URL"
+  value       = aws_ecr_repository.api.repository_url
+}
+
+output "ecr_registry" {
+  description = "ECR registry URL (for docker login)"
+  value       = split("/", aws_ecr_repository.api.repository_url)[0]
+}
+
+output "instance_id" {
+  description = "EC2 instance ID"
+  value       = aws_instance.app.id
+}
+
+output "ssh_command" {
+  description = "SSH command to connect to the instance"
+  value       = "ssh -i ~/.ssh/pronoapp-key ec2-user@${aws_eip.app.public_ip}"
+}
+
+output "api_url" {
+  description = "API base URL"
+  value       = "http://${aws_eip.app.public_ip}:3000/api"
+}
+
+output "ecr_login_command" {
+  description = "Command to login to ECR from your Mac"
+  value       = "aws ecr get-login-password --region ${var.aws_region} | docker login --username AWS --password-stdin ${split("/", aws_ecr_repository.api.repository_url)[0]}"
+}
+
+output "docker_push_commands" {
+  description = "Commands to build and push Docker image to ECR"
+  value       = <<-EOT
+    # From project root:
+    docker build -t ${aws_ecr_repository.api.repository_url}:latest -f api/Dockerfile .
+    docker push ${aws_ecr_repository.api.repository_url}:latest
+  EOT
+}

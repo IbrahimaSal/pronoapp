@@ -4,45 +4,97 @@
 
 ---
 
+## Phase 0 : Dev local containerise [FAIT]
+
+### Ce qui a ete fait
+
+1. **Docker Compose** → Backend complet containerise
+   - PostgreSQL 16 (port 5433 pour eviter conflit avec PG local)
+   - Redis 7 (Pub/Sub)
+   - API NestJS (build multi-stage)
+   - pgAdmin + Redis Commander (profil `tools`)
+
+2. **Dockerfile optimise**
+   - Build multi-stage (builder + production)
+   - User non-root (securite)
+   - Entrypoint avec `prisma db push` automatique au demarrage
+   - Healthcheck intelligent (accepte HTTP 401)
+
+3. **Makefile** → Commandes de dev
+   - `make start-docker-ios` / `make start-docker-android`
+   - `make start-local-ios` / `make start-local-android`
+   - `make stop` pour tout arreter
+
+### Decisions techniques
+
+| Decision | Raison |
+|----------|--------|
+| Mobile non containerise | React Native = app native, necessite Xcode/Android SDK, Docker inutile |
+| `prisma db push` au lieu de migrations | Pas de dossier migrations existant, suffisant pour le dev |
+| Port PG 5433 en externe | Conflit avec PostgreSQL local sur 5432 |
+| Nginx reporte a la Phase 1 | Inutile en local (pas de SSL, pas de domaine). A ajouter au deploiement AWS |
+
+### A faire avant Phase 1
+
+- [ ] Tester le flow complet mobile + backend Docker (register, login, navigation)
+- [ ] Passer de `prisma db push` a des migrations versionnees (`prisma migrate dev`)
+- [ ] Nettoyer le `.env` (interpolation `${VAR}` non supportee par Prisma/dotenv)
+
+---
+
 ## Phase 1 : Deploiement initial
 
-### Infrastructure
+### Etape 1.1 : Compte AWS + fondations
 
-1. **Neon** → Base de donnees PostgreSQL
-   - Setup rapide
-   - Tier gratuit genereux
-   - Serverless (economies)
+1. **Compte AWS** → Creer un compte (free tier 12 mois)
+   - Activer MFA sur le root account
+   - Creer un user IAM admin (ne jamais utiliser le root)
+   - Configurer AWS CLI (`aws configure`)
 
-2. **AWS EC2 ou App Runner** → Backend NestJS
-   - Apprentissage des concepts AWS (IAM, VPC, Security Groups)
-   - Hebergement de l'API
+2. **Terraform** → Infrastructure as Code
+   - Installer Terraform
+   - Creer le provider AWS
+   - Provisionner VPC, subnets, security groups
+   - Versionner l'infra dans un dossier `infra/` du repo
 
-3. **Terraform** → Infrastructure as Code
-   - Provisionner AWS automatiquement
-   - Versionner l'infrastructure
-   - Competence tres demandee sur le marche
+### Etape 1.2 : Registry Docker + deploiement API
 
-4. **Docker** → Conteneurisation
-   - Deja utilise en local
-   - Pousser images vers AWS ECR
-   - Deploiement reproductible
+3. **AWS ECR** → Registry Docker privee
+   - Creer un repository ECR pour l'image API
+   - Push de l'image Docker vers ECR
+   - Provisionne via Terraform
 
-5. **Nginx** → Reverse Proxy
+4. **AWS EC2** → Hebergement API
+   - Instance t2.micro (free tier)
+   - Security Groups : ports 22 (SSH), 80 (HTTP), 443 (HTTPS)
+   - Docker installe sur l'instance
+   - Pull de l'image depuis ECR + docker compose up
+
+### Etape 1.3 : Nginx + HTTPS (sur EC2, pas en local)
+
+5. **Nginx** → Reverse Proxy (a deployer sur EC2 uniquement)
+   - Ajouter au docker-compose de production (pas celui de dev)
    - SSL/HTTPS avec Let's Encrypt (Certbot)
-   - Rate limiting et securite
-   - Competence universelle (pas de vendor lock-in)
-   - Cache des reponses statiques
+   - Rate limiting et headers de securite
+   - Necessite un domaine (meme temporaire avec IP elastique)
+   - **Pourquoi pas en local** : pas de domaine, pas besoin de SSL, le mobile tape directement sur localhost:3000
 
-### CI/CD
+6. **Neon** → Base de donnees PostgreSQL
+   - Deja configure (free tier)
+   - API sur EC2 se connecte a Neon via DATABASE_URL
+   - Pas de PG dans le docker-compose de prod (economie de resources)
 
-6. **GitHub Actions** → Pipeline CI/CD
+### Etape 1.4 : CI/CD
+
+7. **GitHub Actions** → Pipeline CI/CD
+   - Build de l'image Docker
+   - Push vers ECR
+   - Deploy sur EC2 (SSH ou AWS CodeDeploy)
    - Gratuit (2000 min/mois)
-   - Integration native GitHub
-   - Standard moderne (pas Jenkins)
 
-### Distribution Mobile
+### Etape 1.5 : Distribution Mobile
 
-7. **Firebase App Distribution** → Beta testing
+8. **Firebase App Distribution** → Beta testing
    - Gratuit
    - iOS + Android
    - Distribuer aux testeurs sans passer par les stores
@@ -51,14 +103,14 @@
 
 ## Phase 2 : Dans 2-3 mois
 
-8. **Migration Neon → AWS RDS**
+9. **Migration Neon → AWS RDS**
    - Quand les bases AWS sont maitrisees
    - Infrastructure 100% AWS
    - Meilleure integration entre services
 
-9. **Publication Stores**
-   - App Store (iOS) - $99/an
-   - Google Play (Android) - $25 one-time
+10. **Publication Stores**
+    - App Store (iOS) - $99/an
+    - Google Play (Android) - $25 one-time
 
 ---
 
@@ -101,3 +153,4 @@
 | AWS ALB | Nginx choisi pour l'apprentissage et le cout |
 | AWS App Runner | EC2 + Nginx choisi pour plus de controle |
 | Kubernetes (EKS) | Trop complexe pour commencer, possible plus tard |
+| Docker pour le mobile | React Native = app native, pas de sens a containeriser |
