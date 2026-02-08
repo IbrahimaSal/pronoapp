@@ -1,0 +1,50 @@
+# Dependencies
+node_modules
+*/node_modules
+
+# Build outputs
+dist
+*/dist
+.nx
+
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Test
+coverage
+*.spec.ts
+*.test.ts
+
+# Mobile app (not needed for backend)
+mobile
+ios
+android
+
+# Documentation
+*.md
+!README.md
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+.docker
+
+# Environment files (will be passed via docker-compose)
+.env*
+!.env.example
+
+# Misc
+.DS_Store
+Thumbs.db
