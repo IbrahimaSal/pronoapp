@@ -5,37 +5,58 @@ Ce document décrit l'intégration de l'authentification entre le backend API et
 ## 📋 Structure des fichiers
 
 ```
-mobile/src/
-├── config/
-│   └── api.config.ts          # Configuration de l'API (BASE_URL, endpoints)
-├── services/
-│   ├── api.service.ts         # Service HTTP générique
-│   └── auth.service.ts        # Service d'authentification
-├── types/
-│   └── auth.types.ts          # Types TypeScript pour l'authentification
-├── utils/
-│   └── tokenStorage.ts        # Gestion du stockage des tokens
-└── screens/
-    ├── LoginScreen.tsx        # Écran de connexion
-    └── RegisterScreen.tsx     # Écran d'inscription
+mobile/
+├── .env                       # Variables d'env (dev) - ignoré par git
+├── .env.production            # Variables d'env (prod) - ignoré par git
+├── .env.example               # Template des variables d'env
+└── src/
+    ├── config/
+    │   ├── api.config.ts      # Configuration de l'API (BASE_URL via env, endpoints)
+    │   └── google.config.ts   # Configuration Google OAuth (Client IDs)
+    ├── services/
+    │   ├── api.service.ts         # Service HTTP générique
+    │   ├── auth.service.ts        # Service d'authentification (email/password)
+    │   └── googleAuth.service.ts  # Service d'authentification Google OAuth
+    ├── types/
+    │   └── auth.types.ts          # Types TypeScript pour l'authentification
+    ├── utils/
+    │   └── tokenStorage.ts        # Gestion du stockage des tokens
+    └── screens/
+        ├── LoginScreen.tsx        # Écran de connexion
+        └── RegisterScreen.tsx     # Écran d'inscription
 ```
 
 ## 🔧 Configuration
 
 ### 1. Configuration de l'API
 
-Modifier `mobile/src/config/api.config.ts` pour définir l'URL de votre API :
+L'URL de l'API est gérée via **react-native-config** et des fichiers `.env` :
+
+```bash
+# mobile/.env (développement)
+API_URL=http://localhost:3000
+
+# mobile/.env.production (production - AWS EC2)
+API_URL=http://15.237.90.56:3000
+```
+
+Le fichier `api.config.ts` lit la variable d'environnement :
 
 ```typescript
+import Config from 'react-native-config';
+
 export const API_CONFIG = {
-  BASE_URL: __DEV__
-    ? 'http://localhost:3000'          // Development
-    : 'https://api.pronoapp.com',      // Production
-  // ...
+  BASE_URL: Config.API_URL || (Platform.OS === 'android'
+    ? 'http://10.0.2.2:3000'
+    : 'http://localhost:3000'),
 };
 ```
 
-**Important :** Pour Android en développement, utilisez `http://10.0.2.2:3000` au lieu de `localhost:3000`
+**Notes :**
+- Les fichiers `.env` et `.env.production` sont ignorés par git (contiennent l'IP du serveur)
+- Seul `.env.example` est commité comme template
+- Pour Android en développement sans `.env`, le fallback utilise `http://10.0.2.2:3000` (émulateur → machine hôte)
+- En build release, react-native-config lit automatiquement `.env.production`
 
 ## 🔐 Fonctionnalités implémentées
 
@@ -175,7 +196,9 @@ if (isAuth) {
 ## 🚀 Prochaines étapes
 
 ### À faire
-- [ ] Implémenter OAuth (Google, Apple, Microsoft)
+- [x] Implémenter OAuth Google (via `googleAuth.service.ts` + `@react-native-google-signin/google-signin`)
+- [ ] Implémenter OAuth Apple
+- [ ] Implémenter OAuth Microsoft
 - [ ] Ajouter un écran "Mot de passe oublié"
 - [ ] Implémenter l'auto-refresh des tokens
 - [ ] Ajouter un Context React pour l'état d'authentification global
@@ -194,7 +217,7 @@ if (isAuth) {
    - react-native-keychain (pour iOS/Android)
    - react-native-encrypted-storage
 
-2. **Backend URL :** Pensez à mettre à jour l'URL de l'API dans `api.config.ts` selon votre environnement
+2. **Backend URL :** L'URL de l'API est gérée via les fichiers `.env` (voir section Configuration). Ne jamais hardcoder d'IP ou d'URL dans le code source
 
 3. **Navigation :** Les écrans utilisent actuellement `navigation.navigate('Dashboard' as never)`. Adaptez selon votre configuration de navigation.
 
@@ -204,11 +227,14 @@ if (isAuth) {
 
 Les endpoints backend (de la branche WIP-CLAUDE) :
 
-- `POST /auth/register` → Inscription
-- `POST /auth/login` → Connexion
-- `POST /auth/refresh` → Rafraîchir le token
-- `POST /auth/logout` → Déconnexion
-- `POST /auth/logout-all` → Déconnexion de tous les appareils
-- `GET /auth/me` → Obtenir l'utilisateur connecté
+- `POST /api/auth/register` → Inscription
+- `POST /api/auth/login` → Connexion email/password
+- `POST /api/auth/google` → Connexion Google OAuth (idToken)
+- `POST /api/auth/microsoft` → Connexion Microsoft OAuth
+- `POST /api/auth/refresh` → Rafraîchir le token
+- `POST /api/auth/logout` → Déconnexion
+- `POST /api/auth/logout-all` → Déconnexion de tous les appareils
+- `GET /api/auth/me` → Obtenir l'utilisateur connecté
 
-Tous ces endpoints sont déjà intégrés dans `auth.service.ts`.
+Les endpoints email/password sont intégrés dans `auth.service.ts`.
+Les endpoints OAuth Google sont intégrés dans `googleAuth.service.ts`.

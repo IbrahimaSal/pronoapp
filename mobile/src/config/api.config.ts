@@ -1,13 +1,14 @@
 import { Platform } from 'react-native';
+import Config from 'react-native-config';
 
 // API Configuration
 export const API_CONFIG = {
-  // Update this with your actual API URL
-  BASE_URL: __DEV__
-    ? Platform.OS === 'android'
-      ? 'http://10.0.2.2:3000' // Android emulator -> host machine
-      : 'http://localhost:3000' // iOS simulator
-    : 'https://api.pronoapp.com', // Production
+  BASE_URL: Config.API_URL
+    || (__DEV__
+      ? Platform.OS === 'android'
+        ? 'http://10.0.2.2:3000'
+        : 'http://localhost:3000'
+      : 'http://localhost:3000'),
 
   TIMEOUT: 30000, // 30 seconds
 
