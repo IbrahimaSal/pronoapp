@@ -6,6 +6,8 @@ buildscript {
     dependencies {
         classpath("com.android.tools.build:gradle:8.1.2")
         classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22")
+        classpath("com.google.gms:google-services:4.4.2")
+        classpath("com.google.firebase:firebase-appdistribution-gradle:5.1.0")
     }
 }
 
@@ -19,7 +21,7 @@ allprojects {
         mavenCentral()
         // 🔥 obligatoire pour React Native autolinking
         maven {
-            url("$rootDir/../node_modules/react-native/android")
+            url("$rootDir/../../node_modules/react-native/android")
         }
         // Microsoft MSAL
         maven {

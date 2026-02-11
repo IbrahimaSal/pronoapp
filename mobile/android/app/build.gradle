@@ -1,16 +1,31 @@
 apply plugin: "com.android.application"
 apply plugin: "com.facebook.react"
 apply plugin: "kotlin-android"
+apply plugin: "com.google.gms.google-services"
+apply plugin: "com.google.firebase.appdistribution"
 
 react {
-    root = file("../../../")
+    root = file("../../")
     reactNativeDir = file("../../../node_modules/react-native")
     codegenDir = file("../../../node_modules/@react-native/codegen")
+    entryFile = file("../../src/main.tsx")
+    hermesCommand = file("../../../node_modules/react-native/sdks/hermesc/%OS-BIN%/hermesc").absolutePath
 }
 
 android {
     namespace "com.pronoapp.mobile"
     compileSdkVersion 34
+
+    signingConfigs {
+        release {
+            if (project.hasProperty('PRONOAPP_RELEASE_STORE_FILE')) {
+                storeFile file(PRONOAPP_RELEASE_STORE_FILE)
+                storePassword PRONOAPP_RELEASE_STORE_PASSWORD
+                keyAlias PRONOAPP_RELEASE_KEY_ALIAS
+                keyPassword PRONOAPP_RELEASE_KEY_PASSWORD
+            }
+        }
+    }
 
     defaultConfig {
         applicationId "com.pronoapp.mobile"
@@ -28,6 +43,7 @@ android {
 
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }

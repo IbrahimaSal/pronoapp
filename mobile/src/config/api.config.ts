@@ -1,14 +1,14 @@
 import { Platform } from 'react-native';
-import Config from 'react-native-config';
+
+const PRODUCTION_API_URL = 'http://15.237.90.56:3000';
 
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: Config.API_URL
-    || (__DEV__
-      ? Platform.OS === 'android'
-        ? 'http://10.0.2.2:3000'
-        : 'http://localhost:3000'
-      : 'http://localhost:3000'),
+  BASE_URL: __DEV__
+    ? Platform.OS === 'android'
+      ? 'http://10.0.2.2:3000'
+      : 'http://localhost:3000'
+    : PRODUCTION_API_URL,
 
   TIMEOUT: 30000, // 30 seconds
 

@@ -9,7 +9,7 @@
 
 export const GOOGLE_CONFIG = {
   // Web Client ID from Google Cloud Console
-  WEB_CLIENT_ID: '883025424914-v51ssv8kqm8vs623eg2eoehhbknq0gi4.apps.googleusercontent.com',
+  WEB_CLIENT_ID: '860088209326-s92qdi50itcpmkv20evqs2o9u31k8k4p.apps.googleusercontent.com',
 
   // iOS Client ID from Google Cloud Console
   IOS_CLIENT_ID: '883025424914-g1cogd3rtplomcmth0jsqd4t4t41ebjh.apps.googleusercontent.com',
