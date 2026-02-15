@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -6,192 +6,124 @@ import {
   SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  Animated,
+  ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { tokenStorage } from '../utils/tokenStorage';
+import { leaguesService } from '../services/leagues.service';
+import { eventsService } from '../services/events.service';
+import type { League } from '../types/league.types';
+import type { EventDetail } from '../types/event.types';
 
 type RootStackParamList = {
   Dashboard: undefined;
   Profile: undefined;
+  SportEvents: { sportId: string; sportName: string; sportIcon: string };
+  MyLeagues: undefined;
+  Leaderboard: undefined;
+  Results: undefined;
+  EventDetail: { eventId: string };
+  LeagueDetail: { leagueId: string };
+  CreateLeague: undefined;
+  JoinLeague: undefined;
 };
 
 type HomeNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Dashboard'>;
 
-// Composant EventCard
-interface EventCardProps {
-  sport: string;
-  match: string;
-  homeTeam: string;
-  awayTeam: string;
-  homeEmoji: string;
-  awayEmoji: string;
-  startTime: string;
-  prediction: string;
-  rank: string;
-  winRate: string;
-  pronostics: string;
-  accentColor: string;
-  icon: string;
-}
-
-const EventCard: React.FC<EventCardProps> = ({
-  sport,
-  match,
-  homeTeam,
-  awayTeam,
-  homeEmoji,
-  awayEmoji,
-  startTime,
-  prediction,
-  rank,
-  winRate,
-  pronostics,
-  accentColor,
-  icon,
-}) => {
-  const getPredictionBadgeStyle = () => {
-    if (prediction === "Pronostic enregistré ✓") {
-      return styles.badgeSuccess;
-    } else if (prediction === "Pronostic imminent") {
-      return styles.badgeWarning;
-    }
-    return styles.badgePrimary;
-  };
-
-  const getPredictionText = () => {
-    if (prediction === "Pronostic enregistré ✓") {
-      return "✓ Enregistré";
-    } else if (prediction === "Pronostic imminent") {
-      return "🔥 Imminent";
-    }
-    return "À faire";
-  };
-
-  return (
-    <View style={styles.eventCard}>
-      {/* Top accent line */}
-      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
-
-      {/* Header with icon and badge */}
-      <View style={styles.cardHeader}>
-        <View style={[styles.iconContainer, { backgroundColor: accentColor }]}>
-          <Text style={styles.iconText}>{icon}</Text>
-        </View>
-        <View style={getPredictionBadgeStyle()}>
-          <Text style={styles.badgeText}>{getPredictionText()}</Text>
-        </View>
-      </View>
-
-      {/* Sport and Match Title */}
-      <Text style={styles.sportLabel}>{sport}</Text>
-      <Text style={styles.matchTitle}>{match}</Text>
-
-      {/* Teams Match */}
-      <View style={styles.teamsContainer}>
-        <View style={styles.teamsInner}>
-          {/* Home Team */}
-          <View style={styles.team}>
-            <Text style={styles.teamEmoji}>{homeEmoji}</Text>
-            <Text style={styles.teamName}>{homeTeam}</Text>
-          </View>
-
-          {/* VS Circle */}
-          <View style={[styles.vsCircle, { backgroundColor: accentColor }]}>
-            <Text style={styles.vsText}>VS</Text>
-          </View>
-
-          {/* Away Team */}
-          <View style={styles.team}>
-            <Text style={styles.teamEmoji}>{awayEmoji}</Text>
-            <Text style={styles.teamName}>{awayTeam}</Text>
-          </View>
-        </View>
-      </View>
-
-      {/* Time Info */}
-      <View style={styles.timeContainer}>
-        <Text style={styles.clockIcon}>🕐</Text>
-        <Text style={styles.timeText}>{startTime}</Text>
-        {startTime.includes("min") && !startTime.includes("Demain") && !startTime.includes("demain") && (
-          <Text style={styles.liveText}>LIVE</Text>
-        )}
-      </View>
-
-      {/* Stats - 3 columns */}
-      <View style={styles.statsContainer}>
-        {/* Rang */}
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>RANG</Text>
-          <Text style={[styles.statValue, { color: accentColor }]}>{rank}</Text>
-        </View>
-
-        {/* Win Rate */}
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>RÉUSSITE</Text>
-          <Text style={styles.statValueSuccess}>{winRate}</Text>
-        </View>
-
-        {/* Pronostics */}
-        <View style={styles.statBox}>
-          <Text style={styles.statLabel}>TOTAL</Text>
-          <Text style={styles.statValueCyan}>{pronostics}</Text>
-        </View>
-      </View>
-
-      {/* CTA Button */}
-      <TouchableOpacity style={[styles.ctaButton, { backgroundColor: accentColor }]}>
-        <Text style={styles.ctaText}>Voir le match</Text>
-        <Text style={styles.arrowIcon}>→</Text>
-      </TouchableOpacity>
-    </View>
-  );
+// Sport icon mapping
+const sportIcons: Record<string, string> = {
+  football: '⚽', basketball: '🏀', tennis: '🎾',
+  rugby: '🏉', combat: '🥊', mma: '🥊',
 };
 
-// Composant NavLink
-interface NavLinkProps {
+const sportColors: Record<string, string> = {
+  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981',
+  rugby: '#8B5CF6', combat: '#EF4444', mma: '#EF4444',
+};
+
+const getRelativeTime = (dateStr: string): string => {
+  const now = new Date();
+  const date = new Date(dateStr);
+  const diff = date.getTime() - now.getTime();
+
+  if (diff < 0) return 'En cours';
+
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+
+  if (minutes < 60) return `Dans ${minutes} min`;
+  if (hours < 24) return `Dans ${hours}h${String(minutes % 60).padStart(2, '0')}`;
+  if (days === 1) return 'Demain';
+  return `Dans ${days} jours`;
+};
+
+// NavLink component
+const NavLink: React.FC<{
   icon: string;
   label: string;
   active?: boolean;
   onPress?: () => void;
-}
+}> = ({ icon, label, active = false, onPress }) => (
+  <TouchableOpacity
+    style={[styles.navItem, active && styles.navItemActive]}
+    onPress={onPress}
+    activeOpacity={0.7}
+  >
+    <Text style={styles.navIcon}>{icon}</Text>
+    <Text style={[styles.navLabel, active && styles.navLabelActive]}>{label}</Text>
+  </TouchableOpacity>
+);
 
-const NavLink: React.FC<NavLinkProps> = ({ icon, label, active = false, onPress }) => {
-  return (
-    <TouchableOpacity
-      style={[styles.navItem, active && styles.navItemActive]}
-      onPress={onPress}
-      activeOpacity={0.7}
-    >
-      <Text style={styles.navIcon}>{icon}</Text>
-      <Text style={[styles.navLabel, active && styles.navLabelActive]}>{label}</Text>
-    </TouchableOpacity>
-  );
-};
-
-// Composant principal
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<HomeNavigationProp>();
-  const [timeRemaining, setTimeRemaining] = useState({ min: 37, sec: 46 });
+  const [userName, setUserName] = useState('');
+  const [leagues, setLeagues] = useState<League[]>([]);
+  const [events, setEvents] = useState<EventDetail[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeRemaining(prev => {
-        if (prev.sec === 0) {
-          if (prev.min === 0) {
-            return prev;
-          }
-          return { min: prev.min - 1, sec: 59 };
-        }
-        return { min: prev.min, sec: prev.sec - 1 };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
+  const loadData = useCallback(async () => {
+    try {
+      const [user, leaguesData, eventsData] = await Promise.all([
+        tokenStorage.getUser(),
+        leaguesService.getMyLeagues().catch(() => []),
+        eventsService.getMyUpcomingEvents(20).catch(() => []),
+      ]);
+
+      if (user) {
+        setUserName(user.firstName || user.username || user.email?.split('@')[0] || '');
+      }
+      setLeagues(leaguesData);
+      setEvents(eventsData);
+    } catch {
+      // Keep current state on error
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  const navigateToProfile = () => {
-    navigation.navigate('Profile');
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [loadData]),
+  );
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadData();
   };
+
+  if (loading) {
+    return (
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color="#22D3EE" />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -200,117 +132,166 @@ const HomeScreen: React.FC = () => {
           style={styles.scrollView}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />
+          }
         >
           {/* Hero Header */}
           <View style={styles.heroHeader}>
             <View style={styles.headerContent}>
               <View style={styles.headerLeft}>
                 <Text style={styles.welcomeLabel}>Bienvenue</Text>
-                <Text style={styles.userName}>iba{'\n'}moulinga</Text>
+                <Text style={styles.userName} numberOfLines={2}>{userName || 'Joueur'}</Text>
               </View>
 
               <View style={styles.headerRight}>
-                <TouchableOpacity style={styles.profileButton} onPress={navigateToProfile} activeOpacity={0.7}>
+                <TouchableOpacity style={styles.profileButton} onPress={() => navigation.navigate('Profile')} activeOpacity={0.7}>
                   <View style={styles.profileInner}>
                     <Text style={styles.profileIcon}>👤</Text>
                   </View>
-                  <View style={styles.levelBadge}>
-                    <Text style={styles.levelText}>Lvl 5</Text>
-                  </View>
                 </TouchableOpacity>
-              </View>
-            </View>
-
-            {/* Level Progress */}
-            <View style={styles.progressSection}>
-              <View style={styles.progressHeader}>
-                <Text style={styles.progressLabel}>Progression</Text>
-                <Text style={styles.progressXP}>1250 / 2000 XP</Text>
-              </View>
-              <View style={styles.progressBarContainer}>
-                <View style={[styles.progressBar, { width: '62.5%' }]} />
               </View>
             </View>
           </View>
 
           {/* Main Content */}
           <View style={styles.mainContent}>
-            {/* FOOTBALL */}
-            <View style={styles.sportSection}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionEmoji}>⚽</Text>
-                <View style={styles.sectionTitleContainer}>
-                  <Text style={styles.sectionSubtitle}>Sport</Text>
-                  <Text style={styles.sectionTitle}>Football - Ligue 1</Text>
-                </View>
+            {/* Mes Leagues Section */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={styles.sectionTitle}>Mes Leagues</Text>
+                <TouchableOpacity onPress={() => navigation.navigate('MyLeagues')}>
+                  <Text style={styles.seeAllText}>Voir tout</Text>
+                </TouchableOpacity>
               </View>
-              <EventCard
-                sport="Football - Ligue 1"
-                match="PSG vs OM"
-                homeTeam="PSG"
-                awayTeam="OM"
-                homeEmoji="🔵"
-                awayEmoji="🟠"
-                startTime={`Démarre dans ${timeRemaining.min}min ${timeRemaining.sec}s`}
-                prediction="Pronostic à faire"
-                rank="64"
-                winRate="72%"
-                pronostics="75"
-                accentColor="#3B82F6"
-                icon="⚽"
-              />
+
+              {leagues.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <Text style={styles.emptyIcon}>👥</Text>
+                  <Text style={styles.emptyTitle}>Aucune league</Text>
+                  <Text style={styles.emptySubtitle}>Créez ou rejoignez une league pour commencer</Text>
+                  <View style={styles.emptyActions}>
+                    <TouchableOpacity
+                      style={styles.emptyButton}
+                      onPress={() => navigation.navigate('CreateLeague')}
+                    >
+                      <Text style={styles.emptyButtonText}>Créer</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.emptyButton, styles.emptyButtonOutline]}
+                      onPress={() => navigation.navigate('JoinLeague')}
+                    >
+                      <Text style={[styles.emptyButtonText, styles.emptyButtonOutlineText]}>Rejoindre</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.leaguesCarousel}>
+                  {leagues.map((league) => (
+                    <TouchableOpacity
+                      key={league.id}
+                      style={styles.leagueCard}
+                      onPress={() => navigation.navigate('LeagueDetail', { leagueId: league.id })}
+                      activeOpacity={0.7}
+                    >
+                      <View style={styles.leagueCardTop}>
+                        <Text style={styles.leagueCardIcon}>🏆</Text>
+                        <View style={[
+                          styles.leagueTypeBadge,
+                          league.type === 'PUBLIC' ? styles.badgePublic : styles.badgePrivate,
+                        ]}>
+                          <Text style={styles.leagueTypeBadgeText}>
+                            {league.type === 'PUBLIC' ? 'Public' : 'Privée'}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.leagueCardName} numberOfLines={2}>{league.name}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
             </View>
 
-            {/* BASKETBALL */}
-            <View style={styles.sportSection}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionEmoji}>🏀</Text>
-                <View style={styles.sectionTitleContainer}>
-                  <Text style={styles.sectionSubtitle}>Sport</Text>
-                  <Text style={styles.sectionTitle}>Basketball NBA</Text>
-                </View>
-              </View>
-              <EventCard
-                sport="Basketball NBA"
-                match="Atlanta vs Boston"
-                homeTeam="Atlanta"
-                awayTeam="Boston"
-                homeEmoji="🔴"
-                awayEmoji="🟢"
-                startTime="Demain 02h12min"
-                prediction="Pronostic imminent"
-                rank="64"
-                winRate="72%"
-                pronostics="42"
-                accentColor="#F97316"
-                icon="🏀"
-              />
-            </View>
+            {/* Prochains Matchs Section */}
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>Prochains matchs</Text>
 
-            {/* TENNIS */}
-            <View style={styles.sportSection}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionEmoji}>🎾</Text>
-                <View style={styles.sectionTitleContainer}>
-                  <Text style={styles.sectionSubtitle}>Sport</Text>
-                  <Text style={styles.sectionTitle}>Tennis - ATP 500</Text>
+              {events.length === 0 ? (
+                <View style={styles.emptyCard}>
+                  <Text style={styles.emptyIcon}>📅</Text>
+                  <Text style={styles.emptyTitle}>Aucun match à venir</Text>
+                  <Text style={styles.emptySubtitle}>
+                    {leagues.length === 0
+                      ? 'Rejoignez une league pour voir des matchs'
+                      : 'Aucun match programmé dans vos leagues'}
+                  </Text>
                 </View>
-              </View>
-              <EventCard
-                sport="Tennis ATP 500"
-                match="Sinner vs Fritz"
-                homeTeam="Sinner"
-                awayTeam="Fritz"
-                homeEmoji="🏆"
-                awayEmoji="🎾"
-                startTime="Débute demain à 17h"
-                prediction="Pronostic enregistré ✓"
-                rank="52"
-                winRate="76%"
-                pronostics="34"
-                accentColor="#10B981"
-                icon="🎾"
-              />
+              ) : (
+                events.map((event) => {
+                  const sportSlug = event.sportSlug || 'football';
+                  const icon = sportIcons[sportSlug] || '🏅';
+                  const accentColor = sportColors[sportSlug] || '#3B82F6';
+
+                  return (
+                    <TouchableOpacity
+                      key={event.id}
+                      style={styles.eventCard}
+                      onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
+
+                      {/* Header */}
+                      <View style={styles.eventCardHeader}>
+                        <View style={[styles.eventIconContainer, { backgroundColor: accentColor }]}>
+                          <Text style={styles.eventIconText}>{icon}</Text>
+                        </View>
+                        <View style={styles.eventMeta}>
+                          <Text style={styles.eventCompetition}>{event.competition?.name || 'Compétition'}</Text>
+                          {event.leagueNames && event.leagueNames.length > 0 && (
+                            <View style={styles.leagueBadgesRow}>
+                              {event.leagueNames.map((name, i) => (
+                                <View key={i} style={styles.leagueBadge}>
+                                  <Text style={styles.leagueBadgeText}>{name}</Text>
+                                </View>
+                              ))}
+                            </View>
+                          )}
+                          <Text style={styles.eventTime}>{getRelativeTime(event.startsAt)}</Text>
+                        </View>
+                      </View>
+
+                      {/* Teams */}
+                      <View style={styles.teamsContainer}>
+                        <View style={styles.team}>
+                          <Text style={styles.teamName}>{event.homeCompetitor?.name || 'Équipe A'}</Text>
+                        </View>
+                        <View style={[
+                          styles.vsCircle,
+                          { backgroundColor: event.status === 'LIVE' ? '#EF4444' : accentColor },
+                        ]}>
+                          {event.result && (event.result as any).homeScore != null ? (
+                            <Text style={styles.vsText}>
+                              {(event.result as any).homeScore} - {(event.result as any).awayScore}
+                            </Text>
+                          ) : (
+                            <Text style={styles.vsText}>VS</Text>
+                          )}
+                        </View>
+                        <View style={styles.team}>
+                          <Text style={styles.teamName}>{event.awayCompetitor?.name || 'Équipe B'}</Text>
+                        </View>
+                      </View>
+
+                      {/* CTA */}
+                      <View style={[styles.ctaButton, { backgroundColor: accentColor }]}>
+                        <Text style={styles.ctaText}>Voir le match</Text>
+                        <Text style={styles.arrowIcon}>→</Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
             </View>
           </View>
         </ScrollView>
@@ -319,10 +300,10 @@ const HomeScreen: React.FC = () => {
         <View style={styles.bottomNav}>
           <View style={styles.bottomNavBar}>
             <NavLink icon="🏠" label="Accueil" active />
-            <NavLink icon="🏆" label="Classements" />
-            <NavLink icon="⚡" label="Trending" />
-            <NavLink icon="📊" label="Résultats" />
-            <NavLink icon="👤" label="Profil" onPress={navigateToProfile} />
+            <NavLink icon="🏆" label="Classements" onPress={() => navigation.navigate('Leaderboard')} />
+            <NavLink icon="👥" label="Leagues" onPress={() => navigation.navigate('MyLeagues')} />
+            <NavLink icon="📊" label="Résultats" onPress={() => navigation.navigate('Results')} />
+            <NavLink icon="👤" label="Profil" onPress={() => navigation.navigate('Profile')} />
           </View>
         </View>
       </SafeAreaView>
@@ -331,35 +312,19 @@ const HomeScreen: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0F172A',
-  },
-  safeArea: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingBottom: 120,
-  },
+  container: { flex: 1, backgroundColor: '#0F172A' },
+  safeArea: { flex: 1 },
+  scrollView: { flex: 1 },
+  scrollContent: { paddingBottom: 120 },
 
   // Hero Header
-  heroHeader: {
-    paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: 32,
-  },
+  heroHeader: { paddingHorizontal: 24, paddingTop: 32, paddingBottom: 24 },
   headerContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 32,
   },
-  headerLeft: {
-    flex: 1,
-  },
+  headerLeft: { flex: 1 },
   welcomeLabel: {
     fontSize: 14,
     fontWeight: '900',
@@ -369,136 +334,97 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   userName: {
-    fontSize: 48,
+    fontSize: 36,
     fontWeight: '900',
     color: '#FFFFFF',
-    lineHeight: 56,
+    lineHeight: 42,
   },
-  headerRight: {
-    alignItems: 'flex-end',
-  },
-  profileButton: {
-    position: 'relative',
-  },
+  headerRight: { alignItems: 'flex-end' },
+  profileButton: { position: 'relative' },
   profileInner: {
-    width: 64,
-    height: 64,
+    width: 56,
+    height: 56,
     borderRadius: 16,
     backgroundColor: '#1E293B',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
+    borderColor: 'rgba(255,255,255,0.2)',
   },
-  profileIcon: {
-    fontSize: 28,
-  },
-  levelBadge: {
-    position: 'absolute',
-    bottom: -8,
-    right: -8,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    backgroundColor: '#22D3EE',
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
-  },
-  levelText: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
+  profileIcon: { fontSize: 24 },
 
-  // Progress Section
-  progressSection: {
-    gap: 8,
-  },
-  progressHeader: {
+  // Main Content
+  mainContent: { paddingHorizontal: 24, gap: 28 },
+
+  // Section
+  section: { gap: 14 },
+  sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  progressLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.8)',
-  },
-  progressXP: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#22D3EE',
-  },
-  progressBarContainer: {
-    height: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 6,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: '#3B82F6',
-    borderRadius: 6,
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-  },
+  sectionTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
+  seeAllText: { fontSize: 14, fontWeight: '600', color: '#22D3EE' },
 
-  // Main Content
-  mainContent: {
-    paddingHorizontal: 24,
-    gap: 24,
-  },
-  sportSection: {
-    gap: 24,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  sectionEmoji: {
-    fontSize: 32,
-  },
-  sectionTitleContainer: {
-    flex: 1,
-  },
-  sectionSubtitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.6)',
-    textTransform: 'uppercase',
-    letterSpacing: 1.5,
-  },
-  sectionTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
-
-  // Event Card
-  eventCard: {
-    backgroundColor: 'rgba(15, 23, 42, 0.95)',
-    borderRadius: 24,
+  // Empty state
+  emptyCard: {
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
     padding: 24,
+    alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  emptyIcon: { fontSize: 36, marginBottom: 12 },
+  emptyTitle: { fontSize: 16, fontWeight: '700', color: '#FFFFFF', marginBottom: 4 },
+  emptySubtitle: { fontSize: 13, color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
+  emptyActions: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  emptyButton: {
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: '#22D3EE',
+  },
+  emptyButtonOutline: {
+    backgroundColor: 'transparent',
+    borderWidth: 1,
+    borderColor: '#22D3EE',
+  },
+  emptyButtonText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  emptyButtonOutlineText: { color: '#22D3EE' },
+
+  // League cards carousel
+  leaguesCarousel: { flexDirection: 'row' },
+  leagueCard: {
+    width: 150,
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    padding: 16,
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  leagueCardTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  leagueCardIcon: { fontSize: 24 },
+  leagueTypeBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  badgePublic: { backgroundColor: 'rgba(16,185,129,0.2)' },
+  badgePrivate: { backgroundColor: 'rgba(139,92,246,0.2)' },
+  leagueTypeBadgeText: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.7)' },
+  leagueCardName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+
+  // Event card
+  eventCard: {
+    backgroundColor: 'rgba(15,23,42,0.95)',
+    borderRadius: 20,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    marginBottom: 12,
     overflow: 'hidden',
   },
   accentLine: {
@@ -506,208 +432,78 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 6,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    height: 4,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
   },
-  cardHeader: {
+  eventCardHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 24,
-    marginTop: 6,
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 16,
+    marginTop: 4,
   },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
+  eventIconContainer: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 4,
   },
-  iconText: {
-    fontSize: 20,
-  },
-  badgePrimary: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#3B82F6',
-    borderRadius: 12,
-  },
-  badgeWarning: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#F97316',
-    borderRadius: 12,
-  },
-  badgeSuccess: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#10B981',
-    borderRadius: 12,
-  },
-  badgeText: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: '#FFFFFF',
+  eventIconText: { fontSize: 18 },
+  eventMeta: { flex: 1 },
+  eventCompetition: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.6)',
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
-  sportLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.6)',
-    textTransform: 'uppercase',
-    letterSpacing: 2,
-    marginBottom: 8,
+  eventTime: { fontSize: 14, fontWeight: '600', color: '#22D3EE', marginTop: 2 },
+  leagueBadgesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 3 },
+  leagueBadge: {
+    backgroundColor: 'rgba(139,92,246,0.2)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
   },
-  matchTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginBottom: 24,
-  },
+  leagueBadgeText: { fontSize: 9, fontWeight: '700', color: '#A78BFA' },
 
-  // Teams Container
+  // Teams
   teamsContainer: {
-    marginBottom: 24,
-    padding: 20,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-  },
-  teamsInner: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    marginBottom: 16,
   },
-  team: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 8,
-  },
-  teamEmoji: {
-    fontSize: 36,
-  },
-  teamName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    textAlign: 'center',
-  },
+  team: { flex: 1, alignItems: 'center' },
+  teamName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
   vsCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    minWidth: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 4,
+    marginHorizontal: 8,
+    paddingHorizontal: 8,
   },
-  vsText: {
-    fontSize: 12,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
+  vsText: { fontSize: 11, fontWeight: '900', color: '#FFFFFF' },
 
-  // Time Container
-  timeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: 'rgba(59, 130, 246, 0.2)',
-    borderWidth: 1,
-    borderColor: 'rgba(59, 130, 246, 0.4)',
-    marginBottom: 20,
-  },
-  clockIcon: {
-    fontSize: 16,
-  },
-  timeText: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  liveText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#EF4444',
-  },
-
-  // Stats Container
-  statsContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.2)',
-    marginBottom: 20,
-  },
-  statBox: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  statLabel: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.5)',
-    marginBottom: 4,
-  },
-  statValue: {
-    fontSize: 24,
-    fontWeight: '900',
-  },
-  statValueSuccess: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#10B981',
-  },
-  statValueCyan: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#22D3EE',
-  },
-
-  // CTA Button
+  // CTA
   ctaButton: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 12,
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 6,
+    paddingVertical: 10,
+    borderRadius: 10,
   },
-  ctaText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  arrowIcon: {
-    fontSize: 16,
-    color: '#FFFFFF',
-    fontWeight: '700',
-  },
+  ctaText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  arrowIcon: { fontSize: 14, color: '#FFFFFF', fontWeight: '700' },
 
   // Bottom Navigation
   bottomNav: {
@@ -715,9 +511,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+    backgroundColor: 'rgba(15,23,42,0.95)',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.1)',
+    borderTopColor: 'rgba(255,255,255,0.1)',
   },
   bottomNavBar: {
     flexDirection: 'row',
@@ -734,20 +530,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 12,
   },
-  navItemActive: {
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  navIcon: {
-    fontSize: 20,
-  },
-  navLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.5)',
-  },
-  navLabelActive: {
-    color: '#FFFFFF',
-  },
+  navItemActive: { backgroundColor: 'rgba(255,255,255,0.2)' },
+  navIcon: { fontSize: 20 },
+  navLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
+  navLabelActive: { color: '#FFFFFF' },
 });
 
 export default HomeScreen;

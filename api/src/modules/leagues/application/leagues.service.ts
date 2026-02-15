@@ -1,0 +1,197 @@
+import { randomBytes } from 'crypto';
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import {
+  LEAGUE_REPOSITORY,
+  LeagueRepositoryContract,
+} from '../domain/contracts/league.repository.contract';
+import { League } from '../domain/entities/league.entity';
+
+@Injectable()
+export class LeaguesService {
+  constructor(
+    @Inject(LEAGUE_REPOSITORY)
+    private readonly leagueRepo: LeagueRepositoryContract,
+  ) {}
+
+  async createLeague(input: {
+    userId: string;
+    name: string;
+    description?: string;
+    type?: 'PUBLIC' | 'PRIVATE';
+    maxMembers?: number;
+    seasonIds?: string[];
+  }) {
+    const inviteCode = await this.generateUniqueInviteCode();
+
+    const league = League.create({
+      id: randomUUID(),
+      name: input.name,
+      description: input.description,
+      type: input.type,
+      creatorId: input.userId,
+      inviteCode,
+      maxMembers: input.maxMembers,
+    });
+
+    const created = await this.leagueRepo.create(league);
+
+    // Add creator as ADMIN
+    await this.leagueRepo.addMember({
+      id: randomUUID(),
+      leagueId: created.id,
+      userId: input.userId,
+      role: 'ADMIN',
+    });
+
+    // Link seasons if provided
+    if (input.seasonIds?.length) {
+      await this.leagueRepo.addSeasons(created.id, input.seasonIds);
+    }
+
+    return created.toJSON();
+  }
+
+  async joinLeague(userId: string, inviteCode: string) {
+    const league = await this.leagueRepo.findByInviteCode(inviteCode.toUpperCase());
+    if (!league) {
+      throw new NotFoundException('Invalid invite code');
+    }
+
+    if (!league.isActive) {
+      throw new BadRequestException('This league is no longer active');
+    }
+
+    const alreadyMember = await this.leagueRepo.isMember(league.id, userId);
+    if (alreadyMember) {
+      throw new BadRequestException('You are already a member of this league');
+    }
+
+    if (league.maxMembers) {
+      const count = await this.leagueRepo.getMemberCount(league.id);
+      if (count >= league.maxMembers) {
+        throw new BadRequestException('This league is full');
+      }
+    }
+
+    await this.leagueRepo.addMember({
+      id: randomUUID(),
+      leagueId: league.id,
+      userId,
+      role: 'MEMBER',
+    });
+
+    return league.toJSON();
+  }
+
+  async leaveLeague(userId: string, leagueId: string) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) {
+      throw new NotFoundException('League not found');
+    }
+
+    if (league.creatorId === userId) {
+      throw new BadRequestException('League creator cannot leave the league');
+    }
+
+    const isMember = await this.leagueRepo.isMember(leagueId, userId);
+    if (!isMember) {
+      throw new BadRequestException('You are not a member of this league');
+    }
+
+    await this.leagueRepo.removeMember(leagueId, userId);
+  }
+
+  async getMyLeagues(userId: string) {
+    const leagues = await this.leagueRepo.findByUserId(userId);
+    return leagues.map((l) => l.toJSON());
+  }
+
+  async getLeagueDetail(userId: string, leagueId: string) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) {
+      throw new NotFoundException('League not found');
+    }
+
+    const isMember = await this.leagueRepo.isMember(leagueId, userId);
+    if (!isMember) {
+      throw new ForbiddenException('You are not a member of this league');
+    }
+
+    const seasons = await this.leagueRepo.findSeasons(leagueId);
+
+    return { ...league.toJSON(), seasons };
+  }
+
+  async getLeagueSeasons(userId: string, leagueId: string) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) {
+      throw new NotFoundException('League not found');
+    }
+
+    const isMember = await this.leagueRepo.isMember(leagueId, userId);
+    if (!isMember) {
+      throw new ForbiddenException('You are not a member of this league');
+    }
+
+    return this.leagueRepo.findSeasons(leagueId);
+  }
+
+  async updateSeasons(userId: string, leagueId: string, seasonIds: string[]) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) {
+      throw new NotFoundException('League not found');
+    }
+
+    if (league.creatorId !== userId) {
+      throw new ForbiddenException('Only the league admin can update seasons');
+    }
+
+    await this.leagueRepo.removeAllSeasons(leagueId);
+    if (seasonIds.length) {
+      await this.leagueRepo.addSeasons(leagueId, seasonIds);
+    }
+
+    return this.leagueRepo.findSeasons(leagueId);
+  }
+
+  async deleteLeague(userId: string, leagueId: string) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) {
+      throw new NotFoundException('League not found');
+    }
+
+    if (league.creatorId !== userId) {
+      throw new ForbiddenException('Only the league creator can delete the league');
+    }
+
+    await this.leagueRepo.delete(leagueId);
+  }
+
+  async getLeaderboard(userId: string, leagueId: string) {
+    const isMember = await this.leagueRepo.isMember(leagueId, userId);
+    if (!isMember) {
+      throw new ForbiddenException('You are not a member of this league');
+    }
+
+    return this.leagueRepo.findMembers(leagueId);
+  }
+
+  private async generateUniqueInviteCode(): Promise<string> {
+    let code: string;
+    let exists = true;
+
+    while (exists) {
+      code = randomBytes(4).toString('hex').toUpperCase();
+      exists = await this.leagueRepo.inviteCodeExists(code);
+    }
+
+    return code!;
+  }
+}

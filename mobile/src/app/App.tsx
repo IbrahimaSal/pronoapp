@@ -9,6 +9,15 @@ import AuthScreen from '../screens/AuthScreen';
 import AuthChoiceScreen from '../screens/AuthChoiceScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
+import SportEventsScreen from '../screens/SportEventsScreen';
+import EventDetailScreen from '../screens/EventDetailScreen';
+import PredictionFormScreen from '../screens/PredictionFormScreen';
+import MyLeaguesScreen from '../screens/MyLeaguesScreen';
+import CreateLeagueScreen from '../screens/CreateLeagueScreen';
+import JoinLeagueScreen from '../screens/JoinLeagueScreen';
+import LeagueDetailScreen from '../screens/LeagueDetailScreen';
+import LeaderboardScreen from '../screens/LeaderboardScreen';
+import ResultsScreen from '../screens/ResultsScreen';
 
 // Suppress react-native-screens warning with RN 0.79.x
 const originalWarn = console.warn;
@@ -29,6 +38,15 @@ type RootStackParamList = {
   AuthChoice: undefined;
   Login: undefined;
   Register: undefined;
+  SportEvents: { sportId: string; sportName: string; sportIcon: string };
+  EventDetail: { eventId: string };
+  PredictionForm: { eventId: string; sportSlug: string; homeTeam: string; awayTeam: string };
+  MyLeagues: undefined;
+  CreateLeague: undefined;
+  JoinLeague: undefined;
+  LeagueDetail: { leagueId: string };
+  Leaderboard: undefined;
+  Results: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -52,6 +70,15 @@ export const App = () => {
         <Stack.Screen name="AuthChoice" component={AuthChoiceScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Register" component={RegisterScreen} />
+        <Stack.Screen name="SportEvents" component={SportEventsScreen} />
+        <Stack.Screen name="EventDetail" component={EventDetailScreen} />
+        <Stack.Screen name="PredictionForm" component={PredictionFormScreen} />
+        <Stack.Screen name="MyLeagues" component={MyLeaguesScreen} />
+        <Stack.Screen name="CreateLeague" component={CreateLeagueScreen} />
+        <Stack.Screen name="JoinLeague" component={JoinLeagueScreen} />
+        <Stack.Screen name="LeagueDetail" component={LeagueDetailScreen} />
+        <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+        <Stack.Screen name="Results" component={ResultsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

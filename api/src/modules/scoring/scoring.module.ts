@@ -1,0 +1,20 @@
+import { Module } from '@nestjs/common';
+import { PrismaModule } from '../../prisma/prisma.module';
+import { ScoringService } from './application/scoring.service';
+import { CalculatePointsForEventUseCase } from './application/use-cases/calculate-points-for-event.use-case';
+import { ScoringRulePrismaRepository } from './infrastructure/scoring-rule.prisma.repository';
+import { SCORING_RULE_REPOSITORY } from './domain/contracts/scoring-rule.repository.contract';
+
+@Module({
+  imports: [PrismaModule],
+  providers: [
+    ScoringService,
+    CalculatePointsForEventUseCase,
+    {
+      provide: SCORING_RULE_REPOSITORY,
+      useClass: ScoringRulePrismaRepository,
+    },
+  ],
+  exports: [ScoringService, SCORING_RULE_REPOSITORY],
+})
+export class ScoringModule {}

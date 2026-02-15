@@ -7,6 +7,331 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================================================
+// AUTH (existant)
+// ============================================================================
+
+model users {
+  id            String   @id(map: "users_pk") @db.Uuid
+  email         String   @unique @db.VarChar(255)
+  username      String   @unique @db.VarChar(50)
+  password_hash String?  @db.VarChar(255)
+  first_name    String   @db.VarChar(100)
+  last_name     String   @db.VarChar(100)
+  date_of_birth DateTime @db.Date
+  avatar_url    String?  @db.VarChar(500)
+  xp            Int      @default(0)
+  level         Int      @default(1)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  refresh_tokens  refresh_tokens[]
+  user_providers  user_providers[]
+  predictions     predictions[]
+  league_members  league_members[]
+  user_badges     user_badges[]
+  rankings        rankings[]
+  created_leagues leagues[]         @relation("league_creator")
+}
+
+model refresh_tokens {
+  id         String   @id(map: "refresh_tokens_pk") @db.Uuid
+  user_id    String   @db.Uuid
+  token      String?  @db.VarChar(500)
+  expires_at DateTime @db.Timestamp(6)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  user       users    @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "user_refresh_tokens_pk")
+}
+
+model user_providers {
+  id            String   @id(map: "user_providers_pk") @db.Uuid
+  user_id       String   @db.Uuid
+  provider      String   @db.VarChar(50)
+  access_token  String?
+  refresh_token String?
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  user          users    @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "users_fk")
+}
+
+// ============================================================================
+// SPORTS & COMPÉTITIONS
+// ============================================================================
+
+model sports {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String   @unique @db.VarChar(50) // Football, Basketball, Tennis, Rugby, UFC, Boxe, Catch
+  slug       String   @unique @db.VarChar(50) // football, basketball, tennis, rugby, ufc, boxing, wrestling
+  icon       String?  @db.VarChar(50)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+
+  competitions  competitions[]
+  competitors   competitors[]
+  scoring_rules scoring_rules[]
+  badges        badges[]
+}
+
+model competitions {
+  id         String           @id @default(uuid()) @db.Uuid
+  sport_id   String           @db.Uuid
+  name       String           @db.VarChar(100) // Premier League, NBA, US Open, UFC Fight Night...
+  slug       String           @unique @db.VarChar(100)
+  country    String?          @db.VarChar(50)
+  logo_url   String?          @db.VarChar(500)
+  type       CompetitionType  @default(LEAGUE) // LEAGUE, TOURNAMENT, EVENT_CARD
+  is_active  Boolean          @default(true)
+  created_at DateTime         @default(now()) @db.Timestamptz(6)
+
+  sport   sports   @relation(fields: [sport_id], references: [id])
+  seasons seasons[]
+
+  @@unique([sport_id, slug])
+}
+
+model seasons {
+  id             String   @id @default(uuid()) @db.Uuid
+  competition_id String   @db.Uuid
+  name           String   @db.VarChar(50) // 2025-2026, 2026...
+  start_date     DateTime @db.Date
+  end_date       DateTime @db.Date
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now()) @db.Timestamptz(6)
+
+  competition        competitions      @relation(fields: [competition_id], references: [id])
+  events             events[]
+  league_seasons     league_seasons[]
+
+  @@unique([competition_id, name])
+}
+
+model competitors {
+  id         String         @id @default(uuid()) @db.Uuid
+  sport_id   String         @db.Uuid
+  name       String         @db.VarChar(100)
+  short_name String?        @db.VarChar(30)
+  logo_url   String?        @db.VarChar(500)
+  type       CompetitorType @default(TEAM) // TEAM, INDIVIDUAL
+  external_id String?       @db.VarChar(100) // ID dans l'API externe (API-Sports etc.)
+  created_at DateTime       @default(now()) @db.Timestamptz(6)
+
+  sport       sports   @relation(fields: [sport_id], references: [id])
+  home_events events[] @relation("home_competitor")
+  away_events events[] @relation("away_competitor")
+
+  @@unique([sport_id, external_id])
+}
+
+// ============================================================================
+// ÉVÉNEMENTS & RÉSULTATS
+// ============================================================================
+
+model events {
+  id                 String      @id @default(uuid()) @db.Uuid
+  season_id          String      @db.Uuid
+  competition_id     String      @db.Uuid
+  home_competitor_id String      @db.Uuid
+  away_competitor_id String      @db.Uuid
+  starts_at          DateTime    @db.Timestamptz(6)
+  status             EventStatus @default(SCHEDULED)
+  matchday           Int?        // Journée (foot, rugby) ou null
+  round              String?     @db.VarChar(50) // "Quarter-Final", "Round 1", etc.
+  odds               Json?       // { homeWin: 1.85, draw: 3.40, awayWin: 4.20 }
+  result             Json?       // Résultat sport-spécifique (rempli après le match)
+  points_calculated  Boolean     @default(false)
+  external_id        String?     @db.VarChar(100) // ID dans l'API externe
+  created_at         DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime    @default(now()) @updatedAt @db.Timestamptz(6)
+
+  season          seasons      @relation(fields: [season_id], references: [id])
+  home_competitor competitors  @relation("home_competitor", fields: [home_competitor_id], references: [id])
+  away_competitor competitors  @relation("away_competitor", fields: [away_competitor_id], references: [id])
+  predictions     predictions[]
+  event_insights  event_insights[]
+
+  @@index([season_id, starts_at])
+  @@index([status])
+  @@index([external_id])
+}
+
+// ============================================================================
+// PRONOSTICS
+// ============================================================================
+
+model predictions {
+  id              String   @id @default(uuid()) @db.Uuid
+  user_id         String   @db.Uuid
+  event_id        String   @db.Uuid
+  prediction      Json     // Pronostic sport-spécifique
+  odds_snapshot   Json?    // Snapshot des cotes au moment du prono
+  points_earned   Int?     // null = pas encore calculé
+  breakdown       Json?    // Détail du calcul { winner: 3, exactScore: 5, multiplier: 2.1 }
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user  users  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  event events @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, event_id]) // Un seul prono par user par event
+  @@index([event_id])
+}
+
+// ============================================================================
+// LEAGUES (LIGUES)
+// ============================================================================
+
+model leagues {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @db.VarChar(100)
+  description String?    @db.VarChar(500)
+  avatar_url  String?    @db.VarChar(500)
+  type        LeagueType @default(PRIVATE)
+  creator_id  String     @db.Uuid
+  invite_code String?    @unique @db.VarChar(8) // Code d'invitation (PRIVATE)
+  max_members Int?       // null = illimité
+  settings    Json       @default("{}") // { oddsMultiplier, predictionDeadline, ... }
+  is_active   Boolean    @default(true)
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime   @default(now()) @updatedAt @db.Timestamptz(6)
+
+  creator        users            @relation("league_creator", fields: [creator_id], references: [id])
+  members        league_members[]
+  league_seasons league_seasons[]
+  league_rules   league_rules[]
+}
+
+model league_members {
+  id           String     @id @default(uuid()) @db.Uuid
+  league_id    String     @db.Uuid
+  user_id      String     @db.Uuid
+  role         LeagueRole @default(MEMBER)
+  total_points Int        @default(0)
+  rank         Int?
+  joined_at    DateTime   @default(now()) @db.Timestamptz(6)
+
+  league leagues @relation(fields: [league_id], references: [id], onDelete: Cascade)
+  user   users   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([league_id, user_id])
+  @@index([league_id, total_points(sort: Desc)])
+}
+
+model league_seasons {
+  id        String @id @default(uuid()) @db.Uuid
+  league_id String @db.Uuid
+  season_id String @db.Uuid
+
+  league leagues @relation(fields: [league_id], references: [id], onDelete: Cascade)
+  season seasons @relation(fields: [season_id], references: [id])
+
+  @@unique([league_id, season_id])
+}
+
+// ============================================================================
+// SCORING (RÈGLES DE POINTS)
+// ============================================================================
+
+model scoring_rules {
+  id             String       @id @default(uuid()) @db.Uuid
+  sport_id       String?      @db.Uuid // null = règle globale (ex: streak)
+  key            String       @unique @db.VarChar(50) // "exact_score", "correct_method"...
+  label          String       @db.VarChar(100) // "Score exact"
+  description    String?      @db.VarChar(500)
+  category       RuleCategory @default(BONUS)
+  default_points Int          @default(0)
+  evaluator      String       @db.VarChar(50) // Clé technique → fonction backend
+  is_default     Boolean      @default(true) // Activé par défaut dans les nouvelles leagues
+  created_at     DateTime     @default(now()) @db.Timestamptz(6)
+
+  sport        sports?        @relation(fields: [sport_id], references: [id])
+  league_rules league_rules[]
+}
+
+model league_rules {
+  id        String  @id @default(uuid()) @db.Uuid
+  league_id String  @db.Uuid
+  rule_id   String  @db.Uuid
+  points    Int?    // Override des points (null = valeur par défaut de scoring_rules)
+  is_active Boolean @default(true)
+
+  league leagues       @relation(fields: [league_id], references: [id], onDelete: Cascade)
+  rule   scoring_rules @relation(fields: [rule_id], references: [id])
+
+  @@unique([league_id, rule_id])
+}
+
+// ============================================================================
+// GAMIFICATION (BADGES, NIVEAUX, CLASSEMENTS)
+// ============================================================================
+
+model badges {
+  id          String      @id @default(uuid()) @db.Uuid
+  name        String      @unique @db.VarChar(100) // "Sniper", "Roi du KO"
+  description String      @db.VarChar(500)
+  icon_url    String?     @db.VarChar(500)
+  sport_id    String?     @db.Uuid // null = badge global
+  condition   Json        // { type: "exact_score_count", threshold: 5 }
+  rarity      BadgeRarity @default(COMMON)
+  created_at  DateTime    @default(now()) @db.Timestamptz(6)
+
+  sport       sports?       @relation(fields: [sport_id], references: [id])
+  user_badges user_badges[]
+}
+
+model user_badges {
+  id          String   @id @default(uuid()) @db.Uuid
+  user_id     String   @db.Uuid
+  badge_id    String   @db.Uuid
+  unlocked_at DateTime @default(now()) @db.Timestamptz(6)
+
+  user  users  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  badge badges @relation(fields: [badge_id], references: [id])
+
+  @@unique([user_id, badge_id])
+}
+
+model rankings {
+  id                  String       @id @default(uuid()) @db.Uuid
+  user_id             String       @db.Uuid
+  scope               RankingScope // COMPETITION, SPORT, GLOBAL
+  scope_id            String?      @db.Uuid // seasonId (COMPETITION), sportId (SPORT), null (GLOBAL)
+  total_points        Int          @default(0)
+  rank                Int?
+  predictions_count   Int          @default(0)
+  correct_predictions Int          @default(0)
+  updated_at          DateTime     @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, scope, scope_id])
+  @@index([scope, scope_id, total_points(sort: Desc)])
+}
+
+// ============================================================================
+// INSIGHTS (STATS, INFOS, RUMEURS)
+// ============================================================================
+
+model event_insights {
+  id             String      @id @default(uuid()) @db.Uuid
+  event_id       String?     @db.Uuid // null = concerne la compétition en général
+  sport_slug     String      @db.VarChar(50)
+  type           InsightType // STAT, INFO, RUMOR
+  title          String      @db.VarChar(200)
+  content        String      @db.Text
+  source         String?     @db.VarChar(100) // "Opta", "L'Équipe", "RMC Sport"
+  source_url     String?     @db.VarChar(500)
+  reliability    Reliability @default(MEDIUM)
+  expires_at     DateTime?   @db.Timestamptz(6)
+  created_at     DateTime    @default(now()) @db.Timestamptz(6)
+
+  event events? @relation(fields: [event_id], references: [id], onDelete: Cascade)
+
+  @@index([event_id])
+  @@index([sport_slug, type])
+}
+
+// ============================================================================
+// FLYWAY (existant - migration legacy)
+// ============================================================================
+
 model flyway_schema_history {
   installed_rank Int      @id(map: "flyway_schema_history_pk")
   version        String?  @db.VarChar(50)
@@ -22,34 +347,67 @@ model flyway_schema_history {
   @@index([success], map: "flyway_schema_history_s_idx")
 }
 
-model refresh_tokens {
-  id         String   @id(map: "refresh_tokens_pk") @db.Uuid
-  user_id    String   @db.Uuid
-  token      String?  @db.VarChar(500)
-  expires_at DateTime @db.Timestamp(6)
-  created_at DateTime @default(now()) @db.Timestamptz(6)
-  users      users    @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "user_refresh_tokens_pk")
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum CompetitionType {
+  LEAGUE     // Championnat (Premier League, Ligue 1)
+  TOURNAMENT // Tournoi (US Open, Roland Garros, Coupe du Monde)
+  EVENT_CARD // Carte de combats (UFC Fight Night, PPV)
 }
 
-model user_providers {
-  id            String   @id(map: "user_providers_pk") @db.Uuid
-  user_id       String   @db.Uuid
-  provider      String   @db.VarChar(50)
-  access_token  String?
-  refresh_token String?
-  created_at    DateTime @default(now()) @db.Timestamptz(6)
-  users         users    @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "users_fk")
+enum CompetitorType {
+  TEAM       // PSG, Lakers, All Blacks
+  INDIVIDUAL // Djokovic, McGregor
 }
 
-model users {
-  id             String           @id(map: "users_pk") @db.Uuid
-  email          String           @db.VarChar(255)
-  username       String           @db.VarChar(50)
-  password_hash  String?          @db.VarChar(255)
-  first_name     String           @db.VarChar(100)
-  last_name      String           @db.VarChar(100)
-  date_of_birth  DateTime         @db.Date
-  created_at     DateTime         @default(now()) @db.Timestamptz(6)
-  refresh_tokens refresh_tokens[]
-  user_providers user_providers[]
+enum EventStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  CANCELLED
+  POSTPONED
+}
+
+enum LeagueType {
+  PUBLIC
+  PRIVATE
+}
+
+enum LeagueRole {
+  ADMIN
+  MEMBER
+}
+
+enum RuleCategory {
+  BASE    // Vainqueur correct (toujours actif)
+  BONUS   // Score exact, méthode correcte...
+  STREAK  // Série de victoires
+  PENALTY // Malus (prono tardif)
+}
+
+enum BadgeRarity {
+  COMMON
+  RARE
+  EPIC
+  LEGENDARY
+}
+
+enum RankingScope {
+  COMPETITION // Classement par compétition (via seasonId)
+  SPORT       // Classement par sport (via sportId)
+  GLOBAL      // Classement global (scope_id = null)
+}
+
+enum InsightType {
+  STAT  // Statistique vérifiée
+  INFO  // Information confirmée
+  RUMOR // Rumeur non confirmée
+}
+
+enum Reliability {
+  HIGH
+  MEDIUM
+  LOW
 }
