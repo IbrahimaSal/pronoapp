@@ -14,7 +14,12 @@
     "api:build": "pnpm nx build api",
     "api:generate-client": "swagger-typescript-api generate -p http://localhost:3000/api-docs-json -o ./mobile/src/api/generated -n Api.ts --modular --axios --single-http-client",
     "mobile:android": "pnpm nx run-android mobile",
-    "mobile:ios": "pnpm nx run-ios mobile"
+    "mobile:ios": "pnpm nx run-ios mobile",
+    "data-service:dev": "pnpm nx serve data-service",
+    "data-service:prisma:generate": "pnpm exec prisma generate --schema=data-service/prisma/schema.prisma",
+    "data-service:prisma:migrate": "pnpm exec prisma migrate dev --schema=data-service/prisma/schema.prisma",
+    "data-service:prisma:studio": "pnpm exec prisma studio --schema=data-service/prisma/schema.prisma",
+    "data-service:prisma:deploy": "pnpm exec prisma migrate deploy --schema=data-service/prisma/schema.prisma"
   },
   "private": true,
   "devDependencies": {
@@ -83,6 +88,8 @@
   },
   "dependencies": {
     "@azure/msal-node": "^3.8.4",
+    "@nestjs/axios": "^4.0.1",
+    "@nestjs/bullmq": "^11.0.4",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^3.3.0",
     "@nestjs/core": "^11.0.0",
@@ -92,6 +99,7 @@
     "@nestjs/platform-socket.io": "^11.1.14",
     "@nestjs/schedule": "^6.1.1",
     "@nestjs/swagger": "^8.0.7",
+    "@nestjs/throttler": "^6.5.0",
     "@nestjs/websockets": "^11.1.14",
     "@prisma/client": "^6.2.0",
     "@react-native-async-storage/async-storage": "^2.2.0",
@@ -100,6 +108,7 @@
     "@react-navigation/native-stack": "^7.8.6",
     "axios": "^1.6.0",
     "bcrypt": "^6.0.0",
+    "bullmq": "^5.70.4",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "google-auth-library": "^10.5.0",

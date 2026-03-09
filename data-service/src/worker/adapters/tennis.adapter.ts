@@ -1,0 +1,99 @@
+import { Injectable } from '@nestjs/common';
+import { FixtureStatus } from '@prisma/client-ds';
+import { RawFixture, TennisSet } from '../../allsportsapi/allsportsapi.service';
+import {
+  ISportAdapter,
+  FixtureParticipants,
+  FixtureScoreDto,
+  FixtureEventDto,
+} from './adapter.interface';
+
+@Injectable()
+export class TennisAdapter implements ISportAdapter {
+  toFixtureStatus(raw: RawFixture): FixtureStatus {
+    if (raw.event_live === '1') return 'LIVE';
+
+    const status = (raw.event_status ?? '').trim().toLowerCase();
+    if (!status || status === 'not started') return 'SCHEDULED';
+    if (status === 'finished' || status === 'ft' || status === 'after over time') return 'FINISHED';
+    if (status === 'postponed') return 'POSTPONED';
+    if (status === 'cancelled' || status === 'canceled') return 'CANCELLED';
+    if (status === 'suspended' || status === 'interrupted') return 'SUSPENDED';
+
+    return 'SCHEDULED';
+  }
+
+  toScheduledAt(raw: RawFixture): Date {
+    const dateStr = `${raw.event_date}T${raw.event_time ?? '00:00'}:00Z`;
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? new Date() : d;
+  }
+
+  toParticipants(raw: RawFixture): FixtureParticipants {
+    // AllSports tennis: event_first_player = HOME
+    return {
+      homeName: raw.event_home_team ?? (raw as any).event_first_player ?? '',
+      awayName: raw.event_away_team ?? (raw as any).event_second_player ?? '',
+      homeLogo: (raw.event_home_team_logo ?? raw.event_first_player_logo) || undefined,
+      awayLogo: (raw.event_away_team_logo ?? raw.event_second_player_logo) || undefined,
+    };
+  }
+
+  toScores(raw: RawFixture): FixtureScoreDto[] {
+    const scores: FixtureScoreDto[] = [];
+    const sets = raw.event_sets as TennisSet[] | undefined;
+    if (!Array.isArray(sets)) return scores;
+
+    sets.forEach((set, i) => {
+      const home = parseInt(set.score_first_player, 10);
+      const away = parseInt(set.score_second_player, 10);
+      if (!isNaN(home) && !isNaN(away)) {
+        scores.push({ period: `Set ${i + 1}`, homeScore: home, awayScore: away });
+      }
+    });
+
+    return scores;
+  }
+
+  toEvents(raw: RawFixture): FixtureEventDto[] {
+    const events: FixtureEventDto[] = [];
+    const sets = raw.event_sets as TennisSet[] | undefined;
+    if (!Array.isArray(sets)) return events;
+
+    sets.forEach((set, i) => {
+      const home = parseInt(set.score_first_player, 10);
+      const away = parseInt(set.score_second_player, 10);
+      if (!isNaN(home) && !isNaN(away)) {
+        const winner = home > away ? 'home' : 'away';
+        events.push({ type: 'SET_WON', detail: `Set ${i + 1}`, teamSide: winner });
+      }
+    });
+
+    return events;
+  }
+
+  toLiveHash(raw: RawFixture): Record<string, string> {
+    const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
+    const sets = raw.event_sets as TennisSet[] | undefined;
+    const currentSet = sets ? `Set ${sets.length}` : '';
+    return {
+      status: this.toFixtureStatus(raw),
+      homeScore: home?.trim() ?? '0',
+      awayScore: away?.trim() ?? '0',
+      period: currentSet,
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  toCompetitionExternalId(raw: RawFixture): string {
+    return String(raw.league_key ?? raw.league_name ?? raw.country_name ?? 'unknown');
+  }
+
+  toCompetitionName(raw: RawFixture): string {
+    return raw.league_name ?? raw.country_name ?? 'Unknown';
+  }
+
+  toCompetitionCountry(raw: RawFixture): string {
+    return raw.country_name ?? '';
+  }
+}

@@ -1,106 +1,51 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
-// Core
-import { RedisModule } from '../core/redis/redis.module';
+// Config
+import appConfig from '../config/app.config';
+import redisConfig from '../config/redis.config';
+import allsportsConfig from '../config/allsportsapi.config';
 
-// Shared — existing
-import { SportDevsClient } from '../shared/sportdevs/sportdevs.client';
-import { SportDevsAuth }   from '../shared/sportdevs/sportdevs.auth';
-import { RequestGovernor } from '../shared/request-governor';
+// Infrastructure
+import { RedisModule } from '../shared/redis/redis.module';
 
-// Shared — new
-import { ApiKeyPool }          from '../shared/key-pool/api-key-pool';
-import { DailyBudgetPlanner }  from '../shared/budget/daily-budget-planner';
-import { ApiSportsClient }     from '../shared/providers/api-sports.client';
-import { AllSportsClient }      from '../shared/providers/allsports.client';
+// Workers & queues
+import { WorkerModule } from '../worker/worker.module';
 
-// Translators
-import { FootballTranslator }   from '../strategies/football/football.translator';
-import { BasketballTranslator } from '../strategies/basketball/basketball.translator';
-import { TennisTranslator }     from '../strategies/tennis/tennis.translator';
-import { RugbyTranslator }      from '../strategies/rugby/rugby.translator';
+// REST Modules
+import { CompetitionModule } from '../modules/competition/competition.module';
+import { FixtureModule } from '../modules/fixture/fixture.module';
+import { StandingModule } from '../modules/standing/standing.module';
 
-// WebSocket live strategies (SportDevs — kept)
-import { SportDevsFootballLiveStrategy }   from '../strategies/football/sportdevs-football-live.strategy';
-import { SportDevsBasketballLiveStrategy } from '../strategies/basketball/sportdevs-basketball-live.strategy';
-import { SportDevsTennisLiveStrategy }     from '../strategies/tennis/sportdevs-tennis-live.strategy';
-import { SportDevsRugbyLiveStrategy }      from '../strategies/rugby/sportdevs-rugby-live.strategy';
+// Live
+import { LiveModule } from '../live/live.module';
 
-// Polling live strategies (new)
-import { ApiSportsFootballPollingStrategy }   from '../strategies/football/api-sports-football-polling.strategy';
-import { ApiSportsBasketballPollingStrategy } from '../strategies/basketball/api-sports-basketball-polling.strategy';
-import { AllSportsTennisPollingStrategy }      from '../strategies/tennis/allsports-tennis-polling.strategy';
-import { ApiSportsRugbyPollingStrategy }      from '../strategies/rugby/api-sports-rugby-polling.strategy';
-
-// Registries
-import { StrategyRegistry }   from '../strategies/strategy.registry';
-import { TranslatorRegistry } from '../strategies/translator.registry';
-
-// Handlers
-import { LiveCacheHandler } from '../handlers/live-cache.handler';
-import { TimelineHandler }  from '../handlers/timeline.handler';
-import { WsRelayHandler }   from '../handlers/ws-relay.handler';
-
-// WebSocket gateway
-import { LiveGateway } from '../websocket/ws.gateway';
-
-// Sync & Admin
-import { LiveSyncService }   from '../sync/live-sync.service';
-import { AdminController }   from '../admin/admin.controller';
+// Admin
+import { AdminController } from '../admin/admin.controller';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
-    ScheduleModule.forRoot(),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: '.env',
+      load: [appConfig, redisConfig, allsportsConfig],
+    }),
+    ThrottlerModule.forRoot([{ limit: 60, ttl: 60_000 }]),
     RedisModule,
+    WorkerModule,
+    CompetitionModule,
+    FixtureModule,
+    StandingModule,
+    LiveModule,
   ],
   controllers: [AdminController],
   providers: [
-    // ── Shared: existing ──────────────────────────────────────────────────
-    SportDevsClient,
-    SportDevsAuth,
-    RequestGovernor,
-
-    // ── Shared: new ───────────────────────────────────────────────────────
-    ApiKeyPool,
-    DailyBudgetPlanner,
-    ApiSportsClient,
-    AllSportsClient,
-
-    // ── Translators ───────────────────────────────────────────────────────
-    FootballTranslator,
-    BasketballTranslator,
-    TennisTranslator,
-    RugbyTranslator,
-
-    // ── WebSocket strategies (SportDevs) ──────────────────────────────────
-    SportDevsFootballLiveStrategy,
-    SportDevsBasketballLiveStrategy,
-    SportDevsTennisLiveStrategy,
-    SportDevsRugbyLiveStrategy,
-
-    // ── Polling strategies (API-Sports + TheSportsDB) ─────────────────────
-    ApiSportsFootballPollingStrategy,
-    ApiSportsBasketballPollingStrategy,
-    AllSportsTennisPollingStrategy,
-    ApiSportsRugbyPollingStrategy,
-
-    // ── Registries ────────────────────────────────────────────────────────
-    StrategyRegistry,
-    TranslatorRegistry,
-
-    // ── Handlers ──────────────────────────────────────────────────────────
-    LiveCacheHandler,
-    TimelineHandler,
-    WsRelayHandler,
-
-    // ── WebSocket gateway ─────────────────────────────────────────────────
-    LiveGateway,
-
-    // ── Sync ──────────────────────────────────────────────────────────────
-    LiveSyncService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
   ],
 })
 export class AppModule {}

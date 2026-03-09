@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/client-ds"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATA_SERVICE_DATABASE_URL")
+}
+
+// ============================================================================
+// SPORTS & COMPÉTITIONS
+// ============================================================================
+
+model DsSport {
+  id   String    @id @default(uuid()) @db.Uuid
+  slug SportType @unique
+
+  competitions DsCompetition[]
+  fixtures     DsFixture[]
+
+  @@map("ds_sports")
+}
+
+model DsCompetition {
+  id          String  @id @default(uuid()) @db.Uuid
+  sport_id    String  @db.Uuid
+  external_id String  @db.VarChar(50)
+  name        String  @db.VarChar(150)
+  country     String? @db.VarChar(100)
+  logo_url    String? @db.VarChar(500)
+  is_active   Boolean @default(true)
+
+  sport    DsSport    @relation(fields: [sport_id], references: [id])
+  fixtures DsFixture[]
+
+  @@unique([sport_id, external_id])
+  @@index([sport_id, is_active])
+  @@map("ds_competitions")
+}
+
+model DsFixture {
+  id             String        @id @default(uuid()) @db.Uuid
+  sport_id       String        @db.Uuid
+  competition_id String        @db.Uuid
+  external_id    String        @db.VarChar(50)
+  home_name      String        @db.VarChar(150)
+  away_name      String        @db.VarChar(150)
+  home_logo      String?       @db.VarChar(500)
+  away_logo      String?       @db.VarChar(500)
+  scheduled_at   DateTime      @db.Timestamptz(6)
+  status         FixtureStatus @default(SCHEDULED)
+  home_score     Int?
+  away_score     Int?
+  minute         Int?          // Minute de jeu (football/rugby live)
+  period         String?       @db.VarChar(30)  // "HT", "2H", "Q3", "Set 2"...
+  enriched_at    DateTime?     @db.Timestamptz(6)
+  created_at     DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  sport       DsSport       @relation(fields: [sport_id], references: [id])
+  competition DsCompetition @relation(fields: [competition_id], references: [id])
+  scores      DsFixtureScore[]
+  events      DsFixtureEvent[]
+  stats       DsFixtureStat[]
+
+  @@unique([sport_id, external_id])
+  @@index([scheduled_at, status])
+  @@index([status])
+  @@index([competition_id, scheduled_at])
+  @@map("ds_fixtures")
+}
+
+model DsFixtureScore {
+  id         String @id @default(uuid()) @db.Uuid
+  fixture_id String @db.Uuid
+  period     String @db.VarChar(30) // "HT", "FT", "Q1", "Q2", "Set 1"...
+  home_score Int
+  away_score Int
+
+  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
+
+  @@unique([fixture_id, period])
+  @@map("ds_fixture_scores")
+}
+
+model DsFixtureEvent {
+  id         String      @id @default(uuid()) @db.Uuid
+  fixture_id String      @db.Uuid
+  type       EventType
+  minute     Int?
+  player     String?     @db.VarChar(150)
+  team_side  String?     @db.VarChar(10) // "home" | "away"
+  detail     String?     @db.VarChar(150) // "Yellow Card", "Substitution"...
+  occurred_at DateTime?  @db.Timestamptz(6)
+  created_at DateTime    @default(now()) @db.Timestamptz(6)
+
+  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
+
+  @@index([fixture_id, type])
+  @@map("ds_fixture_events")
+}
+
+model DsFixtureStat {
+  id         String @id @default(uuid()) @db.Uuid
+  fixture_id String @db.Uuid
+  key        String @db.VarChar(100) // "possession", "shots_on_target"...
+  home_value String @db.VarChar(50)
+  away_value String @db.VarChar(50)
+
+  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
+
+  @@unique([fixture_id, key])
+  @@map("ds_fixture_stats")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum SportType {
+  FOOTBALL
+  BASKETBALL
+  TENNIS
+}
+
+enum FixtureStatus {
+  SCHEDULED
+  LIVE
+  SUSPENDED
+  FINISHED
+  CANCELLED
+  POSTPONED
+}
+
+enum EventType {
+  GOAL
+  YELLOW_CARD
+  RED_CARD
+  SUBSTITUTION
+  PENALTY_GOAL
+  OWN_GOAL
+  QUARTER_END
+  SET_WON
+}

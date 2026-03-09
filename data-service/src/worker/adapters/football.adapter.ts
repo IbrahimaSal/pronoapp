@@ -1,0 +1,135 @@
+import { Injectable } from '@nestjs/common';
+import { FixtureStatus } from '@prisma/client-ds';
+import { RawFixture } from '../../allsportsapi/allsportsapi.service';
+import {
+  ISportAdapter,
+  FixtureParticipants,
+  FixtureScoreDto,
+  FixtureEventDto,
+} from './adapter.interface';
+
+@Injectable()
+export class FootballAdapter implements ISportAdapter {
+  toFixtureStatus(raw: RawFixture): FixtureStatus {
+    if (raw.event_live === '1') return 'LIVE';
+
+    const status = (raw.event_status ?? '').toLowerCase().trim();
+    if (!status || status === 'scheduled' || status === 'not started') return 'SCHEDULED';
+    if (status === 'finished' || status === 'ft' || status === 'aet' || status === 'pen') return 'FINISHED';
+    if (status === 'postponed' || status === 'posponed') return 'POSTPONED';
+    if (status === 'cancelled' || status === 'canceled') return 'CANCELLED';
+    if (status === 'suspended' || status === 'interrupted') return 'SUSPENDED';
+
+    // Numeric minute = live
+    if (/^\d+$/.test(status)) return 'LIVE';
+
+    return 'SCHEDULED';
+  }
+
+  toScheduledAt(raw: RawFixture): Date {
+    const dateStr = `${raw.event_date}T${raw.event_time ?? '00:00'}:00Z`;
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? new Date() : d;
+  }
+
+  toParticipants(raw: RawFixture): FixtureParticipants {
+    return {
+      homeName: raw.event_home_team,
+      awayName: raw.event_away_team,
+      homeLogo: raw.event_home_team_logo || undefined,
+      awayLogo: raw.event_away_team_logo || undefined,
+    };
+  }
+
+  toScores(raw: RawFixture): FixtureScoreDto[] {
+    const scores: FixtureScoreDto[] = [];
+
+    if (raw.event_halftime_result) {
+      const parts = raw.event_halftime_result.split(' - ').map(Number);
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        scores.push({ period: 'HT', homeScore: parts[0], awayScore: parts[1] });
+      }
+    }
+
+    if (raw.event_final_result && raw.event_final_result !== '- -') {
+      const parts = raw.event_final_result.split(' - ').map(Number);
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+        scores.push({ period: 'FT', homeScore: parts[0], awayScore: parts[1] });
+      }
+    }
+
+    return scores;
+  }
+
+  toEvents(raw: RawFixture): FixtureEventDto[] {
+    const events: FixtureEventDto[] = [];
+
+    if (Array.isArray(raw.goalscorers)) {
+      for (const g of raw.goalscorers) {
+        const minute = g.time ? parseInt(g.time, 10) : undefined;
+        if (g.home_scorer) {
+          const isOwnGoal = g.info === 'own goal';
+          const isPenalty = g.info === 'penalty';
+          events.push({
+            type: isOwnGoal ? 'OWN_GOAL' : isPenalty ? 'PENALTY_GOAL' : 'GOAL',
+            minute: isNaN(minute!) ? undefined : minute,
+            player: g.home_scorer,
+            teamSide: 'home',
+            detail: g.score,
+          });
+        }
+        if (g.away_scorer) {
+          const isOwnGoal = g.info === 'own goal';
+          const isPenalty = g.info === 'penalty';
+          events.push({
+            type: isOwnGoal ? 'OWN_GOAL' : isPenalty ? 'PENALTY_GOAL' : 'GOAL',
+            minute: isNaN(minute!) ? undefined : minute,
+            player: g.away_scorer,
+            teamSide: 'away',
+            detail: g.score,
+          });
+        }
+      }
+    }
+
+    if (Array.isArray(raw.cards)) {
+      for (const c of raw.cards) {
+        const minute = c.time ? parseInt(c.time, 10) : undefined;
+        const cardType = (c.card ?? '').toLowerCase();
+        const type = cardType.includes('red') ? 'RED_CARD' : 'YELLOW_CARD';
+        if (c.home_fault) {
+          events.push({ type, minute: isNaN(minute!) ? undefined : minute, player: c.home_fault, teamSide: 'home' });
+        }
+        if (c.away_fault) {
+          events.push({ type, minute: isNaN(minute!) ? undefined : minute, player: c.away_fault, teamSide: 'away' });
+        }
+      }
+    }
+
+    return events;
+  }
+
+  toLiveHash(raw: RawFixture): Record<string, string> {
+    const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
+    return {
+      status: this.toFixtureStatus(raw),
+      homeScore: home?.trim() ?? '0',
+      awayScore: away?.trim() ?? '0',
+      minute: raw.event_status ?? '',
+      period: raw.event_status ?? '',
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  toCompetitionExternalId(raw: RawFixture): string {
+    return String(raw.league_key ?? raw.league_name ?? 'unknown');
+  }
+
+  toCompetitionName(raw: RawFixture): string {
+    return raw.league_name ?? 'Unknown';
+  }
+
+  toCompetitionCountry(raw: RawFixture): string {
+    return raw.country_name ?? raw.league_country ?? '';
+  }
+}
