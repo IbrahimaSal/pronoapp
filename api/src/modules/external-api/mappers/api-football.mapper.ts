@@ -2,12 +2,22 @@ import { EventStatus } from '@prisma/client';
 
 // API-Football League ID → Competition slug mapping
 export const LEAGUE_MAPPING: Record<number, string> = {
-  61: 'ligue-1',
-  39: 'premier-league',
+  // Division 1 (Big 5)
+  61:  'ligue-1',
+  39:  'premier-league',
   140: 'la-liga',
   135: 'serie-a',
-  78: 'bundesliga',
-  2: 'champions-league',
+  78:  'bundesliga',
+  // Coupes continentales
+  2:   'champions-league',
+  3:   'europa-league',
+  848: 'conference-league',
+  // Coupes nationales
+  66:  'coupe-de-france',
+  45:  'fa-cup',
+  143: 'copa-del-rey',
+  137: 'coppa-italia',
+  81:  'dfb-pokal',
 };
 
 // Reverse: competition slug → API-Football league ID

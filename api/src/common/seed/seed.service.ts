@@ -4,6 +4,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { SEED_SPORTS } from './seed-sports';
 import { SEED_SCORING_RULES } from './seed-scoring-rules';
 import { SEED_BADGES } from './seed-badges';
+import { SEED_COMPETITIONS } from './seed-competitions';
 import { randomUUID } from 'crypto';
 
 @Injectable()
@@ -25,6 +26,7 @@ export class SeedService implements OnApplicationBootstrap {
   async seed() {
     this.logger.log('Starting seed...');
     await this.seedSports();
+    await this.seedCompetitions();
     await this.seedScoringRules();
     await this.seedBadges();
     this.logger.log('Seed completed');
@@ -39,6 +41,42 @@ export class SeedService implements OnApplicationBootstrap {
       });
     }
     this.logger.log(`Seeded ${SEED_SPORTS.length} sports`);
+  }
+
+  private async seedCompetitions() {
+    for (const comp of SEED_COMPETITIONS) {
+      const sport = await this.prisma.sports.findUnique({ where: { slug: comp.sportSlug } });
+      if (!sport) continue;
+
+      const competition = await this.prisma.competitions.upsert({
+        where: { slug: comp.slug },
+        create: { id: randomUUID(), sport_id: sport.id, name: comp.name, slug: comp.slug },
+        update: { name: comp.name },
+      });
+
+      // Upsert active season — match on competition_id + name
+      const existing = await this.prisma.seasons.findFirst({
+        where: { competition_id: competition.id, name: comp.seasonName },
+      });
+      if (!existing) {
+        // Deactivate any previous seasons for this competition before creating the new one
+        await this.prisma.seasons.updateMany({
+          where: { competition_id: competition.id },
+          data: { is_active: false },
+        });
+        await this.prisma.seasons.create({
+          data: {
+            id: randomUUID(),
+            competition_id: competition.id,
+            name: comp.seasonName,
+            start_date: comp.seasonStart,
+            end_date: comp.seasonEnd,
+            is_active: true,
+          },
+        });
+      }
+    }
+    this.logger.log(`Seeded ${SEED_COMPETITIONS.length} competitions`);
   }
 
   private async seedScoringRules() {

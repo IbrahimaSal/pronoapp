@@ -38,7 +38,7 @@
       "options": {
         "targetName": "test"
       },
-      "exclude": ["api-e2e/**/*"]
+      "exclude": ["api-e2e/**/*", "data-service-e2e/**/*"]
     },
     {
       "plugin": "@nx/react-native/plugin",

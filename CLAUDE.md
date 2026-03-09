@@ -2,7 +2,7 @@
 
 ## Architecture
 
-- **Monorepo** NX + pnpm : `api/` (backend) + `mobile/` (React Native)
+- **Monorepo** NX + pnpm : `api/` (backend) + `mobile/` (React Native) + `data-service/` (live data)
 - **Backend** : NestJS, port 3000, préfixe `/api`, Swagger à `/api-docs`
 - **Base de données** : Neon PostgreSQL (eu-west-2 London), ORM Prisma 6.x
 - **Auth** : JWT + Passport (Google, Microsoft, Apple OAuth)
@@ -88,3 +88,5 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56 "docker logs pronoapp-api"
 | 2026-02-08 | Déploiement AWS avec Terraform | `~/Desktop/claude/deploiement-aws-pronoapp-2026-02-08.html` |
 | 2026-02-11 | Distribution Firebase & DevOps CI/CD | `~/Desktop/claude/distribution-firebase-devops-pronoapp-2026-02-11.html` |
 | 2026-02-15 | Enrichissement Events, Live & Architecture Data Service | `~/Desktop/claude/enrichissement-events-live-architecture-pronoapp-2026-02-15.html` |
+| 2026-02-19 | Spec fonctionnelle Data Service, EDA, providers API, budget | (pas de rapport généré) |
+| 2026-02-19 | Implémentation data-service (4 sports WS), nettoyage combat sports | (pas de rapport généré) |

@@ -18,6 +18,8 @@ import JoinLeagueScreen from '../screens/JoinLeagueScreen';
 import LeagueDetailScreen from '../screens/LeagueDetailScreen';
 import LeaderboardScreen from '../screens/LeaderboardScreen';
 import ResultsScreen from '../screens/ResultsScreen';
+import LiveScreen from '../screens/LiveScreen';
+import LeagueMatchdayScreen from '../screens/LeagueMatchdayScreen';
 
 // Suppress react-native-screens warning with RN 0.79.x
 const originalWarn = console.warn;
@@ -47,6 +49,8 @@ type RootStackParamList = {
   LeagueDetail: { leagueId: string };
   Leaderboard: undefined;
   Results: undefined;
+  Live: undefined;
+  LeagueMatchday: { leagueId: string; leagueName: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -79,6 +83,8 @@ export const App = () => {
         <Stack.Screen name="LeagueDetail" component={LeagueDetailScreen} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
         <Stack.Screen name="Results" component={ResultsScreen} />
+        <Stack.Screen name="Live" component={LiveScreen} />
+        <Stack.Screen name="LeagueMatchday" component={LeagueMatchdayScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

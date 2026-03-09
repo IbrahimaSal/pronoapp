@@ -21,6 +21,7 @@ import { LeaguesModule } from '../modules/leagues/leagues.module';
 import { GamificationModule } from '../modules/gamification/gamification.module';
 import { InsightsModule } from '../modules/insights/insights.module';
 import { ExternalApiModule } from '../modules/external-api/external-api.module';
+import { LiveModule } from '../modules/live/live.module';
 
 // Guards globaux
 import { JwtAuthGuard } from '../modules/auth/guards/jwt-auth-guard';
@@ -52,6 +53,7 @@ import { JwtAuthGuard } from '../modules/auth/guards/jwt-auth-guard';
     GamificationModule,
     InsightsModule,
     ExternalApiModule,
+    LiveModule,
   ],
   providers: [
     // Appliquer JwtAuthGuard globalement (sauf routes @Public())

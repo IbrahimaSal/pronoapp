@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
+import { liveService, LiveScore } from '../services/live.service';
 import type { EventDetail } from '../types/event.types';
 import type { Prediction } from '../types/prediction.types';
 
@@ -23,10 +24,27 @@ const EventDetailScreen: React.FC = () => {
   const [event, setEvent] = useState<EventDetail | null>(null);
   const [myPrediction, setMyPrediction] = useState<Prediction | null>(null);
   const [loading, setLoading] = useState(true);
+  const [liveScore, setLiveScore] = useState<LiveScore | null>(null);
+  const unsubRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (event?.status === 'LIVE') {
+      liveService.connect();
+      unsubRef.current = liveService.subscribeToMatch(event.id, (score) => {
+        setLiveScore(score);
+      });
+    }
+    return () => {
+      if (event?.status === 'LIVE') {
+        liveService.unsubscribeFromMatch(event?.id ?? '');
+      }
+      unsubRef.current?.();
+    };
+  }, [event?.id, event?.status]);
 
   const loadData = async () => {
     try {
@@ -95,7 +113,23 @@ const EventDetailScreen: React.FC = () => {
               </View>
 
               <View style={styles.vsContainer}>
-                {event.result ? (
+                {event.status === 'LIVE' ? (
+                  <View style={styles.liveScoreContainer}>
+                    <Text style={styles.scoreText}>
+                      {liveScore
+                        ? `${liveScore.homeScore} - ${liveScore.awayScore}`
+                        : (event.result
+                          ? `${(event.result as any).homeScore ?? '-'} - ${(event.result as any).awayScore ?? '-'}`
+                          : '- -')}
+                    </Text>
+                    <View style={styles.liveBadge}>
+                      <View style={styles.liveDot} />
+                      <Text style={styles.liveBadgeText}>
+                        {liveScore?.minute ? `LIVE ${liveScore.minute}'` : 'LIVE'}
+                      </Text>
+                    </View>
+                  </View>
+                ) : event.result ? (
                   <Text style={styles.scoreText}>
                     {(event.result as any).homeScore ?? '-'} - {(event.result as any).awayScore ?? '-'}
                   </Text>
@@ -215,9 +249,23 @@ const styles = StyleSheet.create({
   },
   teamInitial: { fontSize: 20, fontWeight: '900', color: '#22D3EE' },
   teamName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
-  vsContainer: { paddingHorizontal: 12 },
+  vsContainer: { paddingHorizontal: 12, alignItems: 'center' },
   vsText: { fontSize: 16, fontWeight: '900', color: 'rgba(255,255,255,0.4)' },
   scoreText: { fontSize: 24, fontWeight: '900', color: '#22D3EE' },
+  liveScoreContainer: { alignItems: 'center', gap: 6 },
+  liveBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(239,68,68,0.15)',
+    borderRadius: 6,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderWidth: 1,
+    borderColor: 'rgba(239,68,68,0.4)',
+  },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
+  liveBadgeText: { fontSize: 10, fontWeight: '900', color: '#EF4444' },
   statusBadge: {
     paddingHorizontal: 12,
     paddingVertical: 6,

@@ -2,13 +2,13 @@ import { Platform } from 'react-native';
 
 const PRODUCTION_API_URL = 'http://15.237.90.56:3000';
 
+const DEV_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
+
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: __DEV__
-    ? Platform.OS === 'android'
-      ? 'http://10.0.2.2:3000'
-      : 'http://localhost:3000'
-    : PRODUCTION_API_URL,
+  BASE_URL: __DEV__ ? DEV_BASE_URL : PRODUCTION_API_URL,
+
+  WS_URL: __DEV__ ? DEV_BASE_URL : PRODUCTION_API_URL,
 
   TIMEOUT: 30000, // 30 seconds
 
@@ -25,6 +25,7 @@ export const API_CONFIG = {
     COMPETITIONS: '/api/competitions',
     COMPETITORS: '/api/competitors',
     EVENTS: '/api/events',
+    LIVE_EVENTS: '/api/live',
     PREDICTIONS: '/api/predictions',
     LEAGUES: '/api/leagues',
     LEADERBOARD: '/api/leaderboard',

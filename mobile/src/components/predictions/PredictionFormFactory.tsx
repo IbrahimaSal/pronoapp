@@ -3,7 +3,6 @@ import { Text, StyleSheet } from 'react-native';
 import FootballPredictionForm from './FootballPredictionForm';
 import BasketballPredictionForm from './BasketballPredictionForm';
 import TennisPredictionForm from './TennisPredictionForm';
-import CombatPredictionForm from './CombatPredictionForm';
 import RugbyPredictionForm from './RugbyPredictionForm';
 
 interface Props {
@@ -22,10 +21,6 @@ const PredictionFormFactory: React.FC<Props> = ({ sportSlug, ...props }) => {
       return <BasketballPredictionForm {...props} />;
     case 'tennis':
       return <TennisPredictionForm {...props} />;
-    case 'ufc':
-    case 'boxing':
-    case 'wrestling':
-      return <CombatPredictionForm {...props} />;
     case 'rugby':
       return <RugbyPredictionForm {...props} />;
     default:

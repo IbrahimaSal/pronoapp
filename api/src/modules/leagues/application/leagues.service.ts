@@ -110,7 +110,12 @@ export class LeaguesService {
 
   async getMyLeagues(userId: string) {
     const leagues = await this.leagueRepo.findByUserId(userId);
-    return leagues.map((l) => l.toJSON());
+    return Promise.all(
+      leagues.map(async (l) => {
+        const seasons = await this.leagueRepo.findSeasons(l.id);
+        return { ...l.toJSON(), seasons };
+      }),
+    );
   }
 
   async getLeagueDetail(userId: string, leagueId: string) {

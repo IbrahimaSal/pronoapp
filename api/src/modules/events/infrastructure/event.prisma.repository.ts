@@ -58,11 +58,12 @@ function mapToEventWithRelations(row: any): EventWithRelations {
 export class EventPrismaRepository implements EventRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(filters?: { seasonId?: string; status?: EventStatus; sportSlug?: string }): Promise<EventWithRelations[]> {
+  async findAll(filters?: { seasonId?: string; status?: EventStatus; sportSlug?: string; fromDate?: Date }): Promise<EventWithRelations[]> {
     const rows = await this.prisma.events.findMany({
       where: {
         ...(filters?.seasonId && { season_id: filters.seasonId }),
         ...(filters?.status && { status: filters.status }),
+        ...(filters?.fromDate && { starts_at: { gt: filters.fromDate } }),
         ...(filters?.sportSlug && {
           season: { competition: { sport: { slug: filters.sportSlug } } },
         }),
@@ -155,6 +156,21 @@ export class EventPrismaRepository implements EventRepositoryContract {
       data: { result, status },
     });
     return Event.fromPersistence(updated);
+  }
+
+  async findByExternalId(externalId: string): Promise<EventWithRelations | null> {
+    const row = await this.prisma.events.findFirst({
+      where: { external_id: externalId },
+      include: eventInclude,
+    });
+    return row ? mapToEventWithRelations(row) : null;
+  }
+
+  async updateStatus(id: string, status: EventStatus): Promise<void> {
+    await this.prisma.events.update({
+      where: { id },
+      data: { status },
+    });
   }
 
   async markPointsCalculated(id: string): Promise<void> {

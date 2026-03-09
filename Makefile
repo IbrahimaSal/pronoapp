@@ -2,95 +2,191 @@
 # PronoApp - Makefile
 # ============================================
 
-.PHONY: help start start-local start-docker up down logs status
+.PHONY: help \
+        backend backend-local \
+        live-ios live-android live-local-ios live-local-android \
+        redis-local stop-redis-local infra-up \
+        stop stop-live stop-docker stop-local \
+        api data-service ios android up down \
+        logs logs-all status tools db-reset db-studio \
+        test-api test-live redis-stream redis-cache \
+        mock-kick-off mock-score mock-finish clean
 
 # ============================================
-# Lancer l'app (front + back)
+# 🚀  COMMANDES PRINCIPALES
 # ============================================
 
-start-docker-ios: up ios ## [Docker] Backend Docker + iOS
-start-docker-android: up android ## [Docker] Backend Docker + Android
+## APIs seules (sans mobile) ─────────────────
 
-start-local-ios: ## [Local] Backend local + iOS (tout sans Docker)
-	@echo "Starting API locally + iOS..."
+backend-local: redis-local ## APIs locales : Redis local + API + data-service (no Docker)
+	@echo "Starting API + data-service (local Redis)..."
+	pnpm nx serve api & \
+	pnpm nx serve data-service & \
+	wait
+
+backend: infra-up ## APIs Docker : Redis+PG Docker + API + data-service (no mobile)
+	@echo "Starting API + data-service (Docker infra)..."
+	pnpm nx serve api & \
+	pnpm nx serve data-service & \
+	wait
+
+## Stack complète (APIs + mobile) ────────────
+
+live-local-ios: redis-local ## Tout local : Redis + API + data-service + iOS (no Docker)
+	@echo "Starting API + data-service + iOS (local Redis)..."
 	pnpm nx serve api & API_PID=$$!; \
+	echo "Waiting for API on :3000..."; \
+	until curl -s http://localhost:3000/api/auth/me > /dev/null 2>&1; do sleep 2; done; \
+	echo "✅ API ready"; \
+	pnpm nx serve data-service & DS_PID=$$!; \
 	sleep 5; \
 	pnpm nx run mobile:run-ios; \
-	wait $$API_PID
+	kill $$API_PID $$DS_PID 2>/dev/null; true
 
-start-local-android: ## [Local] Backend local + Android (tout sans Docker)
-	@echo "Starting API locally + Android..."
+live-local-android: redis-local ## Tout local : Redis + API + data-service + Android (no Docker)
+	@echo "Starting API + data-service + Android (local Redis)..."
 	pnpm nx serve api & API_PID=$$!; \
+	echo "Waiting for API on :3000..."; \
+	until curl -s http://localhost:3000/api/auth/me > /dev/null 2>&1; do sleep 2; done; \
+	echo "✅ API ready"; \
+	pnpm nx serve data-service & DS_PID=$$!; \
 	sleep 5; \
 	pnpm nx run mobile:run-android; \
-	wait $$API_PID
+	kill $$API_PID $$DS_PID 2>/dev/null; true
+
+live-ios: infra-up ## Tout Docker-infra : Redis+PG Docker + API + data-service + iOS
+	@echo "Starting API + data-service + iOS (Docker infra)..."
+	pnpm nx serve api & API_PID=$$!; \
+	echo "Waiting for API on :3000..."; \
+	until curl -s http://localhost:3000/api/auth/me > /dev/null 2>&1; do sleep 2; done; \
+	echo "✅ API ready"; \
+	pnpm nx serve data-service & DS_PID=$$!; \
+	sleep 5; \
+	pnpm nx run mobile:run-ios; \
+	kill $$API_PID $$DS_PID 2>/dev/null; true
+
+live-android: infra-up ## Tout Docker-infra : Redis+PG Docker + API + data-service + Android
+	@echo "Starting API + data-service + Android (Docker infra)..."
+	pnpm nx serve api & API_PID=$$!; \
+	echo "Waiting for API on :3000..."; \
+	until curl -s http://localhost:3000/api/auth/me > /dev/null 2>&1; do sleep 2; done; \
+	echo "✅ API ready"; \
+	pnpm nx serve data-service & DS_PID=$$!; \
+	sleep 5; \
+	pnpm nx run mobile:run-android; \
+	kill $$API_PID $$DS_PID 2>/dev/null; true
 
 # ============================================
-# Stopper l'app
+# 🔧  SERVICES INDIVIDUELS
 # ============================================
 
-stop: stop-docker stop-local ## Stop TOUT (Docker + local + simulateurs)
+redis-local: ## Start Redis localement (brew install redis)
+	@redis-cli ping 2>/dev/null | grep -q PONG && echo "✅  Redis already running" || \
+	  (redis-server --daemonize yes --logfile /tmp/redis-pronoapp.log && echo "✅  Redis started on :6379")
+
+stop-redis-local: ## Stop le Redis local
+	-@redis-cli shutdown 2>/dev/null; true
+	@echo "Redis stopped"
+
+infra-up: ## Start infra Docker seulement (Redis + Postgres, sans conteneur API)
+	docker compose -f api/docker-compose.yml up -d postgres redis
+	@echo "Waiting for infra..."
+	@sleep 3
+	@echo "✅  Redis :6379 | Postgres :5433"
+
+up: ## Start backend complet Docker (PG + Redis + API conteneurisée)
+	docker compose -f api/docker-compose.yml up --build -d
+
+api: redis-local ## Start API seule avec Redis local
+	pnpm nx serve api
+
+api-docker: infra-up ## Start API seule avec Redis+PG Docker
+	pnpm nx serve api
+
+data-service: redis-local ## Start data-service seul avec Redis local (port 3001)
+	pnpm nx serve data-service
+
+data-service-docker: infra-up ## Start data-service seul avec Redis+PG Docker (port 3001)
+	pnpm nx serve data-service
+
+ios: ## Start iOS simulator seul
+	pnpm nx run mobile:run-ios
+
+android: ## Start Android emulator seul
+	pnpm nx run mobile:run-android
+
+# ============================================
+# 🛑  STOP
+# ============================================
+
+stop: stop-docker stop-local ## Stop TOUT (Docker + processus locaux + simulateurs)
 
 stop-docker: ## Stop les containers Docker
 	docker compose -f api/docker-compose.yml down
 
-stop-local: ## Stop les process locaux (API, Metro) + simulateurs
+stop-local: ## Stop processus locaux (API, data-service, Metro) + simulateurs
 	@echo "Stopping local processes..."
 	-@pkill -f "nx serve api" 2>/dev/null; true
+	-@pkill -f "nx serve data-service" 2>/dev/null; true
 	-@pkill -f "metro" 2>/dev/null; true
 	-@xcrun simctl shutdown booted 2>/dev/null; true
 	-@adb emu kill 2>/dev/null; true
 	@echo "Done."
 
-# ============================================
-# Backend seul
-# ============================================
-
-up: ## Start backend Docker (PG + Redis + API)
-	docker compose -f api/docker-compose.yml up --build -d
+stop-live: stop-local ## Alias de stop-local
 
 down: stop-docker ## Alias de stop-docker
 
-api: ## Start API locally (sans Docker, uses local DB)
-	pnpm nx serve api
-
 # ============================================
-# Mobile seul
+# 🗄️  BASE DE DONNÉES & OUTILS
 # ============================================
 
-ios: ## Start iOS simulator
-	pnpm nx run mobile:run-ios
+db-reset: ## Reset la DB Docker
+	docker exec pronoapp-api npx prisma db push --schema=./prisma/schema.prisma --force-reset --accept-data-loss
 
-android: ## Start Android emulator
-	pnpm nx run mobile:run-android
+db-studio: ## Ouvre Prisma Studio
+	DATABASE_URL="postgresql://postgres:postgres@localhost:5433/pronoapp?schema=public" pnpm exec prisma studio --schema=api/prisma/schema.prisma
+
+tools: ## Start avec pgAdmin + Redis Commander (Docker)
+	docker compose -f api/docker-compose.yml --profile tools up --build -d
+
+clean: ## Supprime containers, volumes et images Docker
+	docker compose -f api/docker-compose.yml down -v --rmi local
 
 # ============================================
-# Logs & Status
+# 📋  LOGS & STATUS
 # ============================================
 
-logs: ## Show API container logs
+logs: ## Logs de l'API Docker
 	docker logs -f pronoapp-api
 
-logs-all: ## Show all container logs
+logs-all: ## Logs de tous les containers Docker
 	docker compose -f api/docker-compose.yml logs -f
 
-status: ## Show container status
+status: ## Status des containers Docker
 	docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 
 # ============================================
-# Tools & Utils
+# 🧪  TESTS
 # ============================================
 
-tools: ## Start with pgAdmin + Redis Commander
-	docker compose -f api/docker-compose.yml --profile tools up --build -d
+sync-status: ## État du cache DB + budget API restant par sport
+	@curl -s http://localhost:3000/api/admin/sync/status | jq '.'
 
-db-reset: ## Reset Docker database
-	docker exec pronoapp-api npx prisma db push --schema=./prisma/schema.prisma --force-reset --accept-data-loss
+sync-all: ## Charge la saison complète pour les 4 sports (1 fois/saison)
+	@curl -s -X POST http://localhost:3000/api/admin/sync/teams | jq '.message' && \
+	curl -s -X POST http://localhost:3000/api/admin/sync/fixtures | jq '.'
 
-db-studio: ## Open Prisma Studio
-	DATABASE_URL="postgresql://postgres:postgres@localhost:5433/pronoapp?schema=public" pnpm exec prisma studio --schema=api/prisma/schema.prisma
+sync-results: ## Sync résultats du jour uniquement (4 req total)
+	@curl -s -X POST http://localhost:3000/api/admin/sync/results | jq '.'
 
-test-api: ## Quick API test (register + login)
+sync-next: ## Charge les prochains matchs jusqu'à la fin de saison — foot 13req, basket 1req, tennis 1req, rugby 30req
+	@curl -s -X POST http://localhost:3000/api/admin/sync/upcoming | jq '.'
+
+sync-recent: ## Sync les 30 derniers jours basket (AllSports, 1req) + rugby (30req API-Sports)
+	@curl -s -X POST "http://localhost:3000/api/admin/sync/recent?days=30" | jq '.'
+
+test-api: ## Test rapide auth (register + login)
 	@echo "Register..." && \
 	curl -s -X POST http://localhost:3000/api/auth/register \
 	  -H "Content-Type: application/json" \
@@ -101,14 +197,39 @@ test-api: ## Quick API test (register + login)
 	  -d '{"email":"make@test.com","password":"Test1234!"}' | head -c 100 && \
 	echo "\n\nDone!"
 
-clean: ## Remove all containers, volumes and images
-	docker compose -f api/docker-compose.yml down -v --rmi local
+test-live: ## GET /api/events/live (nécessite jq)
+	@curl -s http://localhost:3000/api/events/live | jq '.'
+
+redis-stream: ## Affiche les 10 derniers events du stream match.events
+	@redis-cli XRANGE match.events - + COUNT 10
+
+redis-cache: ## Liste les clés live:* dans Redis
+	@redis-cli KEYS "live:*"
+
+# Usage: make mock-kick-off EXT=my-external-id
+mock-kick-off: ## Injecte match.kicked_off dans le stream (EXT=external-id)
+	redis-cli XADD match.events '*' type match.kicked_off externalId $(or $(EXT),test-match-001)
+	@echo "✅  match.kicked_off  externalId=$(or $(EXT),test-match-001)"
+
+mock-score: ## Injecte score.updated dans le stream (EXT= HS= AS= MIN= PER=)
+	redis-cli XADD match.events '*' \
+	  type score.updated \
+	  externalId $(or $(EXT),test-match-001) \
+	  homeScore $(or $(HS),1) \
+	  awayScore $(or $(AS),0) \
+	  minute $(or $(MIN),45) \
+	  period $(or $(PER),1H)
+	@echo "✅  score.updated  $(or $(EXT),test-match-001)  $(or $(HS),1)-$(or $(AS),0)  min=$(or $(MIN),45)"
+
+mock-finish: ## Injecte match.finished dans le stream (EXT=external-id)
+	redis-cli XADD match.events '*' type match.finished externalId $(or $(EXT),test-match-001)
+	@echo "✅  match.finished  externalId=$(or $(EXT),test-match-001)"
 
 # ============================================
-# Help
+# ❓  HELP
 # ============================================
 
-help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+help: ## Affiche cette aide
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
 .DEFAULT_GOAL := help
