@@ -1,11 +1,13 @@
 generator client {
-  provider = "prisma-client-js"
-  output   = "../node_modules/@prisma/client-ds"
+  provider        = "prisma-client-js"
+  output          = "../node_modules/@prisma/client-ds"
+  previewFeatures = ["multiSchema"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  schemas  = ["ds"]
 }
 
 // ============================================================================
@@ -20,6 +22,7 @@ model DsSport {
   fixtures     DsFixture[]
 
   @@map("ds_sports")
+  @@schema("ds")
 }
 
 model DsCompetition {
@@ -31,12 +34,13 @@ model DsCompetition {
   logo_url    String? @db.VarChar(500)
   is_active   Boolean @default(true)
 
-  sport    DsSport    @relation(fields: [sport_id], references: [id])
+  sport    DsSport     @relation(fields: [sport_id], references: [id])
   fixtures DsFixture[]
 
   @@unique([sport_id, external_id])
   @@index([sport_id, is_active])
   @@map("ds_competitions")
+  @@schema("ds")
 }
 
 model DsFixture {
@@ -52,14 +56,14 @@ model DsFixture {
   status         FixtureStatus @default(SCHEDULED)
   home_score     Int?
   away_score     Int?
-  minute         Int?          // Minute de jeu (football/rugby live)
-  period         String?       @db.VarChar(30)  // "HT", "2H", "Q3", "Set 2"...
+  minute         Int?
+  period         String?       @db.VarChar(30)
   enriched_at    DateTime?     @db.Timestamptz(6)
   created_at     DateTime      @default(now()) @db.Timestamptz(6)
   updated_at     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
 
-  sport       DsSport       @relation(fields: [sport_id], references: [id])
-  competition DsCompetition @relation(fields: [competition_id], references: [id])
+  sport       DsSport          @relation(fields: [sport_id], references: [id])
+  competition DsCompetition    @relation(fields: [competition_id], references: [id])
   scores      DsFixtureScore[]
   events      DsFixtureEvent[]
   stats       DsFixtureStat[]
@@ -69,12 +73,13 @@ model DsFixture {
   @@index([status])
   @@index([competition_id, scheduled_at])
   @@map("ds_fixtures")
+  @@schema("ds")
 }
 
 model DsFixtureScore {
   id         String @id @default(uuid()) @db.Uuid
   fixture_id String @db.Uuid
-  period     String @db.VarChar(30) // "HT", "FT", "Q1", "Q2", "Set 1"...
+  period     String @db.VarChar(30)
   home_score Int
   away_score Int
 
@@ -82,29 +87,31 @@ model DsFixtureScore {
 
   @@unique([fixture_id, period])
   @@map("ds_fixture_scores")
+  @@schema("ds")
 }
 
 model DsFixtureEvent {
-  id         String      @id @default(uuid()) @db.Uuid
-  fixture_id String      @db.Uuid
-  type       EventType
-  minute     Int?
-  player     String?     @db.VarChar(150)
-  team_side  String?     @db.VarChar(10) // "home" | "away"
-  detail     String?     @db.VarChar(150) // "Yellow Card", "Substitution"...
+  id          String     @id @default(uuid()) @db.Uuid
+  fixture_id  String     @db.Uuid
+  type        EventType
+  minute      Int?
+  player      String?    @db.VarChar(150)
+  team_side   String?    @db.VarChar(10)
+  detail      String?    @db.VarChar(150)
   occurred_at DateTime?  @db.Timestamptz(6)
-  created_at DateTime    @default(now()) @db.Timestamptz(6)
+  created_at  DateTime   @default(now()) @db.Timestamptz(6)
 
   fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
 
   @@index([fixture_id, type])
   @@map("ds_fixture_events")
+  @@schema("ds")
 }
 
 model DsFixtureStat {
   id         String @id @default(uuid()) @db.Uuid
   fixture_id String @db.Uuid
-  key        String @db.VarChar(100) // "possession", "shots_on_target"...
+  key        String @db.VarChar(100)
   home_value String @db.VarChar(50)
   away_value String @db.VarChar(50)
 
@@ -112,6 +119,7 @@ model DsFixtureStat {
 
   @@unique([fixture_id, key])
   @@map("ds_fixture_stats")
+  @@schema("ds")
 }
 
 // ============================================================================
@@ -122,6 +130,8 @@ enum SportType {
   FOOTBALL
   BASKETBALL
   TENNIS
+
+  @@schema("ds")
 }
 
 enum FixtureStatus {
@@ -131,6 +141,8 @@ enum FixtureStatus {
   FINISHED
   CANCELLED
   POSTPONED
+
+  @@schema("ds")
 }
 
 enum EventType {
@@ -142,4 +154,6 @@ enum EventType {
   OWN_GOAL
   QUARTER_END
   SET_WON
+
+  @@schema("ds")
 }
