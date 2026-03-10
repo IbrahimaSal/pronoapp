@@ -30,7 +30,6 @@ const SPORTS = [
   { slug: 'football', label: 'Football', icon: '⚽' },
   { slug: 'basketball', label: 'Basketball', icon: '🏀' },
   { slug: 'tennis', label: 'Tennis', icon: '🎾' },
-  { slug: 'rugby', label: 'Rugby', icon: '🏉' },
 ];
 
 const sportColors: Record<string, string> = {

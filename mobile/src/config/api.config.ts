@@ -1,14 +1,19 @@
 import { Platform } from 'react-native';
 
 const PRODUCTION_API_URL = 'http://15.237.90.56:3000';
+const PRODUCTION_DS_URL  = 'http://15.237.90.56:3001';
 
 const DEV_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
+const DEV_DS_URL   = Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
 
 // API Configuration
 export const API_CONFIG = {
   BASE_URL: __DEV__ ? DEV_BASE_URL : PRODUCTION_API_URL,
 
-  WS_URL: __DEV__ ? DEV_BASE_URL : PRODUCTION_API_URL,
+  // Data Service (live scores, fixtures)
+  DS_URL: __DEV__ ? DEV_DS_URL : PRODUCTION_DS_URL,
+
+  WS_URL: __DEV__ ? DEV_DS_URL : PRODUCTION_DS_URL,
 
   TIMEOUT: 30000, // 30 seconds
 
