@@ -10,7 +10,7 @@ export class InsightsService {
 
   async findByEvent(eventId: string) {
     const insights = await this.prisma.event_insights.findMany({
-      where: { event_id: eventId },
+      where: { fixture_id: eventId },
       orderBy: { created_at: 'desc' },
     });
     return insights.map((i) => EventInsight.fromPersistence(i).toJSON());
@@ -42,7 +42,7 @@ export class InsightsService {
     const created = await this.prisma.event_insights.create({
       data: {
         id: randomUUID(),
-        event_id: input.eventId ?? null,
+        fixture_id: input.eventId ?? null,
         sport_slug: input.sportSlug,
         type: input.type,
         title: input.title,

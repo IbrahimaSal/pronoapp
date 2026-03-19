@@ -1,4 +1,4 @@
-import { EventStatus } from '@prisma/client';
+import { FixtureStatus } from '@prisma/client';
 
 export class Event {
   constructor(
@@ -8,7 +8,7 @@ export class Event {
     public readonly homeCompetitorId: string,
     public readonly awayCompetitorId: string,
     public readonly startsAt: Date,
-    public readonly status: EventStatus,
+    public readonly status: FixtureStatus,
     public readonly matchday: number | null,
     public readonly round: string | null,
     public readonly odds: Record<string, any> | null,
@@ -58,7 +58,7 @@ export class Event {
     home_competitor_id: string;
     away_competitor_id: string;
     starts_at: Date;
-    status: EventStatus;
+    status: FixtureStatus;
     matchday: number | null;
     round: string | null;
     odds: any;

@@ -15,14 +15,15 @@ export class PredictionsService {
 
   async createPrediction(input: {
     userId: string;
-    eventId: string;
+    fixtureId: string;
+    leagueId?: string;
     prediction: Record<string, any>;
   }) {
     const pred = await this.createPredictionUseCase.execute(input);
     return pred.toJSON();
   }
 
-  async getMyPredictions(userId: string, filters?: { eventId?: string; seasonId?: string }) {
+  async getMyPredictions(userId: string, filters?: { fixtureId?: string }) {
     const preds = await this.predictionRepo.findByUser(userId, filters);
     return preds.map((p) => p.toJSON());
   }

@@ -1,10 +1,8 @@
-import { Controller, Get, Param, Patch, Body, Query } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { Public } from '../../../common/decorators/public.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { EventsService } from '../application/events.service';
-import { QueryEventsDto } from './dto/query-events.dto';
-import { UpdateEventResultDto } from './dto/update-event-result.dto';
 
 @ApiTags('Events')
 @Controller('events')
@@ -13,10 +11,19 @@ export class EventsController {
 
   @Public()
   @Get()
-  @ApiOperation({ summary: 'List events (with optional filters)' })
+  @ApiOperation({ summary: 'List fixtures (with optional filters)' })
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'sportSlug', required: false })
+  @ApiQuery({ name: 'competitionId', required: false })
+  @ApiQuery({ name: 'trackedOnly', required: false, type: Boolean })
   @ApiResponse({ status: 200 })
-  async findAll(@Query() query: QueryEventsDto) {
-    return this.eventsService.findAll(query);
+  async findAll(
+    @Query('status') status?: string,
+    @Query('sportSlug') sportSlug?: string,
+    @Query('competitionId') competitionId?: string,
+    @Query('trackedOnly') trackedOnly?: string,
+  ) {
+    return this.eventsService.findAll({ status: status as any, sportSlug, competitionId, trackedOnly: trackedOnly === 'true' });
   }
 
   @Get('my-upcoming')
@@ -44,37 +51,43 @@ export class EventsController {
   @Get('results')
   @ApiOperation({ summary: 'Get finished events (results)' })
   @ApiQuery({ name: 'sportSlug', required: false, type: String })
+  @ApiQuery({ name: 'competitionId', required: false, type: String })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'skip', required: false, type: Number })
+  @ApiQuery({ name: 'trackedOnly', required: false, type: Boolean })
   @ApiResponse({ status: 200 })
   async findResults(
     @Query('sportSlug') sportSlug?: string,
+    @Query('competitionId') competitionId?: string,
     @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+    @Query('trackedOnly') trackedOnly?: string,
   ) {
     return this.eventsService.findResults({
       sportSlug,
+      competitionId,
       limit: limit ? parseInt(limit, 10) : undefined,
+      skip: skip ? parseInt(skip, 10) : undefined,
+      trackedOnly: trackedOnly === 'true',
     });
   }
 
   @Public()
   @Get(':id')
-  @ApiOperation({ summary: 'Get event by ID' })
+  @ApiOperation({ summary: 'Get fixture by ID' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200 })
-  @ApiResponse({ status: 404, description: 'Event not found' })
+  @ApiResponse({ status: 404 })
   async findById(@Param('id') id: string) {
     return this.eventsService.findById(id);
   }
 
-  @Patch(':id/result')
+  @Post(':id/score')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update event result (triggers scoring)' })
+  @ApiOperation({ summary: 'Trigger scoring calculation for a finished fixture' })
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200 })
-  async updateResult(
-    @Param('id') id: string,
-    @Body() dto: UpdateEventResultDto,
-  ) {
-    return this.eventsService.updateResult(id, dto.result);
+  async triggerScoring(@Param('id') id: string) {
+    return this.eventsService.triggerScoring(id);
   }
 }

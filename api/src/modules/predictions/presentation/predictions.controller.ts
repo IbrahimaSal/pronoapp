@@ -12,29 +12,28 @@ export class PredictionsController {
 
   @Post()
   @ApiOperation({ summary: 'Create or update a prediction' })
-  @ApiResponse({ status: 201, description: 'Prediction created/updated' })
-  @ApiResponse({ status: 400, description: 'Invalid prediction' })
+  @ApiResponse({ status: 201 })
+  @ApiResponse({ status: 400 })
   async create(
     @CurrentUser('sub') userId: string,
     @Body() dto: CreatePredictionDto,
   ) {
     return this.predictionsService.createPrediction({
       userId,
-      eventId: dto.eventId,
+      fixtureId: dto.fixtureId,
+      leagueId: dto.leagueId,
       prediction: dto.prediction,
     });
   }
 
   @Get('me')
   @ApiOperation({ summary: 'Get my predictions' })
-  @ApiQuery({ name: 'eventId', required: false })
-  @ApiQuery({ name: 'seasonId', required: false })
+  @ApiQuery({ name: 'fixtureId', required: false })
   @ApiResponse({ status: 200 })
   async getMyPredictions(
     @CurrentUser('sub') userId: string,
-    @Query('eventId') eventId?: string,
-    @Query('seasonId') seasonId?: string,
+    @Query('fixtureId') fixtureId?: string,
   ) {
-    return this.predictionsService.getMyPredictions(userId, { eventId, seasonId });
+    return this.predictionsService.getMyPredictions(userId, { fixtureId });
   }
 }

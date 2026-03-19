@@ -13,8 +13,11 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
-import { sportsService } from '../services/sports.service';
-import type { Sport, Competition, Season } from '../types/sport.types';
+import type { AvailableCompetition } from '../types/league.types';
+
+const sportIcons: Record<string, string> = {
+  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
+};
 
 const CreateLeagueScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
@@ -24,96 +27,30 @@ const CreateLeagueScreen: React.FC = () => {
   const [maxMembers, setMaxMembers] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Competitions selection state
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [selectedSportId, setSelectedSportId] = useState<string | null>(null);
-  const [competitions, setCompetitions] = useState<Competition[]>([]);
-  const [expandedCompetitionId, setExpandedCompetitionId] = useState<string | null>(null);
-  const [seasons, setSeasons] = useState<Record<string, Season[]>>({});
-  const [selectedSeasonIds, setSelectedSeasonIds] = useState<Set<string>>(new Set());
-  const [loadingSports, setLoadingSports] = useState(true);
-  const [loadingCompetitions, setLoadingCompetitions] = useState(false);
-  const [loadingSeasons, setLoadingSeasons] = useState<string | null>(null);
+  const [competitions, setCompetitions] = useState<AvailableCompetition[]>([]);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [loadingComps, setLoadingComps] = useState(true);
+  const [selectedSport, setSelectedSport] = useState<string | null>(null);
 
   useEffect(() => {
-    loadSports();
+    leaguesService.getAvailableCompetitions()
+      .then((data) => {
+        setCompetitions(data);
+        if (data.length > 0) setSelectedSport(data[0].sportSlug);
+      })
+      .catch(() => {})
+      .finally(() => setLoadingComps(false));
   }, []);
 
-  const loadSports = async () => {
-    try {
-      const data = await sportsService.getSports();
-      setSports(data);
-    } catch {
-      // Silently fail - sports section won't show
-    } finally {
-      setLoadingSports(false);
-    }
-  };
+  const sports = [...new Set(competitions.map((c) => c.sportSlug))];
+  const filtered = competitions.filter((c) => c.sportSlug === selectedSport);
 
-  const handleSelectSport = async (sportId: string) => {
-    if (selectedSportId === sportId) {
-      setSelectedSportId(null);
-      setCompetitions([]);
-      return;
-    }
-    setSelectedSportId(sportId);
-    setExpandedCompetitionId(null);
-    setCompetitions([]);
-    setLoadingCompetitions(true);
-    try {
-      const data = await sportsService.getCompetitions(sportId);
-      const active = data.filter((c) => c.isActive);
-      setCompetitions(active);
-      if (active.length === 0) {
-        Alert.alert('Info', 'Aucune compétition active pour ce sport');
-      }
-    } catch (err: any) {
-      setCompetitions([]);
-      Alert.alert('Erreur', err?.message ?? 'Impossible de charger les compétitions');
-    } finally {
-      setLoadingCompetitions(false);
-    }
-  };
-
-  const handleExpandCompetition = async (competitionId: string) => {
-    if (expandedCompetitionId === competitionId) {
-      setExpandedCompetitionId(null);
-      return;
-    }
-    setExpandedCompetitionId(competitionId);
-    if (!seasons[competitionId]) {
-      setLoadingSeasons(competitionId);
-      try {
-        const data = await sportsService.getSeasons(competitionId);
-        setSeasons((prev) => ({ ...prev, [competitionId]: data.filter((s) => s.isActive) }));
-      } catch (err: any) {
-        setSeasons((prev) => ({ ...prev, [competitionId]: [] }));
-        Alert.alert('Erreur', err?.message ?? 'Impossible de charger les saisons');
-      } finally {
-        setLoadingSeasons(null);
-      }
-    }
-  };
-
-  const toggleSeason = (seasonId: string) => {
-    setSelectedSeasonIds((prev) => {
+  const toggleComp = (id: string) => {
+    setSelectedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(seasonId)) {
-        next.delete(seasonId);
-      } else {
-        next.add(seasonId);
-      }
+      if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
-  };
-
-  const getSportIcon = (sport: Sport) => {
-    if (sport.icon) return sport.icon;
-    const icons: Record<string, string> = {
-      football: '⚽', basketball: '🏀', tennis: '🎾',
-      rugby: '🏉', combat: '🥊', mma: '🥊',
-    };
-    return icons[sport.slug] || '🏅';
   };
 
   const handleCreate = async () => {
@@ -121,7 +58,6 @@ const CreateLeagueScreen: React.FC = () => {
       Alert.alert('Erreur', 'Le nom est requis');
       return;
     }
-
     setSubmitting(true);
     try {
       const league = await leaguesService.createLeague({
@@ -129,9 +65,8 @@ const CreateLeagueScreen: React.FC = () => {
         description: description.trim() || undefined,
         type,
         maxMembers: maxMembers ? parseInt(maxMembers, 10) : undefined,
-        seasonIds: selectedSeasonIds.size > 0 ? Array.from(selectedSeasonIds) : undefined,
+        competitionIds: selectedIds.size > 0 ? Array.from(selectedIds) : undefined,
       });
-
       Alert.alert('League créée !', `Code d'invitation: ${league.inviteCode}`, [
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
@@ -181,22 +116,17 @@ const CreateLeagueScreen: React.FC = () => {
           <View style={styles.field}>
             <Text style={styles.label}>Type</Text>
             <View style={styles.typeRow}>
-              <Pressable
-                style={[styles.typeButton, type === 'PRIVATE' && styles.typeButtonActive]}
-                onPress={() => setType('PRIVATE')}
-              >
-                <Text style={[styles.typeButtonText, type === 'PRIVATE' && styles.typeButtonTextActive]}>
-                  Privée
-                </Text>
-              </Pressable>
-              <Pressable
-                style={[styles.typeButton, type === 'PUBLIC' && styles.typeButtonActive]}
-                onPress={() => setType('PUBLIC')}
-              >
-                <Text style={[styles.typeButtonText, type === 'PUBLIC' && styles.typeButtonTextActive]}>
-                  Publique
-                </Text>
-              </Pressable>
+              {(['PRIVATE', 'PUBLIC'] as const).map((t) => (
+                <Pressable
+                  key={t}
+                  style={[styles.typeButton, type === t && styles.typeButtonActive]}
+                  onPress={() => setType(t)}
+                >
+                  <Text style={[styles.typeButtonText, type === t && styles.typeButtonTextActive]}>
+                    {t === 'PRIVATE' ? 'Privée' : 'Publique'}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
           </View>
 
@@ -212,90 +142,52 @@ const CreateLeagueScreen: React.FC = () => {
             />
           </View>
 
-          {/* Competitions Selection */}
           <View style={styles.field}>
             <Text style={styles.label}>Compétitions suivies</Text>
-            <Text style={styles.sublabel}>
-              Sélectionnez les saisons à suivre dans cette league
-            </Text>
+            <Text style={styles.sublabel}>Sélectionnez les compétitions à suivre</Text>
 
-            {loadingSports ? (
+            {loadingComps ? (
               <ActivityIndicator color="#22D3EE" style={{ marginTop: 12 }} />
             ) : (
               <>
-                {/* Sport chips */}
-                <View style={styles.chipsRow}>
+                <View style={styles.sportTabs}>
                   {sports.map((sport) => (
                     <Pressable
-                      key={sport.id}
-                      style={[styles.chip, selectedSportId === sport.id && styles.chipActive]}
-                      onPress={() => handleSelectSport(sport.id)}
+                      key={sport}
+                      style={[styles.sportTab, selectedSport === sport && styles.sportTabActive]}
+                      onPress={() => setSelectedSport(sport)}
                     >
-                      <Text style={styles.chipIcon}>{getSportIcon(sport)}</Text>
-                      <Text style={[styles.chipText, selectedSportId === sport.id && styles.chipTextActive]}>
-                        {sport.name}
+                      <Text style={styles.sportTabIcon}>{sportIcons[sport] ?? '🏅'}</Text>
+                      <Text style={[styles.sportTabText, selectedSport === sport && styles.sportTabTextActive]}>
+                        {sport.charAt(0).toUpperCase() + sport.slice(1)}
                       </Text>
                     </Pressable>
                   ))}
                 </View>
 
-                {/* Competitions list */}
-                {loadingCompetitions ? (
-                  <ActivityIndicator color="#22D3EE" style={{ marginTop: 12 }} />
-                ) : selectedSportId && competitions.length === 0 ? (
-                  <Text style={styles.noSeasons}>Aucune compétition pour ce sport</Text>
-                ) : (
-                  competitions.map((comp) => (
-                    <View key={comp.id} style={styles.competitionItem}>
-                      <Pressable
-                        style={styles.competitionHeader}
-                        onPress={() => handleExpandCompetition(comp.id)}
-                      >
-                        <Text style={styles.competitionName}>{comp.name}</Text>
-                        <Text style={styles.expandIcon}>
-                          {expandedCompetitionId === comp.id ? '▾' : '▸'}
-                        </Text>
-                      </Pressable>
+                {filtered.map((comp) => {
+                  const selected = selectedIds.has(comp.id);
+                  return (
+                    <Pressable
+                      key={comp.id}
+                      style={[styles.compItem, selected && styles.compItemSelected]}
+                      onPress={() => toggleComp(comp.id)}
+                    >
+                      <View style={[styles.checkbox, selected && styles.checkboxActive]}>
+                        {selected && <Text style={styles.checkmark}>✓</Text>}
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.compName}>{comp.name}</Text>
+                        {comp.country && <Text style={styles.compCountry}>{comp.country}</Text>}
+                      </View>
+                    </Pressable>
+                  );
+                })}
 
-                      {expandedCompetitionId === comp.id && (
-                        <View style={styles.seasonsContainer}>
-                          {loadingSeasons === comp.id ? (
-                            <ActivityIndicator color="#22D3EE" size="small" />
-                          ) : (seasons[comp.id] || []).length === 0 ? (
-                            <Text style={styles.noSeasons}>Aucune saison active</Text>
-                          ) : (
-                            (seasons[comp.id] || []).map((season) => (
-                              <Pressable
-                                key={season.id}
-                                style={[
-                                  styles.seasonItem,
-                                  selectedSeasonIds.has(season.id) && styles.seasonItemActive,
-                                ]}
-                                onPress={() => toggleSeason(season.id)}
-                              >
-                                <View style={[
-                                  styles.checkbox,
-                                  selectedSeasonIds.has(season.id) && styles.checkboxActive,
-                                ]}>
-                                  {selectedSeasonIds.has(season.id) && (
-                                    <Text style={styles.checkmark}>✓</Text>
-                                  )}
-                                </View>
-                                <Text style={styles.seasonName}>{season.name}</Text>
-                              </Pressable>
-                            ))
-                          )}
-                        </View>
-                      )}
-                    </View>
-                  ))
-                )}
-
-                {/* Selected count */}
-                {selectedSeasonIds.size > 0 && (
+                {selectedIds.size > 0 && (
                   <View style={styles.selectedCount}>
                     <Text style={styles.selectedCountText}>
-                      {selectedSeasonIds.size} saison{selectedSeasonIds.size > 1 ? 's' : ''} sélectionnée{selectedSeasonIds.size > 1 ? 's' : ''}
+                      {selectedIds.size} compétition{selectedIds.size > 1 ? 's' : ''} sélectionnée{selectedIds.size > 1 ? 's' : ''}
                     </Text>
                   </View>
                 )}
@@ -332,107 +224,49 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.8)' },
   sublabel: { fontSize: 12, color: 'rgba(255,255,255,0.4)' },
   input: {
-    backgroundColor: '#1E293B',
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    color: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: '#1E293B', borderRadius: 12, padding: 16,
+    fontSize: 16, color: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   textArea: { minHeight: 100, textAlignVertical: 'top' },
   typeRow: { flexDirection: 'row', gap: 12 },
   typeButton: {
-    flex: 1,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    flex: 1, paddingVertical: 14, borderRadius: 12, alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.1)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
   typeButtonActive: { backgroundColor: 'rgba(34,211,238,0.2)', borderColor: '#22D3EE' },
   typeButtonText: { fontSize: 16, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
   typeButtonTextActive: { color: '#22D3EE' },
-
-  // Sport chips
-  chipsRow: { marginTop: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    gap: 6,
+  sportTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  sportTab: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
   },
-  chipActive: { backgroundColor: 'rgba(34,211,238,0.2)', borderColor: '#22D3EE' },
-  chipIcon: { fontSize: 16 },
-  chipText: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
-  chipTextActive: { color: '#22D3EE' },
-
-  // Competitions
-  competitionItem: {
-    backgroundColor: '#1E293B',
-    borderRadius: 12,
-    marginTop: 8,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+  sportTabActive: { backgroundColor: 'rgba(34,211,238,0.2)', borderColor: '#22D3EE' },
+  sportTabIcon: { fontSize: 15 },
+  sportTabText: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
+  sportTabTextActive: { color: '#22D3EE' },
+  compItem: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12,
+    borderRadius: 10, marginBottom: 4, backgroundColor: 'rgba(255,255,255,0.04)',
   },
-  competitionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: 14,
-  },
-  competitionName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF', flex: 1 },
-  expandIcon: { fontSize: 14, color: 'rgba(255,255,255,0.5)' },
-
-  // Seasons
-  seasonsContainer: { paddingHorizontal: 14, paddingBottom: 12, gap: 6 },
-  seasonItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 10,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    gap: 10,
-  },
-  seasonItemActive: { backgroundColor: 'rgba(34,211,238,0.1)' },
+  compItemSelected: { backgroundColor: 'rgba(34,211,238,0.1)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.3)' },
+  compName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  compCountry: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 1 },
   checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    width: 22, height: 22, borderRadius: 6, borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)', justifyContent: 'center', alignItems: 'center',
   },
   checkboxActive: { borderColor: '#22D3EE', backgroundColor: '#22D3EE' },
   checkmark: { fontSize: 13, fontWeight: '900', color: '#FFFFFF' },
-  seasonName: { fontSize: 14, color: '#FFFFFF', flex: 1 },
-  noSeasons: { fontSize: 13, color: 'rgba(255,255,255,0.4)', fontStyle: 'italic' },
-
-  // Selected count
   selectedCount: {
-    marginTop: 4,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    backgroundColor: 'rgba(34,211,238,0.15)',
-    borderRadius: 8,
-    alignSelf: 'flex-start',
+    marginTop: 4, paddingVertical: 8, paddingHorizontal: 12,
+    backgroundColor: 'rgba(34,211,238,0.15)', borderRadius: 8, alignSelf: 'flex-start',
   },
   selectedCountText: { fontSize: 13, fontWeight: '700', color: '#22D3EE' },
-
   submitButton: {
-    backgroundColor: '#22D3EE',
-    paddingVertical: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-    marginTop: 12,
+    backgroundColor: '#22D3EE', paddingVertical: 16, borderRadius: 16,
+    alignItems: 'center', marginTop: 12,
   },
   submitButtonDisabled: { opacity: 0.5 },
   submitText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },

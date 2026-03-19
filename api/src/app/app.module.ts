@@ -11,16 +11,12 @@ import { SeedModule } from '../common/seed/seed.module';
 import { AuthModule } from '../modules/auth/auth.module';
 import { UsersModule } from '../modules/users/users.module';
 import { ProvidersModule } from '../modules/providers/providers.module';
-import { SportsModule } from '../modules/sports/sports.module';
-import { CompetitionsModule } from '../modules/competitions/competitions.module';
-import { CompetitorsModule } from '../modules/competitors/competitors.module';
 import { EventsModule } from '../modules/events/events.module';
 import { PredictionsModule } from '../modules/predictions/predictions.module';
 import { ScoringModule } from '../modules/scoring/scoring.module';
 import { LeaguesModule } from '../modules/leagues/leagues.module';
 import { GamificationModule } from '../modules/gamification/gamification.module';
 import { InsightsModule } from '../modules/insights/insights.module';
-import { ExternalApiModule } from '../modules/external-api/external-api.module';
 import { LiveModule } from '../modules/live/live.module';
 
 // Guards globaux
@@ -43,16 +39,12 @@ import { JwtAuthGuard } from '../modules/auth/guards/jwt-auth-guard';
     AuthModule,
     UsersModule,
     ProvidersModule,
-    SportsModule,
-    CompetitionsModule,
-    CompetitorsModule,
     EventsModule,
     PredictionsModule,
     ScoringModule,
     LeaguesModule,
     GamificationModule,
     InsightsModule,
-    ExternalApiModule,
     LiveModule,
   ],
   providers: [

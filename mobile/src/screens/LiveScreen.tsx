@@ -36,8 +36,20 @@ const sportColors: Record<string, string> = {
   football: '#3B82F6',
   basketball: '#F97316',
   tennis: '#10B981',
-  rugby: '#8B5CF6',
 };
+
+const sportIcons: Record<string, string> = {
+  football: '⚽',
+  basketball: '🏀',
+  tennis: '🎾',
+};
+
+interface CompetitionGroup {
+  id: string;
+  name: string;
+  sportSlug: string;
+  matches: LiveEventDto[];
+}
 
 const NavLink: React.FC<{
   icon: string;
@@ -55,12 +67,95 @@ const NavLink: React.FC<{
   </TouchableOpacity>
 );
 
+// ─── Vue compétition (liste des matchs) ──────────────────────────────────────
+
+const CompetitionView: React.FC<{
+  group: CompetitionGroup;
+  onBack: () => void;
+  onMatchPress: (eventId: string) => void;
+}> = ({ group, onBack, onMatchPress }) => {
+  const accentColor = sportColors[group.sportSlug] || '#3B82F6';
+
+  return (
+    <View style={{ flex: 1 }}>
+      {/* Header compétition */}
+      <View style={styles.compHeader}>
+        <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+          <Text style={styles.backArrow}>←</Text>
+        </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.compHeaderName} numberOfLines={1}>
+            {group.name}
+          </Text>
+          <Text style={styles.compHeaderSub}>
+            {group.matches.length} match{group.matches.length !== 1 ? 's' : ''} en direct
+          </Text>
+        </View>
+        <View style={[styles.compSportBadge, { backgroundColor: `${accentColor}22` }]}>
+          <Text style={styles.compSportIcon}>{sportIcons[group.sportSlug] ?? '🏅'}</Text>
+        </View>
+      </View>
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {group.matches.map((event) => {
+          const hs = event.liveScore?.homeScore ?? '0';
+          const as_ = event.liveScore?.awayScore ?? '0';
+          const minute = event.liveScore?.minute;
+          const period = event.liveScore?.period;
+          const timeLabel = minute ? `${minute}'` : (period ?? 'LIVE');
+
+          return (
+            <TouchableOpacity
+              key={event.id}
+              style={styles.matchCard}
+              onPress={() => onMatchPress(event.id)}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
+
+              {/* Badge live + temps */}
+              <View style={styles.matchCardHeader}>
+                <View style={styles.liveBadge}>
+                  <View style={styles.liveBadgeDot} />
+                  <Text style={styles.liveBadgeText}>LIVE {timeLabel}</Text>
+                </View>
+              </View>
+
+              {/* Teams + Score */}
+              <View style={styles.teamsRow}>
+                <Text style={styles.teamName} numberOfLines={1}>
+                  {event.homeCompetitor.name}
+                </Text>
+                <View style={[styles.scoreBox, { borderColor: accentColor }]}>
+                  <Text style={[styles.scoreText, { color: accentColor }]}>
+                    {hs} – {as_}
+                  </Text>
+                </View>
+                <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+                  {event.awayCompetitor.name}
+                </Text>
+              </View>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+};
+
+// ─── Vue principale (liste des compétitions) ─────────────────────────────────
+
 const LiveScreen: React.FC = () => {
   const navigation = useNavigation<LiveNavigationProp>();
   const [events, setEvents] = useState<LiveEventDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [selectedSport, setSelectedSport] = useState('all');
+  const [selectedCompetitionId, setSelectedCompetitionId] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const loadEvents = useCallback(async () => {
@@ -80,7 +175,6 @@ const LiveScreen: React.FC = () => {
     useCallback(() => {
       setLoading(true);
       loadEvents();
-
       intervalRef.current = setInterval(loadEvents, 30000);
       return () => {
         if (intervalRef.current) clearInterval(intervalRef.current);
@@ -98,6 +192,28 @@ const LiveScreen: React.FC = () => {
       ? events
       : events.filter((e) => e.sportSlug === selectedSport);
 
+  // Grouper par compétition
+  const competitionGroups: CompetitionGroup[] = Object.values(
+    filteredEvents.reduce<Record<string, CompetitionGroup>>((acc, event) => {
+      const key = event.competition.id;
+      if (!acc[key]) {
+        acc[key] = {
+          id: key,
+          name: event.competition.name,
+          sportSlug: event.sportSlug,
+          matches: [],
+        };
+      }
+      acc[key].matches.push(event);
+      return acc;
+    }, {}),
+  );
+
+  // Si une compétition est sélectionnée
+  const selectedGroup = selectedCompetitionId
+    ? competitionGroups.find((g) => g.id === selectedCompetitionId) ?? null
+    : null;
+
   if (loading) {
     return (
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -109,108 +225,104 @@ const LiveScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerTitleRow}>
-            <View style={styles.liveDot} />
-            <Text style={styles.headerTitle}>En Direct</Text>
-          </View>
-          <Text style={styles.headerSub}>
-            {filteredEvents.length} match{filteredEvents.length !== 1 ? 's' : ''} en cours
-          </Text>
-        </View>
 
-        {/* Sport Tabs */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.tabsContainer}
-          contentContainerStyle={styles.tabsContent}
-        >
-          {SPORTS.map((s) => (
-            <TouchableOpacity
-              key={s.slug}
-              style={[styles.tab, selectedSport === s.slug && styles.tabActive]}
-              onPress={() => setSelectedSport(s.slug)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.tabIcon}>{s.icon}</Text>
-              <Text style={[styles.tabLabel, selectedSport === s.slug && styles.tabLabelActive]}>
-                {s.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Events */}
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#EF4444" />
-          }
-        >
-          {filteredEvents.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>📡</Text>
-              <Text style={styles.emptyTitle}>Aucun match en direct</Text>
-              <Text style={styles.emptySubtitle}>
-                Les matchs en cours apparaîtront ici automatiquement
+        {selectedGroup ? (
+          /* ── Vue matchs d'une compétition ── */
+          <CompetitionView
+            group={selectedGroup}
+            onBack={() => setSelectedCompetitionId(null)}
+            onMatchPress={(id) => navigation.navigate('EventDetail', { eventId: id })}
+          />
+        ) : (
+          /* ── Vue liste des compétitions ── */
+          <>
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.headerTitleRow}>
+                <View style={styles.liveDot} />
+                <Text style={styles.headerTitle}>En Direct</Text>
+              </View>
+              <Text style={styles.headerSub}>
+                {filteredEvents.length} match{filteredEvents.length !== 1 ? 's' : ''} en cours
               </Text>
             </View>
-          ) : (
-            filteredEvents.map((event) => {
-              const accentColor = sportColors[event.sportSlug] || '#3B82F6';
-              const hs = event.liveScore?.homeScore ?? '-';
-              const as_ = event.liveScore?.awayScore ?? '-';
-              const minute = event.liveScore?.minute;
-              const period = event.liveScore?.period;
 
-              return (
+            {/* Sport Chips */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.tabsContainer}
+              contentContainerStyle={styles.tabsContent}
+            >
+              {SPORTS.map((s) => (
                 <TouchableOpacity
-                  key={event.id}
-                  style={styles.eventCard}
-                  onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
+                  key={s.slug}
+                  style={[styles.tab, selectedSport === s.slug && styles.tabActive]}
+                  onPress={() => {
+                    setSelectedSport(s.slug);
+                    setSelectedCompetitionId(null);
+                  }}
                   activeOpacity={0.7}
                 >
-                  <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
-
-                  {/* Live badge + competition */}
-                  <View style={styles.cardHeader}>
-                    <View style={styles.liveBadge}>
-                      <View style={styles.liveBadgeDot} />
-                      <Text style={styles.liveBadgeText}>
-                        {minute ? `LIVE ${minute}'` : 'LIVE'}
-                      </Text>
-                    </View>
-                    <Text style={styles.competitionName}>{event.competition.name}</Text>
-                    {period && <Text style={styles.periodText}>{period}</Text>}
-                  </View>
-
-                  {/* Teams + Score */}
-                  <View style={styles.teamsRow}>
-                    <View style={styles.team}>
-                      <Text style={styles.teamName} numberOfLines={1}>
-                        {event.homeCompetitor.name}
-                      </Text>
-                    </View>
-                    <View style={[styles.scoreBox, { borderColor: accentColor }]}>
-                      <Text style={[styles.scoreText, { color: accentColor }]}>
-                        {hs} - {as_}
-                      </Text>
-                    </View>
-                    <View style={styles.team}>
-                      <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
-                        {event.awayCompetitor.name}
-                      </Text>
-                    </View>
-                  </View>
+                  <Text style={styles.tabIcon}>{s.icon}</Text>
+                  <Text style={[styles.tabLabel, selectedSport === s.slug && styles.tabLabelActive]}>
+                    {s.label}
+                  </Text>
                 </TouchableOpacity>
-              );
-            })
-          )}
-        </ScrollView>
+              ))}
+            </ScrollView>
+
+            {/* Competitions list */}
+            <ScrollView
+              style={styles.scrollView}
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#EF4444" />
+              }
+            >
+              {competitionGroups.length === 0 ? (
+                <View style={styles.emptyState}>
+                  <Text style={styles.emptyIcon}>📡</Text>
+                  <Text style={styles.emptyTitle}>Aucun match en direct</Text>
+                  <Text style={styles.emptySubtitle}>
+                    Les matchs en cours apparaîtront ici automatiquement
+                  </Text>
+                </View>
+              ) : (
+                competitionGroups.map((group) => {
+                  const accentColor = sportColors[group.sportSlug] || '#3B82F6';
+                  return (
+                    <TouchableOpacity
+                      key={group.id}
+                      style={styles.competitionCard}
+                      onPress={() => setSelectedCompetitionId(group.id)}
+                      activeOpacity={0.7}
+                    >
+                      <View style={[styles.accentLine, { backgroundColor: accentColor }]} />
+                      <View style={styles.competitionCardInner}>
+                        <View style={[styles.sportIconBadge, { backgroundColor: `${accentColor}22` }]}>
+                          <Text style={styles.sportIconText}>
+                            {sportIcons[group.sportSlug] ?? '🏅'}
+                          </Text>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <Text style={styles.competitionCardName} numberOfLines={1}>
+                            {group.name}
+                          </Text>
+                          <Text style={[styles.competitionCardCount, { color: accentColor }]}>
+                            {group.matches.length} match{group.matches.length !== 1 ? 's' : ''} en direct
+                          </Text>
+                        </View>
+                        <Text style={styles.chevron}>›</Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+            </ScrollView>
+          </>
+        )}
 
         {/* Bottom Navigation */}
         <View style={styles.bottomNav}>
@@ -222,6 +334,7 @@ const LiveScreen: React.FC = () => {
             <NavLink icon="👤" label="Profil" onPress={() => navigation.navigate('Profile')} />
           </View>
         </View>
+
       </SafeAreaView>
     </View>
   );
@@ -231,17 +344,14 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0F172A' },
   safeArea: { flex: 1 },
 
+  // ── Header ──
   header: { paddingHorizontal: 24, paddingTop: 32, paddingBottom: 16 },
   headerTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 4 },
-  liveDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#EF4444',
-  },
+  liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#EF4444' },
   headerTitle: { fontSize: 28, fontWeight: '900', color: '#FFFFFF' },
   headerSub: { fontSize: 14, color: 'rgba(255,255,255,0.5)' },
 
+  // ── Chips ──
   tabsContainer: { maxHeight: 56 },
   tabsContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   tab: {
@@ -255,23 +365,79 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  tabActive: {
-    backgroundColor: 'rgba(239,68,68,0.15)',
-    borderColor: '#EF4444',
-  },
+  tabActive: { backgroundColor: 'rgba(239,68,68,0.15)', borderColor: '#EF4444' },
   tabIcon: { fontSize: 16 },
   tabLabel: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
   tabLabelActive: { color: '#EF4444' },
 
+  // ── Scroll ──
   scrollView: { flex: 1, marginTop: 12 },
-  scrollContent: { paddingHorizontal: 16, paddingBottom: 120, gap: 12 },
+  scrollContent: { paddingHorizontal: 16, paddingBottom: 120, gap: 10 },
 
+  // ── Empty ──
   emptyState: { alignItems: 'center', paddingTop: 80 },
   emptyIcon: { fontSize: 48, marginBottom: 16 },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', marginBottom: 8 },
   emptySubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center' },
 
-  eventCard: {
+  // ── Carte compétition ──
+  competitionCard: {
+    backgroundColor: '#1E293B',
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  competitionCardInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 16,
+    gap: 14,
+    marginTop: 3,
+  },
+  sportIconBadge: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sportIconText: { fontSize: 22 },
+  competitionCardName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF', marginBottom: 3 },
+  competitionCardCount: { fontSize: 12, fontWeight: '600' },
+  chevron: { fontSize: 22, color: 'rgba(255,255,255,0.3)', fontWeight: '300' },
+
+  // ── Header compétition (couche 2) ──
+  compHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 16,
+    gap: 12,
+  },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backArrow: { fontSize: 20, color: '#FFFFFF', fontWeight: '700' },
+  compHeaderName: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  compHeaderSub: { fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
+  compSportBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  compSportIcon: { fontSize: 20 },
+
+  // ── Carte match ──
+  matchCard: {
     backgroundColor: '#1E293B',
     borderRadius: 16,
     padding: 16,
@@ -286,14 +452,7 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
-
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 14,
-    marginTop: 4,
-  },
+  matchCardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, marginTop: 4 },
   liveBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -307,19 +466,9 @@ const styles = StyleSheet.create({
   },
   liveBadgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
   liveBadgeText: { fontSize: 10, fontWeight: '900', color: '#EF4444' },
-  competitionName: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.5)',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-  },
-  periodText: { fontSize: 11, fontWeight: '700', color: 'rgba(255,255,255,0.4)' },
 
   teamsRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  team: { flex: 1 },
-  teamName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  teamName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
   teamNameRight: { textAlign: 'right' },
   scoreBox: {
     paddingHorizontal: 14,
@@ -330,6 +479,7 @@ const styles = StyleSheet.create({
   },
   scoreText: { fontSize: 18, fontWeight: '900' },
 
+  // ── Bottom nav ──
   bottomNav: {
     position: 'absolute',
     bottom: 0, left: 0, right: 0,

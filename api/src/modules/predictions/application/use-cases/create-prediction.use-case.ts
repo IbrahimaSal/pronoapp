@@ -18,60 +18,35 @@ export class CreatePredictionUseCase {
 
   async execute(input: {
     userId: string;
-    eventId: string;
+    fixtureId: string;
+    leagueId?: string;
     prediction: Record<string, any>;
   }): Promise<Prediction> {
-    // 1. Load event with sport info
-    const event = await this.prisma.events.findUnique({
-      where: { id: input.eventId },
-      include: {
-        season: {
-          include: {
-            competition: {
-              include: { sport: true },
-            },
-          },
-        },
-      },
+    // 1. Load fixture with sport info
+    const fixture = await this.prisma.dsFixture.findUnique({
+      where: { id: input.fixtureId },
+      include: { competition: { include: { sport: true } } },
     });
 
-    if (!event) {
-      throw new NotFoundException('Event not found');
-    }
+    if (!fixture) throw new NotFoundException('Fixture not found');
+    if (fixture.status !== 'SCHEDULED') throw new BadRequestException('Can only predict on scheduled fixtures');
+    if (new Date() >= fixture.scheduled_at) throw new BadRequestException('Cannot predict after the fixture has started');
 
-    // 2. Check event status
-    if (event.status !== 'SCHEDULED') {
-      throw new BadRequestException('Can only predict on scheduled events');
-    }
-
-    // 3. Check event hasn't started
-    if (new Date() >= event.starts_at) {
-      throw new BadRequestException('Cannot predict after the event has started');
-    }
-
-    // 4. Validate prediction JSON by sport
-    const sportSlug = event.season.competition.sport.slug;
+    // 2. Validate prediction by sport
+    const sportSlug = fixture.competition.sport.slug.toLowerCase();
     const validator = PredictionValidatorFactory.getValidator(sportSlug);
-
-    if (!validator) {
-      throw new BadRequestException(`No validator found for sport: ${sportSlug}`);
-    }
+    if (!validator) throw new BadRequestException(`No validator found for sport: ${sportSlug}`);
 
     const validationResult = validator.validate(input.prediction);
-    if (!validationResult.valid) {
-      throw new BadRequestException(validationResult.errors.join('; '));
-    }
+    if (!validationResult.valid) throw new BadRequestException(validationResult.errors.join('; '));
 
-    // 5. Snapshot odds
-    const oddsSnapshot = event.odds as Record<string, any> | null;
-
-    // 6. Upsert prediction
+    // 3. Upsert prediction
     const prediction = Prediction.create({
       id: randomUUID(),
       userId: input.userId,
-      eventId: input.eventId,
+      fixtureId: input.fixtureId,
+      leagueId: input.leagueId,
       prediction: input.prediction,
-      oddsSnapshot: oddsSnapshot ?? undefined,
     });
 
     return this.predictionRepo.upsert(prediction);

@@ -14,6 +14,7 @@ export interface RawFixture {
   event_home_team_logo?: string;
   event_away_team_logo?: string;
   event_final_result: string;
+  event_live_result?: string;
   event_status: string;
   event_live: string;
   league_name?: string;
@@ -21,6 +22,7 @@ export interface RawFixture {
   league_country?: string;
   league_logo?: string;
   country_name?: string;
+  event_round?: string;   // "Round 5" / "Matchday 5" etc.
   // Football extras
   event_halftime_result?: string;
   goalscorers?: GoalScorer[];
@@ -126,6 +128,28 @@ export class AllSportsApiService {
       return response.data?.result ?? [];
     } catch (err) {
       this.logger.warn(`getLivescore(${sport}) failed: ${err.message}`);
+      return [];
+    }
+  }
+
+  async getFixturesByLeague(sport: SportType, leagueId: string, from: string, to: string): Promise<RawFixture[]> {
+    const path = SPORT_PATHS[sport];
+    const params: Record<string, string> = {
+      met: 'Fixtures',
+      APIkey: this.keyFor(sport),
+      leagueId,
+      from,
+      to,
+    };
+
+    try {
+      const url = `${this.baseUrl}/${path}/`;
+      const response = await firstValueFrom(
+        this.http.get<AllSportsResponse>(url, { params }),
+      );
+      return response.data?.result ?? [];
+    } catch (err) {
+      this.logger.warn(`getFixturesByLeague(${sport}, ${leagueId}, ${from}→${to}) failed: ${err.message}`);
       return [];
     }
   }

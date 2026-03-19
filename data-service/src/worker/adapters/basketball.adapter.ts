@@ -106,11 +106,12 @@ export class BasketballAdapter implements ISportAdapter {
   }
 
   toLiveHash(raw: RawFixture): Record<string, string> {
-    const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
+    const scoreStr = raw.event_live_result ?? raw.event_final_result ?? '- -';
+    const [home, away] = scoreStr.split(' - ');
     return {
       status: this.toFixtureStatus(raw),
-      homeScore: home?.trim() ?? '0',
-      awayScore: away?.trim() ?? '0',
+      homeScore: home?.trim().replace('-', '0') ?? '0',
+      awayScore: away?.trim().replace('-', '0') ?? '0',
       period: raw.event_status ?? '',
       updatedAt: new Date().toISOString(),
     };

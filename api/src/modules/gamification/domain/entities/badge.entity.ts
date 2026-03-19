@@ -17,7 +17,7 @@ export class Badge {
     name: string;
     description: string;
     icon_url: string | null;
-    sport_id: string | null;
+    sport_slug: string | null;
     condition: any;
     rarity: BadgeRarity;
     created_at: Date;
@@ -27,7 +27,7 @@ export class Badge {
       data.name,
       data.description,
       data.icon_url,
-      data.sport_id,
+      data.sport_slug,
       data.condition as Record<string, any>,
       data.rarity,
       data.created_at,

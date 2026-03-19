@@ -1,7 +1,7 @@
 import { ScoringRule } from '../entities/scoring-rule.entity';
 
 export interface ScoringRuleRepositoryContract {
-  findBySportId(sportId: string | null): Promise<ScoringRule[]>;
+  findBySportSlug(sportId: string | null): Promise<ScoringRule[]>;
   findApplicableRules(sportId: string): Promise<ScoringRule[]>;
   findAll(): Promise<ScoringRule[]>;
 }

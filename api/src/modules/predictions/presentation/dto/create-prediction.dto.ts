@@ -1,11 +1,16 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsObject, IsUUID } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsNotEmpty, IsObject, IsOptional, IsUUID } from 'class-validator';
 
 export class CreatePredictionDto {
-  @ApiProperty({ description: 'Event ID' })
+  @ApiProperty({ description: 'Fixture ID (ds_fixtures UUID)' })
   @IsUUID()
   @IsNotEmpty()
-  eventId: string;
+  fixtureId: string;
+
+  @ApiPropertyOptional({ description: 'League ID (optional)' })
+  @IsUUID()
+  @IsOptional()
+  leagueId?: string;
 
   @ApiProperty({
     description: 'Sport-specific prediction JSON',

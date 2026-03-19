@@ -41,51 +41,109 @@ export class LivescoreConsumer extends WorkerHost {
     await Promise.all(sportsToSync.map((sport) => this.pollSport(sport)));
   }
 
+  private fmt(home: string, homeScore: string, awayScore: string, away: string, time: string): string {
+    const h = home.padEnd(22).slice(0, 22);
+    const a = away.padEnd(22).slice(0, 22);
+    const s = `${homeScore} – ${awayScore}`;
+    return `  ${h}  ${s.padEnd(8)}  ${a}  ${time}`;
+  }
+
   private async pollSport(sport: SportType): Promise<void> {
     const adapter = this.adapters.get(sport);
     const rawFixtures = await this.allSports.getLivescore(sport as any);
 
+    const dbSport = await this.prisma.dsSport.findUnique({ where: { slug: sport } });
     const seenIds = new Set<string>();
 
-    for (const raw of rawFixtures) {
-      const externalId = String(raw.event_key);
-      seenIds.add(externalId);
+    // ── AllSports feed ──────────────────────────────────────────────────────
+    this.logger.log(`┌─ [${sport}] poll ─ ${rawFixtures.length} fixture(s) from AllSports`);
 
-      const dbSport = await this.prisma.dsSport.findUnique({ where: { slug: sport } });
-      if (!dbSport) continue;
+    if (dbSport) {
+      let lastCompetition = '';
 
-      const fixture = await this.prisma.dsFixture.findFirst({
-        where: { sport_id: dbSport.id, external_id: externalId },
-      });
-      if (!fixture) continue;
+      for (const raw of rawFixtures) {
+        const externalId = String(raw.event_key);
+        seenIds.add(externalId);
 
-      const newStatus = adapter.toFixtureStatus(raw) as FixtureStatus;
-      const liveHash = adapter.toLiveHash(raw);
+        const fixture = await this.prisma.dsFixture.findFirst({
+          where: {
+            sport_id: dbSport.id,
+            external_id: externalId,
+            ...(sport === 'FOOTBALL' && { competition: { is_live_tracked: true } }),
+          },
+          include: { competition: true },
+        });
+        if (!fixture) continue;
 
-      missedCycles.delete(fixture.id);
+        const newStatus = adapter.toFixtureStatus(raw) as FixtureStatus;
+        const liveHash = adapter.toLiveHash(raw);
 
-      if (fixture.status !== newStatus) {
-        await this.stateMachine.transition(fixture.id, newStatus, liveHash);
-      } else if (newStatus === 'LIVE') {
-        await this.stateMachine.updateLiveHash(fixture.id, liveHash);
+        const compName = fixture.competition.name;
+        if (compName !== lastCompetition) {
+          this.logger.log(`│  📋 ${sport} · ${compName}`);
+          lastCompetition = compName;
+        }
+
+        const time = liveHash.minute ? `${liveHash.minute}'` : (liveHash.period ?? '');
+        this.logger.log(
+          `│  ` + this.fmt(
+            fixture.home_name,
+            liveHash.homeScore ?? '0',
+            liveHash.awayScore ?? '0',
+            fixture.away_name,
+            `${time} [${newStatus}]`,
+          ),
+        );
+
+        missedCycles.delete(fixture.id);
+
+        if (fixture.status !== newStatus) {
+          await this.stateMachine.transition(fixture.id, newStatus, liveHash);
+        } else if (newStatus === 'LIVE') {
+          await this.stateMachine.updateLiveHash(fixture.id, liveHash);
+        }
       }
     }
 
-    // Detect fixtures that were LIVE but are no longer in livescore feed
+    // ── LIVE in DB ──────────────────────────────────────────────────────────
     const liveFixtures = await this.prisma.dsFixture.findMany({
       where: {
         sport: { slug: sport },
         status: 'LIVE',
+        ...(sport === 'FOOTBALL' && { competition: { is_live_tracked: true } }),
       },
+      include: { competition: true },
+      orderBy: [{ competition: { name: 'asc' } }, { scheduled_at: 'asc' }],
     });
 
+    this.logger.log(`└─ [${sport}] LIVE in DB: ${liveFixtures.length}`);
+
+    if (liveFixtures.length > 0) {
+      let lastComp = '';
+      for (const f of liveFixtures) {
+        if (f.competition.name !== lastComp) {
+          this.logger.log(`   📋 ${sport} · ${f.competition.name}`);
+          lastComp = f.competition.name;
+        }
+        this.logger.log(
+          `   ` + this.fmt(
+            f.home_name,
+            String(f.home_score ?? 0),
+            String(f.away_score ?? 0),
+            f.away_name,
+            f.period ?? '',
+          ),
+        );
+      }
+    }
+
+    // ── Missed-cycle fallback ───────────────────────────────────────────────
     for (const fixture of liveFixtures) {
       if (!seenIds.has(fixture.external_id)) {
         const missed = (missedCycles.get(fixture.id) ?? 0) + 1;
         missedCycles.set(fixture.id, missed);
 
         if (missed >= 2) {
-          // Fallback: fetch individual fixture
           this.logger.warn(`fixture ${fixture.id} missing from livescore — fetching individually`);
           const raw = await this.allSports.getFixtureById(sport as any, fixture.external_id);
           if (raw) {

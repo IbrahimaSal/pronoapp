@@ -9,273 +9,490 @@ import {
   ActivityIndicator,
   RefreshControl,
   FlatList,
+  SectionList,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService } from '../services/events.service';
-import { sportsService } from '../services/sports.service';
 import type { EventDetail } from '../types/event.types';
-import type { Sport } from '../types/sport.types';
+
+interface Sport { id: string; name: string; slug: string; }
+
+const SPORTS: Sport[] = [
+  { id: 'football', name: 'Football', slug: 'football' },
+  { id: 'basketball', name: 'Basketball', slug: 'basketball' },
+  { id: 'tennis', name: 'Tennis', slug: 'tennis' },
+];
 
 type RootStackParamList = {
   Results: undefined;
   EventDetail: { eventId: string };
 };
-
 type ResultsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Results'>;
 
 const sportIcons: Record<string, string> = {
-  football: '\u26BD', basketball: '\uD83C\uDFC0', tennis: '\uD83C\uDFBE',
-  rugby: '\uD83C\uDFC9', ufc: '\uD83E\uDD4A', boxing: '\uD83E\uDD4B',
-  wrestling: '\uD83E\uDD3C', combat: '\uD83E\uDD4A', mma: '\uD83E\uDD4A',
+  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
 };
-
 const sportColors: Record<string, string> = {
-  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981',
-  rugby: '#8B5CF6', ufc: '#EF4444', boxing: '#EF4444',
-  wrestling: '#EF4444', combat: '#EF4444', mma: '#EF4444',
+  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981', rugby: '#8B5CF6',
 };
 
-const formatDate = (dateStr: string): string => {
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
+function formatShortDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function formatUpcomingDate(dateStr: string): string {
   const date = new Date(dateStr);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / 86400000);
+  const hh = date.getHours().toString().padStart(2, '0');
+  const mm = date.getMinutes().toString().padStart(2, '0');
+  const diffDays = Math.floor((date.getTime() - Date.now()) / 86400000);
+  if (diffDays === 0) return `Auj. ${hh}h${mm}`;
+  if (diffDays === 1) return `Demain ${hh}h${mm}`;
+  if (diffDays < 7) return `Dans ${diffDays}j · ${hh}h${mm}`;
+  return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ` ${hh}h${mm}`;
+}
 
-  if (diffDays === 0) return "Aujourd'hui";
-  if (diffDays === 1) return 'Hier';
-  if (diffDays < 7) return `Il y a ${diffDays} jours`;
+function dayKey(dateStr: string): string {
+  return new Date(dateStr).toISOString().split('T')[0]; // "2026-03-09"
+}
 
-  return date.toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-  });
-};
+function dayLabel(key: string): string {
+  return new Date(key).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
 
-const formatUpcomingDate = (dateStr: string): string => {
-  const date = new Date(dateStr);
-  const now = new Date();
-  const diffMs = date.getTime() - now.getTime();
-  const diffDays = Math.floor(diffMs / 86400000);
-  const hours = date.getHours().toString().padStart(2, '0');
-  const minutes = date.getMinutes().toString().padStart(2, '0');
+interface Section {
+  title: string;   // "Journée 28" ou "Dimanche 9 mars 2026"
+  data: EventDetail[];
+}
 
-  if (diffDays === 0) return `Aujourd'hui ${hours}h${minutes}`;
-  if (diffDays === 1) return `Demain ${hours}h${minutes}`;
-  if (diffDays < 7) return `Dans ${diffDays}j \u00B7 ${hours}h${minutes}`;
+function groupByMatchday(events: EventDetail[], tab: 'finished' | 'upcoming'): Section[] {
+  const hasMatchday = events.some((e) => e.matchday != null);
 
-  return date.toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-  }) + ` ${hours}h${minutes}`;
-};
-
-const ResultsScreen: React.FC = () => {
-  const navigation = useNavigation<ResultsNavigationProp>();
-  const [sports, setSports] = useState<Sport[]>([]);
-  const [selectedSport, setSelectedSport] = useState<string | null>(null);
-  const [tab, setTab] = useState<'finished' | 'upcoming'>('finished');
-  const [events, setEvents] = useState<EventDetail[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-
-  useEffect(() => {
-    sportsService.getSports().then((data) => {
-      setSports(data);
-      if (data.length > 0) {
-        setSelectedSport(data[0].slug);
-      }
-    }).catch(() => {});
-  }, []);
-
-  const loadEvents = useCallback(async () => {
-    if (!selectedSport) return;
-
-    try {
-      if (tab === 'finished') {
-        const data = await eventsService.getResults({ sportSlug: selectedSport, limit: 30 });
-        setEvents(data);
-      } else {
-        const data = await eventsService.getEvents({ sportSlug: selectedSport, status: 'SCHEDULED' });
-        setEvents(data);
-      }
-    } catch {
-      setEvents([]);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
+  if (hasMatchday) {
+    const map: Record<string, EventDetail[]> = {};
+    for (const e of events) {
+      const key = e.matchday != null ? `J${e.matchday}` : 'Autre';
+      if (!map[key]) map[key] = [];
+      map[key].push(e);
     }
-  }, [selectedSport, tab]);
+    // Pour les terminés : journées décroissantes ; pour à venir : croissantes
+    const keys = Object.keys(map).sort((a, b) => {
+      const na = parseInt(a.replace('J', ''), 10) || 0;
+      const nb = parseInt(b.replace('J', ''), 10) || 0;
+      return tab === 'finished' ? nb - na : na - nb;
+    });
+    return keys.map((k) => ({ title: k === 'Autre' ? 'Autre' : `Journée ${k.replace('J', '')}`, data: map[k] }));
+  }
 
-  useEffect(() => {
-    setLoading(true);
-    loadEvents();
-  }, [loadEvents]);
+  // Pas de matchday → grouper par date
+  const map: Record<string, EventDetail[]> = {};
+  for (const e of events) {
+    const key = dayKey(e.startsAt);
+    if (!map[key]) map[key] = [];
+    map[key].push(e);
+  }
+  const keys = Object.keys(map).sort((a, b) =>
+    tab === 'finished' ? b.localeCompare(a) : a.localeCompare(b),
+  );
+  return keys.map((k) => ({ title: dayLabel(k), data: map[k] }));
+}
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    loadEvents();
-  };
+// ─── Interfaces locales ───────────────────────────────────────────────────────
 
-  const renderEventCard = ({ item: event }: { item: EventDetail }) => {
-    const isFinished = event.status === 'FINISHED';
-    const result = event.result as { homeScore?: number; awayScore?: number } | null;
-    const accentColor = sportColors[selectedSport || 'football'] || '#3B82F6';
+function formatRelativeDate(dateStr: string): string {
+  const d = new Date(dateStr);
+  const today = new Date();
+  const diff = Math.floor((today.setHours(0,0,0,0) - d.setHours(0,0,0,0)) / 86400000);
+  if (diff === 0) return "Aujourd'hui";
+  if (diff === 1) return 'Hier';
+  if (diff === -1) return 'Demain';
+  if (diff > 0) return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+}
 
-    return (
-      <TouchableOpacity
-        style={styles.eventCard}
-        onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
-        activeOpacity={0.7}
-      >
-        <View style={[styles.cardAccent, { backgroundColor: accentColor }]} />
+interface CompetitionGroup {
+  id: string;
+  name: string;
+  latestDate: string | null;
+}
 
-        {/* Competition + date */}
-        <View style={styles.eventHeader}>
-          <Text style={styles.competitionName}>{event.competition?.name || 'Competition'}</Text>
-          <Text style={styles.eventDate}>
-            {event.matchday ? `J${event.matchday} \u00B7 ` : ''}
-            {isFinished ? formatDate(event.startsAt) : formatUpcomingDate(event.startsAt)}
+// ─── Carte match ──────────────────────────────────────────────────────────────
+
+const MatchCard: React.FC<{
+  event: EventDetail;
+  tab: 'finished' | 'upcoming';
+  accentColor: string;
+  onPress: () => void;
+}> = ({ event, tab, accentColor, onPress }) => {
+  const result = event.result as { homeScore?: number; awayScore?: number } | null;
+
+  return (
+    <TouchableOpacity style={styles.matchCard} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.cardAccentLeft, { backgroundColor: accentColor }]} />
+      <View style={styles.matchCardInner}>
+        {tab === 'upcoming' && (
+          <Text style={[styles.matchTime, { color: accentColor }]}>
+            {formatUpcomingDate(event.startsAt)}
           </Text>
-        </View>
-
-        {/* Teams + Score */}
+        )}
         <View style={styles.matchRow}>
-          <View style={styles.teamCol}>
-            <Text style={styles.teamName} numberOfLines={1}>
-              {event.homeCompetitor?.name || 'Home'}
-            </Text>
-          </View>
-
-          {isFinished && result ? (
+          <Text style={styles.teamName} numberOfLines={1}>
+            {event.homeCompetitor?.name ?? 'Domicile'}
+          </Text>
+          {tab === 'finished' && result ? (
             <View style={[styles.scoreBadge, { backgroundColor: accentColor }]}>
               <Text style={styles.scoreText}>
-                {result.homeScore} - {result.awayScore}
+                {result.homeScore} – {result.awayScore}
               </Text>
+            </View>
+          ) : tab === 'finished' ? (
+            <View style={styles.vsBadge}>
+              <Text style={styles.vsText}>–</Text>
             </View>
           ) : (
             <View style={styles.vsBadge}>
               <Text style={styles.vsText}>VS</Text>
             </View>
           )}
-
-          <View style={styles.teamCol}>
-            <Text style={[styles.teamName, { textAlign: 'right' }]} numberOfLines={1}>
-              {event.awayCompetitor?.name || 'Away'}
-            </Text>
-          </View>
+          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+            {event.awayCompetitor?.name ?? 'Extérieur'}
+          </Text>
         </View>
-      </TouchableOpacity>
-    );
+        {tab === 'finished' && (
+          <Text style={styles.matchDateSmall}>{formatShortDate(event.startsAt)}</Text>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+// ─── Vue matchs d'une compétition (groupés par journée) ──────────────────────
+
+const CompetitionView: React.FC<{
+  competitionName: string;
+  sections: Section[];
+  tab: 'finished' | 'upcoming';
+  sportSlug: string;
+  loading: boolean;
+  loadingMore: boolean;
+  refreshing: boolean;
+  hasMore: boolean;
+  onBack: () => void;
+  onMatchPress: (id: string) => void;
+  onRefresh: () => void;
+  onLoadMore: () => void;
+}> = ({ competitionName, sections, tab, sportSlug, loading, loadingMore, refreshing, hasMore, onBack, onMatchPress, onRefresh, onLoadMore }) => {
+  const accentColor = sportColors[sportSlug] || '#3B82F6';
+
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={styles.compHeader}>
+        <TouchableOpacity onPress={onBack} style={styles.backBtn} activeOpacity={0.7}>
+          <Text style={styles.backArrow}>←</Text>
+        </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.compHeaderName} numberOfLines={1}>{competitionName}</Text>
+          <Text style={styles.compHeaderSub}>
+            {sections.reduce((acc, s) => acc + s.data.length, 0)} match{sections.reduce((acc, s) => acc + s.data.length, 0) !== 1 ? 's' : ''} · {tab === 'finished' ? 'Terminés' : 'À venir'}
+          </Text>
+        </View>
+        <View style={[styles.compSportBadge, { backgroundColor: `${accentColor}22` }]}>
+          <Text style={{ fontSize: 20 }}>{sportIcons[sportSlug] ?? '🏅'}</Text>
+        </View>
+      </View>
+
+      {loading ? (
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color={accentColor} />
+        </View>
+      ) : sections.length === 0 ? (
+        <View style={styles.centered}>
+          <Text style={styles.emptyIcon}>{tab === 'finished' ? '📊' : '📅'}</Text>
+          <Text style={styles.emptyTitle}>Aucun match</Text>
+        </View>
+      ) : (
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          stickySectionHeadersEnabled={false}
+          onEndReached={hasMore ? onLoadMore : undefined}
+          onEndReachedThreshold={0.3}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={sportColors[sportSlug] || '#22D3EE'} /> : null}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />
+          }
+          renderSectionHeader={({ section }) => (
+            <View style={[styles.sectionHeader, { borderLeftColor: accentColor }]}>
+              <Text style={[styles.sectionTitle, { color: accentColor }]}>{section.title}</Text>
+              <Text style={styles.sectionCount}>
+                {section.data.length} match{section.data.length !== 1 ? 's' : ''}
+              </Text>
+            </View>
+          )}
+          renderItem={({ item }) => (
+            <MatchCard
+              event={item}
+              tab={tab}
+              accentColor={accentColor}
+              onPress={() => onMatchPress(item.id)}
+            />
+          )}
+        />
+      )}
+    </View>
+  );
+};
+
+// ─── Écran principal ──────────────────────────────────────────────────────────
+
+const ResultsScreen: React.FC = () => {
+  const navigation = useNavigation<ResultsNavigationProp>();
+  const [sports] = useState<Sport[]>(SPORTS);
+  const [selectedSport, setSelectedSport] = useState<string>('football');
+  const [tab, setTab] = useState<'finished' | 'upcoming'>('finished');
+
+  // Couche 1 — liste des compétitions
+  const [competitionGroups, setCompetitionGroups] = useState<CompetitionGroup[]>([]);
+  const [loadingList, setLoadingList] = useState(true);
+  const [refreshingList, setRefreshingList] = useState(false);
+
+  // Couche 2 — matchs d'une compétition
+  const [selectedCompetition, setSelectedCompetition] = useState<CompetitionGroup | null>(null);
+  const [compEvents, setCompEvents] = useState<EventDetail[]>([]);
+  const [compSections, setCompSections] = useState<Section[]>([]);
+  const [loadingComp, setLoadingComp] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshingComp, setRefreshingComp] = useState(false);
+  const [compSkip, setCompSkip] = useState(0);
+  const [compHasMore, setCompHasMore] = useState(true);
+  const PAGE_SIZE = 50;
+
+  // Charge la liste des compétitions (avec comptage matchs)
+  const loadCompetitionList = useCallback(async () => {
+    try {
+      let events: EventDetail[];
+      if (tab === 'finished') {
+        events = await eventsService.getResults({ sportSlug: selectedSport, trackedOnly: true, limit: 200 });
+      } else {
+        events = await eventsService.getEvents({ sportSlug: selectedSport, status: 'SCHEDULED', trackedOnly: true });
+      }
+      // Grouper par compétition, garder la date la plus récente (terminés) ou la prochaine (à venir)
+      const map: Record<string, CompetitionGroup> = {};
+      for (const e of events) {
+        const key = e.competition?.id ?? 'unknown';
+        if (!map[key]) map[key] = { id: key, name: e.competition?.name ?? '?', latestDate: null };
+        const cur = map[key].latestDate;
+        if (tab === 'finished') {
+          if (!cur || e.startsAt > cur) map[key].latestDate = e.startsAt;
+        } else {
+          if (!cur || e.startsAt < cur) map[key].latestDate = e.startsAt;
+        }
+      }
+      setCompetitionGroups(Object.values(map));
+    } catch {
+      setCompetitionGroups([]);
+    } finally {
+      setLoadingList(false);
+      setRefreshingList(false);
+    }
+  }, [selectedSport, tab]);
+
+  useEffect(() => {
+    setLoadingList(true);
+    setSelectedCompetition(null);
+    loadCompetitionList();
+  }, [loadCompetitionList]);
+
+  // Charge les matchs d'une compétition (avec pagination)
+  const loadCompetitionMatches = useCallback(async (comp: CompetitionGroup, skip = 0, isRefresh = false) => {
+    if (skip === 0) {
+      if (isRefresh) setRefreshingComp(true); else setLoadingComp(true);
+    } else {
+      setLoadingMore(true);
+    }
+    try {
+      let newEvents: EventDetail[];
+      if (tab === 'finished') {
+        newEvents = await eventsService.getResults({ competitionId: comp.id, limit: PAGE_SIZE, skip });
+      } else {
+        newEvents = await eventsService.getEvents({ competitionId: comp.id, status: 'SCHEDULED' });
+      }
+      setCompHasMore(tab === 'finished' ? newEvents.length === PAGE_SIZE : false);
+      setCompSkip(skip + newEvents.length);
+      setCompEvents((prev) => {
+        const merged = skip === 0 ? newEvents : [...prev, ...newEvents];
+        setCompSections(groupByMatchday(merged, tab));
+        return merged;
+      });
+    } catch {
+      if (skip === 0) setCompSections([]);
+    } finally {
+      setLoadingComp(false);
+      setRefreshingComp(false);
+      setLoadingMore(false);
+    }
+  }, [tab]);
+
+  const handleSelectCompetition = (comp: CompetitionGroup) => {
+    setSelectedCompetition(comp);
+    setCompEvents([]);
+    setCompSkip(0);
+    setCompHasMore(true);
+    loadCompetitionMatches(comp, 0);
   };
+
+  const accentColor = sportColors[selectedSport] || '#3B82F6';
 
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
+
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Text style={styles.backIcon}>{'\u2190'}</Text>
+          <TouchableOpacity
+            onPress={selectedCompetition ? () => setSelectedCompetition(null) : () => navigation.goBack()}
+            style={styles.headerBackBtn}
+          >
+            <Text style={styles.backIcon}>←</Text>
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>R\u00E9sultats</Text>
-          <View style={styles.backButton} />
+          <Text style={styles.headerTitle}>
+            {selectedCompetition ? selectedCompetition.name : 'Résultats'}
+          </Text>
+          <View style={styles.headerBackBtn} />
         </View>
 
-        {/* Sport tabs */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.sportTabs}
-          contentContainerStyle={styles.sportTabsContent}
-        >
-          {sports.map((sport) => {
-            const isActive = selectedSport === sport.slug;
-            const color = sportColors[sport.slug] || '#3B82F6';
-            const icon = sportIcons[sport.slug] || '\uD83C\uDFC5';
+        {!selectedCompetition && (
+          <>
+            {/* Sport chips */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.sportTabs}
+              contentContainerStyle={styles.sportTabsContent}
+            >
+              {sports.map((sport) => {
+                const isActive = selectedSport === sport.slug;
+                const color = sportColors[sport.slug] || '#3B82F6';
+                return (
+                  <TouchableOpacity
+                    key={sport.id}
+                    style={[styles.sportTab, isActive && { backgroundColor: color, borderColor: color }]}
+                    onPress={() => { setSelectedSport(sport.slug); setSelectedCompetition(null); }}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.sportTabIcon}>{sportIcons[sport.slug] ?? '🏅'}</Text>
+                    <Text style={[styles.sportTabLabel, isActive && styles.sportTabLabelActive]}>
+                      {sport.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
 
-            return (
+            {/* Toggle À venir / Terminés */}
+            <View style={styles.toggleContainer}>
               <TouchableOpacity
-                key={sport.id}
-                style={[
-                  styles.sportTab,
-                  isActive && { backgroundColor: color, borderColor: color },
-                ]}
-                onPress={() => setSelectedSport(sport.slug)}
-                activeOpacity={0.7}
+                style={[styles.toggleButton, tab === 'upcoming' && styles.toggleActive]}
+                onPress={() => setTab('upcoming')}
               >
-                <Text style={styles.sportTabIcon}>{icon}</Text>
-                <Text style={[
-                  styles.sportTabLabel,
-                  isActive && styles.sportTabLabelActive,
-                ]}>
-                  {sport.name}
+                <Text style={[styles.toggleText, tab === 'upcoming' && styles.toggleTextActive]}>
+                  À venir
                 </Text>
               </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+              <TouchableOpacity
+                style={[styles.toggleButton, tab === 'finished' && styles.toggleActive]}
+                onPress={() => setTab('finished')}
+              >
+                <Text style={[styles.toggleText, tab === 'finished' && styles.toggleTextActive]}>
+                  Terminés
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
 
-        {/* Status toggle */}
-        <View style={styles.toggleContainer}>
-          <TouchableOpacity
-            style={[styles.toggleButton, tab === 'upcoming' && styles.toggleActive]}
-            onPress={() => setTab('upcoming')}
-          >
-            <Text style={[styles.toggleText, tab === 'upcoming' && styles.toggleTextActive]}>
-              \u00C0 venir
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.toggleButton, tab === 'finished' && styles.toggleActive]}
-            onPress={() => setTab('finished')}
-          >
-            <Text style={[styles.toggleText, tab === 'finished' && styles.toggleTextActive]}>
-              Termin\u00E9s
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Events list */}
-        {loading ? (
+        {/* Contenu */}
+        {selectedCompetition ? (
+          <CompetitionView
+            competitionName={selectedCompetition.name}
+            sections={compSections}
+            tab={tab}
+            sportSlug={selectedSport}
+            loading={loadingComp}
+            loadingMore={loadingMore}
+            refreshing={refreshingComp}
+            hasMore={compHasMore}
+            onBack={() => setSelectedCompetition(null)}
+            onMatchPress={(id) => navigation.navigate('EventDetail', { eventId: id })}
+            onRefresh={() => loadCompetitionMatches(selectedCompetition, 0, true)}
+            onLoadMore={() => { if (!loadingMore && compHasMore) loadCompetitionMatches(selectedCompetition, compSkip); }}
+          />
+        ) : loadingList ? (
           <View style={styles.centered}>
             <ActivityIndicator size="large" color="#22D3EE" />
           </View>
-        ) : events.length === 0 ? (
+        ) : competitionGroups.length === 0 ? (
           <View style={styles.centered}>
-            <Text style={styles.emptyIcon}>
-              {tab === 'finished' ? '\uD83D\uDCCA' : '\uD83D\uDCC5'}
-            </Text>
+            <Text style={styles.emptyIcon}>{tab === 'finished' ? '📊' : '📅'}</Text>
             <Text style={styles.emptyTitle}>
-              {tab === 'finished' ? 'Aucun r\u00E9sultat' : 'Aucun match \u00E0 venir'}
+              {tab === 'finished' ? 'Aucun résultat' : 'Aucun match à venir'}
             </Text>
             <Text style={styles.emptySubtitle}>
               {tab === 'finished'
-                ? 'Les r\u00E9sultats appara\u00EEtront ici apr\u00E8s les matchs'
-                : 'Les prochains matchs appara\u00EEtront ici'}
+                ? 'Les résultats apparaîtront ici après les matchs'
+                : 'Les prochains matchs apparaîtront ici'}
             </Text>
           </View>
         ) : (
           <FlatList
-            data={events}
-            renderItem={renderEventCard}
+            data={competitionGroups}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />
+              <RefreshControl refreshing={refreshingList} onRefresh={() => { setRefreshingList(true); loadCompetitionList(); }} tintColor="#22D3EE" />
             }
+            renderItem={({ item: group }) => (
+              <TouchableOpacity
+                style={styles.competitionCard}
+                onPress={() => handleSelectCompetition(group)}
+                activeOpacity={0.7}
+              >
+                <View style={[styles.cardAccentLeft, { backgroundColor: accentColor }]} />
+                <View style={styles.competitionCardInner}>
+                  <View style={[styles.sportBadge, { backgroundColor: `${accentColor}22` }]}>
+                    <Text style={{ fontSize: 22 }}>{sportIcons[selectedSport ?? ''] ?? '🏅'}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.competitionCardName} numberOfLines={1}>{group.name}</Text>
+                    {group.latestDate && (
+                      <Text style={[styles.competitionCardCount, { color: accentColor }]}>
+                        {formatRelativeDate(group.latestDate)}
+                      </Text>
+                    )}
+                  </View>
+                  <Text style={styles.chevron}>›</Text>
+                </View>
+              </TouchableOpacity>
+            )}
           />
         )}
+
       </SafeAreaView>
     </View>
   );
 };
 
+// ─── Styles ───────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0F172A' },
   safeArea: { flex: 1 },
 
-  // Header
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -283,108 +500,100 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
   },
-  backButton: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
+  headerBackBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
   backIcon: { fontSize: 24, color: '#FFFFFF' },
   headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
 
-  // Sport tabs
   sportTabs: { maxHeight: 50 },
-  sportTabsContent: { paddingHorizontal: 20, gap: 8 },
+  sportTabsContent: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
   sportTab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
-    gap: 6,
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 14, paddingVertical: 8,
+    borderRadius: 20, borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)', gap: 6,
   },
   sportTabIcon: { fontSize: 16 },
   sportTabLabel: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
   sportTabLabelActive: { color: '#FFFFFF' },
 
-  // Toggle
   toggleContainer: {
     flexDirection: 'row',
-    marginHorizontal: 20,
-    marginTop: 16,
-    marginBottom: 12,
-    backgroundColor: '#1E293B',
-    borderRadius: 12,
-    padding: 4,
+    marginHorizontal: 20, marginTop: 14, marginBottom: 10,
+    backgroundColor: '#1E293B', borderRadius: 12, padding: 4,
   },
-  toggleButton: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
+  toggleButton: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
   toggleActive: { backgroundColor: '#22D3EE' },
   toggleText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
   toggleTextActive: { color: '#FFFFFF' },
 
-  // Events list
-  listContent: { paddingHorizontal: 20, paddingBottom: 20 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 32, gap: 10 },
 
-  eventCard: {
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
-    overflow: 'hidden',
+  // Carte compétition
+  competitionCard: {
+    backgroundColor: '#1E293B', borderRadius: 16, overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
   },
-  cardAccent: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 4,
-    height: '100%',
-    borderTopLeftRadius: 16,
-    borderBottomLeftRadius: 16,
+  competitionCardInner: {
+    flexDirection: 'row', alignItems: 'center',
+    padding: 16, paddingLeft: 22, gap: 14,
   },
-  eventHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-    paddingLeft: 8,
-  },
-  competitionName: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.5)',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    flex: 1,
-  },
-  eventDate: { fontSize: 12, fontWeight: '600', color: '#22D3EE' },
+  sportBadge: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  competitionCardName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF', marginBottom: 3 },
+  competitionCardCount: { fontSize: 12, fontWeight: '600' },
+  chevron: { fontSize: 22, color: 'rgba(255,255,255,0.3)', fontWeight: '300' },
 
-  matchRow: {
+  // Header compétition
+  compHeader: {
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 16, paddingTop: 4, paddingBottom: 16, gap: 12,
+  },
+  backBtn: {
+    width: 40, height: 40, borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  backArrow: { fontSize: 20, color: '#FFFFFF', fontWeight: '700' },
+  compHeaderName: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
+  compHeaderSub: { fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
+  compSportBadge: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+
+  // Section journée
+  sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingLeft: 8,
+    marginTop: 16,
+    marginBottom: 8,
+    paddingLeft: 10,
+    borderLeftWidth: 3,
   },
-  teamCol: { flex: 1 },
-  teamName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  scoreBadge: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 8,
-    marginHorizontal: 10,
+  sectionTitle: { fontSize: 14, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionCount: { fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
+
+  // Carte match
+  matchCard: {
+    backgroundColor: '#1E293B', borderRadius: 16, overflow: 'hidden',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
+    marginBottom: 8,
   },
+  matchCardInner: { padding: 14, paddingLeft: 22 },
+  cardAccentLeft: {
+    position: 'absolute', top: 0, left: 0, bottom: 0, width: 4,
+    borderTopLeftRadius: 16, borderBottomLeftRadius: 16,
+  },
+  matchTime: { fontSize: 11, fontWeight: '700', marginBottom: 6 },
+  matchRow: { flexDirection: 'row', alignItems: 'center' },
+  teamName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  teamNameRight: { textAlign: 'right' },
+  scoreBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, marginHorizontal: 10 },
   scoreText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
   vsBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    marginHorizontal: 10,
+    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 10,
   },
-  vsText: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.5)' },
+  vsText: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.4)' },
+  matchDateSmall: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 6 },
 
-  // Empty state
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
   emptyIcon: { fontSize: 48, marginBottom: 12 },
   emptyTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', marginBottom: 6 },

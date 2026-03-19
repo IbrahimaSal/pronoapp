@@ -7,17 +7,17 @@ import { PrismaService } from '../../../prisma/prisma.service';
 export class ScoringRulePrismaRepository implements ScoringRuleRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findBySportId(sportId: string | null): Promise<ScoringRule[]> {
+  async findBySportSlug(sportSlug: string | null): Promise<ScoringRule[]> {
     const rules = await this.prisma.scoring_rules.findMany({
-      where: { sport_id: sportId },
+      where: { sport_slug: sportSlug },
     });
     return rules.map(ScoringRule.fromPersistence);
   }
 
-  async findApplicableRules(sportId: string): Promise<ScoringRule[]> {
+  async findApplicableRules(sportSlug: string): Promise<ScoringRule[]> {
     const rules = await this.prisma.scoring_rules.findMany({
       where: {
-        OR: [{ sport_id: sportId }, { sport_id: null }],
+        OR: [{ sport_slug: sportSlug }, { sport_slug: null }],
       },
     });
     return rules.map(ScoringRule.fromPersistence);

@@ -102,12 +102,12 @@ class LiveService {
   }
 
   async getLiveEvents(sport?: string): Promise<LiveEventDto[]> {
-    const params = sport ? `?status=LIVE&sport=${sport.toUpperCase()}` : '?status=LIVE';
-    const url = `${API_CONFIG.DS_URL}/api/v1/fixtures/today${params}`;
+    const sportParam = sport ? `&sport=${sport.toUpperCase()}` : '';
+    const url = `${API_CONFIG.DS_URL}/api/v1/fixtures/today?status=LIVE${sportParam}`;
     const res = await fetch(url, { headers: { Accept: 'application/json' } });
     if (!res.ok) return [];
     const data: DsFixture[] = await res.json();
-    return Array.isArray(data) ? data.map(mapDsFixture) : [];
+    return data.map(mapDsFixture);
   }
 
   disconnect() {

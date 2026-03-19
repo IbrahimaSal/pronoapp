@@ -16,7 +16,7 @@ export class ScoringRule {
 
   static fromPersistence(data: {
     id: string;
-    sport_id: string | null;
+    sport_slug: string | null;
     key: string;
     label: string;
     description: string | null;
@@ -28,7 +28,7 @@ export class ScoringRule {
   }): ScoringRule {
     return new ScoringRule(
       data.id,
-      data.sport_id,
+      data.sport_slug,
       data.key,
       data.label,
       data.description,

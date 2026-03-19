@@ -26,7 +26,7 @@ export class LeaguesService {
     description?: string;
     type?: 'PUBLIC' | 'PRIVATE';
     maxMembers?: number;
-    seasonIds?: string[];
+    competitionIds?: string[];
   }) {
     const inviteCode = await this.generateUniqueInviteCode();
 
@@ -51,8 +51,8 @@ export class LeaguesService {
     });
 
     // Link seasons if provided
-    if (input.seasonIds?.length) {
-      await this.leagueRepo.addSeasons(created.id, input.seasonIds);
+    if (input.competitionIds?.length) {
+      await this.leagueRepo.addCompetitions(created.id, input.competitionIds);
     }
 
     return created.toJSON();
@@ -112,8 +112,8 @@ export class LeaguesService {
     const leagues = await this.leagueRepo.findByUserId(userId);
     return Promise.all(
       leagues.map(async (l) => {
-        const seasons = await this.leagueRepo.findSeasons(l.id);
-        return { ...l.toJSON(), seasons };
+        const competitions = await this.leagueRepo.findCompetitions(l.id);
+        return { ...l.toJSON(), competitions };
       }),
     );
   }
@@ -129,9 +129,9 @@ export class LeaguesService {
       throw new ForbiddenException('You are not a member of this league');
     }
 
-    const seasons = await this.leagueRepo.findSeasons(leagueId);
+    const competitions = await this.leagueRepo.findCompetitions(leagueId);
 
-    return { ...league.toJSON(), seasons };
+    return { ...league.toJSON(), competitions };
   }
 
   async getLeagueSeasons(userId: string, leagueId: string) {
@@ -145,10 +145,10 @@ export class LeaguesService {
       throw new ForbiddenException('You are not a member of this league');
     }
 
-    return this.leagueRepo.findSeasons(leagueId);
+    return this.leagueRepo.findCompetitions(leagueId);
   }
 
-  async updateSeasons(userId: string, leagueId: string, seasonIds: string[]) {
+  async updateSeasons(userId: string, leagueId: string, competitionIds: string[]) {
     const league = await this.leagueRepo.findById(leagueId);
     if (!league) {
       throw new NotFoundException('League not found');
@@ -158,12 +158,16 @@ export class LeaguesService {
       throw new ForbiddenException('Only the league admin can update seasons');
     }
 
-    await this.leagueRepo.removeAllSeasons(leagueId);
-    if (seasonIds.length) {
-      await this.leagueRepo.addSeasons(leagueId, seasonIds);
+    await this.leagueRepo.removeAllCompetitions(leagueId);
+    if (competitionIds.length) {
+      await this.leagueRepo.addCompetitions(leagueId, competitionIds);
     }
 
-    return this.leagueRepo.findSeasons(leagueId);
+    return this.leagueRepo.findCompetitions(leagueId);
+  }
+
+  async getAvailableCompetitions() {
+    return this.leagueRepo.findAvailableCompetitions();
   }
 
   async deleteLeague(userId: string, leagueId: string) {

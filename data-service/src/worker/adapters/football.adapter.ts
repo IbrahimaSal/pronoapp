@@ -20,8 +20,14 @@ export class FootballAdapter implements ISportAdapter {
     if (status === 'cancelled' || status === 'canceled') return 'CANCELLED';
     if (status === 'suspended' || status === 'interrupted') return 'SUSPENDED';
 
-    // Numeric minute = live
+    // Numeric minute = live (e.g. "45", "90")
     if (/^\d+$/.test(status)) return 'LIVE';
+    // Stoppage time = live (e.g. "45+2", "90+3")
+    if (/^\d+\+\d+$/.test(status)) return 'LIVE';
+    // Named in-game periods = live
+    if (['1st half', '2nd half', 'first half', 'second half',
+         'ht', 'half time', 'half-time',
+         'extra time', 'et', 'break time', 'penalties'].includes(status)) return 'LIVE';
 
     return 'SCHEDULED';
   }
@@ -110,11 +116,16 @@ export class FootballAdapter implements ISportAdapter {
   }
 
   toLiveHash(raw: RawFixture): Record<string, string> {
-    const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
+    // event_live_result carries the score during a live match (e.g. "1 - 2")
+    // event_final_result is "- -" until the match ends
+    const scoreStr = raw.event_live_result ?? raw.event_final_result ?? '- -';
+    const [home, away] = scoreStr.split(' - ');
+    const homeScore = home?.trim().replace('-', '0') ?? '0';
+    const awayScore = away?.trim().replace('-', '0') ?? '0';
     return {
       status: this.toFixtureStatus(raw),
-      homeScore: home?.trim() ?? '0',
-      awayScore: away?.trim() ?? '0',
+      homeScore,
+      awayScore,
       minute: raw.event_status ?? '',
       period: raw.event_status ?? '',
       updatedAt: new Date().toISOString(),

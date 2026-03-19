@@ -10,12 +10,14 @@ import { BasketballAdapter } from './adapters/basketball.adapter';
 import { TennisAdapter } from './adapters/tennis.adapter';
 import { AdapterRegistry } from './adapters/adapter.registry';
 import { FixtureStateMachine } from './state-machine/fixture.state-machine';
+import { FixtureUpsertService } from './fixture-upsert.service';
 import { SyncDailyConsumer } from './consumers/sync-daily.consumer';
 import { LivescoreConsumer } from './consumers/livescore.consumer';
 import { FixtureEnrichmentConsumer } from './consumers/fixture-enrichment.consumer';
+import { StaleResolverConsumer } from './consumers/stale-resolver.consumer';
 import { JobProducer } from './producers/job.producer';
 
-const QUEUES = ['sync-daily', 'livescore', 'fixture-enrichment'];
+const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment'];
 
 @Module({
   imports: [
@@ -47,12 +49,14 @@ const QUEUES = ['sync-daily', 'livescore', 'fixture-enrichment'];
     TennisAdapter,
     AdapterRegistry,
     FixtureStateMachine,
+    FixtureUpsertService,
     SyncDailyConsumer,
     LivescoreConsumer,
+    StaleResolverConsumer,
     FixtureEnrichmentConsumer,
     JobProducer,
     SchedulerService,
   ],
-  exports: [JobProducer, PrismaService, AdapterRegistry, FixtureStateMachine],
+  exports: [JobProducer, PrismaService, AdapterRegistry, FixtureStateMachine, FixtureUpsertService],
 })
 export class WorkerModule {}

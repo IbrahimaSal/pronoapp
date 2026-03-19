@@ -31,7 +31,7 @@ export interface EventDetail {
   homeCompetitor: EventCompetitor;
   awayCompetitor: EventCompetitor;
   competition: { id: string; name: string; slug: string };
-  season: { id: string; name: string };
+  season?: { id: string; name: string } | null;
   sportSlug: string;
   leagueNames?: string[];
 }

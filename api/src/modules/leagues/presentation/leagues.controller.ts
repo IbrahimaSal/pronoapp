@@ -23,7 +23,7 @@ export class LeaguesController {
       description: dto.description,
       type: dto.type,
       maxMembers: dto.maxMembers,
-      seasonIds: dto.seasonIds,
+      competitionIds: dto.seasonIds,
     });
   }
 
@@ -42,6 +42,13 @@ export class LeaguesController {
   @ApiResponse({ status: 200 })
   async getMyLeagues(@CurrentUser('sub') userId: string) {
     return this.leaguesService.getMyLeagues(userId);
+  }
+
+  @Get('competitions')
+  @ApiOperation({ summary: 'List available competitions to follow in a league' })
+  @ApiResponse({ status: 200 })
+  async getAvailableCompetitions() {
+    return this.leaguesService.getAvailableCompetitions();
   }
 
   @Get(':id')

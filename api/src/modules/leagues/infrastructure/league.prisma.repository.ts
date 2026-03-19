@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import {
   LeagueRepositoryContract,
   LeagueMemberWithUser,
-  LeagueSeasonWithDetails,
+  LeagueCompetitionWithDetails,
+  AvailableCompetition,
 } from '../domain/contracts/league.repository.contract';
 import { League } from '../domain/entities/league.entity';
 import { LeagueMember } from '../domain/entities/league-member.entity';
@@ -108,33 +109,29 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
     return count > 0;
   }
 
-  async addSeasons(leagueId: string, seasonIds: string[]): Promise<void> {
-    await this.prisma.league_seasons.createMany({
-      data: seasonIds.map((seasonId) => ({
+  async addCompetitions(leagueId: string, competitionIds: string[]): Promise<void> {
+    await this.prisma.league_competitions.createMany({
+      data: competitionIds.map((competitionId) => ({
         league_id: leagueId,
-        season_id: seasonId,
+        competition_id: competitionId,
       })),
       skipDuplicates: true,
     });
   }
 
-  async removeAllSeasons(leagueId: string): Promise<void> {
-    await this.prisma.league_seasons.deleteMany({
+  async removeAllCompetitions(leagueId: string): Promise<void> {
+    await this.prisma.league_competitions.deleteMany({
       where: { league_id: leagueId },
     });
   }
 
-  async findSeasons(leagueId: string): Promise<LeagueSeasonWithDetails[]> {
-    const rows = await this.prisma.league_seasons.findMany({
+  async findCompetitions(leagueId: string): Promise<LeagueCompetitionWithDetails[]> {
+    const rows = await this.prisma.league_competitions.findMany({
       where: { league_id: leagueId },
       include: {
-        season: {
+        competition: {
           include: {
-            competition: {
-              include: {
-                sport: true,
-              },
-            },
+            sport: { select: { slug: true } },
           },
         },
       },
@@ -142,32 +139,35 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
 
     return rows.map((r) => ({
       id: r.id,
-      seasonId: r.season_id,
-      season: {
-        id: r.season.id,
-        name: r.season.name,
-        startDate: r.season.start_date,
-        endDate: r.season.end_date,
-        isActive: r.season.is_active,
-        competition: {
-          id: r.season.competition.id,
-          name: r.season.competition.name,
-          slug: r.season.competition.slug,
-          logoUrl: r.season.competition.logo_url,
-          sport: {
-            id: r.season.competition.sport.id,
-            name: r.season.competition.sport.name,
-            slug: r.season.competition.sport.slug,
-            icon: r.season.competition.sport.icon,
-          },
-        },
+      competitionId: r.competition_id,
+      competition: {
+        id: r.competition.id,
+        name: r.competition.name,
+        country: r.competition.country ?? null,
+        logoUrl: r.competition.logo_url ?? null,
+        sport: { slug: r.competition.sport.slug.toLowerCase() },
       },
+    }));
+  }
+
+  async findAvailableCompetitions(): Promise<AvailableCompetition[]> {
+    const rows = await this.prisma.dsCompetition.findMany({
+      where: { is_active: true, is_live_tracked: true },
+      include: { sport: { select: { slug: true } } },
+      orderBy: [{ sport: { slug: 'asc' } }, { name: 'asc' }],
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      country: r.country ?? null,
+      logoUrl: r.logo_url ?? null,
+      sportSlug: r.sport.slug.toLowerCase(),
     }));
   }
 
   async delete(id: string): Promise<void> {
     await this.prisma.league_rules.deleteMany({ where: { league_id: id } });
-    await this.prisma.league_seasons.deleteMany({ where: { league_id: id } });
+    await this.prisma.league_competitions.deleteMany({ where: { league_id: id } });
     await this.prisma.league_members.deleteMany({ where: { league_id: id } });
     await this.prisma.leagues.delete({ where: { id } });
   }

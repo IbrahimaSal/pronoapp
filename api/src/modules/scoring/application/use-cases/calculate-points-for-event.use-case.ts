@@ -18,35 +18,34 @@ export class CalculatePointsForEventUseCase {
     private readonly scoringRuleRepo: ScoringRuleRepositoryContract,
   ) {}
 
-  async execute(eventId: string): Promise<{ predictionsScored: number }> {
-    // 1. Load event with sport info
-    const event = await this.prisma.events.findUnique({
-      where: { id: eventId },
+  async execute(fixtureId: string): Promise<{ predictionsScored: number }> {
+    // 1. Load fixture with sport info
+    const fixture = await this.prisma.dsFixture.findUnique({
+      where: { id: fixtureId },
       include: {
-        season: {
-          include: {
-            competition: {
-              include: { sport: true },
-            },
-          },
+        competition: {
+          include: { sport: true },
         },
       },
     });
 
-    if (!event) throw new NotFoundException('Event not found');
-    if (!event.result) throw new NotFoundException('Event has no result');
+    if (!fixture) throw new NotFoundException('Fixture not found');
+    if (fixture.status !== 'FINISHED') throw new NotFoundException('Fixture is not finished');
 
-    const sportId = event.season.competition.sport.id;
-    const sportSlug = event.season.competition.sport.slug;
-    const result = event.result as Record<string, any>;
+    const sportSlug = fixture.competition.sport.slug.toLowerCase();
+    const competitionId = fixture.competition_id;
+    const result: Record<string, any> = {
+      homeScore: fixture.home_score,
+      awayScore: fixture.away_score,
+    };
 
-    // 2. Load all predictions for this event
+    // 2. Load all predictions for this fixture
     const predictions = await this.prisma.predictions.findMany({
-      where: { event_id: eventId },
+      where: { fixture_id: fixtureId },
     });
 
     // 3. Load applicable scoring rules (sport-specific + global)
-    const rules = await this.scoringRuleRepo.findApplicableRules(sportId);
+    const rules = await this.scoringRuleRepo.findApplicableRules(sportSlug);
 
     // 4. Check league rule overrides (if applicable)
     const leagueRules = await this.prisma.league_rules.findMany({
@@ -100,25 +99,19 @@ export class CalculatePointsForEventUseCase {
       await this.updateRankings(
         prediction.user_id,
         totalPoints,
-        sportId,
-        event.season_id,
+        fixture.competition.sport.id,
+        competitionId,
       );
 
       predictionsScored++;
     }
 
-    // 8. Mark event as scored
-    await this.prisma.events.update({
-      where: { id: eventId },
-      data: { points_calculated: true },
-    });
-
-    // 9. Recalculate ranks for all 3 scopes
+    // 8. Recalculate ranks for all 3 scopes
     await this.recalculateRanks('GLOBAL', null);
-    await this.recalculateRanks('SPORT', sportId);
-    await this.recalculateRanks('COMPETITION', event.season_id);
+    await this.recalculateRanks('SPORT', fixture.competition.sport.id);
+    await this.recalculateRanks('COMPETITION', competitionId);
 
-    this.logger.log(`Scored ${predictionsScored} predictions for event ${eventId}`);
+    this.logger.log(`Scored ${predictionsScored} predictions for fixture ${fixtureId}`);
 
     return { predictionsScored };
   }

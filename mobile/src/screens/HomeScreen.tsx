@@ -77,10 +77,10 @@ const getLeagueStatus = (
   events: EventDetail[],
   predictedIds: Set<string>,
 ): LeagueStatus => {
-  const compSlugs = new Set((league.seasons ?? []).map(ls => ls.season.competition.slug));
+  const compIds = new Set((league.competitions ?? []).map(lc => lc.competitionId));
   const threeHoursAgo = Date.now() - 3 * 3600 * 1000;
   const mine = events.filter(e =>
-    compSlugs.has(e.competition.slug) &&
+    compIds.has(e.competition.id) &&
     (e.status !== 'SCHEDULED' || new Date(e.startsAt).getTime() > threeHoursAgo)
   );
 
@@ -188,10 +188,10 @@ const LeagueCard: React.FC<{
 }> = ({ league, status, onPress }) => {
   const st = STATUS_STYLES[status.type];
 
-  // Unique sport icons from seasons
+  // Unique sport icons from competitions
   const sportSet = new Set<string>();
-  (league.seasons ?? []).forEach(ls => {
-    const slug = ls.season.competition.sport.slug;
+  (league.competitions ?? []).forEach(lc => {
+    const slug = lc.competition.sport.slug;
     if (sportIcons[slug]) sportSet.add(slug);
   });
   const icons = [...sportSet];
@@ -218,9 +218,9 @@ const LeagueCard: React.FC<{
                 <Text style={styles.sportIconText}>{sportIcons[slug]}</Text>
               </View>
             ))}
-            {(league.seasons ?? []).length > 0 && (
+            {(league.competitions ?? []).length > 0 && (
               <Text style={styles.competitionsCount}>
-                {league.seasons!.length} compétition{league.seasons!.length > 1 ? 's' : ''}
+                {league.competitions!.length} compétition{league.competitions!.length > 1 ? 's' : ''}
               </Text>
             )}
           </View>

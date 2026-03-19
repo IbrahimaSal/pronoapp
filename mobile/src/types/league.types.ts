@@ -1,22 +1,23 @@
 export type LeagueType = 'PUBLIC' | 'PRIVATE';
 export type LeagueRole = 'ADMIN' | 'MEMBER';
 
-export interface LeagueSeason {
+export interface AvailableCompetition {
   id: string;
-  seasonId: string;
-  season: {
+  name: string;
+  country: string | null;
+  logoUrl: string | null;
+  sportSlug: string;
+}
+
+export interface LeagueCompetition {
+  id: string;
+  competitionId: string;
+  competition: {
     id: string;
     name: string;
-    startDate: string;
-    endDate: string;
-    isActive: boolean;
-    competition: {
-      id: string;
-      name: string;
-      slug: string;
-      logoUrl: string | null;
-      sport: { id: string; name: string; slug: string; icon: string | null };
-    };
+    country: string | null;
+    logoUrl: string | null;
+    sport: { slug: string };
   };
 }
 
@@ -33,7 +34,7 @@ export interface League {
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
-  seasons?: LeagueSeason[];
+  competitions?: LeagueCompetition[];
 }
 
 export interface LeagueMember {

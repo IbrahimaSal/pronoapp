@@ -10,6 +10,7 @@ type Transition = [FixtureStatus, FixtureStatus];
 
 const ALLOWED_TRANSITIONS: Transition[] = [
   ['SCHEDULED', 'LIVE'],
+  ['SCHEDULED', 'FINISHED'],
   ['LIVE', 'FINISHED'],
   ['LIVE', 'SUSPENDED'],
   ['SUSPENDED', 'LIVE'],
@@ -20,6 +21,11 @@ const ALLOWED_TRANSITIONS: Transition[] = [
 
 function isAllowed(from: FixtureStatus, to: FixtureStatus): boolean {
   return ALLOWED_TRANSITIONS.some(([f, t]) => f === from && t === to);
+}
+
+// Clé bridge lue par l'API (live.controller.ts) : live:score:allsports-{sport}-{externalId}
+function bridgeKey(sport: string, externalId: string): string {
+  return `live:score:allsports-${sport.toLowerCase()}-${externalId}`;
 }
 
 @Injectable()
@@ -37,7 +43,10 @@ export class FixtureStateMachine {
     newStatus: FixtureStatus,
     liveHash?: Record<string, string>,
   ): Promise<void> {
-    const fixture = await this.prisma.dsFixture.findUnique({ where: { id: fixtureId } });
+    const fixture = await this.prisma.dsFixture.findUnique({
+      where: { id: fixtureId },
+      include: { sport: true },
+    });
     if (!fixture) {
       this.logger.warn(`transition: fixture ${fixtureId} not found`);
       return;
@@ -68,9 +77,9 @@ export class FixtureStateMachine {
     });
 
     const key = `fixture:${fixtureId}:live`;
+    const bridge = bridgeKey(fixture.sport.slug, fixture.external_id);
 
     if (newStatus === 'LIVE') {
-      // SCHEDULED → LIVE or SUSPENDED → LIVE
       const hash = liveHash ?? {
         status: 'LIVE',
         homeScore: String(fixture.home_score ?? 0),
@@ -80,20 +89,20 @@ export class FixtureStateMachine {
         updatedAt: new Date().toISOString(),
       };
       await this.redis.hset(key, hash);
+      await this.redis.hset(bridge, hash);
       await this.redis.incr('worker:live-count');
       await this.redis.publish(`fixture:${fixtureId}:events`, JSON.stringify({ event: 'MATCH_STARTED', fixtureId }));
       this.logger.log(`[SM] ${fixtureId}: SCHEDULED → LIVE`);
     }
 
     if (newStatus === 'FINISHED') {
-      // LIVE → FINISHED
       if (liveHash) await this.redis.hset(key, liveHash);
       await this.redis.del(key);
-      await this.redis.decr('worker:live-count');
+      await this.redis.del(bridge);
+      if (currentStatus === 'LIVE') await this.redis.decr('worker:live-count');
       await this.redis.publish(`fixture:${fixtureId}:events`, JSON.stringify({ event: 'MATCH_FINISHED', fixtureId }));
 
-      // Enqueue enrichment job
-      await this.enrichmentQueue.add('enrich', { fixtureId, sport: fixture.sport_id }, {
+      await this.enrichmentQueue.add('enrich', { fixtureId, sport: fixture.sport.slug }, {
         attempts: 4,
         backoff: { type: 'exponential', delay: 1000 },
         removeOnComplete: true,
@@ -103,14 +112,25 @@ export class FixtureStateMachine {
 
     if (newStatus === 'SUSPENDED') {
       await this.redis.hset(key, { ...(liveHash ?? {}), status: 'SUSPENDED' });
+      await this.redis.hset(bridge, { ...(liveHash ?? {}), status: 'SUSPENDED' });
       await this.redis.publish(`fixture:${fixtureId}:events`, JSON.stringify({ event: 'MATCH_SUSPENDED', fixtureId }));
       this.logger.log(`[SM] ${fixtureId}: LIVE → SUSPENDED`);
     }
   }
 
   async updateLiveHash(fixtureId: string, hash: Record<string, string>): Promise<void> {
+    const fixture = await this.prisma.dsFixture.findUnique({
+      where: { id: fixtureId },
+      include: { sport: true },
+    });
+    if (!fixture) return;
+
+    const full = { ...hash, updatedAt: new Date().toISOString() };
     const key = `fixture:${fixtureId}:live`;
-    await this.redis.hset(key, { ...hash, updatedAt: new Date().toISOString() });
+    const bridge = bridgeKey(fixture.sport.slug, fixture.external_id);
+
+    await this.redis.hset(key, full);
+    await this.redis.hset(bridge, full);
     await this.redis.publish(`fixture:${fixtureId}:events`, JSON.stringify({ event: 'SCORE_UPDATE', fixtureId, data: hash }));
   }
 }

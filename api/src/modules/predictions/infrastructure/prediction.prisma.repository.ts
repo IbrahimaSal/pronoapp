@@ -10,15 +10,17 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
   async upsert(prediction: Prediction): Promise<Prediction> {
     const upserted = await this.prisma.predictions.upsert({
       where: {
-        user_id_event_id: {
+        user_id_fixture_id_league_id: {
           user_id: prediction.userId,
-          event_id: prediction.eventId,
+          fixture_id: prediction.fixtureId,
+          league_id: prediction.leagueId ?? '',
         },
       },
       create: {
         id: prediction.id,
         user_id: prediction.userId,
-        event_id: prediction.eventId,
+        fixture_id: prediction.fixtureId,
+        league_id: prediction.leagueId ?? null,
         prediction: prediction.prediction,
         odds_snapshot: prediction.oddsSnapshot ?? undefined,
       },
@@ -30,33 +32,27 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
     return Prediction.fromPersistence(upserted);
   }
 
-  async findByUserAndEvent(userId: string, eventId: string): Promise<Prediction | null> {
-    const pred = await this.prisma.predictions.findUnique({
-      where: { user_id_event_id: { user_id: userId, event_id: eventId } },
+  async findByUserAndFixture(userId: string, fixtureId: string, leagueId?: string): Promise<Prediction | null> {
+    const pred = await this.prisma.predictions.findFirst({
+      where: { user_id: userId, fixture_id: fixtureId, ...(leagueId && { league_id: leagueId }) },
     });
     return pred ? Prediction.fromPersistence(pred) : null;
   }
 
-  async findByUser(
-    userId: string,
-    filters?: { eventId?: string; seasonId?: string },
-  ): Promise<Prediction[]> {
+  async findByUser(userId: string, filters?: { fixtureId?: string }): Promise<Prediction[]> {
     const preds = await this.prisma.predictions.findMany({
       where: {
         user_id: userId,
-        ...(filters?.eventId && { event_id: filters.eventId }),
-        ...(filters?.seasonId && {
-          event: { season_id: filters.seasonId },
-        }),
+        ...(filters?.fixtureId && { fixture_id: filters.fixtureId }),
       },
       orderBy: { created_at: 'desc' },
     });
     return preds.map(Prediction.fromPersistence);
   }
 
-  async findByEvent(eventId: string): Promise<Prediction[]> {
+  async findByFixture(fixtureId: string): Promise<Prediction[]> {
     const preds = await this.prisma.predictions.findMany({
-      where: { event_id: eventId },
+      where: { fixture_id: fixtureId },
     });
     return preds.map(Prediction.fromPersistence);
   }

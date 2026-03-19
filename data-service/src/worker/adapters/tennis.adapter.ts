@@ -73,13 +73,14 @@ export class TennisAdapter implements ISportAdapter {
   }
 
   toLiveHash(raw: RawFixture): Record<string, string> {
-    const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
+    const scoreStr = raw.event_live_result ?? raw.event_final_result ?? '- -';
+    const [home, away] = scoreStr.split(' - ');
     const sets = raw.event_sets as TennisSet[] | undefined;
     const currentSet = sets ? `Set ${sets.length}` : '';
     return {
       status: this.toFixtureStatus(raw),
-      homeScore: home?.trim() ?? '0',
-      awayScore: away?.trim() ?? '0',
+      homeScore: home?.trim().replace('-', '0') ?? '0',
+      awayScore: away?.trim().replace('-', '0') ?? '0',
       period: currentSet,
       updatedAt: new Date().toISOString(),
     };

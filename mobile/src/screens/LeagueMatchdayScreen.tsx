@@ -15,7 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
 import { liveService } from '../services/live.service';
-import type { League, LeagueSeason } from '../types/league.types';
+import type { League, LeagueCompetition } from '../types/league.types';
 import type { EventDetail } from '../types/event.types';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -225,19 +225,17 @@ const LeagueMatchdayScreen: React.FC = () => {
       const leagueData = await leaguesService.getLeagueDetail(leagueId);
       setLeague(leagueData);
 
-      const seasons = leagueData.seasons ?? [];
-      if (seasons.length === 0) {
+      const competitions = leagueData.competitions ?? [];
+      if (competitions.length === 0) {
         setGroups([]);
         setAllEvents([]);
         return;
       }
 
-      // Fetch SCHEDULED + LIVE events for each season of this league in parallel.
-      // Using per-season queries avoids the cross-sport limit issue of getMyUpcomingEvents.
       const eventsArrays = await Promise.all(
-        seasons.flatMap((ls: LeagueSeason) => [
-          eventsService.getEvents({ seasonId: ls.seasonId, status: 'SCHEDULED' }).catch(() => [] as EventDetail[]),
-          eventsService.getEvents({ seasonId: ls.seasonId, status: 'LIVE'      }).catch(() => [] as EventDetail[]),
+        competitions.flatMap((lc: LeagueCompetition) => [
+          eventsService.getEvents({ competitionId: lc.competitionId, status: 'SCHEDULED' }).catch(() => [] as EventDetail[]),
+          eventsService.getEvents({ competitionId: lc.competitionId, status: 'LIVE'      }).catch(() => [] as EventDetail[]),
         ])
       );
 
@@ -303,7 +301,7 @@ const LeagueMatchdayScreen: React.FC = () => {
             <Text style={styles.headerTitle} numberOfLines={1}>{leagueName}</Text>
             {league && (
               <Text style={styles.headerSubtitle}>
-                {(league.seasons ?? []).length} compétition{(league.seasons ?? []).length > 1 ? 's' : ''}
+                {(league.competitions ?? []).length} compétition{(league.competitions ?? []).length > 1 ? 's' : ''}
               </Text>
             )}
           </View>

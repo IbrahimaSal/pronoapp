@@ -3,7 +3,7 @@ import { InsightType, Reliability } from '@prisma/client';
 export class EventInsight {
   constructor(
     public readonly id: string,
-    public readonly eventId: string | null,
+    public readonly fixtureId: string | null,
     public readonly sportSlug: string,
     public readonly type: InsightType,
     public readonly title: string,
@@ -17,7 +17,7 @@ export class EventInsight {
 
   static fromPersistence(data: {
     id: string;
-    event_id: string | null;
+    fixture_id: string | null;
     sport_slug: string;
     type: InsightType;
     title: string;
@@ -30,7 +30,7 @@ export class EventInsight {
   }): EventInsight {
     return new EventInsight(
       data.id,
-      data.event_id,
+      data.fixture_id,
       data.sport_slug,
       data.type,
       data.title,
@@ -46,7 +46,7 @@ export class EventInsight {
   toJSON() {
     return {
       id: this.id,
-      eventId: this.eventId,
+      fixtureId: this.fixtureId,
       sportSlug: this.sportSlug,
       type: this.type,
       title: this.title,

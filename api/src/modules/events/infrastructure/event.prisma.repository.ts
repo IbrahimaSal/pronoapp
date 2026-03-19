@@ -1,56 +1,43 @@
 import { Injectable } from '@nestjs/common';
-import { EventStatus } from '@prisma/client';
+import { FixtureStatus } from '@prisma/client';
 import {
   EventRepositoryContract,
-  EventWithRelations,
+  FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
-import { Event } from '../domain/entities/event.entity';
 import { PrismaService } from '../../../prisma/prisma.service';
 
-const eventInclude = {
-  home_competitor: { select: { id: true, name: true, short_name: true, logo_url: true } },
-  away_competitor: { select: { id: true, name: true, short_name: true, logo_url: true } },
-  season: {
+const fixtureInclude = {
+  competition: {
     select: {
       id: true,
       name: true,
-      competition: {
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          sport: { select: { slug: true } },
-        },
-      },
+      country: true,
+      logo_url: true,
+      sport: { select: { slug: true } },
     },
   },
 } as const;
 
-function mapToEventWithRelations(row: any): EventWithRelations {
+function mapToFixtureWithRelations(row: any): FixtureWithRelations {
   return {
-    event: Event.fromPersistence(row),
-    homeCompetitor: {
-      id: row.home_competitor.id,
-      name: row.home_competitor.name,
-      shortName: row.home_competitor.short_name,
-      logoUrl: row.home_competitor.logo_url,
-    },
-    awayCompetitor: {
-      id: row.away_competitor.id,
-      name: row.away_competitor.name,
-      shortName: row.away_competitor.short_name,
-      logoUrl: row.away_competitor.logo_url,
-    },
+    id: row.id,
+    externalId: row.external_id,
+    startsAt: row.scheduled_at,
+    status: row.status,
+    matchday: row.matchday ?? null,
+    round: row.round ?? null,
+    homeCompetitor: { name: row.home_name, logoUrl: row.home_logo ?? null },
+    awayCompetitor: { name: row.away_name, logoUrl: row.away_logo ?? null },
     competition: {
-      id: row.season.competition.id,
-      name: row.season.competition.name,
-      slug: row.season.competition.slug,
+      id: row.competition.id,
+      name: row.competition.name,
+      country: row.competition.country ?? null,
+      logoUrl: row.competition.logo_url ?? null,
     },
-    season: {
-      id: row.season.id,
-      name: row.season.name,
-    },
-    sportSlug: row.season.competition.sport.slug,
+    sportSlug: row.competition.sport.slug.toLowerCase(),
+    homeScore: row.home_score ?? null,
+    awayScore: row.away_score ?? null,
+    period: row.period ?? null,
   };
 }
 
@@ -58,125 +45,92 @@ function mapToEventWithRelations(row: any): EventWithRelations {
 export class EventPrismaRepository implements EventRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(filters?: { seasonId?: string; status?: EventStatus; sportSlug?: string; fromDate?: Date }): Promise<EventWithRelations[]> {
-    const rows = await this.prisma.events.findMany({
+  async findAll(filters?: { status?: FixtureStatus; sportSlug?: string; competitionId?: string; trackedOnly?: boolean }): Promise<FixtureWithRelations[]> {
+    const rows = await this.prisma.dsFixture.findMany({
       where: {
-        ...(filters?.seasonId && { season_id: filters.seasonId }),
         ...(filters?.status && { status: filters.status }),
-        ...(filters?.fromDate && { starts_at: { gt: filters.fromDate } }),
-        ...(filters?.sportSlug && {
-          season: { competition: { sport: { slug: filters.sportSlug } } },
-        }),
+        ...(filters?.competitionId && { competition_id: filters.competitionId }),
+        competition: {
+          is_active: true,
+          ...(filters?.trackedOnly && { is_live_tracked: true }),
+          ...(filters?.sportSlug && { sport: { slug: filters.sportSlug.toUpperCase() as any } }),
+        },
       },
-      include: eventInclude,
-      orderBy: { starts_at: 'asc' },
+      include: fixtureInclude,
+      orderBy: [{ matchday: 'asc' }, { scheduled_at: 'asc' }],
     });
-    return rows.map(mapToEventWithRelations);
+    return rows.map(mapToFixtureWithRelations);
   }
 
-  async findResults(filters?: { sportSlug?: string; limit?: number }): Promise<EventWithRelations[]> {
-    const rows = await this.prisma.events.findMany({
+  async findResults(filters?: { sportSlug?: string; limit?: number; skip?: number; competitionId?: string; trackedOnly?: boolean }): Promise<FixtureWithRelations[]> {
+    const take = filters?.limit ?? 50;
+    const rows = await this.prisma.dsFixture.findMany({
       where: {
         status: 'FINISHED',
-        ...(filters?.sportSlug && {
-          season: { competition: { sport: { slug: filters.sportSlug } } },
-        }),
+        ...(filters?.competitionId && { competition_id: filters.competitionId }),
+        competition: {
+          is_active: true,
+          ...(!filters?.competitionId && filters?.trackedOnly && { is_live_tracked: true }),
+          ...(!filters?.competitionId && filters?.sportSlug && { sport: { slug: filters.sportSlug.toUpperCase() as any } }),
+        },
       },
-      include: eventInclude,
-      orderBy: { starts_at: 'desc' },
-      take: filters?.limit ?? 20,
+      include: fixtureInclude,
+      orderBy: [{ matchday: 'desc' }, { scheduled_at: 'desc' }],
+      take,
+      skip: filters?.skip ?? 0,
     });
-    return rows.map(mapToEventWithRelations);
+    return rows.map(mapToFixtureWithRelations);
   }
 
-  async findUpcoming(limit = 20): Promise<EventWithRelations[]> {
-    const rows = await this.prisma.events.findMany({
+  async findUpcoming(limit = 20): Promise<FixtureWithRelations[]> {
+    const rows = await this.prisma.dsFixture.findMany({
       where: {
         status: 'SCHEDULED',
-        starts_at: { gt: new Date() },
+        scheduled_at: { gt: new Date() },
+        competition: { is_active: true },
       },
-      include: eventInclude,
-      orderBy: { starts_at: 'asc' },
+      include: fixtureInclude,
+      orderBy: { scheduled_at: 'asc' },
       take: limit,
     });
-    return rows.map(mapToEventWithRelations);
+    return rows.map(mapToFixtureWithRelations);
   }
 
-  async findById(id: string): Promise<EventWithRelations | null> {
-    const row = await this.prisma.events.findUnique({
+  async findById(id: string): Promise<FixtureWithRelations | null> {
+    const row = await this.prisma.dsFixture.findUnique({
       where: { id },
-      include: eventInclude,
+      include: fixtureInclude,
     });
-    return row ? mapToEventWithRelations(row) : null;
+    return row ? mapToFixtureWithRelations(row) : null;
   }
 
-  async findUpcomingBySeasons(seasonIds: string[], limit = 20): Promise<EventWithRelations[]> {
-    if (seasonIds.length === 0) return [];
+  async findByExternalId(externalId: string): Promise<FixtureWithRelations | null> {
+    const row = await this.prisma.dsFixture.findFirst({
+      where: { external_id: externalId },
+      include: fixtureInclude,
+    });
+    return row ? mapToFixtureWithRelations(row) : null;
+  }
+
+  async findUpcomingByCompetitions(competitionIds: string[], limit = 20): Promise<FixtureWithRelations[]> {
+    if (competitionIds.length === 0) return [];
     const threeHoursAgo = new Date(Date.now() - 3 * 3600 * 1000);
-    const rows = await this.prisma.events.findMany({
+    const rows = await this.prisma.dsFixture.findMany({
       where: {
         status: { in: ['SCHEDULED', 'LIVE'] },
-        starts_at: { gt: threeHoursAgo },
-        season_id: { in: seasonIds },
+        scheduled_at: { gt: threeHoursAgo },
+        competition_id: { in: competitionIds },
       },
-      include: eventInclude,
-      orderBy: { starts_at: 'asc' },
+      include: fixtureInclude,
+      orderBy: { scheduled_at: 'asc' },
       take: limit,
     });
-    return rows.map(mapToEventWithRelations);
-  }
-
-  async findRawById(id: string): Promise<Event | null> {
-    const row = await this.prisma.events.findUnique({ where: { id } });
-    return row ? Event.fromPersistence(row) : null;
-  }
-
-  async create(event: Event): Promise<Event> {
-    const created = await this.prisma.events.create({
-      data: {
-        id: event.id,
-        season_id: event.seasonId,
-        competition_id: event.competitionId,
-        home_competitor_id: event.homeCompetitorId,
-        away_competitor_id: event.awayCompetitorId,
-        starts_at: event.startsAt,
-        status: event.status,
-        matchday: event.matchday,
-        round: event.round,
-        odds: event.odds ?? undefined,
-        external_id: event.externalId,
-      },
-    });
-    return Event.fromPersistence(created);
-  }
-
-  async updateResult(id: string, result: Record<string, any>, status: EventStatus): Promise<Event> {
-    const updated = await this.prisma.events.update({
-      where: { id },
-      data: { result, status },
-    });
-    return Event.fromPersistence(updated);
-  }
-
-  async findByExternalId(externalId: string): Promise<EventWithRelations | null> {
-    const row = await this.prisma.events.findFirst({
-      where: { external_id: externalId },
-      include: eventInclude,
-    });
-    return row ? mapToEventWithRelations(row) : null;
-  }
-
-  async updateStatus(id: string, status: EventStatus): Promise<void> {
-    await this.prisma.events.update({
-      where: { id },
-      data: { status },
-    });
+    return rows.map(mapToFixtureWithRelations);
   }
 
   async markPointsCalculated(id: string): Promise<void> {
-    await this.prisma.events.update({
-      where: { id },
-      data: { points_calculated: true },
-    });
+    // DsFixture doesn't store points_calculated — scoring state is tracked
+    // via predictions.points_earned (not null = scored)
+    // No-op: kept for interface compatibility
   }
 }

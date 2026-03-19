@@ -1,7 +1,6 @@
 generator client {
-  provider        = "prisma-client-js"
-  output          = "../node_modules/@prisma/client-ds"
-  previewFeatures = ["multiSchema"]
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/client-ds"
 }
 
 datasource db {
@@ -15,8 +14,9 @@ datasource db {
 // ============================================================================
 
 model DsSport {
-  id   String    @id @default(uuid()) @db.Uuid
-  slug SportType @unique
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            SportType @unique
+  stale_watermark DateTime? @db.Timestamptz(6) // borne basse du prochain scan stale-resolver
 
   competitions DsCompetition[]
   fixtures     DsFixture[]
@@ -32,7 +32,8 @@ model DsCompetition {
   name        String  @db.VarChar(150)
   country     String? @db.VarChar(100)
   logo_url    String? @db.VarChar(500)
-  is_active   Boolean @default(true)
+  is_active        Boolean @default(true)
+  is_live_tracked  Boolean @default(false) // true = inclus dans le live feed
 
   sport    DsSport     @relation(fields: [sport_id], references: [id])
   fixtures DsFixture[]
@@ -58,6 +59,8 @@ model DsFixture {
   away_score     Int?
   minute         Int?
   period         String?       @db.VarChar(30)
+  matchday       Int?
+  round          String?       @db.VarChar(100)
   enriched_at    DateTime?     @db.Timestamptz(6)
   created_at     DateTime      @default(now()) @db.Timestamptz(6)
   updated_at     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)

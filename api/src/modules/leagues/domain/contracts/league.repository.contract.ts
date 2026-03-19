@@ -5,22 +5,23 @@ export interface LeagueMemberWithUser extends ReturnType<LeagueMember['toJSON']>
   user: { id: string; username: string; avatarUrl: string | null };
 }
 
-export interface LeagueSeasonWithDetails {
+export interface AvailableCompetition {
   id: string;
-  seasonId: string;
-  season: {
+  name: string;
+  country: string | null;
+  logoUrl: string | null;
+  sportSlug: string;
+}
+
+export interface LeagueCompetitionWithDetails {
+  id: string;
+  competitionId: string;
+  competition: {
     id: string;
     name: string;
-    startDate: Date;
-    endDate: Date;
-    isActive: boolean;
-    competition: {
-      id: string;
-      name: string;
-      slug: string;
-      logoUrl: string | null;
-      sport: { id: string; name: string; slug: string; icon: string | null };
-    };
+    country: string | null;
+    logoUrl: string | null;
+    sport: { slug: string };
   };
 }
 
@@ -35,9 +36,10 @@ export interface LeagueRepositoryContract {
   isMember(leagueId: string, userId: string): Promise<boolean>;
   getMemberCount(leagueId: string): Promise<number>;
   inviteCodeExists(code: string): Promise<boolean>;
-  addSeasons(leagueId: string, seasonIds: string[]): Promise<void>;
-  removeAllSeasons(leagueId: string): Promise<void>;
-  findSeasons(leagueId: string): Promise<LeagueSeasonWithDetails[]>;
+  addCompetitions(leagueId: string, competitionIds: string[]): Promise<void>;
+  removeAllCompetitions(leagueId: string): Promise<void>;
+  findCompetitions(leagueId: string): Promise<LeagueCompetitionWithDetails[]>;
+  findAvailableCompetitions(): Promise<AvailableCompetition[]>;
   delete(id: string): Promise<void>;
 }
 

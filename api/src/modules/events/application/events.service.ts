@@ -1,8 +1,9 @@
-import { Inject, Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
-import { EventStatus } from '@prisma/client';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { FixtureStatus } from '@prisma/client';
 import {
   EVENT_REPOSITORY,
   EventRepositoryContract,
+  FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
 import {
   LEAGUE_REPOSITORY,
@@ -22,86 +23,77 @@ export class EventsService {
     private readonly scoringService: ScoringService,
   ) {}
 
-  async findAll(filters?: { seasonId?: string; status?: EventStatus; sportSlug?: string }) {
+  async findAll(filters?: { status?: FixtureStatus; sportSlug?: string; competitionId?: string; trackedOnly?: boolean }) {
     const events = await this.eventRepo.findAll(filters);
-    return events.map((e) => this.formatEventWithRelations(e));
+    return events.map(this.formatFixture);
   }
 
-  async findResults(filters?: { sportSlug?: string; limit?: number }) {
+  async findResults(filters?: { sportSlug?: string; limit?: number; skip?: number; competitionId?: string; trackedOnly?: boolean }) {
     const events = await this.eventRepo.findResults(filters);
-    return events.map((e) => this.formatEventWithRelations(e));
+    return events.map(this.formatFixture);
   }
 
   async findUpcoming(limit?: number) {
     const events = await this.eventRepo.findUpcoming(limit);
-    return events.map((e) => this.formatEventWithRelations(e));
+    return events.map(this.formatFixture);
   }
 
   async findMyUpcoming(userId: string, limit?: number) {
     const leagues = await this.leagueRepo.findByUserId(userId);
     if (leagues.length === 0) return [];
 
-    // Build seasonId → leagueNames map
-    const seasonLeagueMap = new Map<string, string[]>();
+    const competitionIds: string[] = [];
     for (const league of leagues) {
-      const seasons = await this.leagueRepo.findSeasons(league.id);
-      for (const ls of seasons) {
-        const names = seasonLeagueMap.get(ls.seasonId) || [];
-        names.push(league.name);
-        seasonLeagueMap.set(ls.seasonId, names);
-      }
+      const competitions = await this.leagueRepo.findCompetitions(league.id);
+      competitionIds.push(...competitions.map((c) => c.competitionId));
     }
 
-    const seasonIds = Array.from(seasonLeagueMap.keys());
-    if (seasonIds.length === 0) return [];
+    const uniqueIds = [...new Set(competitionIds)];
+    if (uniqueIds.length === 0) return [];
 
-    const events = await this.eventRepo.findUpcomingBySeasons(seasonIds, limit);
-
-    return events.map((e) => ({
-      ...this.formatEventWithRelations(e),
-      leagueNames: seasonLeagueMap.get(e.season.id) || [],
-    }));
+    const events = await this.eventRepo.findUpcomingByCompetitions(uniqueIds, limit);
+    return events.map(this.formatFixture);
   }
 
   async findById(id: string) {
-    const eventWithRel = await this.eventRepo.findById(id);
-    if (!eventWithRel) {
-      throw new NotFoundException('Event not found');
-    }
-    return this.formatEventWithRelations(eventWithRel);
+    const fixture = await this.eventRepo.findById(id);
+    if (!fixture) throw new NotFoundException('Event not found');
+    return this.formatFixture(fixture);
   }
 
-  async updateResult(id: string, result: Record<string, any>) {
-    const eventWithRel = await this.eventRepo.findById(id);
-    if (!eventWithRel) {
-      throw new NotFoundException('Event not found');
-    }
+  async triggerScoring(id: string) {
+    const fixture = await this.eventRepo.findById(id);
+    if (!fixture) throw new NotFoundException('Event not found');
 
-    if (eventWithRel.event.status === 'CANCELLED') {
-      throw new BadRequestException('Cannot update result of a cancelled event');
-    }
-
-    const updated = await this.eventRepo.updateResult(id, result, 'FINISHED');
-
-    // Trigger scoring calculation
     try {
       const scoring = await this.scoringService.calculatePointsForEvent(id);
-      this.logger.log(`Scored ${scoring.predictionsScored} predictions for event ${id}`);
+      this.logger.log(`Scored ${scoring.predictionsScored} predictions for fixture ${id}`);
+      return scoring;
     } catch (error) {
-      this.logger.error(`Failed to calculate points for event ${id}`, error);
+      this.logger.error(`Failed to calculate points for fixture ${id}`, error);
+      throw error;
     }
-
-    return updated.toJSON();
   }
 
-  private formatEventWithRelations(e: any) {
+  private formatFixture(f: FixtureWithRelations) {
     return {
-      ...e.event.toJSON(),
-      homeCompetitor: e.homeCompetitor,
-      awayCompetitor: e.awayCompetitor,
-      competition: e.competition,
-      season: e.season,
-      sportSlug: e.sportSlug,
+      id: f.id,
+      externalId: f.externalId,
+      startsAt: f.startsAt,
+      status: f.status,
+      matchday: f.matchday,
+      round: f.round,
+      homeCompetitor: f.homeCompetitor,
+      awayCompetitor: f.awayCompetitor,
+      competition: f.competition,
+      sportSlug: f.sportSlug,
+      // Legacy result format for mobile compatibility
+      result: (f.homeScore !== null && f.awayScore !== null)
+        ? { homeScore: f.homeScore, awayScore: f.awayScore }
+        : null,
+      homeScore: f.homeScore,
+      awayScore: f.awayScore,
+      period: f.period,
     };
   }
 }

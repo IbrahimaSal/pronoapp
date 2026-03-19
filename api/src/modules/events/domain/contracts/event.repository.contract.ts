@@ -1,26 +1,28 @@
-import { EventStatus } from '@prisma/client';
-import { Event } from '../entities/event.entity';
+import { FixtureStatus } from '@prisma/client';
 
-export interface EventWithRelations {
-  event: Event;
-  homeCompetitor: { id: string; name: string; shortName: string | null; logoUrl: string | null };
-  awayCompetitor: { id: string; name: string; shortName: string | null; logoUrl: string | null };
-  competition: { id: string; name: string; slug: string };
-  season: { id: string; name: string };
+export interface FixtureWithRelations {
+  id: string;
+  externalId: string;
+  startsAt: Date;
+  status: FixtureStatus;
+  matchday: number | null;
+  round: string | null;
+  homeCompetitor: { name: string; logoUrl: string | null };
+  awayCompetitor: { name: string; logoUrl: string | null };
+  competition: { id: string; name: string; country: string | null; logoUrl: string | null };
   sportSlug: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  period: string | null;
 }
 
 export interface EventRepositoryContract {
-  findAll(filters?: { seasonId?: string; status?: EventStatus; sportSlug?: string; fromDate?: Date }): Promise<EventWithRelations[]>;
-  findUpcoming(limit?: number): Promise<EventWithRelations[]>;
-  findResults(filters?: { sportSlug?: string; limit?: number }): Promise<EventWithRelations[]>;
-  findById(id: string): Promise<EventWithRelations | null>;
-  findByExternalId(externalId: string): Promise<EventWithRelations | null>;
-  findRawById(id: string): Promise<Event | null>;
-  findUpcomingBySeasons(seasonIds: string[], limit?: number): Promise<EventWithRelations[]>;
-  create(event: Event): Promise<Event>;
-  updateResult(id: string, result: Record<string, any>, status: EventStatus): Promise<Event>;
-  updateStatus(id: string, status: EventStatus): Promise<void>;
+  findAll(filters?: { status?: FixtureStatus; sportSlug?: string; competitionId?: string; trackedOnly?: boolean }): Promise<FixtureWithRelations[]>;
+  findUpcoming(limit?: number): Promise<FixtureWithRelations[]>;
+  findResults(filters?: { sportSlug?: string; limit?: number; skip?: number; competitionId?: string; trackedOnly?: boolean }): Promise<FixtureWithRelations[]>;
+  findById(id: string): Promise<FixtureWithRelations | null>;
+  findByExternalId(externalId: string): Promise<FixtureWithRelations | null>;
+  findUpcomingByCompetitions(competitionIds: string[], limit?: number): Promise<FixtureWithRelations[]>;
   markPointsCalculated(id: string): Promise<void>;
 }
 

@@ -13,6 +13,7 @@ import { RedisModule } from '../shared/redis/redis.module';
 
 // Workers & queues
 import { WorkerModule } from '../worker/worker.module';
+import { AllSportsApiModule } from '../allsportsapi/allsportsapi.module';
 
 // REST Modules
 import { CompetitionModule } from '../modules/competition/competition.module';
@@ -24,6 +25,7 @@ import { LiveModule } from '../live/live.module';
 
 // Admin
 import { AdminController } from '../admin/admin.controller';
+import { BackfillService } from '../admin/backfill.service';
 
 @Module({
   imports: [
@@ -34,6 +36,7 @@ import { AdminController } from '../admin/admin.controller';
     }),
     ThrottlerModule.forRoot([{ limit: 60, ttl: 60_000 }]),
     RedisModule,
+    AllSportsApiModule,
     WorkerModule,
     CompetitionModule,
     FixtureModule,
@@ -42,6 +45,7 @@ import { AdminController } from '../admin/admin.controller';
   ],
   controllers: [AdminController],
   providers: [
+    BackfillService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

@@ -94,7 +94,7 @@ const EventDetailScreen: React.FC = () => {
             </TouchableOpacity>
             <View style={styles.headerInfo}>
               <Text style={styles.competitionName}>{event.competition.name}</Text>
-              <Text style={styles.seasonName}>{event.season.name}</Text>
+              {event.season && <Text style={styles.seasonName}>{event.season.name}</Text>}
             </View>
           </View>
 

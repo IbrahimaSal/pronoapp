@@ -42,7 +42,10 @@ export class FixtureService {
       }),
     );
 
-    await this.redis.setex(cacheKey, 30, JSON.stringify(result));
+    // Don't cache LIVE queries — scores change every 30s
+    if (status !== 'LIVE') {
+      await this.redis.setex(cacheKey, 30, JSON.stringify(result));
+    }
     return result;
   }
 

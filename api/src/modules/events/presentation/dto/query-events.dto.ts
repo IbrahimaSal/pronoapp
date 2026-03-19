@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, IsUUID } from 'class-validator';
-import { EventStatus } from '@prisma/client';
+import { FixtureStatus } from '@prisma/client';
 
 export class QueryEventsDto {
   @ApiPropertyOptional({ description: 'Filter by season ID' })
@@ -8,10 +8,10 @@ export class QueryEventsDto {
   @IsUUID()
   seasonId?: string;
 
-  @ApiPropertyOptional({ enum: EventStatus })
+  @ApiPropertyOptional({ enum: FixtureStatus })
   @IsOptional()
-  @IsEnum(EventStatus)
-  status?: EventStatus;
+  @IsEnum(FixtureStatus)
+  status?: FixtureStatus;
 
   @ApiPropertyOptional({ description: 'Filter by sport slug (e.g. football, basketball)' })
   @IsOptional()
