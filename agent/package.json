@@ -1,0 +1,20 @@
+{
+  "name": "@pronoapp/agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent DevOps PronoApp — installation, migrations, health checks",
+  "main": "dist/index.js",
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "dev": "ts-node src/index.ts",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.1",
+    "typescript": "~5.9.2"
+  }
+}

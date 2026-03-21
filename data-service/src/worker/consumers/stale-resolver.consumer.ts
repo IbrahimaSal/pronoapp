@@ -6,7 +6,7 @@ import { AllSportsApiService } from '../../allsportsapi/allsportsapi.service';
 import { AdapterRegistry } from '../adapters/adapter.registry';
 import { FixtureUpsertService } from '../fixture-upsert.service';
 import { FixtureStateMachine } from '../state-machine/fixture.state-machine';
-import { PrismaService } from '../../shared/prisma/prisma.service';
+import { FixtureRepository } from '../repositories/fixture.repository';
 
 const SPORTS: SportType[] = ['FOOTBALL', 'BASKETBALL', 'TENNIS'];
 
@@ -25,7 +25,7 @@ export class StaleResolverConsumer extends WorkerHost {
   private readonly logger = new Logger(StaleResolverConsumer.name);
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly repo: FixtureRepository,
     private readonly allSports: AllSportsApiService,
     private readonly adapters: AdapterRegistry,
     private readonly upsert: FixtureUpsertService,
@@ -58,7 +58,7 @@ export class StaleResolverConsumer extends WorkerHost {
     const now = Date.now();
     const cutoff = new Date(now - STALE_THRESHOLD_MS[sport]);
 
-    const dbSport = await this.prisma.dsSport.findFirst({ where: { slug: sport } });
+    const dbSport = await this.repo.findSportBySlug(sport);
     if (!dbSport) return { apiCalls: 0, updated: 0, zombies: 0 };
 
     // Watermark: lower bound of the scan window.
@@ -68,15 +68,7 @@ export class StaleResolverConsumer extends WorkerHost {
 
     // Find distinct dates in [watermark, cutoff[ with SCHEDULED or stuck-LIVE stale fixtures
     // LIVE fixtures past their threshold are stuck (service was down when match ended)
-    const staleFixtures = await this.prisma.dsFixture.findMany({
-      where: {
-        status: { in: ['SCHEDULED', 'LIVE'] },
-        scheduled_at: { gte: watermark, lt: cutoff },
-        sport_id: dbSport.id,
-        competition: { is_live_tracked: true },
-      },
-      select: { scheduled_at: true },
-    });
+    const staleFixtures = await this.repo.findStaleFixtures(dbSport.id, watermark, cutoff);
 
     if (staleFixtures.length === 0) {
       // No stale fixtures in window — advance watermark to current cutoff
@@ -154,15 +146,7 @@ export class StaleResolverConsumer extends WorkerHost {
     const dayStart = new Date(`${date}T00:00:00Z`);
     const dayEnd = new Date(`${date}T23:59:59Z`);
 
-    const zombieFixtures = await this.prisma.dsFixture.findMany({
-      where: {
-        status: { in: ['SCHEDULED', 'LIVE'] },
-        sport_id: sportId,
-        scheduled_at: { gte: dayStart, lte: dayEnd },
-        competition: { is_live_tracked: true },
-      },
-      select: { id: true, external_id: true },
-    });
+    const zombieFixtures = await this.repo.findZombieFixtures(sportId, dayStart, dayEnd);
 
     for (const fixture of zombieFixtures) {
       await this.stateMachine.transition(fixture.id, 'FINISHED', undefined);
@@ -175,9 +159,6 @@ export class StaleResolverConsumer extends WorkerHost {
   }
 
   private async advanceWatermark(sportId: string, cutoff: Date): Promise<void> {
-    await this.prisma.dsSport.update({
-      where: { id: sportId },
-      data: { stale_watermark: cutoff },
-    });
+    await this.repo.updateSportWatermark(sportId, cutoff);
   }
 }

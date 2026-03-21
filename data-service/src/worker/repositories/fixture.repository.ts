@@ -1,0 +1,135 @@
+import { Injectable } from '@nestjs/common';
+import { DsCompetition, DsFixture, DsSport, FixtureStatus, SportType } from '@prisma/client-ds';
+import { PrismaService } from '../../shared/prisma/prisma.service';
+
+export interface CreateFixtureData {
+  sport_id:       string;
+  competition_id: string;
+  external_id:    string;
+  home_name:      string;
+  away_name:      string;
+  home_logo?:     string;
+  away_logo?:     string;
+  scheduled_at:   Date;
+  status:         FixtureStatus;
+  home_score:     number | null;
+  away_score:     number | null;
+  matchday:       number | null;
+  round:          string | null;
+}
+
+export interface UpdateFixtureStatusData {
+  status:     FixtureStatus;
+  home_score?: number;
+  away_score?: number;
+  minute?:     number;
+  period?:     string;
+}
+
+export type FixtureWithSport = DsFixture & { sport: DsSport };
+
+@Injectable()
+export class FixtureRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  // ─── Sport ──────────────────────────────────────────────────────────────────
+
+  findSportBySlug(slug: SportType): Promise<DsSport | null> {
+    return this.prisma.dsSport.findFirst({ where: { slug } });
+  }
+
+  upsertSport(slug: SportType): Promise<DsSport> {
+    return this.prisma.dsSport.upsert({
+      where:  { slug },
+      update: {},
+      create: { slug },
+    });
+  }
+
+  updateSportWatermark(sportId: string, watermark: Date): Promise<DsSport> {
+    return this.prisma.dsSport.update({
+      where: { id: sportId },
+      data:  { stale_watermark: watermark },
+    });
+  }
+
+  // ─── Competition ─────────────────────────────────────────────────────────────
+
+  upsertCompetition(
+    sportId: string,
+    externalId: string,
+    name: string,
+    country: string,
+  ): Promise<DsCompetition> {
+    return this.prisma.dsCompetition.upsert({
+      where:  { sport_id_external_id: { sport_id: sportId, external_id: externalId } },
+      update: { name },
+      create: { sport_id: sportId, external_id: externalId, name, country },
+    });
+  }
+
+  // ─── Fixture ─────────────────────────────────────────────────────────────────
+
+  findFixtureByExternalId(
+    sportId: string,
+    externalId: string,
+  ): Promise<Pick<DsFixture, 'id' | 'status'> | null> {
+    return this.prisma.dsFixture.findFirst({
+      where:  { sport_id: sportId, external_id: externalId },
+      select: { id: true, status: true },
+    });
+  }
+
+  findFixtureByIdWithSport(id: string): Promise<FixtureWithSport | null> {
+    return this.prisma.dsFixture.findUnique({
+      where:   { id },
+      include: { sport: true },
+    });
+  }
+
+  createFixture(data: CreateFixtureData): Promise<DsFixture> {
+    return this.prisma.dsFixture.create({ data });
+  }
+
+  updateFixtureStatus(id: string, data: UpdateFixtureStatusData): Promise<DsFixture> {
+    return this.prisma.dsFixture.update({ where: { id }, data });
+  }
+
+  countFixturesForPeriod(sportId: string, from: Date, to: Date): Promise<number> {
+    return this.prisma.dsFixture.count({
+      where: { sport_id: sportId, scheduled_at: { gte: from, lte: to } },
+    });
+  }
+
+  findStaleFixtures(
+    sportId: string,
+    watermark: Date,
+    cutoff: Date,
+  ): Promise<Pick<DsFixture, 'scheduled_at'>[]> {
+    return this.prisma.dsFixture.findMany({
+      where: {
+        status:       { in: ['SCHEDULED', 'LIVE'] },
+        scheduled_at: { gte: watermark, lt: cutoff },
+        sport_id:     sportId,
+        competition:  { is_live_tracked: true },
+      },
+      select: { scheduled_at: true },
+    });
+  }
+
+  findZombieFixtures(
+    sportId: string,
+    dayStart: Date,
+    dayEnd: Date,
+  ): Promise<Pick<DsFixture, 'id' | 'external_id'>[]> {
+    return this.prisma.dsFixture.findMany({
+      where: {
+        status:       { in: ['SCHEDULED', 'LIVE'] },
+        sport_id:     sportId,
+        scheduled_at: { gte: dayStart, lte: dayEnd },
+        competition:  { is_live_tracked: true },
+      },
+      select: { id: true, external_id: true },
+    });
+  }
+}

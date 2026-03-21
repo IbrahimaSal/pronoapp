@@ -8,7 +8,7 @@
         redis-local stop-redis-local infra-up \
         stop stop-live stop-docker stop-local \
         api data-service ios android up down \
-        logs logs-all status tools db-reset db-studio \
+        logs logs-all status tools db-init db-seed db-update-seed db-push db-push-ds db-reset db-studio \
         test-api test-live redis-stream redis-cache \
         mock-kick-off mock-score mock-finish clean
 
@@ -141,6 +141,28 @@ down: stop-docker ## Alias de stop-docker
 # 🗄️  BASE DE DONNÉES & OUTILS
 # ============================================
 
+db-init: ## Init DB Neon : migrate ds (Prisma) + public (Flyway auto-skip si deja applique) + generate
+	@echo "=== [1/3] Prisma migrate schema ds ==="
+	pnpm data-service:prisma:migrate
+	@echo "=== [2/3] Flyway migrate schema public ==="
+	@sh scripts/flyway-migrate.sh
+	@echo "=== [3/3] Generate Prisma clients ==="
+	pnpm prisma:generate
+	pnpm data-service:prisma:generate
+	@echo "=== DB init terminee ===" 
+
+db-seed: ## First Seed t=0 : ds_sports + ds_competitions + ds_fixtures (ARGS=--clean pour vider)
+	pnpm data-service:seed $(ARGS)
+
+db-update-seed: ## Update Seed manuel : fenetre glissante (ARGS="--past=7 --future=30")
+	pnpm data-service:update-seed $(ARGS)
+
+db-push-ds: ## Prisma db push schema ds (data-service) vers Neon
+	pnpm exec prisma db push --schema=data-service/prisma/schema.prisma
+
+db-push: ## Prisma db push schema public (api) vers Neon
+	pnpm exec prisma db push --schema=api/prisma/schema.prisma
+
 db-reset: ## Reset la DB Docker
 	docker exec pronoapp-api npx prisma db push --schema=./prisma/schema.prisma --force-reset --accept-data-loss
 
@@ -185,6 +207,12 @@ sync-next: ## Charge les prochains matchs jusqu'à la fin de saison — foot 13r
 
 sync-recent: ## Sync les 30 derniers jours basket (AllSports, 1req) + rugby (30req API-Sports)
 	@curl -s -X POST "http://localhost:3000/api/admin/sync/recent?days=30" | jq '.'
+
+test-ds: ## Tests unitaires + intégration data-service (Docker requis)
+	DOCKER_HOST=unix:///var/run/docker.sock pnpm nx test data-service --no-coverage
+
+test-ds-unit: ## Tests unitaires data-service uniquement (pas de Docker)
+	pnpm nx test data-service --testPathPattern="\.spec\.ts" --no-coverage
 
 test-api: ## Test rapide auth (register + login)
 	@echo "Register..." && \

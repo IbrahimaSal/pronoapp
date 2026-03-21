@@ -1,0 +1,248 @@
+{
+  "_meta": {
+    "description": "Competitions à tracker dans PronoApp, organisées par sport et pays.",
+    "allsportsapi_football_endpoint": "https://apiv2.allsportsapi.com/football/",
+    "allsportsapi_other_endpoint": "https://apiv2.allsportsapi.com/{sport}/",
+    "note_basketball_tennis": "IDs basket/tennis confirmés via met=Leagues sur leurs endpoints respectifs."
+  },
+
+  "FOOTBALL": {
+    "_note": "Championnats européens + coupes nationales + coupes UEFA",
+    "eurocups": [
+      {
+        "name": "UEFA Champions League",
+        "allsports_id": "3",
+        "country": "eurocups",
+        "is_live_tracked": true
+      },
+      {
+        "name": "UEFA Europa League",
+        "allsports_id": "4",
+        "country": "eurocups",
+        "is_live_tracked": true
+      },
+      {
+        "name": "UEFA Conference League",
+        "allsports_id": "683",
+        "country": "eurocups",
+        "is_live_tracked": false
+      }
+    ],
+    "England": [
+      {
+        "name": "Premier League",
+        "allsports_id": "152",
+        "country": "England",
+        "is_live_tracked": true
+      },
+      {
+        "name": "FA Cup",
+        "allsports_id": "146",
+        "country": "England",
+        "is_live_tracked": true
+      },
+      {
+        "name": "EFL Cup (Carabao Cup)",
+        "allsports_id": "147",
+        "country": "England",
+        "is_live_tracked": false
+      }
+    ],
+    "Spain": [
+      {
+        "name": "La Liga",
+        "allsports_id": "302",
+        "country": "Spain",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Copa del Rey",
+        "allsports_id": "300",
+        "country": "Spain",
+        "is_live_tracked": true
+      }
+    ],
+    "Germany": [
+      {
+        "name": "Bundesliga",
+        "allsports_id": "175",
+        "country": "Germany",
+        "is_live_tracked": true
+      },
+      {
+        "name": "DFB Pokal",
+        "allsports_id": "172",
+        "country": "Germany",
+        "is_live_tracked": true
+      }
+    ],
+    "Italy": [
+      {
+        "name": "Serie A",
+        "allsports_id": "207",
+        "country": "Italy",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Coppa Italia",
+        "allsports_id": "205",
+        "country": "Italy",
+        "is_live_tracked": true
+      }
+    ],
+    "France": [
+      {
+        "name": "Ligue 1",
+        "allsports_id": "168",
+        "country": "France",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Coupe de France",
+        "allsports_id": "165",
+        "country": "France",
+        "is_live_tracked": true
+      }
+    ],
+    "Netherlands": [
+      {
+        "name": "Eredivisie",
+        "allsports_id": "244",
+        "country": "Netherlands",
+        "is_live_tracked": false
+      },
+      {
+        "name": "KNVB Beker",
+        "allsports_id": "243",
+        "country": "Netherlands",
+        "is_live_tracked": false
+      }
+    ],
+    "Portugal": [
+      {
+        "name": "Primeira Liga",
+        "allsports_id": "266",
+        "country": "Portugal",
+        "is_live_tracked": false
+      },
+      {
+        "name": "Taça de Portugal",
+        "allsports_id": "265",
+        "country": "Portugal",
+        "is_live_tracked": false
+      }
+    ]
+  },
+
+  "BASKETBALL": {
+    "_note": "EuroLeague et NBA uniquement",
+    "USA": [
+      {
+        "name": "NBA",
+        "allsports_id": "766",
+        "country": "USA",
+        "is_live_tracked": true
+      }
+    ],
+    "Europe": [
+      {
+        "name": "EuroLeague",
+        "allsports_id": "784",
+        "country": "Europe",
+        "is_live_tracked": true
+      }
+    ]
+  },
+
+  "TENNIS": {
+    "_note": "Grand Chelem + ATP Masters 1000. IDs = ATP Singles uniquement. Canadian Open alterne Toronto (1531) / Montreal (2078) selon l'année.",
+    "Grand Slam": [
+      {
+        "name": "Australian Open",
+        "allsports_id": "1236",
+        "country": "Australia",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Roland Garros",
+        "allsports_id": "2155",
+        "country": "France",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Wimbledon",
+        "allsports_id": "2053",
+        "country": "England",
+        "is_live_tracked": true
+      },
+      {
+        "name": "US Open",
+        "allsports_id": "1217",
+        "country": "USA",
+        "is_live_tracked": true
+      }
+    ],
+    "ATP Masters 1000": [
+      {
+        "name": "Indian Wells Masters",
+        "allsports_id": "1903",
+        "country": "USA",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Miami Open",
+        "allsports_id": "1928",
+        "country": "USA",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Monte-Carlo Masters",
+        "allsports_id": "1970",
+        "country": "Monaco",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Madrid Open",
+        "allsports_id": "2004",
+        "country": "Spain",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Italian Open (Rome)",
+        "allsports_id": "2011",
+        "country": "Italy",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Canadian Open - Montreal",
+        "allsports_id": "2078",
+        "country": "Canada",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Canadian Open - Toronto",
+        "allsports_id": "1531",
+        "country": "Canada",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Western & Southern Open (Cincinnati)",
+        "allsports_id": "1210",
+        "country": "USA",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Shanghai Masters",
+        "allsports_id": "1667",
+        "country": "China",
+        "is_live_tracked": true
+      },
+      {
+        "name": "Rolex Paris Masters",
+        "allsports_id": "1725",
+        "country": "France",
+        "is_live_tracked": true
+      }
+    ]
+  }
+}

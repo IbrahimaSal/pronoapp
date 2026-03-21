@@ -5,7 +5,7 @@ import { SportType } from '@prisma/client-ds';
 import { AllSportsApiService, RawFixture } from '../../allsportsapi/allsportsapi.service';
 import { AdapterRegistry } from '../adapters/adapter.registry';
 import { FixtureUpsertService } from '../fixture-upsert.service';
-import { PrismaService } from '../../shared/prisma/prisma.service';
+import { FixtureRepository } from '../repositories/fixture.repository';
 
 const SPORTS: SportType[] = ['FOOTBALL', 'BASKETBALL', 'TENNIS'];
 
@@ -14,7 +14,7 @@ export class SyncDailyConsumer extends WorkerHost {
   private readonly logger = new Logger(SyncDailyConsumer.name);
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly repo: FixtureRepository,
     private readonly allSports: AllSportsApiService,
     private readonly adapters: AdapterRegistry,
     private readonly upsert: FixtureUpsertService,
@@ -36,11 +36,9 @@ export class SyncDailyConsumer extends WorkerHost {
       // Polling mode: skip entirely if no matches scheduled today
       const todayStart = new Date(`${today}T00:00:00Z`);
       const todayEnd = new Date(`${today}T23:59:59Z`);
-      const dbSport = await this.prisma.dsSport.findFirst({ where: { slug: sport } });
+      const dbSport = await this.repo.findSportBySlug(sport);
       if (dbSport) {
-        const count = await this.prisma.dsFixture.count({
-          where: { sport_id: dbSport.id, scheduled_at: { gte: todayStart, lte: todayEnd } },
-        });
+        const count = await this.repo.countFixturesForPeriod(dbSport.id, todayStart, todayEnd);
         if (count === 0) {
           this.logger.debug(`syncSport(${sport}, today): no matches today — skip`);
           return;

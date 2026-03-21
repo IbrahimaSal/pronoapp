@@ -16,6 +16,8 @@ import { LivescoreConsumer } from './consumers/livescore.consumer';
 import { FixtureEnrichmentConsumer } from './consumers/fixture-enrichment.consumer';
 import { StaleResolverConsumer } from './consumers/stale-resolver.consumer';
 import { JobProducer } from './producers/job.producer';
+import { FixtureRepository } from './repositories/fixture.repository';
+import { SyncLogRepository } from './repositories/sync-log.repository';
 
 const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment'];
 
@@ -44,6 +46,8 @@ const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment
   ],
   providers: [
     PrismaService,
+    FixtureRepository,
+    SyncLogRepository,
     FootballAdapter,
     BasketballAdapter,
     TennisAdapter,
@@ -57,6 +61,6 @@ const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment
     JobProducer,
     SchedulerService,
   ],
-  exports: [JobProducer, PrismaService, AdapterRegistry, FixtureStateMachine, FixtureUpsertService],
+  exports: [JobProducer, PrismaService, FixtureRepository, SyncLogRepository, AdapterRegistry, FixtureStateMachine, FixtureUpsertService],
 })
 export class WorkerModule {}

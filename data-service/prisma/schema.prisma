@@ -35,8 +35,9 @@ model DsCompetition {
   is_active        Boolean @default(true)
   is_live_tracked  Boolean @default(false) // true = inclus dans le live feed
 
-  sport    DsSport     @relation(fields: [sport_id], references: [id])
-  fixtures DsFixture[]
+  sport     DsSport      @relation(fields: [sport_id], references: [id])
+  fixtures  DsFixture[]
+  sync_logs DsSyncLog[]
 
   @@unique([sport_id, external_id])
   @@index([sport_id, is_active])
@@ -125,6 +126,25 @@ model DsFixtureStat {
   @@schema("ds")
 }
 
+model DsSyncLog {
+  id             String    @id @default(uuid()) @db.Uuid
+  type           SyncType
+  sport          String?   @db.VarChar(20)  // FOOTBALL | BASKETBALL | TENNIS
+  competition_id String?   @db.Uuid         // FK optionnelle (null pour FIRST_SEED global)
+  from_date      DateTime? @db.Timestamptz(6)
+  to_date        DateTime? @db.Timestamptz(6)
+  executed_at    DateTime  @default(now()) @db.Timestamptz(6)
+  competitions   Int       @default(0)
+  fixtures       Int       @default(0)
+  details        Json?
+
+  competition DsCompetition? @relation(fields: [competition_id], references: [id])
+
+  @@index([sport, type, executed_at(sort: Desc)])
+  @@map("ds_sync_logs")
+  @@schema("ds")
+}
+
 // ============================================================================
 // ENUMS
 // ============================================================================
@@ -133,6 +153,13 @@ enum SportType {
   FOOTBALL
   BASKETBALL
   TENNIS
+
+  @@schema("ds")
+}
+
+enum SyncType {
+  FIRST_SEED
+  UPDATE_SEED
 
   @@schema("ds")
 }

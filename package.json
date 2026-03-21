@@ -19,7 +19,9 @@
     "data-service:prisma:generate": "pnpm exec prisma generate --schema=data-service/prisma/schema.prisma",
     "data-service:prisma:migrate": "pnpm exec prisma migrate dev --schema=data-service/prisma/schema.prisma",
     "data-service:prisma:studio": "pnpm exec prisma studio --schema=data-service/prisma/schema.prisma",
-    "data-service:prisma:deploy": "pnpm exec prisma migrate deploy --schema=data-service/prisma/schema.prisma"
+    "data-service:prisma:deploy": "pnpm exec prisma migrate deploy --schema=data-service/prisma/schema.prisma",
+    "data-service:seed": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/seed.ts",
+    "data-service:update-seed": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/update-seed.ts"
   },
   "private": true,
   "devDependencies": {
@@ -49,6 +51,7 @@
     "@swc-node/register": "~1.9.1",
     "@swc/core": "~1.5.7",
     "@swc/helpers": "~0.5.11",
+    "@testcontainers/postgresql": "^11.13.0",
     "@types/bcrypt": "^5.0.2",
     "@types/jest": "^30.0.0",
     "@types/node": "20.19.9",
@@ -77,6 +80,7 @@
     "react-native-svg-web": "~1.0.9",
     "react-native-web": "~0.20.0",
     "swagger-typescript-api": "^13.2.16",
+    "testcontainers": "^11.13.0",
     "ts-jest": "^29.4.0",
     "ts-node": "10.9.1",
     "tslib": "^2.3.0",

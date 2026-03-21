@@ -1,10 +1,10 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { FixtureStatus } from '@prisma/client-ds';
 import { Redis } from 'ioredis';
-import { PrismaService } from '../../shared/prisma/prisma.service';
 import { REDIS_CLIENT } from '../../shared/redis/redis.provider';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
+import { FixtureRepository } from '../repositories/fixture.repository';
 
 type Transition = [FixtureStatus, FixtureStatus];
 
@@ -33,7 +33,7 @@ export class FixtureStateMachine {
   private readonly logger = new Logger(FixtureStateMachine.name);
 
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly repo: FixtureRepository,
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     @InjectQueue('fixture-enrichment') private readonly enrichmentQueue: Queue,
   ) {}
@@ -43,10 +43,7 @@ export class FixtureStateMachine {
     newStatus: FixtureStatus,
     liveHash?: Record<string, string>,
   ): Promise<void> {
-    const fixture = await this.prisma.dsFixture.findUnique({
-      where: { id: fixtureId },
-      include: { sport: true },
-    });
+    const fixture = await this.repo.findFixtureByIdWithSport(fixtureId);
     if (!fixture) {
       this.logger.warn(`transition: fixture ${fixtureId} not found`);
       return;
@@ -61,19 +58,12 @@ export class FixtureStateMachine {
     }
 
     // Update PostgreSQL
-    await this.prisma.dsFixture.update({
-      where: { id: fixtureId },
-      data: {
-        status: newStatus,
-        ...(liveHash?.homeScore !== undefined
-          ? { home_score: parseInt(liveHash.homeScore, 10) || 0 }
-          : {}),
-        ...(liveHash?.awayScore !== undefined
-          ? { away_score: parseInt(liveHash.awayScore, 10) || 0 }
-          : {}),
-        ...(liveHash?.minute ? { minute: parseInt(liveHash.minute, 10) || null } : {}),
-        ...(liveHash?.period ? { period: liveHash.period } : {}),
-      },
+    await this.repo.updateFixtureStatus(fixtureId, {
+      status:     newStatus,
+      ...(liveHash?.homeScore !== undefined ? { home_score: parseInt(liveHash.homeScore, 10) || 0 } : {}),
+      ...(liveHash?.awayScore !== undefined ? { away_score: parseInt(liveHash.awayScore, 10) || 0 } : {}),
+      ...(liveHash?.minute ? { minute: parseInt(liveHash.minute, 10) || null } : {}),
+      ...(liveHash?.period  ? { period: liveHash.period } : {}),
     });
 
     const key = `fixture:${fixtureId}:live`;
@@ -119,10 +109,7 @@ export class FixtureStateMachine {
   }
 
   async updateLiveHash(fixtureId: string, hash: Record<string, string>): Promise<void> {
-    const fixture = await this.prisma.dsFixture.findUnique({
-      where: { id: fixtureId },
-      include: { sport: true },
-    });
+    const fixture = await this.repo.findFixtureByIdWithSport(fixtureId);
     if (!fixture) return;
 
     const full = { ...hash, updatedAt: new Date().toISOString() };
