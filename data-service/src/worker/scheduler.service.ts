@@ -1,15 +1,22 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { JobProducer } from './producers/job.producer';
+import { CatchUpService } from './catch-up.service';
 
 @Injectable()
 export class SchedulerService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SchedulerService.name);
 
-  constructor(private readonly jobProducer: JobProducer) {}
+  constructor(
+    private readonly jobProducer: JobProducer,
+    private readonly catchUp: CatchUpService,
+  ) {}
 
   async onApplicationBootstrap() {
-    // Full sync on startup — ensures fresh data after a restart
+    // Catch-up: force-sync missed results since last run (equivalent to make db-update-seed)
+    this.logger.log('Bootstrap: running catch-up sync');
+    await this.catchUp.run();
+    // Full calendar refresh for upcoming fixtures
     this.logger.log('Bootstrap: enqueuing full sync-daily job');
     await this.jobProducer.enqueueSyncDaily('full');
   }

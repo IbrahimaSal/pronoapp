@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery } from '@nestjs/swagger';
 import { Public } from '../../../common/decorators/public.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
@@ -8,6 +8,15 @@ import { EventsService } from '../application/events.service';
 @Controller('events')
 export class EventsController {
   constructor(private readonly eventsService: EventsService) {}
+
+  @Public()
+  @Get('/competitions')
+  @ApiOperation({ summary: 'List tracked competitions with fixture counts' })
+  @ApiQuery({ name: 'sport', required: false })
+  @ApiResponse({ status: 200 })
+  async findCompetitions(@Query('sport') sport?: string) {
+    return this.eventsService.findTrackedCompetitions(sport);
+  }
 
   @Public()
   @Get()

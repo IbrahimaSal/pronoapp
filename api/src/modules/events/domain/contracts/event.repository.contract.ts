@@ -16,6 +16,16 @@ export interface FixtureWithRelations {
   period: string | null;
 }
 
+export interface CompetitionSummary {
+  id: string;
+  name: string;
+  country: string | null;
+  logoUrl: string | null;
+  sportSlug: string;
+  finishedCount: number;
+  scheduledCount: number;
+}
+
 export interface EventRepositoryContract {
   findAll(filters?: { status?: FixtureStatus; sportSlug?: string; competitionId?: string; trackedOnly?: boolean }): Promise<FixtureWithRelations[]>;
   findUpcoming(limit?: number): Promise<FixtureWithRelations[]>;
@@ -23,6 +33,7 @@ export interface EventRepositoryContract {
   findById(id: string): Promise<FixtureWithRelations | null>;
   findByExternalId(externalId: string): Promise<FixtureWithRelations | null>;
   findUpcomingByCompetitions(competitionIds: string[], limit?: number): Promise<FixtureWithRelations[]>;
+  findTrackedCompetitions(sportSlug?: string): Promise<CompetitionSummary[]>;
   markPointsCalculated(id: string): Promise<void>;
 }
 

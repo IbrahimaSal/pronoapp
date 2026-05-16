@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { eventsService } from '../services/events.service';
+import { eventsService, CompetitionSummary } from '../services/events.service';
 import type { EventDetail } from '../types/event.types';
 
 interface Sport { id: string; name: string; slug: string; }
@@ -112,11 +112,7 @@ function formatRelativeDate(dateStr: string): string {
   return new Date(dateStr).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 }
 
-interface CompetitionGroup {
-  id: string;
-  name: string;
-  latestDate: string | null;
-}
+type CompetitionGroup = CompetitionSummary;
 
 // ─── Carte match ──────────────────────────────────────────────────────────────
 
@@ -216,6 +212,7 @@ const CompetitionView: React.FC<{
         <SectionList
           sections={sections}
           keyExtractor={(item) => item.id}
+          style={{ flex: 1 }}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           stickySectionHeadersEnabled={false}
@@ -271,28 +268,15 @@ const ResultsScreen: React.FC = () => {
   const [compHasMore, setCompHasMore] = useState(true);
   const PAGE_SIZE = 50;
 
-  // Charge la liste des compétitions (avec comptage matchs)
+  // Charge la liste des compétitions depuis le endpoint dédié
   const loadCompetitionList = useCallback(async () => {
     try {
-      let events: EventDetail[];
-      if (tab === 'finished') {
-        events = await eventsService.getResults({ sportSlug: selectedSport, trackedOnly: true, limit: 200 });
-      } else {
-        events = await eventsService.getEvents({ sportSlug: selectedSport, status: 'SCHEDULED', trackedOnly: true });
-      }
-      // Grouper par compétition, garder la date la plus récente (terminés) ou la prochaine (à venir)
-      const map: Record<string, CompetitionGroup> = {};
-      for (const e of events) {
-        const key = e.competition?.id ?? 'unknown';
-        if (!map[key]) map[key] = { id: key, name: e.competition?.name ?? '?', latestDate: null };
-        const cur = map[key].latestDate;
-        if (tab === 'finished') {
-          if (!cur || e.startsAt > cur) map[key].latestDate = e.startsAt;
-        } else {
-          if (!cur || e.startsAt < cur) map[key].latestDate = e.startsAt;
-        }
-      }
-      setCompetitionGroups(Object.values(map));
+      const competitions = await eventsService.getCompetitions(selectedSport);
+      // Filtrer selon l'onglet : on n'affiche que les compétitions qui ont des matchs dans l'onglet courant
+      const filtered = competitions.filter((c) =>
+        tab === 'finished' ? c.finishedCount > 0 : c.scheduledCount > 0,
+      );
+      setCompetitionGroups(filtered);
     } catch {
       setCompetitionGroups([]);
     } finally {
@@ -451,6 +435,7 @@ const ResultsScreen: React.FC = () => {
           <FlatList
             data={competitionGroups}
             keyExtractor={(item) => item.id}
+            style={{ flex: 1 }}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             refreshControl={
@@ -469,11 +454,11 @@ const ResultsScreen: React.FC = () => {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.competitionCardName} numberOfLines={1}>{group.name}</Text>
-                    {group.latestDate && (
-                      <Text style={[styles.competitionCardCount, { color: accentColor }]}>
-                        {formatRelativeDate(group.latestDate)}
-                      </Text>
-                    )}
+                    <Text style={[styles.competitionCardCount, { color: accentColor }]}>
+                      {tab === 'finished'
+                        ? `${group.finishedCount} match${group.finishedCount !== 1 ? 's' : ''} terminé${group.finishedCount !== 1 ? 's' : ''}`
+                        : `${group.scheduledCount} match${group.scheduledCount !== 1 ? 's' : ''} à venir`}
+                    </Text>
                   </View>
                   <Text style={styles.chevron}>›</Text>
                 </View>

@@ -349,6 +349,7 @@ const LeagueMatchdayScreen: React.FC = () => {
             <FlatList
               data={selectedGroup?.events ?? []}
               keyExtractor={e => e.id}
+              style={{ flex: 1 }}
               contentContainerStyle={styles.eventsList}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />}
               showsVerticalScrollIndicator={false}

@@ -69,7 +69,7 @@ export class LivescoreConsumer extends WorkerHost {
           where: {
             sport_id: dbSport.id,
             external_id: externalId,
-            ...(sport === 'FOOTBALL' && { competition: { is_live_tracked: true } }),
+            competition: { is_live_tracked: true },
           },
           include: { competition: true },
         });
@@ -110,7 +110,7 @@ export class LivescoreConsumer extends WorkerHost {
       where: {
         sport: { slug: sport },
         status: 'LIVE',
-        ...(sport === 'FOOTBALL' && { competition: { is_live_tracked: true } }),
+        competition: { is_live_tracked: true },
       },
       include: { competition: true },
       orderBy: [{ competition: { name: 'asc' } }, { scheduled_at: 'asc' }],

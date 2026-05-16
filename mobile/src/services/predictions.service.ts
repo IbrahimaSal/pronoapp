@@ -4,7 +4,7 @@ import type { Prediction, PredictionInput } from '../types/prediction.types';
 class PredictionsService {
   async createPrediction(eventId: string, prediction: PredictionInput): Promise<Prediction> {
     return apiService.post<Prediction>('/api/predictions', {
-      eventId,
+      fixtureId: eventId,
       prediction,
     });
   }

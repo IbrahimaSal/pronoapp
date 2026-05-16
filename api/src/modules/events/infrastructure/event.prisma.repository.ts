@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { FixtureStatus } from '@prisma/client';
 import {
+  CompetitionSummary,
   EventRepositoryContract,
   FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
@@ -82,12 +83,12 @@ export class EventPrismaRepository implements EventRepositoryContract {
     return rows.map(mapToFixtureWithRelations);
   }
 
-  async findUpcoming(limit = 20): Promise<FixtureWithRelations[]> {
+  async findUpcoming(limit = 50): Promise<FixtureWithRelations[]> {
     const rows = await this.prisma.dsFixture.findMany({
       where: {
         status: 'SCHEDULED',
         scheduled_at: { gt: new Date() },
-        competition: { is_active: true },
+        competition: { is_active: true, is_live_tracked: true },
       },
       include: fixtureInclude,
       orderBy: { scheduled_at: 'asc' },
@@ -126,6 +127,43 @@ export class EventPrismaRepository implements EventRepositoryContract {
       take: limit,
     });
     return rows.map(mapToFixtureWithRelations);
+  }
+
+  async findTrackedCompetitions(sportSlug?: string): Promise<CompetitionSummary[]> {
+    const competitions = await this.prisma.dsCompetition.findMany({
+      where: {
+        is_active: true,
+        is_live_tracked: true,
+        ...(sportSlug ? { sport: { slug: sportSlug.toUpperCase() as any } } : {}),
+      },
+      include: {
+        sport: { select: { slug: true } },
+        _count: {
+          select: {
+            fixtures: { where: { status: 'FINISHED' } },
+          },
+        },
+      },
+      orderBy: { name: 'asc' },
+    });
+
+    const now = new Date();
+    return Promise.all(
+      competitions.map(async (c) => {
+        const scheduledCount = await this.prisma.dsFixture.count({
+          where: { competition_id: c.id, status: 'SCHEDULED', scheduled_at: { gt: now } },
+        });
+        return {
+          id: c.id,
+          name: c.name,
+          country: c.country ?? null,
+          logoUrl: c.logo_url ?? null,
+          sportSlug: c.sport.slug.toLowerCase(),
+          finishedCount: c._count.fixtures,
+          scheduledCount,
+        };
+      }),
+    );
   }
 
   async markPointsCalculated(id: string): Promise<void> {

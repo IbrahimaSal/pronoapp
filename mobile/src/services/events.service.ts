@@ -1,6 +1,16 @@
 import { apiService } from './api.service';
 import type { EventDetail } from '../types/event.types';
 
+export interface CompetitionSummary {
+  id: string;
+  name: string;
+  country: string | null;
+  logoUrl: string | null;
+  sportSlug: string;
+  finishedCount: number;
+  scheduledCount: number;
+}
+
 class EventsService {
   async getUpcomingEvents(limit?: number): Promise<EventDetail[]> {
     const params = limit ? `?limit=${limit}` : '';
@@ -26,6 +36,11 @@ class EventsService {
     if (filters?.trackedOnly) params.append('trackedOnly', 'true');
     const query = params.toString() ? `?${params.toString()}` : '';
     return apiService.get<EventDetail[]>(`/api/events/results${query}`);
+  }
+
+  async getCompetitions(sport?: string): Promise<CompetitionSummary[]> {
+    const query = sport ? `?sport=${sport}` : '';
+    return apiService.get<CompetitionSummary[]>(`/api/events/competitions${query}`);
   }
 
   async getMyUpcomingEvents(limit?: number): Promise<EventDetail[]> {

@@ -55,6 +55,10 @@ export class EventsService {
     return events.map(this.formatFixture);
   }
 
+  async findTrackedCompetitions(sportSlug?: string) {
+    return this.eventRepo.findTrackedCompetitions(sportSlug);
+  }
+
   async findById(id: string) {
     const fixture = await this.eventRepo.findById(id);
     if (!fixture) throw new NotFoundException('Event not found');

@@ -59,7 +59,9 @@ async function fetchFixtures(sport: string, leagueId: string, from: string, to: 
 
   try {
     const { data } = await axios.get(url, { params, timeout: 15000 });
-    return data?.result ?? [];
+    const result = data?.result ?? [];
+    // AllSports retourne [{}] (objet vide) quand aucun résultat — filtrer les invalides
+    return Array.isArray(result) ? result.filter((r: any) => r?.event_key != null) : [];
   } catch (e: any) {
     console.error(`     ⚠ Fetch error: ${e.message}`);
     return [];
@@ -70,11 +72,26 @@ async function fetchFixtures(sport: string, leagueId: string, from: string, to: 
 
 function toStatus(raw: any): string {
   if (raw.event_live === '1') return 'LIVE';
-  const s = (raw.event_status ?? '').toLowerCase();
-  if (['finished', 'ft', 'aet', 'pen', 'after et', 'after pen'].includes(s)) return 'FINISHED';
-  if (s === 'postponed')                   return 'POSTPONED';
-  if (s === 'cancelled' || s === 'canceled') return 'CANCELLED';
-  if (s === 'suspended')                   return 'SUSPENDED';
+  const s = (raw.event_status ?? '').trim();
+  const sl = s.toLowerCase();
+
+  // Football, Basketball & Tennis finished statuses
+  if ([
+    'finished', 'ft', 'aet', 'pen', 'after et', 'after pen',
+    'after over time', 'after extra time', 'aot',
+  ].includes(sl)) return 'FINISHED';
+
+  // Case-sensitive Basketball statuses (AllSportsAPI returns them capitalized)
+  if (['Finished', 'After Over Time', 'After Extra Time', 'AOT', 'FT', 'AET'].includes(s)) return 'FINISHED';
+
+  if (sl === 'postponed' || s === 'Postponed') return 'POSTPONED';
+  if (sl === 'cancelled' || sl === 'canceled') return 'CANCELLED';
+  if (sl === 'suspended' || sl === 'interrupted') return 'SUSPENDED';
+
+  // Live statuses (numeric minutes, quarters, halves)
+  if (/^\d+$/.test(s) || /^\d+\+\d+$/.test(s)) return 'LIVE';
+  if (/^(Q[1-4]|HT|OT)$/.test(s)) return 'LIVE';
+
   return 'SCHEDULED';
 }
 
@@ -97,13 +114,15 @@ async function main() {
   console.log(`\n🌱 First Seed — ${startedAt.toISOString()}`);
   console.log(`   Clean mode : ${CLEAN ? '✅ ON' : '❌ OFF'}\n`);
 
-  // 0. Clean fixtures si --clean
+  // 0. Clean si --clean : supprime TOUT (fixtures + compétitions orphelines)
   if (CLEAN) {
-    console.log('═══ [0/4] Clean fixtures ═══');
-    const deleted = await prisma.dsFixture.deleteMany({
-      where: { status: { in: ['FINISHED', 'SCHEDULED', 'POSTPONED', 'CANCELLED'] } },
-    });
-    console.log(`  🗑  ${deleted.count} fixtures supprimés\n`);
+    console.log('═══ [0/4] Clean DB ═══');
+    const deletedFixtures = await prisma.dsFixture.deleteMany({});
+    console.log(`  🗑  ${deletedFixtures.count} fixtures supprimés`);
+    // Supprimer les références FK dans public.league_competitions avant de supprimer les compétitions
+    await prisma.$executeRaw`DELETE FROM public.league_competitions`;
+    const deletedComps = await prisma.dsCompetition.deleteMany({});
+    console.log(`  🗑  ${deletedComps.count} compétitions supprimées\n`);
   }
 
   // 1. Seed sports
@@ -148,15 +167,18 @@ async function main() {
         continue;
       }
 
+      const seasonEnd = comp.season_end ? new Date(`${comp.season_end}T23:59:59Z`) : null;
+
       const dbComp = await prisma.dsCompetition.upsert({
         where:  { sport_id_external_id: { sport_id: dbSport.id, external_id: comp.allsports_id } },
-        update: { name: comp.name, country: comp.country, is_live_tracked: comp.is_live_tracked },
+        update: { name: comp.name, country: comp.country, is_live_tracked: comp.is_live_tracked, season_end: seasonEnd },
         create: {
           sport_id:        dbSport.id,
           external_id:     comp.allsports_id,
           name:            comp.name,
           country:         comp.country ?? null,
           is_live_tracked: comp.is_live_tracked ?? false,
+          season_end:      seasonEnd,
         },
       });
       totalComps++;

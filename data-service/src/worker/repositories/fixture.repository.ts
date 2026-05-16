@@ -63,8 +63,21 @@ export class FixtureRepository {
   ): Promise<DsCompetition> {
     return this.prisma.dsCompetition.upsert({
       where:  { sport_id_external_id: { sport_id: sportId, external_id: externalId } },
-      update: { name },
+      update: {},
       create: { sport_id: sportId, external_id: externalId, name, country },
+    });
+  }
+
+  findAllCompetitionsForSport(sportId: string): Promise<DsCompetition[]> {
+    return this.prisma.dsCompetition.findMany({ where: { sport_id: sportId } });
+  }
+
+  findCompetitionByExternalId(
+    sportId: string,
+    externalId: string,
+  ): Promise<DsCompetition | null> {
+    return this.prisma.dsCompetition.findUnique({
+      where: { sport_id_external_id: { sport_id: sportId, external_id: externalId } },
     });
   }
 
@@ -95,6 +108,53 @@ export class FixtureRepository {
     return this.prisma.dsFixture.update({ where: { id }, data });
   }
 
+  /**
+   * Direct upsert — bypasses the state machine.
+   * Used by CatchUpService on startup to force-write status & score
+   * for fixtures missed during a service outage.
+   */
+  upsertFixtureStatusDirect(
+    sportId: string,
+    externalId: string,
+    competitionId: string,
+    data: {
+      homeName: string;
+      awayName: string;
+      homeLogo?: string | null;
+      awayLogo?: string | null;
+      scheduledAt: Date;
+      status: FixtureStatus;
+      homeScore: number | null;
+      awayScore: number | null;
+      matchday: number | null;
+      round: string | null;
+    },
+  ): Promise<DsFixture> {
+    return this.prisma.dsFixture.upsert({
+      where: { sport_id_external_id: { sport_id: sportId, external_id: externalId } },
+      update: {
+        status:     data.status,
+        home_score: data.homeScore,
+        away_score: data.awayScore,
+      },
+      create: {
+        sport_id:       sportId,
+        competition_id: competitionId,
+        external_id:    externalId,
+        home_name:      data.homeName,
+        away_name:      data.awayName,
+        home_logo:      data.homeLogo ?? null,
+        away_logo:      data.awayLogo ?? null,
+        scheduled_at:   data.scheduledAt,
+        status:         data.status,
+        home_score:     data.homeScore,
+        away_score:     data.awayScore,
+        matchday:       data.matchday,
+        round:          data.round,
+      },
+    });
+  }
+
   countFixturesForPeriod(sportId: string, from: Date, to: Date): Promise<number> {
     return this.prisma.dsFixture.count({
       where: { sport_id: sportId, scheduled_at: { gte: from, lte: to } },
@@ -111,7 +171,9 @@ export class FixtureRepository {
         status:       { in: ['SCHEDULED', 'LIVE'] },
         scheduled_at: { gte: watermark, lt: cutoff },
         sport_id:     sportId,
-        competition:  { is_live_tracked: true },
+        // No is_live_tracked filter here — upsertFixture already skips
+        // untracked competitions. We scan all fixtures so we don't miss
+        // anything when the watermark advances.
       },
       select: { scheduled_at: true },
     });
@@ -127,7 +189,6 @@ export class FixtureRepository {
         status:       { in: ['SCHEDULED', 'LIVE'] },
         sport_id:     sportId,
         scheduled_at: { gte: dayStart, lte: dayEnd },
-        competition:  { is_live_tracked: true },
       },
       select: { id: true, external_id: true },
     });

@@ -78,31 +78,33 @@ export class StaleResolverConsumer extends WorkerHost {
 
     const staleDates = [
       ...new Set(staleFixtures.map((f) => f.scheduled_at.toISOString().split('T')[0])),
-    ];
+    ].sort();
 
     let apiCalls = 0;
     let updated = 0;
     let zombies = 0;
     let liveCount = 0;
 
-    for (const date of staleDates) {
-      const rawFixtures = await this.allSports.getFixtures(sport, date, date);
-      apiCalls++;
+    // Batch all stale dates into a single API call (from earliest to latest)
+    // instead of one call per date — avoids rate limiting and reduces latency
+    const fromDate = staleDates[0];
+    const toDate = staleDates[staleDates.length - 1];
+    const rawFixtures = await this.allSports.getFixtures(sport, fromDate, toDate);
+    apiCalls++;
 
-      const dateMs = new Date(date).getTime();
-      const isOlderThan24h = now - dateMs > ZOMBIE_THRESHOLD_MS;
-
-      if (rawFixtures.length === 0) {
-        if (isOlderThan24h) {
+    if (rawFixtures.length === 0) {
+      // API returned nothing for the whole window — force-close zombies per date
+      for (const date of staleDates) {
+        const dateMs = new Date(date).getTime();
+        if (now - dateMs > ZOMBIE_THRESHOLD_MS) {
           zombies += await this.forceCloseZombies(sport, dbSport.id, date);
         } else {
           this.logger.warn(
             `stale-resolver(${sport}, ${date}): empty response — too recent for zombie close, skipping`,
           );
         }
-        continue;
       }
-
+    } else {
       for (const raw of rawFixtures) {
         try {
           // skipLive=false: these fixtures are past their threshold, they are no longer
@@ -113,7 +115,7 @@ export class StaleResolverConsumer extends WorkerHost {
           if (status === 'LIVE') liveCount++;
         } catch (err) {
           this.logger.warn(
-            `stale-resolver(${sport}, ${date}) upsert error for ${raw.event_key}: ${err.message}`,
+            `stale-resolver(${sport}) upsert error for ${raw.event_key}: ${err.message}`,
           );
         }
       }

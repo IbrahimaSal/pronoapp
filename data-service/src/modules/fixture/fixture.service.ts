@@ -28,6 +28,7 @@ export class FixtureService {
         scheduled_at: { gte: today, lt: tomorrow },
         ...(sport ? { sport: { slug: sport } } : {}),
         ...(status ? { status } : {}),
+        ...(status === 'LIVE' ? { competition: { is_live_tracked: true } } : {}),
       },
       include: { competition: true, sport: true, scores: true },
       orderBy: { scheduled_at: 'asc' },

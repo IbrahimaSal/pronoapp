@@ -16,15 +16,17 @@ export class FixtureUpsertService {
   async upsertFixture(sport: SportType, raw: RawFixture, { skipLive = true } = {}): Promise<void> {
     const adapter    = this.adapters.get(sport);
     const dbSport    = await this.repo.upsertSport(sport);
-    const dbComp     = await this.repo.upsertCompetition(
+    const dbComp     = await this.repo.findCompetitionByExternalId(
       dbSport.id,
       adapter.toCompetitionExternalId(raw),
-      adapter.toCompetitionName(raw),
-      adapter.toCompetitionCountry(raw),
     );
+    if (!dbComp) return; // Ignore fixtures from competitions not seeded via competitions.json
     const participants = adapter.toParticipants(raw);
     const newStatus    = adapter.toFixtureStatus(raw) as FixtureStatus;
     const scheduledAt  = adapter.toScheduledAt(raw);
+
+    // Skip fixtures past the competition's season end — prevents seeding next-season data
+    if (dbComp.season_end && scheduledAt > dbComp.season_end) return;
     const externalId   = String(raw.event_key);
 
     const existing = await this.repo.findFixtureByExternalId(dbSport.id, externalId);

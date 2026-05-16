@@ -114,7 +114,8 @@ async function fetchFixturesBySport(
 
   try {
     const { data } = await axios.get(url, { params, timeout: 15000 });
-    return data?.result ?? [];
+    const result = data?.result ?? [];
+    return Array.isArray(result) ? result.filter((r: any) => r?.event_key != null) : [];
   } catch (e: any) {
     console.error(`     ⚠ Fetch error: ${e.message}`);
     return [];
@@ -203,6 +204,10 @@ async function main() {
         const leagueExtId = String(raw.league_key ?? raw.event_league_id ?? raw.league_id ?? '');
         const dbComp = compByExtId.get(leagueExtId);
         if (!dbComp) { chunkSkipped++; continue; }
+
+        // Skip fixtures past the competition's season end
+        const scheduledAt = toScheduledAt(raw);
+        if ((dbComp as any).season_end && scheduledAt > (dbComp as any).season_end) { chunkSkipped++; continue; }
 
         try {
           const externalId  = String(raw.event_key);

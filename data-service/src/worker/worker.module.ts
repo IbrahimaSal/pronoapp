@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerService } from './scheduler.service';
+import { CatchUpService } from './catch-up.service';
 import { AllSportsApiModule } from '../allsportsapi/allsportsapi.module';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { FootballAdapter } from './adapters/football.adapter';
@@ -59,6 +60,7 @@ const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment
     StaleResolverConsumer,
     FixtureEnrichmentConsumer,
     JobProducer,
+    CatchUpService,
     SchedulerService,
   ],
   exports: [JobProducer, PrismaService, FixtureRepository, SyncLogRepository, AdapterRegistry, FixtureStateMachine, FixtureUpsertService],

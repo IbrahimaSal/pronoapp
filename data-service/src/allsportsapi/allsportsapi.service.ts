@@ -106,7 +106,8 @@ export class AllSportsApiService {
       const response = await firstValueFrom(
         this.http.get<AllSportsResponse>(url, { params }),
       );
-      return response.data?.result ?? [];
+      const result = response.data?.result ?? [];
+      return Array.isArray(result) ? result.filter((r: any) => r?.event_key != null) : [];
     } catch (err) {
       this.logger.warn(`getFixtures(${sport}, ${from}, ${to}) failed: ${err.message}`);
       return [];
@@ -125,7 +126,8 @@ export class AllSportsApiService {
       const response = await firstValueFrom(
         this.http.get<AllSportsResponse>(url, { params }),
       );
-      return response.data?.result ?? [];
+      const result = response.data?.result ?? [];
+      return Array.isArray(result) ? result.filter((r: any) => r?.event_key != null) : [];
     } catch (err) {
       this.logger.warn(`getLivescore(${sport}) failed: ${err.message}`);
       return [];
@@ -147,7 +149,8 @@ export class AllSportsApiService {
       const response = await firstValueFrom(
         this.http.get<AllSportsResponse>(url, { params }),
       );
-      return response.data?.result ?? [];
+      const result = response.data?.result ?? [];
+      return Array.isArray(result) ? result.filter((r: any) => r?.event_key != null) : [];
     } catch (err) {
       this.logger.warn(`getFixturesByLeague(${sport}, ${leagueId}, ${from}→${to}) failed: ${err.message}`);
       return [];

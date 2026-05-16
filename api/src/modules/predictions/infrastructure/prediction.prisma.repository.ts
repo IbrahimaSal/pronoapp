@@ -8,15 +8,27 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
   constructor(private readonly prisma: PrismaService) {}
 
   async upsert(prediction: Prediction): Promise<Prediction> {
-    const upserted = await this.prisma.predictions.upsert({
+    const existing = await this.prisma.predictions.findFirst({
       where: {
-        user_id_fixture_id_league_id: {
-          user_id: prediction.userId,
-          fixture_id: prediction.fixtureId,
-          league_id: prediction.leagueId ?? '',
-        },
+        user_id: prediction.userId,
+        fixture_id: prediction.fixtureId,
+        league_id: prediction.leagueId ?? null,
       },
-      create: {
+    });
+
+    if (existing) {
+      const updated = await this.prisma.predictions.update({
+        where: { id: existing.id },
+        data: {
+          prediction: prediction.prediction,
+          odds_snapshot: prediction.oddsSnapshot ?? undefined,
+        },
+      });
+      return Prediction.fromPersistence(updated);
+    }
+
+    const created = await this.prisma.predictions.create({
+      data: {
         id: prediction.id,
         user_id: prediction.userId,
         fixture_id: prediction.fixtureId,
@@ -24,12 +36,8 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
         prediction: prediction.prediction,
         odds_snapshot: prediction.oddsSnapshot ?? undefined,
       },
-      update: {
-        prediction: prediction.prediction,
-        odds_snapshot: prediction.oddsSnapshot ?? undefined,
-      },
     });
-    return Prediction.fromPersistence(upserted);
+    return Prediction.fromPersistence(created);
   }
 
   async findByUserAndFixture(userId: string, fixtureId: string, leagueId?: string): Promise<Prediction | null> {

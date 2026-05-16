@@ -75,8 +75,8 @@ export class SyncDailyConsumer extends WorkerHost {
     if (mode === 'today') {
       return this.allSports.getFixtures(sport, today, today);
     }
-    // Full mode: fetch today + next 7 days
-    const nextWeek = new Date(Date.now() + 7 * 86400_000).toISOString().split('T')[0];
-    return this.allSports.getFixtures(sport, today, nextWeek);
+    // Full mode: fetch today + next 45 days to cover upcoming rounds (QF, SF, Final, etc.)
+    const next45 = new Date(Date.now() + 45 * 86400_000).toISOString().split('T')[0];
+    return this.allSports.getFixtures(sport, today, next45);
   }
 }

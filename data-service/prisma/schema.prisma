@@ -32,8 +32,9 @@ model DsCompetition {
   name        String  @db.VarChar(150)
   country     String? @db.VarChar(100)
   logo_url    String? @db.VarChar(500)
-  is_active        Boolean @default(true)
-  is_live_tracked  Boolean @default(false) // true = inclus dans le live feed
+  is_active        Boolean   @default(true)
+  is_live_tracked  Boolean   @default(false)  // true = inclus dans le live feed
+  season_end       DateTime? @db.Timestamptz(6) // dernière date valide de la saison (exclure fixtures après)
 
   sport     DsSport      @relation(fields: [sport_id], references: [id])
   fixtures  DsFixture[]
