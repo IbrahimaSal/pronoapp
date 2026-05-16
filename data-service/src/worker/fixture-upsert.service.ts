@@ -4,6 +4,7 @@ import { AllSportsApiService, RawFixture } from '../allsportsapi/allsportsapi.se
 import { AdapterRegistry } from './adapters/adapter.registry';
 import { FixtureStateMachine } from './state-machine/fixture.state-machine';
 import { FixtureRepository } from './repositories/fixture.repository';
+import { isCurrentSeason } from '../shared/season/season.utils';
 
 @Injectable()
 export class FixtureUpsertService {
@@ -21,6 +22,7 @@ export class FixtureUpsertService {
       adapter.toCompetitionExternalId(raw),
     );
     if (!dbComp) return; // Ignore fixtures from competitions not seeded via competitions.json
+    if (!isCurrentSeason(sport, raw.league_season)) return; // Mauvaise saison
     const participants = adapter.toParticipants(raw);
     const newStatus    = adapter.toFixtureStatus(raw) as FixtureStatus;
     const scheduledAt  = adapter.toScheduledAt(raw);

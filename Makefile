@@ -157,6 +157,9 @@ db-seed: ## First Seed t=0 : ds_sports + ds_competitions + ds_fixtures (ARGS=--c
 db-update-seed: ## Update Seed manuel : fenetre glissante (ARGS="--past=7 --future=30")
 	pnpm data-service:update-seed $(ARGS)
 
+db-purge-season: ## Supprime les fixtures dont scheduled_at > competition.season_end
+	pnpm data-service:purge-season
+
 db-push-ds: ## Prisma db push schema ds (data-service) vers Neon
 	pnpm exec prisma db push --schema=data-service/prisma/schema.prisma
 

@@ -19,6 +19,7 @@ export interface RawFixture {
   event_live: string;
   league_name?: string;
   league_key?: string;
+  league_season?: string; // e.g. "2025/2026", "2025-2026", "2026"
   league_country?: string;
   league_logo?: string;
   country_name?: string;

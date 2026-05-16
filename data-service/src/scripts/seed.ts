@@ -37,6 +37,21 @@ const SPORT_PATH: Record<string, string> = {
 
 // ─── Plages de saison ─────────────────────────────────────────────────────────
 
+function currentSeason(sport: string): string {
+  const now   = new Date();
+  const year  = now.getFullYear();
+  const month = now.getMonth();
+  if (sport === 'TENNIS')     return String(year);
+  if (sport === 'BASKETBALL') return `${year - 1}/${year}`;
+  const start = month >= 7 ? year : year - 1;
+  return `${start}/${start + 1}`;
+}
+
+function isCurrentSeason(sport: string, leagueSeason?: string): boolean {
+  if (!leagueSeason) return true;
+  return leagueSeason.replace(/-/g, '/') === currentSeason(sport);
+}
+
 function seasonRange(sport: string): { from: string; to: string } {
   const now   = new Date();
   const year  = now.getFullYear();
@@ -192,6 +207,7 @@ async function main() {
       let errors   = 0;
 
       for (const raw of fixtures) {
+        if (!isCurrentSeason(sport, raw.league_season as string | undefined)) continue;
         try {
           const externalId  = String(raw.event_key);
           const status      = toStatus(raw);
@@ -253,6 +269,20 @@ async function main() {
     },
   });
   console.log(`  📌 Log enregistré : ${log.executed_at.toISOString()} (id: ${log.id})`);
+
+  // 3.5 Purge des fixtures hors-saison (scheduled_at > competition.season_end)
+  console.log('\n═══ [3.5/4] Purge hors-saison ═══');
+  const purged = await prisma.$executeRaw`
+    DELETE FROM ds.ds_fixtures
+    WHERE id IN (
+      SELECT f.id
+      FROM ds.ds_fixtures f
+      JOIN ds.ds_competitions c ON f.competition_id = c.id
+      WHERE c.season_end IS NOT NULL
+        AND f.scheduled_at > c.season_end
+    )
+  `;
+  console.log(`  🗑  ${purged} fixtures hors-saison supprimés`);
 
   // 4. Résumé
   console.log('\n═══ [4/4] Résumé ═══');

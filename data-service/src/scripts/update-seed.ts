@@ -26,6 +26,21 @@ const OTHER_KEY    = process.env.ALLSPORTS_KEY!;
 const BASE_URL     = 'https://apiv2.allsportsapi.com';
 const MAX_WINDOW   = 15; // jours max par requête AllSports
 
+function currentSeason(sport: string): string {
+  const now   = new Date();
+  const year  = now.getFullYear();
+  const month = now.getMonth();
+  if (sport === 'TENNIS')     return String(year);
+  if (sport === 'BASKETBALL') return `${year - 1}/${year}`;
+  const start = month >= 7 ? year : year - 1;
+  return `${start}/${start + 1}`;
+}
+
+function isCurrentSeason(sport: string, leagueSeason?: string): boolean {
+  if (!leagueSeason) return true;
+  return leagueSeason.replace(/-/g, '/') === currentSeason(sport);
+}
+
 const SPORT_PATH: Record<string, string> = {
   FOOTBALL:   'football',
   BASKETBALL: 'basketball',
@@ -209,6 +224,7 @@ async function main() {
         const scheduledAt = toScheduledAt(raw);
         if ((dbComp as any).season_end && scheduledAt > (dbComp as any).season_end) { chunkSkipped++; continue; }
 
+        if (!isCurrentSeason(sport, (raw as any).league_season)) continue;
         try {
           const externalId  = String(raw.event_key);
           const newStatus   = toStatus(raw);
@@ -326,6 +342,20 @@ async function main() {
 
     globalSummary.set(sport, { created: sportCreated, updated: sportUpdated, errors: sportErrors });
   }
+
+  // ─── Purge des fixtures hors-saison ───────────────────────────────────────
+  console.log('\n═══ Purge hors-saison ═══');
+  const purged = await prisma.$executeRaw`
+    DELETE FROM ds.ds_fixtures
+    WHERE id IN (
+      SELECT f.id
+      FROM ds.ds_fixtures f
+      JOIN ds.ds_competitions c ON f.competition_id = c.id
+      WHERE c.season_end IS NOT NULL
+        AND f.scheduled_at > c.season_end
+    )
+  `;
+  console.log(`  🗑  ${purged} fixture(s) hors-saison supprimé(s)`);
 
   // ─── Tableau récapitulatif global ─────────────────────────────────────────
   const elapsed = ((Date.now() - startedAt.getTime()) / 1000).toFixed(1);

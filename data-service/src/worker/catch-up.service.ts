@@ -6,6 +6,7 @@ import { AdapterRegistry } from './adapters/adapter.registry';
 import { FixtureRepository } from './repositories/fixture.repository';
 import { SyncLogRepository } from './repositories/sync-log.repository';
 import { REDIS_CLIENT } from '../shared/redis/redis.provider';
+import { isCurrentSeason } from '../shared/season/season.utils';
 
 const SPORTS: SportType[] = ['FOOTBALL', 'BASKETBALL', 'TENNIS'];
 
@@ -93,6 +94,8 @@ export class CatchUpService {
         const extLeagueId = adapter.toCompetitionExternalId(raw);
         const dbComp = compByExtId.get(extLeagueId);
         if (!dbComp) continue;
+
+        if (!isCurrentSeason(sport, raw.league_season)) continue; // Mauvaise saison
 
         // Skip fixtures past the competition's season end
         const scheduledAt = adapter.toScheduledAt(raw);
