@@ -27,6 +27,12 @@ export class AdminController {
     return { ok: true };
   }
 
+  @Get('stats')
+  @Roles(Role.ADMIN, Role.SUPERADMIN)
+  getStats() {
+    return this.competitions.stats();
+  }
+
   @Get('competitions')
   @Roles(Role.SUPERADMIN)
   listCompetitions() {

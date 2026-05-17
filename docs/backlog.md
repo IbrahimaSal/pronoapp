@@ -42,31 +42,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ---
 
-### US-002 — AdminDashboard + point d'entrée admin
-**Priorité** : P2  
-**Module(s)** : `mobile/src/screens/AdminDashboardScreen`, `api/src/modules/admin/`  
-**Statut** : 🔵 À faire  
-**Dépend de** : US-001 (guards, `role` dans JWT)  
-> *(Absorbe l'ancien US-023)*
-
-> En tant qu'ADMIN ou SUPERADMIN, je veux un tableau de bord d'administration accessible depuis mon profil, afin d'accéder rapidement aux modules de gestion disponibles selon mon rôle.
-
-### Critères d'acceptation
-- [ ] ProfileScreen : tap sur le bouton "Admin" → AdminDashboardScreen (remplace le lien direct vers AdminCompetitionsScreen de US-001)
-- [ ] AdminDashboardScreen : 2 métriques affichées (nb utilisateurs totaux, nb compétitions actives)
-- [ ] Tuile **Compétitions** (SUPERADMIN uniquement) → AdminCompetitionsScreen
-- [ ] Tuile **Utilisateurs** (ADMIN + SUPERADMIN) → AdminUsersScreen
-- [ ] Tuile Compétitions grisée + tooltip "Accès réservé au SuperAdmin" si le viewer est ADMIN
-- [ ] Endpoint `GET /admin/stats` : retourne `{ usersCount, competitionsCount }`
-
-### Notes techniques
-- Ce ticket met à jour le point d'entrée posé dans US-001 (ProfileScreen → Dashboard → modules)
-- Testable : se connecter en ADMIN → voir la tuile Compétitions grisée ; en SUPERADMIN → les deux tuiles actives
-
-**Story points** : 3
-
----
-
 ### US-004 — Gestion des utilisateurs (ADMIN + SUPERADMIN)
 **Priorité** : P2  
 **Module(s)** : `api/src/modules/admin`, `mobile/src/screens/AdminUsers*`  
@@ -379,6 +354,28 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## 🟡 P3 — Améliorations
+
+### US-027 — Tennis : compléter la whitelist WTA 1000 (Beijing, Wuhan, Shanghai, Paris)
+**Priorité** : P3
+**Module(s)** : `api/src/modules/admin/admin-competitions.service.ts`
+**Statut** : 🔵 À faire
+**Dépend de** : US-025 ✅
+
+> En tant que SUPERADMIN, je veux que la section "Masters 1000" de l'écran tennis couvre également les WTA 1000 qui n'ont pas d'équivalent ATP dans la liste actuelle, afin que les tournois féminins majeurs soient tous accessibles.
+
+### Critères d'acceptation
+- [ ] Audit AllSports : vérifier les `league_key` pour WTA Beijing (China Open), WTA Wuhan, WTA Shanghai, WTA Paris et confirmer leur niveau de compétition (WTA 1000 ou inférieur)
+- [ ] Ajouter dans `TENNIS_SCOPE_KEYS.MASTERS_1000` les IDs confirmés WTA 1000 absents de la liste actuelle
+- [ ] Vérifier que Shanghai WTA (3758) et Paris WTA (1835) sont bien des WTA 1000 avant inclusion
+
+### Notes techniques
+- Consulter `/sport-data` — section whitelist tennis pour les IDs existants
+- Le filtre `scope=MASTERS_1000` est déjà en place — seule la whitelist est à mettre à jour
+- Aucune migration, aucun changement mobile requis
+
+**Story points** : 1
+
+---
 
 ### US-011 — Scoring BONUS_META : streak, early bird, full matchday
 **Priorité** : P3  
@@ -778,6 +775,13 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## ✅ Terminés
 
+### US-002 — AdminDashboard + point d'entrée admin
+**Priorité** : P2 | **Story points** : 3 | **Terminé le** : 2026-05-18
+
+`GET /admin/stats` (usersCount + competitionsCount). `AdminDashboardScreen` avec 2 métriques et 2 tuiles (Compétitions SUPERADMIN-only grisée pour ADMIN, Utilisateurs ADMIN+SUPERADMIN). `AdminUsersScreen` placeholder. ProfileScreen redirige vers AdminDashboard.
+
+---
+
 ### US-025 — Tennis : whitelist Grand Chelems et Masters 1000 dans AdminCompetitionsScreen
 **Priorité** : P2 | **Story points** : 3 | **Terminé le** : 2026-05-17
 
@@ -795,7 +799,7 @@ Retours différés : RETOUR-001-H (logos basket/tennis → US-024), RETOUR-001-I
 ---
 
 ## Compteurs
-- Dernier US : **US-026**
+- Dernier US : **US-027**
 - Dernier BUG : *(aucun)*
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

@@ -24,7 +24,7 @@ type RootStackParamList = {
   MyLeagues: undefined;
   Results: undefined;
   Live: undefined;
-  AdminCompetitions: undefined;
+  AdminDashboard: undefined;
 };
 
 type ProfileNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Profile'>;
@@ -211,10 +211,10 @@ const ProfileScreen: React.FC = () => {
               <Text style={styles.sectionTitle}>Administration</Text>
               <View style={styles.menuCard}>
                 <MenuRow
-                  icon="⚙️"
-                  label="Gestion des compétitions"
-                  sublabel="Ajouter ou supprimer des compétitions"
-                  onPress={() => navigation.navigate('AdminCompetitions')}
+                  icon="🛡️"
+                  label="Tableau de bord admin"
+                  sublabel="Gérer les compétitions et les utilisateurs"
+                  onPress={() => navigation.navigate('AdminDashboard')}
                 />
               </View>
             </View>

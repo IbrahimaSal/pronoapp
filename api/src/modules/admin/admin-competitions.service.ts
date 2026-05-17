@@ -327,6 +327,19 @@ export class AdminCompetitionsService {
     }
   }
 
+  async stats() {
+    const [usersRow] = await this.prisma.$queryRaw<{ count: bigint }[]>`
+      SELECT COUNT(*) AS count FROM public.users
+    `;
+    const [compsRow] = await this.prisma.$queryRaw<{ count: bigint }[]>`
+      SELECT COUNT(*) AS count FROM ds.ds_competitions WHERE is_active = true
+    `;
+    return {
+      usersCount: Number(usersRow.count),
+      competitionsCount: Number(compsRow.count),
+    };
+  }
+
   private async triggerBackfill(sport: string, externalId: string) {
     const dsUrl = this.config.get<string>('DATA_SERVICE_URL', 'http://localhost:3001');
     await firstValueFrom(

@@ -32,7 +32,16 @@ export interface SearchResult {
 }
 
 
+export interface AdminStats {
+  usersCount: number;
+  competitionsCount: number;
+}
+
 class AdminService {
+  async getStats(): Promise<AdminStats> {
+    return apiService.get<AdminStats>(API_CONFIG.ENDPOINTS.ADMIN.STATS);
+  }
+
   async listCompetitions(): Promise<ActiveCompetition[]> {
     return apiService.get<ActiveCompetition[]>(API_CONFIG.ENDPOINTS.ADMIN.COMPETITIONS);
   }

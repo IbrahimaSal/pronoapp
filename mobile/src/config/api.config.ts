@@ -37,6 +37,7 @@ export const API_CONFIG = {
     BADGES: '/api/badges',
     INSIGHTS: '/api/insights',
     ADMIN: {
+      STATS: '/api/admin/stats',
       COMPETITIONS: '/api/admin/competitions',
       COMPETITIONS_SEARCH: '/api/admin/competitions/search',
     },
