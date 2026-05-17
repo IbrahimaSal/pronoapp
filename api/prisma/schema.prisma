@@ -137,6 +137,7 @@ model users {
   last_name     String   @db.VarChar(100)
   date_of_birth DateTime @db.Date
   avatar_url    String?  @db.VarChar(500)
+  role          Role     @default(USER)
   xp            Int      @default(0)
   level         Int      @default(1)
   created_at    DateTime @default(now()) @db.Timestamptz(6)
@@ -399,6 +400,14 @@ model flyway_schema_history {
 // ============================================================================
 // ENUMS — public
 // ============================================================================
+
+enum Role {
+  USER
+  ADMIN
+  SUPERADMIN
+
+  @@schema("public")
+}
 
 enum LeagueType {
   PUBLIC

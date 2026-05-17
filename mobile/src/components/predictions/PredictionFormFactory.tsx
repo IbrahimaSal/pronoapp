@@ -3,7 +3,6 @@ import { Text, StyleSheet } from 'react-native';
 import FootballPredictionForm from './FootballPredictionForm';
 import BasketballPredictionForm from './BasketballPredictionForm';
 import TennisPredictionForm from './TennisPredictionForm';
-import RugbyPredictionForm from './RugbyPredictionForm';
 
 interface Props {
   sportSlug: string;
@@ -21,8 +20,6 @@ const PredictionFormFactory: React.FC<Props> = ({ sportSlug, ...props }) => {
       return <BasketballPredictionForm {...props} />;
     case 'tennis':
       return <TennisPredictionForm {...props} />;
-    case 'rugby':
-      return <RugbyPredictionForm {...props} />;
     default:
       return <Text style={styles.unsupportedText}>Sport not supported</Text>;
   }

@@ -20,34 +20,17 @@ export interface TennisResult {
   totalSetsWon: { home: number; away: number };
 }
 
-export interface RugbyResult {
-  homeScore: number;
-  awayScore: number;
-  homeTries: number;
-  awayTries: number;
-}
-
-export interface CombatResult {
-  winner: 'home' | 'away';
-  method: 'KO_TKO' | 'SUBMISSION' | 'DECISION' | 'DQ' | 'NO_CONTEST';
-  round?: number;
-  time?: string;
-}
-
 export type EventResult =
   | FootballResult
   | BasketballResult
-  | TennisResult
-  | RugbyResult
-  | CombatResult;
+  | TennisResult;
 
 // ── Helpers to determine winner from result ──
 
 export function getWinnerFromResult(sportSlug: string, result: Record<string, any>): 'home' | 'away' | 'draw' {
   switch (sportSlug) {
     case 'football':
-    case 'basketball':
-    case 'rugby': {
+    case 'basketball': {
       const home = result.homeScore as number;
       const away = result.awayScore as number;
       if (home > away) return 'home';
@@ -55,9 +38,6 @@ export function getWinnerFromResult(sportSlug: string, result: Record<string, an
       return 'draw';
     }
     case 'tennis':
-    case 'ufc':
-    case 'boxing':
-    case 'wrestling':
       return result.winner as 'home' | 'away';
     default:
       return 'draw';

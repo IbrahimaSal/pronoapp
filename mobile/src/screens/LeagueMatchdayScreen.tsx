@@ -36,10 +36,10 @@ interface MatchdayGroup {
 }
 
 const sportIcons: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
+  football: '⚽', basketball: '🏀', tennis: '🎾',
 };
 const sportColors: Record<string, string> = {
-  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981', rugby: '#8B5CF6',
+  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981',
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -63,7 +63,7 @@ const formatDate = (dateStr: string): string => {
 const formatTime = (dateStr: string): string =>
   new Date(dateStr).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
-/** Group events by matchday (football/rugby) or round (tennis/basketball) */
+/** Group events by matchday (football) or round (tennis/basketball) */
 const groupByMatchday = (events: EventDetail[]): MatchdayGroup[] => {
   const map = new Map<string, EventDetail[]>();
 

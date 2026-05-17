@@ -31,10 +31,10 @@ type RootStackParamList = {
 type ResultsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Results'>;
 
 const sportIcons: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
+  football: '⚽', basketball: '🏀', tennis: '🎾',
 };
 const sportColors: Record<string, string> = {
-  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981', rugby: '#8B5CF6',
+  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981',
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

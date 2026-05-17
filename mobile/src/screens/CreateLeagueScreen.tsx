@@ -16,7 +16,7 @@ import { leaguesService } from '../services/leagues.service';
 import type { AvailableCompetition } from '../types/league.types';
 
 const sportIcons: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
+  football: '⚽', basketball: '🏀', tennis: '🎾',
 };
 
 const CreateLeagueScreen: React.FC = () => {

@@ -6,6 +6,7 @@ export interface User {
   lastName: string;
   dateOfBirth?: string;
   createdAt?: string;
+  role?: 'USER' | 'ADMIN' | 'SUPERADMIN';
 }
 
 export interface LoginRequest {

@@ -17,8 +17,7 @@ export class CorrectWinnerEvaluator implements ScoringEvaluator {
   private getWinnerFromPrediction(sportSlug: string, prediction: Record<string, any>): string {
     switch (sportSlug) {
       case 'football':
-      case 'basketball':
-      case 'rugby': {
+      case 'basketball': {
         const home = prediction.homeScore as number;
         const away = prediction.awayScore as number;
         if (home > away) return 'home';
@@ -26,9 +25,6 @@ export class CorrectWinnerEvaluator implements ScoringEvaluator {
         return 'draw';
       }
       case 'tennis':
-      case 'ufc':
-      case 'boxing':
-      case 'wrestling':
         return prediction.winner;
       default:
         return 'draw';

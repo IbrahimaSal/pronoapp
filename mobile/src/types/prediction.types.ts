@@ -26,23 +26,10 @@ export interface TennisPredictionInput {
   sets: Array<{ home: number; away: number }>;
 }
 
-export interface CombatPredictionInput {
-  winner: 'home' | 'away';
-  method?: 'KO_TKO' | 'SUBMISSION' | 'DECISION' | 'DQ';
-  round?: number;
-}
-
-export interface RugbyPredictionInput {
-  homeScore: number;
-  awayScore: number;
-}
-
 export type PredictionInput =
   | FootballPredictionInput
   | BasketballPredictionInput
-  | TennisPredictionInput
-  | CombatPredictionInput
-  | RugbyPredictionInput;
+  | TennisPredictionInput;
 
 export interface PredictionBreakdown {
   [ruleKey: string]: {

@@ -1,7 +1,5 @@
-/**
- * Entité User du domaine
- * Représentation pure du métier, sans dépendance technique
- */
+import { Role } from '../../../../common/enums/role.enum';
+
 export class User {
     constructor(
       public readonly id: string,
@@ -11,12 +9,10 @@ export class User {
       public readonly lastName: string,
       public readonly dateOfBirth: Date,
       public readonly createdAt: Date,
+      public readonly role: Role = Role.USER,
       public readonly passwordHash?: string | null,
     ) {}
-  
-    /**
-     * Factory method pour créer un nouvel utilisateur
-     */
+
     static create(data: {
       id: string;
       email: string;
@@ -24,6 +20,7 @@ export class User {
       firstName: string;
       lastName: string;
       dateOfBirth: Date;
+      role?: Role;
       passwordHash?: string;
     }): User {
       return new User(
@@ -34,13 +31,11 @@ export class User {
         data.lastName,
         data.dateOfBirth,
         new Date(),
+        data.role ?? Role.USER,
         data.passwordHash,
       );
     }
-  
-    /**
-     * Reconstituer depuis la DB
-     */
+
     static fromPersistence(data: {
       id: string;
       email: string;
@@ -49,6 +44,7 @@ export class User {
       last_name: string;
       date_of_birth: Date;
       created_at: Date;
+      role?: string | null;
       password_hash?: string | null;
     }): User {
       return new User(
@@ -59,27 +55,19 @@ export class User {
         data.last_name,
         data.date_of_birth,
         data.created_at,
+        (data.role as Role) ?? Role.USER,
         data.password_hash,
       );
     }
-  
-    /**
-     * Vérifier si l'utilisateur a un mot de passe (non OAuth)
-     */
+
     hasPassword(): boolean {
       return !!this.passwordHash;
     }
-  
-    /**
-     * Obtenir le nom complet
-     */
+
     getFullName(): string {
       return `${this.firstName} ${this.lastName}`;
     }
-  
-    /**
-     * Convertir en JSON (sans password)
-     */
+
     toJSON() {
       return {
         id: this.id,
@@ -89,6 +77,7 @@ export class User {
         lastName: this.lastName,
         dateOfBirth: this.dateOfBirth,
         createdAt: this.createdAt,
+        role: this.role,
       };
     }
   }

@@ -33,8 +33,7 @@ export class OddsMultiplierEvaluator implements ScoringEvaluator {
   private getWinnerFromPrediction(sportSlug: string, prediction: Record<string, any>): string {
     switch (sportSlug) {
       case 'football':
-      case 'basketball':
-      case 'rugby': {
+      case 'basketball': {
         const home = prediction.homeScore as number;
         const away = prediction.awayScore as number;
         if (home > away) return 'home';

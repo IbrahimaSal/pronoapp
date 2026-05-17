@@ -1,4 +1,5 @@
 import { Inject, Injectable, ConflictException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { User } from '../../../users/domain/entities/user.entity';
 import { UserRepositoryContract, USER_REPOSITORY } from '../../../users/domain/contracts/user.repository.contract';
 import * as bcrypt from 'bcrypt';
@@ -33,6 +34,7 @@ export class RegisterUserUseCase {
     private readonly userRepository: UserRepositoryContract,
     @Inject(PROVIDER_REPOSITORY)
     private readonly providerRepository: ProviderRepositoryContract,
+    private readonly configService: ConfigService,
   ) {}
 
   async execute(input: {
@@ -43,6 +45,11 @@ export class RegisterUserUseCase {
     lastName: string;
     dateOfBirth: Date;
   }): Promise<User> {
+    const superadminEmail = this.configService.get<string>('SUPERADMIN_EMAIL');
+    if (superadminEmail && input.email.toLowerCase() === superadminEmail.toLowerCase()) {
+      throw new ConflictException('Cet email est déjà utilisé');
+    }
+
     // 1. Vérifier si l'email existe déjà
     const emailExists = await this.userRepository.existsByEmail(input.email);
     if (emailExists) {

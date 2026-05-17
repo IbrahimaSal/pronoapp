@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PronoApp — Écrans Mobile (v1, Mai 2026)</title>
+<style>
+  :root {
+    --bg: #0e1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --cyan: #00e5ff;
+    --blue: #388bfd;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --pink: #ff7eb6;
+    --gold: #ffd700;
+    --silver: #c0c0c0;
+    --bronze: #cd7f32;
+
+    /* Category colors */
+    --cat-auth: #3fb950;
+    --cat-main: #388bfd;
+    --cat-leagues: #bc8cff;
+    --cat-events: #00e5ff;
+    --cat-live: #f85149;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 24px 0;
+    z-index: 100;
+  }
+  .sidebar-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0 16px 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .sidebar-section {
+    margin-bottom: 8px;
+  }
+  .sidebar-cat {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px 4px;
+  }
+  .sidebar a {
+    display: block;
+    padding: 5px 16px 5px 28px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .sidebar a:hover {
+    color: var(--text);
+    background: var(--surface2);
+  }
+  .sidebar a.cat-auth { border-left-color: transparent; }
+  .sidebar a.cat-auth:hover { border-left-color: var(--cat-auth); }
+  .sidebar a.cat-main:hover { border-left-color: var(--cat-main); }
+  .sidebar a.cat-leagues:hover { border-left-color: var(--cat-leagues); }
+  .sidebar a.cat-events:hover { border-left-color: var(--cat-events); }
+  .sidebar a.cat-live:hover { border-left-color: var(--cat-live); }
+
+  /* Main content */
+  .main {
+    margin-left: 240px;
+    padding: 40px 48px;
+    max-width: 1100px;
+  }
+
+  /* Header */
+  .page-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 40px;
+  }
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .page-header .meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .badge-blue { background: rgba(56,139,253,0.15); color: var(--blue); border: 1px solid rgba(56,139,253,0.3); }
+  .badge-green { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .badge-cyan { background: rgba(0,229,255,0.12); color: var(--cyan); border: 1px solid rgba(0,229,255,0.3); }
+  .badge-orange { background: rgba(210,153,34,0.15); color: var(--orange); border: 1px solid rgba(210,153,34,0.3); }
+  .badge-red { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+  .badge-purple { background: rgba(188,140,255,0.15); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+
+  /* Summary grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .summary-card .num {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .summary-card .label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .summary-card.auth .num { color: var(--cat-auth); }
+  .summary-card.main .num { color: var(--cat-main); }
+  .summary-card.leagues .num { color: var(--cat-leagues); }
+  .summary-card.events .num { color: var(--cat-events); }
+  .summary-card.live .num { color: var(--cat-live); }
+
+  /* Category separator */
+  .cat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 40px 0 20px;
+  }
+  .cat-header h2 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .cat-header .cat-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .cat-auth h2 { color: var(--cat-auth); }
+  .cat-main h2 { color: var(--cat-main); }
+  .cat-leagues h2 { color: var(--cat-leagues); }
+  .cat-events h2 { color: var(--cat-events); }
+  .cat-live h2 { color: var(--cat-live); }
+
+  /* Screen card */
+  .screen-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .screen-card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .screen-card-header h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .route-chip {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    color: var(--cyan);
+  }
+  .screen-card-body {
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 700px) {
+    .screen-card-body { grid-template-columns: 1fr; }
+  }
+  .screen-section h4 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+    background: var(--surface2);
+  }
+  td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* Code inline */
+  code {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    color: var(--cyan);
+  }
+
+  /* Nav items */
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin: 2px;
+  }
+  .nav-item.out { color: var(--blue); }
+  .nav-item.param { color: var(--orange); }
+
+  /* State pill */
+  .state {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    border-radius: 20px;
+    padding: 1px 7px;
+    font-weight: 600;
+    margin: 1px;
+  }
+  .state-loading { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .state-empty { background: rgba(139,148,158,0.15); color: var(--text-muted); }
+  .state-error { background: rgba(248,81,73,0.15); color: var(--red); }
+  .state-auth { background: rgba(63,185,80,0.15); color: var(--green); }
+
+  /* Service pill */
+  .svc {
+    display: inline-block;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 11px;
+    background: rgba(0,229,255,0.08);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 3px;
+    padding: 1px 6px;
+    color: var(--cyan);
+    margin: 1px;
+  }
+
+  /* Bottom nav description */
+  .bottom-nav-bar {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .bottom-nav-item {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+  }
+  .bottom-nav-item.active {
+    background: rgba(56,139,253,0.15);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+
+  /* Services index section */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .service-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .service-card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 8px;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .service-method {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 2px 0;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+  }
+  .service-method::before { content: '› '; color: var(--blue); }
+
+  /* Full-width section */
+  .full-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .full-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+
+  /* Navigation flow diagram */
+  .nav-flow {
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    white-space: pre;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+  .nav-flow .screen { color: var(--blue); }
+  .nav-flow .arrow { color: var(--text-muted); }
+  .nav-flow .condition { color: var(--orange); }
+
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-title">PronoApp — Écrans Mobile</div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-cat">Authentification</div>
+    <a href="#splash" class="cat-auth">SplashScreen</a>
+    <a href="#onboarding" class="cat-auth">OnboardingScreen</a>
+    <a href="#authchoice" class="cat-auth">AuthChoiceScreen</a>
+    <a href="#login" class="cat-auth">LoginScreen</a>
+    <a href="#register" class="cat-auth">RegisterScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-cat">Navigation principale</div>
+    <a href="#home" class="cat-main">HomeScreen (Dashboard)</a>
+    <a href="#profile" class="cat-main">ProfileScreen</a>
+    <a href="#leaderboard" class="cat-main">LeaderboardScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-cat">Ligues</div>
+    <a href="#myleagues" class="cat-leagues">MyLeaguesScreen</a>
+    <a href="#createleague" class="cat-leagues">CreateLeagueScreen</a>
+    <a href="#joinleague" class="cat-leagues">JoinLeagueScreen</a>
+    <a href="#leaguedetail" class="cat-leagues">LeagueDetailScreen</a>
+    <a href="#leaguematchday" class="cat-leagues">LeagueMatchdayScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-cat">Matchs & Pronostics</div>
+    <a href="#sportevents" class="cat-events">SportEventsScreen</a>
+    <a href="#results" class="cat-events">ResultsScreen</a>
+    <a href="#eventdetail" class="cat-events">EventDetailScreen</a>
+    <a href="#predictionform" class="cat-events">PredictionFormScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-cat">Live</div>
+    <a href="#live" class="cat-live">LiveScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-cat">Annexes</div>
+    <a href="#navigation">Navigation (stack)</a>
+    <a href="#services">Services</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <h1>Écrans Mobile — PronoApp</h1>
+    <div class="meta">
+      <span class="badge badge-blue">React Native 0.79</span>
+      <span class="badge badge-green">v1 · Mai 2026</span>
+      <span class="badge badge-cyan">20 écrans</span>
+      <span class="badge badge-orange">iOS + Android</span>
+    </div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-grid">
+    <div class="summary-card auth">
+      <div class="num">5</div>
+      <div class="label">Authentification</div>
+    </div>
+    <div class="summary-card main">
+      <div class="num">3</div>
+      <div class="label">Navigation principale</div>
+    </div>
+    <div class="summary-card leagues">
+      <div class="num">5</div>
+      <div class="label">Ligues</div>
+    </div>
+    <div class="summary-card events">
+      <div class="num">4</div>
+      <div class="label">Matchs & Pronostics</div>
+    </div>
+    <div class="summary-card live">
+      <div class="num">1</div>
+      <div class="label">Live temps réel</div>
+    </div>
+    <div class="summary-card">
+      <div class="num" style="color:var(--text)">2</div>
+      <div class="label">Autres (Results, Résultats)</div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTHENTIFICATION ==================== -->
+  <div class="cat-header cat-auth">
+    <h2>Authentification</h2>
+    <div class="cat-line"></div>
+    <span class="badge badge-green">5 écrans</span>
+  </div>
+
+  <!-- SplashScreen -->
+  <div class="screen-card" id="splash">
+    <div class="screen-card-header">
+      <h3>🌐 SplashScreen</h3>
+      <span class="route-chip">Splash</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Logo animé</td><td>Effet néon (cyan/bleu), animation spring</td></tr>
+          <tr><td>Indicateur</td><td>ActivityIndicator pendant la vérification</td></tr>
+          <tr><td>Bouton retry</td><td>Affiché uniquement en cas d'erreur réseau</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Condition</th><th>Destination</th></tr>
+          <tr><td>Authentifié</td><td><span class="nav-item out">→ Dashboard</span></td></tr>
+          <tr><td>Premier lancement</td><td><span class="nav-item out">→ Onboarding</span></td></tr>
+          <tr><td>Non authentifié</td><td><span class="nav-item out">→ AuthChoice</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">authService.isAuthenticated()</span>
+        <span class="svc">authService.getCurrentUser()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Erreur réseau → retry</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- OnboardingScreen -->
+  <div class="screen-card" id="onboarding">
+    <div class="screen-card-header">
+      <h3>📱 OnboardingScreen</h3>
+      <span class="route-chip">Onboarding</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Carousel</td><td>FlatList avec 3 slides, scroll horizontal</td></tr>
+          <tr><td>Pagination</td><td>Indicators (dots) en bas</td></tr>
+          <tr><td>Animations</td><td>Transitions spring entre slides</td></tr>
+          <tr><td>CTA</td><td>Bouton "Commencer" au dernier slide</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Fin du carousel</td><td><span class="nav-item out">→ AuthChoice</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <em style="color:var(--text-muted)">Aucun appel API — affichage statique</em>
+        <br/><br/>
+        <h4>Note</h4>
+        <span style="color:var(--text-muted); font-size:12px">Affiché une seule fois au premier lancement</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AuthChoiceScreen -->
+  <div class="screen-card" id="authchoice">
+    <div class="screen-card-header">
+      <h3>🔑 AuthChoiceScreen</h3>
+      <span class="route-chip">AuthChoice</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Input email</td><td>Validation format email en temps réel</td></tr>
+          <tr><td>Bouton Google</td><td>OAuth Google SDK mobile</td></tr>
+          <tr><td>Bouton Microsoft</td><td>OAuth Microsoft via WebView modal</td></tr>
+          <tr><td>CTA principal</td><td>"Continuer" → vérifie si email existe</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Condition</th><th>Destination</th></tr>
+          <tr><td>Email existant</td><td><span class="nav-item out">→ Login</span> <span class="nav-item param">{ email }</span></td></tr>
+          <tr><td>Nouvel email</td><td><span class="nav-item out">→ Register</span> <span class="nav-item param">{ email }</span></td></tr>
+          <tr><td>Google OAuth ✓</td><td><span class="nav-item out">→ Dashboard</span></td></tr>
+          <tr><td>Microsoft OAuth ✓</td><td><span class="nav-item out">→ Dashboard</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">authService.checkEmailExists(email)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading (vérification email)</span>
+        <span class="state state-error">Email invalide</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LoginScreen -->
+  <div class="screen-card" id="login">
+    <div class="screen-card-header">
+      <h3>🔓 LoginScreen</h3>
+      <span class="route-chip">Login</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Champ email</td><td>Pré-rempli si passé en param</td></tr>
+          <tr><td>Champ password</td><td>Toggle visibilité</td></tr>
+          <tr><td>Bouton Google</td><td>OAuth Google</td></tr>
+          <tr><td>Bouton Microsoft</td><td>Modal WebView MSAL</td></tr>
+          <tr><td>Message erreur</td><td>Inline sous le formulaire</td></tr>
+        </table>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">email?: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Login réussi</td><td><span class="nav-item out">→ Dashboard</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">authService.login(email, password)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading soumission</span>
+        <span class="state state-error">Credentials invalides</span>
+        <span class="state state-error">Erreur réseau</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RegisterScreen -->
+  <div class="screen-card" id="register">
+    <div class="screen-card-header">
+      <h3>📝 RegisterScreen</h3>
+      <span class="route-chip">Register</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Champ</th><th>Validation</th></tr>
+          <tr><td>Prénom</td><td>2–100 chars</td></tr>
+          <tr><td>Nom</td><td>2–100 chars</td></tr>
+          <tr><td>Email</td><td>Format email (pré-rempli si param)</td></tr>
+          <tr><td>Pseudo</td><td>3–50 chars, alphanumeric + _</td></tr>
+          <tr><td>Date de naissance</td><td>Format YYYY-MM-DD</td></tr>
+          <tr><td>Mot de passe</td><td>≥8 chars, 1 maj, 1 min, 1 chiffre + indicateur de force</td></tr>
+          <tr><td>Confirmation MDP</td><td>Doit correspondre</td></tr>
+          <tr><td>Checkbox CGU</td><td>Obligatoire pour valider</td></tr>
+        </table>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">email?: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Inscription réussie</td><td><span class="nav-item out">→ Dashboard</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">authService.register(data)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading soumission</span>
+        <span class="state state-error">Email/pseudo déjà utilisé</span>
+        <span class="state state-error">Validation formulaire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION PRINCIPALE ==================== -->
+  <div class="cat-header cat-main">
+    <h2>Navigation principale</h2>
+    <div class="cat-line"></div>
+    <span class="badge badge-blue">3 écrans + bottom nav</span>
+  </div>
+
+  <!-- HomeScreen -->
+  <div class="screen-card" id="home">
+    <div class="screen-card-header">
+      <h3>🏠 HomeScreen (Dashboard)</h3>
+      <span class="route-chip">Dashboard</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Section</th><th>Contenu</th></tr>
+          <tr><td>En-tête hero</td><td>Message de bienvenue avec prénom, gradient cyan/bleu</td></tr>
+          <tr><td>Mes Ligues</td><td>Cards de ligues avec badge statut</td></tr>
+          <tr><td>Statuts ligue</td><td><span class="badge badge-red">LIVE</span> <span class="badge badge-orange">URGENT</span> <span class="badge badge-blue">À_FAIRE</span> <span class="badge badge-green">À_JOUR</span></td></tr>
+          <tr><td>Bottom nav</td><td>Dashboard · Leaderboard · Live · Results · Profile</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap sur une ligue</td><td><span class="nav-item out">→ LeagueDetail</span> <span class="nav-item param">{ leagueId }</span></td></tr>
+          <tr><td>Bottom nav</td><td>Live / Results / Leaderboard / Profile</td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">leaguesService.getMyLeagues()</span>
+        <span class="svc">eventsService.getMyUpcomingEvents()</span>
+        <span class="svc">predictionsService.getMyPredictions()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucune ligue → CTA créer/rejoindre</span>
+        <span class="state state-error">Erreur réseau</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ProfileScreen -->
+  <div class="screen-card" id="profile">
+    <div class="screen-card-header">
+      <h3>👤 ProfileScreen</h3>
+      <span class="route-chip">Profile</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Section</th><th>Contenu</th></tr>
+          <tr><td>Avatar</td><td>Cercle avec initiales (si pas de photo)</td></tr>
+          <tr><td>Identité</td><td>Prénom nom, @pseudo, email</td></tr>
+          <tr><td>Badge membre</td><td>"Membre depuis [date]"</td></tr>
+          <tr><td>Paramètres</td><td>Paramètres, Notifications, Langue (non fonctionnels)</td></tr>
+          <tr><td>Compte</td><td>Bouton Déconnexion (alert confirmation)</td></tr>
+          <tr><td>Bottom nav</td><td>Profile actif</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Résultat</th></tr>
+          <tr><td>Déconnexion (confirmé)</td><td>Supprime tokens → <span class="nav-item out">→ AuthChoice</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">tokenStorage.getUser()</span>
+        <span class="svc">authService.logout()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading (ActivityIndicator)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeaderboardScreen -->
+  <div class="screen-card" id="leaderboard">
+    <div class="screen-card-header">
+      <h3>🏆 LeaderboardScreen</h3>
+      <span class="route-chip">Leaderboard</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Onglets scope</td><td>GLOBAL · SPORT · COMPÉTITION</td></tr>
+          <tr><td>Entrée classement</td><td>Rang (🥇🥈🥉 ou numéro), avatar/initiale, pseudo, stats, points</td></tr>
+          <tr><td>Couleurs rang</td><td>Or (#1), Argent (#2), Bronze (#3)</td></tr>
+          <tr><td>Pagination</td><td>50 entrées par page</td></tr>
+          <tr><td>Bottom nav</td><td>Leaderboard actif</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Scope</th><th>Données affichées</th></tr>
+          <tr><td>GLOBAL</td><td>Tous utilisateurs</td></tr>
+          <tr><td>SPORT</td><td>Filtre par sportSlug</td></tr>
+          <tr><td>COMPÉTITION</td><td>Filtre par competitionId</td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">gamificationService.getLeaderboard(scope, scopeId?, page?)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading par scope</span>
+        <span class="state state-empty">Aucune entrée</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIGUES ==================== -->
+  <div class="cat-header cat-leagues">
+    <h2>Ligues</h2>
+    <div class="cat-line"></div>
+    <span class="badge badge-purple">5 écrans</span>
+  </div>
+
+  <!-- MyLeaguesScreen -->
+  <div class="screen-card" id="myleagues">
+    <div class="screen-card-header">
+      <h3>🏅 MyLeaguesScreen</h3>
+      <span class="route-chip">MyLeagues</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Boutons action</td><td>Créer une ligue · Rejoindre une ligue</td></tr>
+          <tr><td>Card ligue</td><td>Avatar, nom, description, badge <span class="badge badge-blue" style="font-size:10px">PUBLIC</span> / <span class="badge badge-purple" style="font-size:10px">PRIVÉ</span></td></tr>
+          <tr><td>Code invitation</td><td>Affiché sur la card (8 chars)</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Créer</td><td><span class="nav-item out">→ CreateLeague</span></td></tr>
+          <tr><td>Rejoindre</td><td><span class="nav-item out">→ JoinLeague</span></td></tr>
+          <tr><td>Tap ligue</td><td><span class="nav-item out">→ LeagueDetail</span> <span class="nav-item param">{ leagueId }</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">leaguesService.getMyLeagues()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucune ligue</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CreateLeagueScreen -->
+  <div class="screen-card" id="createleague">
+    <div class="screen-card-header">
+      <h3>➕ CreateLeagueScreen</h3>
+      <span class="route-chip">CreateLeague</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Champ</th><th>Type / Options</th></tr>
+          <tr><td>Nom</td><td>Input texte, 1–100 chars</td></tr>
+          <tr><td>Description</td><td>Textarea (optionnel)</td></tr>
+          <tr><td>Type</td><td>Toggle PRIVÉ / PUBLIC</td></tr>
+          <tr><td>Membres max</td><td>Input numérique (optionnel, min 2)</td></tr>
+          <tr><td>Onglets sport</td><td>Football · Basketball · Tennis</td></tr>
+          <tr><td>Compétitions</td><td>Multi-select checkboxes par sport</td></tr>
+          <tr><td>Badge sélection</td><td>"X compétitions sélectionnées"</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Résultat</th></tr>
+          <tr><td>Création réussie</td><td><span class="nav-item out">→ MyLeagues</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">leaguesService.createLeague(data)</span>
+        <span class="svc">leaguesService.getAvailableCompetitions()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading création</span>
+        <span class="state state-error">Validation formulaire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- JoinLeagueScreen -->
+  <div class="screen-card" id="joinleague">
+    <div class="screen-card-header">
+      <h3>🔗 JoinLeagueScreen</h3>
+      <span class="route-chip">JoinLeague</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Input code</td><td>8 chars max, forcé en MAJUSCULES</td></tr>
+          <tr><td>Bouton rejoindre</td><td>Désactivé si &lt; 8 chars</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Résultat</th></tr>
+          <tr><td>Rejoindre réussi</td><td><span class="nav-item out">→ MyLeagues</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">leaguesService.joinLeague(code)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Code invalide · Déjà membre · Ligue pleine</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeagueDetailScreen -->
+  <div class="screen-card" id="leaguedetail">
+    <div class="screen-card-header">
+      <h3>🏆 LeagueDetailScreen</h3>
+      <span class="route-chip">LeagueDetail</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Section</th><th>Contenu</th></tr>
+          <tr><td>Infos ligue</td><td>Type, membres, code invitation</td></tr>
+          <tr><td>Compétitions</td><td>Liste + bouton modifier (ADMIN uniquement)</td></tr>
+          <tr><td>Classement</td><td>Membres triés par points (or/argent/bronze)</td></tr>
+          <tr><td>Actions</td><td>Quitter (membre) / Supprimer (admin)</td></tr>
+          <tr><td>Modal édition</td><td>Multi-select compétitions (ADMIN)</td></tr>
+        </table>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">leagueId: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination / Résultat</th></tr>
+          <tr><td>Tap sur match</td><td><span class="nav-item out">→ LeagueMatchday</span> <span class="nav-item param">{ leagueId, leagueName }</span></td></tr>
+          <tr><td>Quitter ligue</td><td>Alert confirm → <span class="nav-item out">→ MyLeagues</span></td></tr>
+          <tr><td>Supprimer ligue</td><td>Alert confirm → <span class="nav-item out">→ MyLeagues</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">leaguesService.getLeagueDetail(leagueId)</span>
+        <span class="svc">leaguesService.leaveLeague(leagueId)</span>
+        <span class="svc">leaguesService.deleteLeague(leagueId)</span>
+        <span class="svc">leaguesService.updateCompetitions()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-auth">Admin: options supplémentaires</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeagueMatchdayScreen -->
+  <div class="screen-card" id="leaguematchday">
+    <div class="screen-card-header">
+      <h3>📅 LeagueMatchdayScreen</h3>
+      <span class="route-chip">LeagueMatchday</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Onglets journées</td><td>Scroll horizontal, indicateur LIVE rouge</td></tr>
+          <tr><td>EventCard</td><td>Badge sport (couleur), équipes, score live, minute</td></tr>
+          <tr><td>Bouton pronostic</td><td>"Pronostiquer" + temps restant avant le match</td></tr>
+          <tr><td>Groupement</td><td>Par journée / round / semaine</td></tr>
+        </table>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">leagueId: string</span>
+        <span class="nav-item param">leagueName: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap sur un match</td><td><span class="nav-item out">→ EventDetail</span> <span class="nav-item param">{ eventId }</span></td></tr>
+          <tr><td>Tap "Pronostiquer"</td><td><span class="nav-item out">→ PredictionForm</span> <span class="nav-item param">{ eventId, sportSlug, homeTeam, awayTeam }</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">leaguesService.getLeagueDetail()</span>
+        <span class="svc">eventsService.getEvents(filters)</span>
+        <span class="svc">liveService.getLiveEvents()</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucun match pour cette journée</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MATCHS & PRONOSTICS ==================== -->
+  <div class="cat-header cat-events">
+    <h2>Matchs &amp; Pronostics</h2>
+    <div class="cat-line"></div>
+    <span class="badge badge-cyan">4 écrans</span>
+  </div>
+
+  <!-- SportEventsScreen -->
+  <div class="screen-card" id="sportevents">
+    <div class="screen-card-header">
+      <h3>⚽ SportEventsScreen</h3>
+      <span class="route-chip">SportEvents</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Onglets compétitions</td><td>Scroll horizontal par compétition</td></tr>
+          <tr><td>Dropdown saison</td><td>Sélection de la saison</td></tr>
+          <tr><td>Liste events</td><td>Équipes, date, badge statut (LIVE/SCHEDULÉ/TERMINÉ)</td></tr>
+          <tr><td>Cotes</td><td>Format 1 / X / 2</td></tr>
+        </table>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">sportId: string</span>
+        <span class="nav-item param">sportName: string</span>
+        <span class="nav-item param">sportIcon: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap sur un match</td><td><span class="nav-item out">→ EventDetail</span> <span class="nav-item param">{ eventId }</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">eventsService.getEvents(filters)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucun match</span>
+        <span class="state state-error">Erreur réseau</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ResultsScreen -->
+  <div class="screen-card" id="results">
+    <div class="screen-card-header">
+      <h3>📊 ResultsScreen</h3>
+      <span class="route-chip">Results</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Liste compétitions</td><td>Vue 1 — sélection de compétition</td></tr>
+          <tr><td>Toggle filtre</td><td>Terminés / À venir</td></tr>
+          <tr><td>SectionList</td><td>Vue 2 — matchs groupés par journée/date</td></tr>
+          <tr><td>MatchCard</td><td>Accent couleur par sport, badge score pour terminés</td></tr>
+          <tr><td>Bottom nav</td><td>Results actif</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Interaction</th><th>Action</th></tr>
+          <tr><td>Tap compétition</td><td>Affiche les matchs de cette compétition</td></tr>
+          <tr><td>Toggle</td><td>Bascule terminés/à venir</td></tr>
+          <tr><td>Pagination</td><td>Skip/limit sur scroll</td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">eventsService.getResults(filters)</span>
+        <span class="svc">eventsService.getCompetitions(sport)</span>
+        <br/><br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucun résultat</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EventDetailScreen -->
+  <div class="screen-card" id="eventdetail">
+    <div class="screen-card-header">
+      <h3>🔍 EventDetailScreen</h3>
+      <span class="route-chip">EventDetail</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Section</th><th>Contenu</th></tr>
+          <tr><td>En-tête</td><td>Compétition + saison</td></tr>
+          <tr><td>Card match</td><td>Équipes (logos), date/heure, badge statut</td></tr>
+          <tr><td>Score LIVE</td><td>Score en temps réel (si LIVE)</td></tr>
+          <tr><td>Cotes</td><td>1 / X / 2 (si disponibles)</td></tr>
+          <tr><td>Mon pronostic</td><td>Affiché si déjà fait, avec points gagnés</td></tr>
+          <tr><td>CTA</td><td>"Pronostiquer" (visible si SCHEDULÉ)</td></tr>
+        </table>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">eventId: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap "Pronostiquer"</td><td><span class="nav-item out">→ PredictionForm</span> <span class="nav-item param">{ eventId, sportSlug, homeTeam, awayTeam }</span></td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">eventsService.getEventDetail(eventId)</span>
+        <span class="svc">liveService.subscribeToMatch(fixtureId, onScore)</span>
+        <br/><br/>
+        <h4>Temps réel (WebSocket)</h4>
+        <p style="font-size:12px; color:var(--text-muted)">Abonnement Socket.io au match si LIVE. Score mis à jour sans rechargement. Désabonnement au unmount du composant.</p>
+        <br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Match introuvable</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PredictionFormScreen -->
+  <div class="screen-card" id="predictionform">
+    <div class="screen-card-header">
+      <h3>🎯 PredictionFormScreen</h3>
+      <span class="route-chip">PredictionForm</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Sport</th><th>Formulaire</th></tr>
+          <tr><td>⚽ Football</td><td>Score domicile / Score extérieur (entiers ≥ 0)</td></tr>
+          <tr><td>🏀 Basketball</td><td>Score domicile / Score extérieur</td></tr>
+          <tr><td>🎾 Tennis</td><td>Score par set (liste dynamique de sets)</td></tr>
+          <tr><td>🏉 Rugby</td><td>Score domicile / Score extérieur</td></tr>
+        </table>
+        <p style="font-size:12px; color:var(--text-muted); margin-top:8px">Formulaire adaptatif via <code>PredictionFormFactory</code> selon <code>sportSlug</code></p>
+        <br/>
+        <h4>Params reçus</h4>
+        <span class="nav-item param">eventId: string</span>
+        <span class="nav-item param">sportSlug: string</span>
+        <span class="nav-item param">homeTeam: string</span>
+        <span class="nav-item param">awayTeam: string</span>
+      </div>
+      <div class="screen-section">
+        <h4>Logique & Navigation</h4>
+        <table>
+          <tr><th>Action</th><th>Résultat</th></tr>
+          <tr><td>Soumission réussie</td><td>Alert confirmation → retour</td></tr>
+          <tr><td>Erreur</td><td>Alert d'erreur détaillée</td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">predictionsService.createPrediction(eventId, prediction)</span>
+        <br/><br/>
+        <h4>Règle métier</h4>
+        <p style="font-size:12px; color:var(--text-muted)">Si un pronostic existe déjà pour ce match, il est remplacé (upsert). Impossible de pronostiquer si le match n'est plus SCHEDULÉ.</p>
+        <br/>
+        <h4>États</h4>
+        <span class="state state-loading">Loading soumission</span>
+        <span class="state state-error">Match commencé · Validation formulaire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIVE ==================== -->
+  <div class="cat-header cat-live">
+    <h2>Live &amp; Temps réel</h2>
+    <div class="cat-line"></div>
+    <span class="badge badge-red">1 écran</span>
+  </div>
+
+  <!-- LiveScreen -->
+  <div class="screen-card" id="live">
+    <div class="screen-card-header">
+      <h3><span style="color:var(--red)">●</span> LiveScreen</h3>
+      <span class="route-chip">Live</span>
+    </div>
+    <div class="screen-card-body">
+      <div class="screen-section">
+        <h4>Interface</h4>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>En-tête</td><td>Point rouge animé "LIVE"</td></tr>
+          <tr><td>Filtres sport</td><td>Chips horizontaux : Tous · ⚽ Football · 🏀 Basketball · 🎾 Tennis</td></tr>
+          <tr><td>CompetitionGroup</td><td>Groupes de matchs par compétition</td></tr>
+          <tr><td>Chaque match</td><td>Équipes, badge minute/LIVE, score en direct</td></tr>
+          <tr><td>Bottom nav</td><td>Live actif</td></tr>
+        </table>
+      </div>
+      <div class="screen-section">
+        <h4>Logique de mise à jour</h4>
+        <table>
+          <tr><th>Mécanisme</th><th>Fréquence</th></tr>
+          <tr><td>Auto-refresh REST polling</td><td>Toutes les 30 secondes</td></tr>
+          <tr><td>WebSocket (si connecté)</td><td>Temps réel</td></tr>
+        </table>
+        <br/>
+        <h4>Services</h4>
+        <span class="svc">liveService.getLiveEvents(sport)</span>
+        <br/><br/>
+        <h4>Source</h4>
+        <p style="font-size:12px; color:var(--text-muted)">Les données proviennent du <strong>data-service</strong> (port 3001), pas de l'API principale. Le data-service poll AllSports toutes les 30s et diffuse via Redis pub/sub.</p>
+        <br/>
+        <h4>États</h4>
+        <span class="state state-empty">Aucun match live</span>
+        <span class="state state-loading">Chargement initial</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION STACK ==================== -->
+  <div id="navigation" style="margin-top:48px; margin-bottom:16px">
+    <h2 style="font-size:18px; font-weight:700; margin-bottom:16px">Navigation Stack complète</h2>
+  </div>
+  <div class="full-card">
+    <h3>RootStackParamList — 18 routes nommées</h3>
+    <div class="nav-flow"><span class="screen">Splash</span>           → [auth] Dashboard | [first-time] Onboarding | [no-auth] AuthChoice
+<span class="screen">Onboarding</span>       → AuthChoice
+<span class="screen">AuthChoice</span>       → Login { email } | Register { email } | Dashboard (OAuth)
+<span class="screen">Login</span>            ← { email? }     → Dashboard
+<span class="screen">Register</span>         ← { email? }     → Dashboard
+<span class="screen">Dashboard</span>        → LeagueDetail | Live | Results | Leaderboard | Profile  [bottom nav]
+<span class="screen">Profile</span>          → AuthChoice (logout)                                    [bottom nav]
+<span class="screen">Leaderboard</span>      [bottom nav]
+<span class="screen">MyLeagues</span>        → CreateLeague | JoinLeague | LeagueDetail { leagueId }
+<span class="screen">CreateLeague</span>     → MyLeagues (success)
+<span class="screen">JoinLeague</span>       → MyLeagues (success)
+<span class="screen">LeagueDetail</span>     ← { leagueId }   → LeagueMatchday { leagueId, leagueName }
+<span class="screen">LeagueMatchday</span>   ← { leagueId, leagueName } → EventDetail | PredictionForm
+<span class="screen">SportEvents</span>      ← { sportId, sportName, sportIcon } → EventDetail { eventId }
+<span class="screen">Results</span>                                                                  [bottom nav]
+<span class="screen">EventDetail</span>      ← { eventId }    → PredictionForm { eventId, sportSlug, homeTeam, awayTeam }
+<span class="screen">PredictionForm</span>   ← { eventId, sportSlug, homeTeam, awayTeam }
+<span class="screen">Live</span>                                                                     [bottom nav]
+
+<span class="condition">Bottom Navigation (5 items, présente sur les écrans principaux) :</span>
+  Dashboard · Leaderboard · Live · Results · Profile</div>
+  </div>
+
+  <!-- ==================== SERVICES ==================== -->
+  <div id="services" style="margin-top:16px; margin-bottom:16px">
+    <h2 style="font-size:18px; font-weight:700; margin-bottom:4px">Services (couche d'accès aux données)</h2>
+    <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px">10 services — tous dans <code>mobile/src/services/</code></p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <h4>auth.service.ts</h4>
+      <div class="service-method">login(email, password)</div>
+      <div class="service-method">register(data)</div>
+      <div class="service-method">refreshToken()</div>
+      <div class="service-method">logout()</div>
+      <div class="service-method">logoutAll()</div>
+      <div class="service-method">getCurrentUser()</div>
+      <div class="service-method">isAuthenticated()</div>
+      <div class="service-method">checkEmailExists(email)</div>
+    </div>
+    <div class="service-card">
+      <h4>events.service.ts</h4>
+      <div class="service-method">getUpcomingEvents(limit?)</div>
+      <div class="service-method">getEvents(filters?)</div>
+      <div class="service-method">getResults(filters?)</div>
+      <div class="service-method">getCompetitions(sport?)</div>
+      <div class="service-method">getMyUpcomingEvents(limit?)</div>
+      <div class="service-method">getEventDetail(eventId)</div>
+    </div>
+    <div class="service-card">
+      <h4>leagues.service.ts</h4>
+      <div class="service-method">createLeague(data)</div>
+      <div class="service-method">joinLeague(code)</div>
+      <div class="service-method">getMyLeagues()</div>
+      <div class="service-method">getLeagueDetail(leagueId)</div>
+      <div class="service-method">getLeaderboard(leagueId)</div>
+      <div class="service-method">leaveLeague(leagueId)</div>
+      <div class="service-method">deleteLeague(leagueId)</div>
+      <div class="service-method">getAvailableCompetitions()</div>
+      <div class="service-method">updateCompetitions(id, ids)</div>
+    </div>
+    <div class="service-card">
+      <h4>predictions.service.ts</h4>
+      <div class="service-method">createPrediction(eventId, pred)</div>
+      <div class="service-method">getMyPredictions(filters?)</div>
+    </div>
+    <div class="service-card">
+      <h4>live.service.ts</h4>
+      <div class="service-method">connect()</div>
+      <div class="service-method">subscribeToMatch(id, cb)</div>
+      <div class="service-method">unsubscribeFromMatch(id)</div>
+      <div class="service-method">getLiveEvents(sport?)</div>
+      <div class="service-method">disconnect()</div>
+    </div>
+    <div class="service-card">
+      <h4>gamification.service.ts</h4>
+      <div class="service-method">getLeaderboard(scope, scopeId?)</div>
+      <div class="service-method">getAllBadges()</div>
+      <div class="service-method">getMyBadges()</div>
+    </div>
+    <div class="service-card">
+      <h4>sports.service.ts</h4>
+      <div class="service-method">getSports()</div>
+      <div class="service-method">getSportBySlug(slug)</div>
+      <div class="service-method">getCompetitions()</div>
+      <div class="service-method">getCompetition(id)</div>
+      <div class="service-method">getSeasons()</div>
+    </div>
+    <div class="service-card">
+      <h4>tokenStorage.ts</h4>
+      <div class="service-method">getUser() / setUser(user)</div>
+      <div class="service-method">getToken() / setToken(t)</div>
+      <div class="service-method">getRefreshToken()</div>
+      <div class="service-method">removeToken()</div>
+      <div class="service-method">clear()</div>
+    </div>
+    <div class="service-card">
+      <h4>api.service.ts</h4>
+      <div class="service-method">get&lt;T&gt;(url)</div>
+      <div class="service-method">post&lt;T&gt;(url, data)</div>
+      <div class="service-method">put&lt;T&gt;(url, data)</div>
+      <div class="service-method">delete&lt;T&gt;(url)</div>
+    </div>
+    <div class="service-card">
+      <h4>googleAuthService.ts</h4>
+      <div class="service-method">signOut()</div>
+    </div>
+  </div>
+
+  <footer>
+    Généré le 16 Mai 2026 — PronoApp v1 · React Native 0.79 · 20 écrans · iOS + Android
+  </footer>
+</div>
+
+</body>
+</html>

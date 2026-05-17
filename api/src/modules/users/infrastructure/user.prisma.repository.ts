@@ -21,6 +21,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
         first_name: user.firstName,
         last_name: user.lastName,
         date_of_birth: user.dateOfBirth,
+        role: user.role as any,
       },
     });
 

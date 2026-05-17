@@ -18,7 +18,7 @@ import { tokenStorage } from '../utils/tokenStorage';
 import type { League, LeagueMember, AvailableCompetition } from '../types/league.types';
 
 const sportIcons: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
+  football: '⚽', basketball: '🏀', tennis: '🎾',
 };
 
 const LeagueDetailScreen: React.FC = () => {

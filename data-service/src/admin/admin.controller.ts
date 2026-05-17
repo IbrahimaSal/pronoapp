@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Inject, Post, Query } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { SportType } from '@prisma/client-ds';
 import { REDIS_CLIENT } from '../shared/redis/redis.provider';
@@ -36,5 +36,14 @@ export class AdminController {
     const results = await this.backfillService.backfill(sport as SportType | undefined);
     const total = results.reduce((acc, r) => acc + r.fetched, 0);
     return { message: `Backfill complete`, total, details: results };
+  }
+
+  @Post('backfill/single')
+  async triggerBackfillSingle(@Body() body: { sport: string; externalId: string }) {
+    const result = await this.backfillService.backfillSingle(
+      body.sport.toUpperCase() as SportType,
+      body.externalId,
+    );
+    return { message: `Backfill complete`, ...result };
   }
 }

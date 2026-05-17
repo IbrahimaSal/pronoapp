@@ -57,18 +57,4 @@ export interface TennisResult {
   totalSetsWon: { home: number; away: number };
 }
 
-export interface RugbyResult {
-  homeScore: number;
-  awayScore: number;
-  homeTries: number;
-  awayTries: number;
-}
-
-export interface CombatResult {
-  winner: 'home' | 'away';
-  method: 'KO_TKO' | 'SUBMISSION' | 'DECISION' | 'DQ' | 'NO_CONTEST';
-  round?: number;
-  time?: string;
-}
-
-export type EventResult = FootballResult | BasketballResult | TennisResult | RugbyResult | CombatResult;
+export type EventResult = FootballResult | BasketballResult | TennisResult;

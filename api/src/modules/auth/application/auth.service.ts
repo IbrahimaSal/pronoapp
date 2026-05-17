@@ -240,15 +240,12 @@ export class AuthService {
     }
   }
 
-  /**
-   * Générer access token + refresh token
-   */
   private async generateTokens(user: User) {
-    // Payload JWT
     const payload = {
       sub: user.id,
       email: user.email,
       username: user.username,
+      role: user.role,
     };
 
     // Access Token (court, 15min)

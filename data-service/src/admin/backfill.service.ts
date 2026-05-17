@@ -31,6 +31,28 @@ export class BackfillService {
     return { from: `${seasonStart}-08-01`, to: `${seasonStart + 1}-07-31` };
   }
 
+  async backfillSingle(sport: SportType, externalId: string): Promise<{ competition: string; fetched: number }> {
+    const { from, to } = this.seasonRange(sport);
+    const comp = await this.prisma.dsCompetition.findFirst({
+      where: { external_id: externalId, sport: { slug: sport } },
+    });
+    if (!comp) throw new Error(`Competition not found: ${sport}/${externalId}`);
+
+    this.logger.log(`Backfilling single: ${sport} ${comp.name} (leagueId=${externalId}, ${from}→${to})`);
+    const fixtures = await this.allSports.getFixturesByLeague(sport, externalId, from, to);
+    let upserted = 0;
+    for (const raw of fixtures) {
+      try {
+        await this.upsert.upsertFixture(sport, raw, { skipLive: false });
+        upserted++;
+      } catch (err) {
+        this.logger.warn(`Backfill upsert error ${raw.event_key}: ${err.message}`);
+      }
+    }
+    this.logger.log(`Backfilled ${upserted}/${fixtures.length} fixtures for ${comp.name}`);
+    return { competition: comp.name, fetched: upserted };
+  }
+
   async backfill(sport?: SportType): Promise<{ competition: string; fetched: number; sport: string }[]> {
     const sports: SportType[] = sport ? [sport] : ['FOOTBALL', 'BASKETBALL'];
     const results: { competition: string; fetched: number; sport: string }[] = [];

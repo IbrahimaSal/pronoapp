@@ -4,7 +4,7 @@ export class ExactScoreEvaluator implements ScoringEvaluator {
   evaluate(ctx: ScoringContext, configuredPoints: number): EvaluatorResult {
     const { prediction, result, sportSlug } = ctx;
 
-    if (!['football', 'basketball', 'rugby'].includes(sportSlug)) {
+    if (!['football', 'basketball'].includes(sportSlug)) {
       return { earned: false, points: 0 };
     }
 

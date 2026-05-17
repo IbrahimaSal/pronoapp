@@ -86,24 +86,6 @@ export const SEED_BADGES: SeedBadge[] = [
     rarity: 'EPIC',
   },
 
-  // ── Combat sports badges ──
-  {
-    name: 'KO King',
-    description: 'Correctly predict 10 KO/TKO finishes',
-    iconUrl: null,
-    sportSlug: 'ufc',
-    condition: { type: 'correct_method_count', method: 'KO_TKO', threshold: 10 },
-    rarity: 'RARE',
-  },
-  {
-    name: 'Submission Artist',
-    description: 'Correctly predict 10 submissions',
-    iconUrl: null,
-    sportSlug: 'ufc',
-    condition: { type: 'correct_method_count', method: 'SUBMISSION', threshold: 10 },
-    rarity: 'RARE',
-  },
-
   // ── Tennis badge ──
   {
     name: 'Tennis Ace',

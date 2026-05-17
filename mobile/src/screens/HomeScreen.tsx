@@ -36,7 +36,7 @@ type RootStackParamList = {
 type HomeNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Dashboard'>;
 
 const sportIcons: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾', rugby: '🏉',
+  football: '⚽', basketball: '🏀', tennis: '🎾',
 };
 
 // ── Status helper ──────────────────────────────────────────────────────────────

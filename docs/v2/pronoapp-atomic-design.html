@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PronoApp — Design System & Écrans (Atomic Design)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =============================================
+   DESIGN TOKENS — SOURCE DE VÉRITÉ
+   ============================================= */
+:root {
+  /* Couleurs de base */
+  --bg:          #080c12;
+  --surface-1:   #0f1520;
+  --surface-2:   #161e2e;
+  --surface-3:   #1e293b;
+  --border:      #1e293b;
+  --border-light:#2d3f57;
+
+  /* Texte */
+  --text:        #f1f5f9;
+  --text-2:      #94a3b8;
+  --text-3:      #4b5e78;
+
+  /* Accents sportifs */
+  --cyan:        #00e5ff;
+  --cyan-dim:    rgba(0,229,255,0.12);
+  --blue:        #3b82f6;
+  --blue-dim:    rgba(59,130,246,0.12);
+  --green:       #22c55e;
+  --green-dim:   rgba(34,197,94,0.12);
+  --orange:      #f59e0b;
+  --orange-dim:  rgba(245,158,11,0.12);
+  --red:         #ef4444;
+  --red-dim:     rgba(239,68,68,0.12);
+  --purple:      #a78bfa;
+  --purple-dim:  rgba(167,139,250,0.12);
+  --pink:        #f472b6;
+
+  /* Sports */
+  --football:    #3b82f6;
+  --basketball:  #f59e0b;
+  --tennis:      #22c55e;
+
+  /* Niveaux atomic */
+  --atom-color:      #00e5ff;
+  --molecule-color:  #a78bfa;
+  --organism-color:  #f59e0b;
+  --screen-color:    #3b82f6;
+
+  /* Spacing */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+
+  /* Radius */
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px; --r-full: 9999px;
+
+  /* Typo */
+  --font-ui: 'Outfit', sans-serif;
+  --font-code: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* =============================================
+   SIDEBAR
+   ============================================= */
+.sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 256px;
+  background: var(--surface-1);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 0;
+  z-index: 100;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.sidebar-logo-mark {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: var(--bg);
+}
+.sidebar-logo-text { font-size: 14px; font-weight: 700; color: var(--text); }
+.sidebar-logo-sub { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+
+.sidebar-section { margin-bottom: 4px; }
+.sidebar-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 16px 20px 6px;
+}
+.sidebar a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 20px;
+  color: var(--text-2);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 400;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+}
+.sidebar a:hover, .sidebar a.active {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.sidebar-dot {
+  width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+}
+.atom-link:hover, .atom-link.active { border-left-color: var(--atom-color); }
+.molecule-link:hover, .molecule-link.active { border-left-color: var(--molecule-color); }
+.organism-link:hover, .organism-link.active { border-left-color: var(--organism-color); }
+.screen-link:hover, .screen-link.active { border-left-color: var(--screen-color); }
+
+/* =============================================
+   MAIN LAYOUT
+   ============================================= */
+.main {
+  margin-left: 256px;
+  padding: 48px 56px;
+  max-width: 1200px;
+}
+
+/* =============================================
+   PAGE HEADER
+   ============================================= */
+.page-header {
+  margin-bottom: 56px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+.page-header h1 {
+  font-size: 36px; font-weight: 800;
+  background: linear-gradient(135deg, var(--cyan) 0%, var(--blue) 60%, var(--purple) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.page-header .subtitle {
+  color: var(--text-2); font-size: 15px; margin-bottom: 20px;
+}
+.header-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: var(--r-full);
+  font-size: 12px; font-weight: 600;
+  border: 1px solid;
+}
+.pill-cyan { background: var(--cyan-dim); color: var(--cyan); border-color: rgba(0,229,255,0.25); }
+.pill-purple { background: var(--purple-dim); color: var(--purple); border-color: rgba(167,139,250,0.25); }
+.pill-blue { background: var(--blue-dim); color: var(--blue); border-color: rgba(59,130,246,0.25); }
+.pill-green { background: var(--green-dim); color: var(--green); border-color: rgba(34,197,94,0.25); }
+.pill-orange { background: var(--orange-dim); color: var(--orange); border-color: rgba(245,158,11,0.25); }
+.pill-red { background: var(--red-dim); color: var(--red); border-color: rgba(239,68,68,0.25); }
+
+/* =============================================
+   ATOMIC LEVEL SECTIONS
+   ============================================= */
+.level-header {
+  display: flex; align-items: center; gap: 16px;
+  margin: 64px 0 28px;
+  padding: 20px 24px;
+  border-radius: var(--r-lg);
+  border-left: 4px solid;
+  position: relative;
+  overflow: hidden;
+}
+.level-header::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: 0.05;
+}
+.level-header.atom { border-color: var(--atom-color); background: rgba(0,229,255,0.04); }
+.level-header.atom::before { background: radial-gradient(ellipse at left, var(--atom-color), transparent 70%); }
+.level-header.molecule { border-color: var(--molecule-color); background: rgba(167,139,250,0.04); }
+.level-header.molecule::before { background: radial-gradient(ellipse at left, var(--molecule-color), transparent 70%); }
+.level-header.organism { border-color: var(--organism-color); background: rgba(245,158,11,0.04); }
+.level-header.organism::before { background: radial-gradient(ellipse at left, var(--organism-color), transparent 70%); }
+.level-header.screen { border-color: var(--screen-color); background: rgba(59,130,246,0.04); }
+.level-header.screen::before { background: radial-gradient(ellipse at left, var(--screen-color), transparent 70%); }
+
+.level-number {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text-3); flex-shrink: 0;
+}
+.level-title { font-size: 22px; font-weight: 800; }
+.level-header.atom .level-title { color: var(--atom-color); }
+.level-header.molecule .level-title { color: var(--molecule-color); }
+.level-header.organism .level-title { color: var(--organism-color); }
+.level-header.screen .level-title { color: var(--screen-color); }
+.level-desc { font-size: 13px; color: var(--text-2); margin-left: auto; max-width: 360px; text-align: right; }
+
+/* =============================================
+   CARDS
+   ============================================= */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap;
+}
+.card-title {
+  font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+}
+.card-body { padding: 20px; }
+.card-body-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0;
+}
+.card-col {
+  padding: 20px;
+}
+.card-col:first-child { border-right: 1px solid var(--border); }
+
+/* =============================================
+   ATOM GRID (visual atoms)
+   ============================================= */
+.atom-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.atom-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 16px;
+}
+.atom-card-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-3); margin-bottom: 12px;
+}
+.atom-demo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Visual atom demos */
+.demo-btn {
+  padding: 8px 16px; border-radius: var(--r-full);
+  font-family: var(--font-ui); font-size: 13px; font-weight: 600;
+  cursor: default; border: none; display: inline-flex; align-items: center; gap: 6px;
+}
+.demo-btn-primary {
+  background: var(--cyan); color: var(--bg);
+}
+.demo-btn-secondary {
+  background: transparent; border: 1px solid var(--border-light); color: var(--text);
+}
+.demo-btn-danger {
+  background: var(--red-dim); border: 1px solid rgba(239,68,68,0.3); color: var(--red);
+}
+.demo-btn-ghost {
+  background: transparent; color: var(--text-2);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+
+.demo-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: var(--r-full);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+}
+.demo-badge-live { background: var(--red-dim); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.demo-badge-upcoming { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(245,158,11,0.3); }
+.demo-badge-todo { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+.demo-badge-done { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+.demo-badge-private { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+.demo-badge-public { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+
+.demo-chip {
+  padding: 6px 14px; border-radius: var(--r-full);
+  font-size: 12px; font-weight: 600;
+  border: 1px solid var(--border-light);
+  background: transparent; color: var(--text-2); cursor: default;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.demo-chip-active {
+  background: var(--cyan); color: var(--bg); border-color: var(--cyan);
+}
+.demo-chip-sport-football { background: rgba(59,130,246,0.15); color: var(--football); border-color: rgba(59,130,246,0.3); }
+.demo-chip-sport-basketball { background: rgba(245,158,11,0.15); color: var(--basketball); border-color: rgba(245,158,11,0.3); }
+.demo-chip-sport-tennis { background: rgba(34,197,94,0.15); color: var(--tennis); border-color: rgba(34,197,94,0.3); }
+
+.demo-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; color: var(--bg);
+  border: 2px solid var(--border-light);
+}
+.demo-avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+
+.demo-input {
+  background: var(--surface-3); border: 1px solid var(--border-light);
+  border-radius: var(--r-md); padding: 10px 14px;
+  color: var(--text-2); font-family: var(--font-ui); font-size: 13px;
+  width: 100%; outline: none;
+}
+.demo-input-focus {
+  border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,0.12);
+}
+
+.color-swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.color-swatch {
+  width: 28px; height: 28px; border-radius: var(--r-sm);
+  position: relative; cursor: default;
+}
+.color-swatch::after {
+  content: attr(data-label);
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; color: var(--text-3); white-space: nowrap;
+  font-family: var(--font-code);
+}
+
+.demo-icon-row { display: flex; gap: 10px; align-items: center; }
+.demo-icon {
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  background: var(--surface-3); display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.demo-toggle {
+  width: 44px; height: 24px; border-radius: 12px;
+  background: var(--surface-3); border: 1px solid var(--border-light);
+  position: relative; cursor: default;
+  display: flex; align-items: center;
+}
+.demo-toggle-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--text-3); margin-left: 4px;
+  transition: all 0.2s;
+}
+.demo-toggle.on { background: var(--cyan-dim); border-color: rgba(0,229,255,0.4); }
+.demo-toggle.on .demo-toggle-thumb { background: var(--cyan); margin-left: 24px; }
+
+/* =============================================
+   SECTION HEADERS (within cards)
+   ============================================= */
+.section-h { font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-3); margin: 0 0 10px; }
+
+/* =============================================
+   TABLES
+   ============================================= */
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--text-3); padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 7px 10px; font-size: 13px;
+  border-bottom: 1px solid rgba(30,41,59,0.6); vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+
+/* =============================================
+   INLINE ELEMENTS
+   ============================================= */
+.route { font-family: var(--font-code); font-size: 12px; padding: 2px 8px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--cyan); }
+.nav-out { font-family: var(--font-code); font-size: 11px; color: var(--blue); }
+.nav-param { font-family: var(--font-code); font-size: 11px; color: var(--orange); }
+.svc { display: inline-block; font-family: var(--font-code); font-size: 11px; background: var(--surface-3); color: var(--purple); padding: 2px 8px; border-radius: 4px; margin: 2px 2px 2px 0; }
+.state { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin: 2px 2px 2px 0; }
+.state-loading { background: rgba(59,130,246,0.15); color: var(--blue); }
+.state-error   { background: rgba(239,68,68,0.15); color: var(--red); }
+.state-empty   { background: var(--surface-3); color: var(--text-2); }
+.state-auth    { background: rgba(167,139,250,0.15); color: var(--purple); }
+
+/* =============================================
+   MOLECULE / ORGANISM: visual previews
+   ============================================= */
+.preview-box {
+  background: var(--surface-2); border-radius: var(--r-md);
+  padding: 16px; margin-top: 4px;
+}
+
+/* League card preview */
+.preview-league-card {
+  background: var(--surface-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  border-left: 3px solid var(--cyan);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.preview-league-card-top { display: flex; align-items: center; justify-content: space-between; }
+.preview-league-name { font-weight: 700; font-size: 15px; }
+
+/* Match card preview */
+.preview-match-card {
+  background: var(--surface-3);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-md);
+  padding: 14px 16px;
+  border-left: 3px solid var(--football);
+}
+.preview-match-teams {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 8px;
+}
+.preview-team { display: flex; align-items: center; gap: 8px; flex: 1; }
+.preview-team-logo {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--surface-2); border: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.preview-team-name { font-size: 13px; font-weight: 600; }
+.preview-score-box {
+  background: var(--surface-2); border-radius: var(--r-sm);
+  padding: 4px 12px; text-align: center;
+  font-weight: 800; font-size: 16px; color: var(--cyan);
+  font-family: var(--font-code); border: 1px solid var(--border-light);
+}
+.preview-match-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: var(--text-2);
+}
+
+/* Odds preview */
+.preview-odds { display: flex; gap: 6px; }
+.preview-odd {
+  flex: 1; background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-sm); padding: 6px 8px;
+  text-align: center;
+}
+.preview-odd-label { font-size: 9px; font-weight: 700; color: var(--text-3); letter-spacing: 0.5px; }
+.preview-odd-value { font-size: 13px; font-weight: 700; color: var(--text); font-family: var(--font-code); }
+
+/* Leaderboard entry preview */
+.preview-lb-entry {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.preview-lb-entry:last-child { border-bottom: none; }
+.preview-lb-rank {
+  width: 28px; text-align: center;
+  font-weight: 800; font-family: var(--font-code); font-size: 13px;
+}
+.preview-lb-info { flex: 1; }
+.preview-lb-name { font-weight: 600; font-size: 13px; }
+.preview-lb-stats { font-size: 11px; color: var(--text-2); }
+.preview-lb-pts { font-weight: 800; color: var(--cyan); font-family: var(--font-code); font-size: 14px; }
+
+/* Bottom nav preview */
+.preview-bottomnav {
+  display: flex; border-top: 1px solid var(--border);
+  background: var(--surface-1); padding: 10px 0 6px;
+}
+.preview-nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px;
+  padding: 4px 0; font-size: 10px; color: var(--text-3);
+}
+.preview-nav-item.active { color: var(--cyan); }
+.preview-nav-icon { font-size: 20px; }
+
+/* Prediction form preview */
+.preview-pred-form {
+  display: flex; align-items: center; gap: 16px; padding: 12px;
+  background: var(--surface-3); border-radius: var(--r-md); border: 1px solid var(--border-light);
+}
+.preview-pred-team { flex: 1; text-align: center; font-size: 12px; font-weight: 600; }
+.preview-pred-input {
+  width: 56px; height: 48px; border-radius: var(--r-md);
+  background: var(--surface-2); border: 1px solid var(--border-light);
+  text-align: center; font-size: 22px; font-weight: 800;
+  font-family: var(--font-code); color: var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Screen frame */
+.screen-frame {
+  width: 260px; flex-shrink: 0;
+  border-radius: 24px;
+  border: 2px solid var(--border-light);
+  background: var(--surface-1);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+.screen-frame-notch {
+  height: 8px; background: var(--bg);
+  display: flex; justify-content: center; align-items: center; padding-top: 2px;
+}
+.screen-frame-notch-dot { width: 50px; height: 5px; border-radius: 3px; background: var(--border); }
+.screen-frame-body { padding: 14px; min-height: 340px; }
+.screen-frame-status {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--text-3);
+  margin-bottom: 10px; font-family: var(--font-code);
+}
+.screen-with-frame { display: flex; gap: 28px; align-items: flex-start; }
+.screen-frame-desc { flex: 1; }
+
+/* Welcome text in frame */
+.frame-welcome-sub { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); }
+.frame-welcome-name { font-size: 24px; font-weight: 800; margin-bottom: 12px; }
+.frame-section-title { font-size: 11px; font-weight: 700; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.frame-manage { font-size: 10px; color: var(--cyan); }
+
+.frame-league-card {
+  background: var(--surface-2); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 6px;
+  border-left: 2px solid var(--cyan);
+}
+.frame-league-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.frame-league-name { font-size: 13px; font-weight: 700; }
+.frame-league-badge { font-size: 8px; background: var(--purple-dim); color: var(--purple); padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+.frame-status-badge { font-size: 8px; background: var(--green-dim); color: var(--green); padding: 2px 6px; border-radius: 4px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+
+/* Onboarding frame */
+.frame-onboard-icon {
+  width: 60px; height: 60px; margin: 20px auto 14px;
+  background: var(--surface-3); border-radius: 16px;
+  border: 1.5px solid var(--border-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.frame-onboard-title { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+.frame-onboard-sub { font-size: 10px; color: var(--text-2); text-align: center; line-height: 1.4; padding: 0 8px; margin-bottom: 20px; }
+.frame-dots { display: flex; justify-content: center; gap: 5px; margin-bottom: 16px; }
+.frame-dot { width: 18px; height: 4px; border-radius: 2px; background: var(--border-light); }
+.frame-dot.active { background: var(--cyan); }
+.frame-btn-primary {
+  width: 100%; padding: 10px; border-radius: var(--r-full);
+  background: var(--cyan); color: var(--bg);
+  font-weight: 700; font-size: 12px; text-align: center; margin-bottom: 6px;
+}
+.frame-btn-ghost { text-align: center; font-size: 10px; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+
+/* auth frame */
+.frame-auth-logo {
+  width: 64px; height: 64px; margin: 12px auto 14px;
+  background: var(--surface-2); border-radius: 14px;
+  border: 1.5px solid var(--cyan); display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: var(--cyan); font-family: var(--font-code);
+  letter-spacing: 1px;
+  box-shadow: 0 0 20px rgba(0,229,255,0.15);
+}
+.frame-auth-title { font-size: 18px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+.frame-auth-sub { font-size: 10px; color: var(--text-2); text-align: center; margin-bottom: 16px; }
+.frame-auth-input {
+  background: var(--surface-3); border: 1px solid var(--border-light);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 11px; color: var(--text-2); margin-bottom: 8px;
+}
+.frame-auth-divider { text-align: center; font-size: 9px; color: var(--text-3); margin: 8px 0; }
+.frame-btn-google {
+  border: 1px solid var(--border-light); border-radius: var(--r-full);
+  padding: 8px 12px; text-align: center;
+  font-size: 11px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.google-g {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: linear-gradient(135deg, #4285f4, #ea4335, #fbbc04, #34a853);
+  flex-shrink: 0;
+}
+
+/* Live screen frame */
+.frame-live-header { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+.frame-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.4s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.85)} }
+.frame-live-title { font-size: 18px; font-weight: 800; }
+.frame-live-sub { font-size: 10px; color: var(--text-2); }
+.frame-sport-filter { display: flex; gap: 4px; margin-bottom: 12px; overflow: hidden; }
+.frame-sport-chip { padding: 4px 8px; border-radius: var(--r-full); font-size: 9px; font-weight: 600; background: var(--surface-3); color: var(--text-2); }
+.frame-sport-chip.active { background: var(--red); color: white; }
+.frame-empty { text-align: center; padding: 30px 0; color: var(--text-3); }
+.frame-empty-icon { font-size: 32px; margin-bottom: 8px; }
+.frame-empty-text { font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+.frame-empty-sub { font-size: 9px; }
+
+/* Results frame */
+.frame-results-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+.frame-sport-tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+.frame-sport-tab { padding: 5px 8px; border-radius: var(--r-full); font-size: 9px; font-weight: 600; border: 1px solid var(--border-light); color: var(--text-2); }
+.frame-sport-tab.active { background: var(--football); color: white; border-color: var(--football); }
+.frame-competition-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.frame-comp-icon {
+  width: 26px; height: 26px; border-radius: 6px;
+  background: var(--surface-3); display: flex; align-items: center; justify-content: center; font-size: 13px; border: 1px solid var(--border-light);
+}
+.frame-comp-info { flex: 1; }
+.frame-comp-name { font-size: 11px; font-weight: 700; }
+.frame-comp-count { font-size: 9px; color: var(--football); }
+
+/* Profile frame */
+.frame-profile-avatar {
+  width: 52px; height: 52px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800; color: var(--bg);
+  margin: 4px auto 8px; border: 2px solid var(--cyan);
+}
+.frame-profile-name { font-size: 14px; font-weight: 800; text-align: center; }
+.frame-profile-pseudo { font-size: 10px; color: var(--cyan); text-align: center; margin-bottom: 2px; }
+.frame-profile-email { font-size: 9px; color: var(--text-2); text-align: center; margin-bottom: 8px; }
+.frame-profile-since { text-align: center; margin-bottom: 12px; }
+.frame-profile-since span { font-size: 9px; color: var(--text-2); background: var(--surface-3); padding: 3px 10px; border-radius: var(--r-full); }
+.frame-settings-section { margin-bottom: 8px; }
+.frame-settings-label { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--cyan); margin-bottom: 5px; }
+.frame-settings-group { background: var(--surface-2); border-radius: 8px; overflow: hidden; }
+.frame-setting-item {
+  display: flex; align-items: center; gap: 6px; padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px; font-weight: 600;
+}
+.frame-setting-item:last-child { border-bottom: none; }
+.frame-setting-icon { font-size: 13px; }
+.frame-setting-sub { font-size: 8px; color: var(--text-2); margin-top: 1px; }
+.frame-setting-right { margin-left: auto; font-size: 9px; color: var(--text-2); }
+.frame-logout { color: var(--red); }
+
+/* Classements frame */
+.frame-leaderboard-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+.frame-lb-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
+.frame-lb-tab { flex: 1; padding: 5px 4px; border-radius: var(--r-sm); font-size: 9px; font-weight: 700; text-align: center; background: var(--surface-3); color: var(--text-2); }
+.frame-lb-tab.active { background: var(--cyan); color: var(--bg); }
+.frame-empty-small { text-align: center; padding: 20px 0; color: var(--text-3); }
+.frame-empty-small .frame-empty-icon { font-size: 24px; }
+.frame-empty-small .frame-empty-text { font-size: 10px; }
+
+/* My Leagues manage frame */
+.frame-manage-actions { display: flex; gap: 6px; margin-bottom: 12px; }
+.frame-manage-btn-create { flex: 1; background: var(--cyan); color: var(--bg); text-align: center; font-size: 10px; font-weight: 700; padding: 8px; border-radius: var(--r-full); }
+.frame-manage-btn-join { flex: 1; border: 1px solid var(--border-light); color: var(--text); text-align: center; font-size: 10px; font-weight: 700; padding: 8px; border-radius: var(--r-full); }
+.frame-league-list-item {
+  background: var(--surface-2); border-radius: 10px;
+  padding: 10px 12px; margin-bottom: 6px;
+  border: 1px solid var(--border-light);
+}
+.frame-league-list-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.frame-league-list-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-3); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--cyan); border: 1px solid var(--border-light); }
+.frame-league-list-name { font-size: 12px; font-weight: 700; }
+.frame-league-list-private { font-size: 8px; font-weight: 700; background: var(--surface-3); color: var(--text-2); padding: 2px 6px; border-radius: 4px; margin-left: auto; }
+.frame-league-code { font-size: 9px; color: var(--text-3); }
+.frame-league-code-val { color: var(--cyan); font-family: var(--font-code); font-weight: 600; }
+
+/* Scoring frame (onboarding slide) */
+.frame-scoring-icon {
+  width: 64px; height: 64px; margin: 12px auto 14px;
+  background: var(--surface-3); border-radius: 16px;
+  border: 1.5px solid rgba(167,139,250,0.4);
+  display: flex; align-items: center; justify-content: center; font-size: 28px;
+}
+.frame-scoring-title { font-size: 16px; font-weight: 800; text-align: center; margin-bottom: 8px; }
+.frame-scoring-sub { font-size: 10px; color: var(--text-2); text-align: center; line-height: 1.4; padding: 0 4px; margin-bottom: 20px; }
+
+/* =============================================
+   TOKENS TABLE
+   ============================================= */
+.tokens-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.token-group {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 16px;
+}
+.token-group-title { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); margin-bottom: 12px; }
+.token-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; }
+.token-swatch { width: 20px; height: 20px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.08); }
+.token-name { font-family: var(--font-code); color: var(--text-2); flex: 1; font-size: 11px; }
+.token-value { font-family: var(--font-code); color: var(--text-3); font-size: 10px; }
+
+/* =============================================
+   NAV FLOW
+   ============================================= */
+.nav-flow-box {
+  background: var(--surface-2); border-radius: var(--r-md);
+  padding: 20px; font-family: var(--font-code); font-size: 12px;
+  line-height: 2; overflow-x: auto; white-space: pre;
+}
+.nav-screen { color: var(--cyan); font-weight: 600; }
+.nav-route { color: var(--blue); }
+.nav-note { color: var(--text-3); }
+
+/* =============================================
+   FOOTER
+   ============================================= */
+footer {
+  margin-top: 80px; padding: 32px 0;
+  border-top: 1px solid var(--border);
+  text-align: center; color: var(--text-3); font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .card-body-grid { grid-template-columns: 1fr; }
+  .card-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  .screen-with-frame { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-mark">B</div>
+    <div>
+      <div class="sidebar-logo-text">PronoApp</div>
+      <div class="sidebar-logo-sub">Design System v1</div>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Design Tokens</div>
+    <a href="#tokens" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Couleurs & Typo</a>
+    <a href="#spacing" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Espacement & Radius</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">① Atoms</div>
+    <a href="#buttons" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Boutons</a>
+    <a href="#badges" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Badges & Chips</a>
+    <a href="#avatars" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Avatars</a>
+    <a href="#inputs" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Inputs & Toggles</a>
+    <a href="#icons" class="atom-link"><span class="sidebar-dot" style="background:var(--atom-color)"></span>Icônes sport</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">② Molecules</div>
+    <a href="#mol-league-card" class="molecule-link"><span class="sidebar-dot" style="background:var(--molecule-color)"></span>LeagueCard</a>
+    <a href="#mol-match-card" class="molecule-link"><span class="sidebar-dot" style="background:var(--molecule-color)"></span>MatchCard</a>
+    <a href="#mol-lb-entry" class="molecule-link"><span class="sidebar-dot" style="background:var(--molecule-color)"></span>LeaderboardEntry</a>
+    <a href="#mol-pred-form" class="molecule-link"><span class="sidebar-dot" style="background:var(--molecule-color)"></span>PredictionFormUnit</a>
+    <a href="#mol-odds" class="molecule-link"><span class="sidebar-dot" style="background:var(--molecule-color)"></span>OddsRow</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">③ Organisms</div>
+    <a href="#org-bottomnav" class="organism-link"><span class="sidebar-dot" style="background:var(--organism-color)"></span>BottomTabNav</a>
+    <a href="#org-league-list" class="organism-link"><span class="sidebar-dot" style="background:var(--organism-color)"></span>LeagueList</a>
+    <a href="#org-match-list" class="organism-link"><span class="sidebar-dot" style="background:var(--organism-color)"></span>MatchList</a>
+    <a href="#org-leaderboard" class="organism-link"><span class="sidebar-dot" style="background:var(--organism-color)"></span>LeaderboardPanel</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">④ Screens — Auth</div>
+    <a href="#screen-splash" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>SplashScreen</a>
+    <a href="#screen-onboarding" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>OnboardingScreen</a>
+    <a href="#screen-authchoice" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>AuthChoiceScreen</a>
+    <a href="#screen-login" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>LoginScreen</a>
+    <a href="#screen-register" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>RegisterScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">④ Screens — Nav principale</div>
+    <a href="#screen-home" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>HomeScreen</a>
+    <a href="#screen-profile" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>ProfileScreen</a>
+    <a href="#screen-leaderboard" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>LeaderboardScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">④ Screens — Ligues</div>
+    <a href="#screen-myleagues" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>MyLeaguesScreen</a>
+    <a href="#screen-createleague" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>CreateLeagueScreen</a>
+    <a href="#screen-joinleague" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>JoinLeagueScreen</a>
+    <a href="#screen-leaguedetail" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>LeagueDetailScreen</a>
+    <a href="#screen-leaguematchday" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>LeagueMatchdayScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">④ Screens — Matchs</div>
+    <a href="#screen-results" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>ResultsScreen</a>
+    <a href="#screen-sportevents" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>SportEventsScreen</a>
+    <a href="#screen-eventdetail" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>EventDetailScreen</a>
+    <a href="#screen-predform" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>PredictionFormScreen</a>
+    <a href="#screen-live" class="screen-link"><span class="sidebar-dot" style="background:var(--screen-color)"></span>LiveScreen</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Référence</div>
+    <a href="#navigation"><span class="sidebar-dot" style="background:var(--text-3)"></span>Navigation Stack</a>
+    <a href="#services"><span class="sidebar-dot" style="background:var(--text-3)"></span>Services</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <h1>PronoApp — Design System</h1>
+    <p class="subtitle">Atomic Design simplifié • 4 niveaux • React Native 0.79 • iOS + Android</p>
+    <div class="header-pills">
+      <span class="pill pill-cyan">① Atoms — 5 catégories</span>
+      <span class="pill pill-purple">② Molecules — 5 composants</span>
+      <span class="pill pill-orange">③ Organisms — 4 composants</span>
+      <span class="pill pill-blue">④ Screens — 18 écrans</span>
+      <span class="pill pill-green">v1 — Mai 2026</span>
+    </div>
+  </div>
+
+  <!-- ==================== DESIGN TOKENS ==================== -->
+  <div id="tokens">
+    <div class="level-header atom" style="margin-top:0">
+      <div>
+        <div class="level-number">Design Tokens</div>
+        <div class="level-title">Couleurs & Typographie</div>
+      </div>
+      <div class="level-desc">Source de vérité partagée par tous les niveaux. Modifier ici impacte l'ensemble du système.</div>
+    </div>
+  </div>
+
+  <div class="tokens-grid">
+    <div class="token-group">
+      <div class="token-group-title">Backgrounds</div>
+      <div class="token-row"><div class="token-swatch" style="background:#080c12"></div><span class="token-name">--bg</span><span class="token-value">#080c12</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#0f1520"></div><span class="token-name">--surface-1</span><span class="token-value">#0f1520</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#161e2e"></div><span class="token-name">--surface-2</span><span class="token-value">#161e2e</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#1e293b"></div><span class="token-name">--surface-3</span><span class="token-value">#1e293b</span></div>
+    </div>
+    <div class="token-group">
+      <div class="token-group-title">Accents principaux</div>
+      <div class="token-row"><div class="token-swatch" style="background:#00e5ff"></div><span class="token-name">--cyan</span><span class="token-value">#00e5ff — CTA, live accent</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#3b82f6"></div><span class="token-name">--blue</span><span class="token-value">#3b82f6 — Football, liens</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#a78bfa"></div><span class="token-name">--purple</span><span class="token-value">#a78bfa — Ligues, admin</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#22c55e"></div><span class="token-name">--green</span><span class="token-value">#22c55e — Succès, À jour</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#f59e0b"></div><span class="token-name">--orange</span><span class="token-value">#f59e0b — Urgent, basketball</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#ef4444"></div><span class="token-name">--red</span><span class="token-value">#ef4444 — Live, erreur</span></div>
+    </div>
+    <div class="token-group">
+      <div class="token-group-title">Sports</div>
+      <div class="token-row"><div class="token-swatch" style="background:#3b82f6"></div><span class="token-name">--football</span><span class="token-value">#3b82f6</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#f59e0b"></div><span class="token-name">--basketball</span><span class="token-value">#f59e0b</span></div>
+      <div class="token-row"><div class="token-swatch" style="background:#22c55e"></div><span class="token-name">--tennis</span><span class="token-value">#22c55e</span></div>
+    </div>
+    <div class="token-group">
+      <div class="token-group-title">Typographie</div>
+      <div style="margin-bottom:10px">
+        <div style="font-family:'Outfit',sans-serif; font-size:22px; font-weight:800; color:var(--text)">Outfit Bold</div>
+        <div style="font-size:11px; color:var(--text-3); margin-top:2px">Titres, UI labels — 300/400/500/600/700/800</div>
+      </div>
+      <div>
+        <div style="font-family:'DM Mono',monospace; font-size:14px; color:var(--text-2)">DM Mono Regular</div>
+        <div style="font-size:11px; color:var(--text-3); margin-top:2px">Scores, codes, routes, data</div>
+      </div>
+    </div>
+    <div class="token-group" id="spacing">
+      <div class="token-group-title">Espacement (sp)</div>
+      <div style="display:flex; flex-direction:column; gap:6px">
+        <div style="display:flex; align-items:center; gap:8px"><div style="height:4px; background:var(--cyan); border-radius:2px; width:4px"></div><span class="token-name">--sp-1</span><span class="token-value">4px</span></div>
+        <div style="display:flex; align-items:center; gap:8px"><div style="height:4px; background:var(--cyan); border-radius:2px; width:8px"></div><span class="token-name">--sp-2</span><span class="token-value">8px</span></div>
+        <div style="display:flex; align-items:center; gap:8px"><div style="height:4px; background:var(--cyan); border-radius:2px; width:12px"></div><span class="token-name">--sp-3</span><span class="token-value">12px</span></div>
+        <div style="display:flex; align-items:center; gap:8px"><div style="height:4px; background:var(--cyan); border-radius:2px; width:16px"></div><span class="token-name">--sp-4</span><span class="token-value">16px</span></div>
+        <div style="display:flex; align-items:center; gap:8px"><div style="height:4px; background:var(--cyan); border-radius:2px; width:24px"></div><span class="token-name">--sp-6</span><span class="token-value">24px</span></div>
+        <div style="display:flex; align-items:center; gap:8px"><div style="height:4px; background:var(--cyan); border-radius:2px; width:32px"></div><span class="token-name">--sp-8</span><span class="token-value">32px</span></div>
+      </div>
+    </div>
+    <div class="token-group">
+      <div class="token-group-title">Border Radius</div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end">
+        <div style="text-align:center"><div style="width:28px;height:28px;background:var(--surface-3);border:1px solid var(--border-light);border-radius:6px;margin:0 auto 4px"></div><div style="font-size:9px;color:var(--text-3)">sm 6px</div></div>
+        <div style="text-align:center"><div style="width:32px;height:32px;background:var(--surface-3);border:1px solid var(--border-light);border-radius:10px;margin:0 auto 4px"></div><div style="font-size:9px;color:var(--text-3)">md 10px</div></div>
+        <div style="text-align:center"><div style="width:36px;height:36px;background:var(--surface-3);border:1px solid var(--border-light);border-radius:16px;margin:0 auto 4px"></div><div style="font-size:9px;color:var(--text-3)">lg 16px</div></div>
+        <div style="text-align:center"><div style="width:40px;height:40px;background:var(--surface-3);border:1px solid var(--border-light);border-radius:24px;margin:0 auto 4px"></div><div style="font-size:9px;color:var(--text-3)">xl 24px</div></div>
+        <div style="text-align:center"><div style="width:40px;height:24px;background:var(--surface-3);border:1px solid var(--border-light);border-radius:9999px;margin:0 auto 4px"></div><div style="font-size:9px;color:var(--text-3)">full</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NIVEAU 1 — ATOMS ==================== -->
+  <div id="atoms">
+    <div class="level-header atom">
+      <div>
+        <div class="level-number">Niveau 1</div>
+        <div class="level-title">Atoms</div>
+      </div>
+      <div class="level-desc">Éléments UI indivisibles. Aucune logique métier. Entièrement contrôlés par props.</div>
+    </div>
+  </div>
+
+  <!-- Boutons -->
+  <div class="card" id="buttons">
+    <div class="card-header">
+      <div class="card-title">🔘 Button</div>
+      <span class="pill pill-cyan">Atom</span>
+    </div>
+    <div class="card-body">
+      <p class="section-h" style="margin-bottom:12px">Variantes</p>
+      <div class="atom-grid">
+        <div class="atom-card">
+          <div class="atom-card-label">Primary</div>
+          <div class="atom-demo"><button class="demo-btn demo-btn-primary">Continuer</button></div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:8px">bg: --cyan · color: --bg · Radius: full</div>
+        </div>
+        <div class="atom-card">
+          <div class="atom-card-label">Secondary / Outlined</div>
+          <div class="atom-demo"><button class="demo-btn demo-btn-secondary">Rejoindre</button></div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:8px">bg: transparent · border: --border-light</div>
+        </div>
+        <div class="atom-card">
+          <div class="atom-card-label">Danger</div>
+          <div class="atom-demo"><button class="demo-btn demo-btn-danger">Supprimer</button></div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:8px">bg: --red-dim · border: red/30%</div>
+        </div>
+        <div class="atom-card">
+          <div class="atom-card-label">Ghost / Text</div>
+          <div class="atom-demo"><button class="demo-btn demo-btn-ghost">Passer</button></div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:8px">No bg, underline · color: --text-2</div>
+        </div>
+      </div>
+      <div style="margin-top:8px; font-size:12px; color:var(--text-2)">
+        Props : <code style="font-family:var(--font-code)">variant</code> · <code style="font-family:var(--font-code)">disabled</code> · <code style="font-family:var(--font-code)">loading</code> · <code style="font-family:var(--font-code)">fullWidth</code> · <code style="font-family:var(--font-code)">size (sm|md|lg)</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Badges & Chips -->
+  <div class="card" id="badges">
+    <div class="card-header">
+      <div class="card-title">🏷️ Badge & SportChip</div>
+      <span class="pill pill-cyan">Atom</span>
+    </div>
+    <div class="card-body">
+      <p class="section-h">Badges de statut ligue</p>
+      <div class="atom-demo" style="margin-bottom:16px">
+        <span class="demo-badge demo-badge-live">● LIVE</span>
+        <span class="demo-badge demo-badge-upcoming">⚡ URGENT</span>
+        <span class="demo-badge demo-badge-todo">À FAIRE</span>
+        <span class="demo-badge demo-badge-done">✓ À JOUR</span>
+        <span class="demo-badge demo-badge-private">Privée</span>
+        <span class="demo-badge demo-badge-public">PUBLIC</span>
+      </div>
+      <p class="section-h">Chips sport (filtres)</p>
+      <div class="atom-demo" style="margin-bottom:16px">
+        <span class="demo-chip demo-chip-active">🏅 Tous</span>
+        <span class="demo-chip demo-chip-sport-football">⚽ Football</span>
+        <span class="demo-chip demo-chip-sport-basketball">🏀 Basketball</span>
+        <span class="demo-chip demo-chip-sport-tennis">🎾 Tennis</span>
+      </div>
+      <p class="section-h">Chips onglets (classements, résultats)</p>
+      <div class="atom-demo">
+        <span class="demo-chip demo-chip-active">Global</span>
+        <span class="demo-chip">Par Sport</span>
+        <span class="demo-chip">Compétition</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatars -->
+  <div class="card" id="avatars">
+    <div class="card-header">
+      <div class="card-title">👤 Avatar</div>
+      <span class="pill pill-cyan">Atom</span>
+    </div>
+    <div class="card-body">
+      <div class="atom-demo">
+        <div>
+          <div class="demo-avatar">IM</div>
+          <div style="font-size:10px;color:var(--text-3);text-align:center;margin-top:4px">lg 40px</div>
+        </div>
+        <div>
+          <div class="demo-avatar demo-avatar-sm">JD</div>
+          <div style="font-size:10px;color:var(--text-3);text-align:center;margin-top:4px">sm 32px</div>
+        </div>
+        <div>
+          <div style="width:40px;height:40px;border-radius:50%;border:2px solid var(--border-light);overflow:hidden;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:18px">🧑</div>
+          <div style="font-size:10px;color:var(--text-3);text-align:center;margin-top:4px">avec photo</div>
+        </div>
+        <div>
+          <div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#f97316);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;">AB</div>
+          <div style="font-size:10px;color:var(--text-3);text-align:center;margin-top:4px">xs 28px</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-2)">
+        Props : <code style="font-family:var(--font-code)">name</code> · <code style="font-family:var(--font-code)">imageUrl?</code> · <code style="font-family:var(--font-code)">size (xs|sm|md|lg)</code> · <code style="font-family:var(--font-code)">colorSeed</code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inputs & Toggles -->
+  <div class="card" id="inputs">
+    <div class="card-header">
+      <div class="card-title">📝 Input & Toggle</div>
+      <span class="pill pill-cyan">Atom</span>
+    </div>
+    <div class="card-body">
+      <div class="atom-grid">
+        <div class="atom-card">
+          <div class="atom-card-label">Input — Default</div>
+          <input class="demo-input" placeholder="votre@email.com" readonly />
+        </div>
+        <div class="atom-card">
+          <div class="atom-card-label">Input — Focus</div>
+          <input class="demo-input demo-input-focus" value="iba@..." readonly />
+        </div>
+        <div class="atom-card">
+          <div class="atom-card-label">Toggle</div>
+          <div class="atom-demo">
+            <div>
+              <div class="demo-toggle"><div class="demo-toggle-thumb"></div></div>
+              <div style="font-size:10px;color:var(--text-3);margin-top:4px">Off</div>
+            </div>
+            <div>
+              <div class="demo-toggle on"><div class="demo-toggle-thumb"></div></div>
+              <div style="font-size:10px;color:var(--text-3);margin-top:4px">On</div>
+            </div>
+          </div>
+        </div>
+        <div class="atom-card">
+          <div class="atom-card-label">ScoreInput (pronostic)</div>
+          <div class="atom-demo" style="gap:6px">
+            <div style="width:48px;height:48px;background:var(--surface-2);border-radius:10px;border:1.5px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--cyan);font-family:var(--font-code)">2</div>
+            <div style="font-size:10px;color:var(--text-3)">min 0,<br/>integer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Icons -->
+  <div class="card" id="icons">
+    <div class="card-header">
+      <div class="card-title">🎮 Icônes sport & navigation</div>
+      <span class="pill pill-cyan">Atom</span>
+    </div>
+    <div class="card-body">
+      <div class="atom-demo">
+        <div><div class="demo-icon">⚽</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">football</div></div>
+        <div><div class="demo-icon">🏀</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">basketball</div></div>
+        <div><div class="demo-icon">🎾</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">tennis</div></div>
+        <div><div class="demo-icon">🏠</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">home</div></div>
+        <div><div class="demo-icon">🏆</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">classements</div></div>
+        <div><div class="demo-icon">●</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">live</div></div>
+        <div><div class="demo-icon">📊</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">résultats</div></div>
+        <div><div class="demo-icon">👤</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">profil</div></div>
+        <div><div class="demo-icon">🥇</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">gold</div></div>
+        <div><div class="demo-icon">🥈</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">silver</div></div>
+        <div><div class="demo-icon">🥉</div><div style="font-size:9px;color:var(--text-3);text-align:center;margin-top:3px">bronze</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NIVEAU 2 — MOLECULES ==================== -->
+  <div id="molecules">
+    <div class="level-header molecule">
+      <div>
+        <div class="level-number">Niveau 2</div>
+        <div class="level-title">Molecules</div>
+      </div>
+      <div class="level-desc">Combinaisons d'atoms formant un composant avec une responsabilité unique. Logique locale acceptée.</div>
+    </div>
+  </div>
+
+  <!-- LeagueCard -->
+  <div class="card" id="mol-league-card">
+    <div class="card-header">
+      <div class="card-title">🏅 LeagueCard</div>
+      <span class="pill pill-purple">Molecule</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Aperçu</p>
+        <div class="preview-box">
+          <div class="preview-league-card">
+            <div class="preview-league-card-top">
+              <span class="preview-league-name">LIGA</span>
+              <span class="demo-badge demo-badge-private">Privée</span>
+            </div>
+            <div><span class="demo-badge demo-badge-done">✓ À JOUR</span> <span style="font-size:12px;color:var(--text-2)">Aucun match à venir</span></div>
+          </div>
+          <div style="margin-top:8px">
+          <div class="preview-league-card" style="border-left-color:var(--red)">
+            <div class="preview-league-card-top">
+              <span class="preview-league-name">Nba</span>
+              <span class="demo-badge demo-badge-private">Privée</span>
+            </div>
+            <div><span class="demo-badge demo-badge-live">● LIVE</span> <span style="font-size:12px;color:var(--text-2)">OKC vs BOS en cours</span></div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props</p>
+        <table>
+          <tr><th>Prop</th><th>Type</th></tr>
+          <tr><td><code class="svc">league</code></td><td>League object</td></tr>
+          <tr><td><code class="svc">status</code></td><td>LIVE | URGENT | À_FAIRE | À_JOUR</td></tr>
+          <tr><td><code class="svc">onPress</code></td><td>() => void</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Atoms utilisés</p>
+        <span class="demo-badge demo-badge-live" style="font-size:10px">Badge</span>
+        <span class="demo-badge demo-badge-private" style="font-size:10px">Badge</span>
+        <div style="font-size:12px;color:var(--text-2);margin-top:8px">Accent-bar gauche: couleur du statut.<br/>border-left: --cyan (normal), --red (LIVE), --orange (URGENT)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MatchCard -->
+  <div class="card" id="mol-match-card">
+    <div class="card-header">
+      <div class="card-title">⚽ MatchCard</div>
+      <span class="pill pill-purple">Molecule</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Aperçu — LIVE</p>
+        <div class="preview-box">
+          <div class="preview-match-card">
+            <div class="preview-match-teams">
+              <div class="preview-team">
+                <div class="preview-team-logo">🔵</div>
+                <span class="preview-team-name">Man City</span>
+              </div>
+              <div class="preview-score-box">2 – 1</div>
+              <div class="preview-team" style="flex-direction:row-reverse">
+                <div class="preview-team-logo">🔴</div>
+                <span class="preview-team-name">Arsenal</span>
+              </div>
+            </div>
+            <div class="preview-match-meta">
+              <span class="demo-badge demo-badge-live" style="font-size:10px">● 67'</span>
+              <span>Premier League</span>
+              <span>•</span>
+              <span>J28</span>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+          <div class="preview-match-card" style="border-left-color:var(--text-3)">
+            <div class="preview-match-teams">
+              <div class="preview-team">
+                <div class="preview-team-logo">⚫</div>
+                <span class="preview-team-name">Juventus</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-2);font-family:var(--font-code)">20:45</div>
+              <div class="preview-team" style="flex-direction:row-reverse">
+                <div class="preview-team-logo">🔵</div>
+                <span class="preview-team-name">Inter</span>
+              </div>
+            </div>
+            <div class="preview-match-meta">
+              <span class="demo-badge" style="background:var(--surface-3);color:var(--text-2);border:1px solid var(--border-light);font-size:10px">Demain</span>
+              <span>Serie A</span>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props</p>
+        <table>
+          <tr><th>Prop</th><th>Type</th></tr>
+          <tr><td><code class="svc">fixture</code></td><td>Fixture object</td></tr>
+          <tr><td><code class="svc">showOdds?</code></td><td>boolean</td></tr>
+          <tr><td><code class="svc">showPrediction?</code></td><td>boolean</td></tr>
+          <tr><td><code class="svc">onPress</code></td><td>() => void</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Comportement</p>
+        <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+          • LIVE → score en couleur cyan, badge rouge animé, minute<br/>
+          • SCHEDULED → heure, border subtile<br/>
+          • FINISHED → score final grisé<br/>
+          • accent-bar = couleur du sport (--football / --basketball / --tennis)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeaderboardEntry -->
+  <div class="card" id="mol-lb-entry">
+    <div class="card-header">
+      <div class="card-title">🏆 LeaderboardEntry</div>
+      <span class="pill pill-purple">Molecule</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Aperçu</p>
+        <div class="preview-box">
+          <div class="preview-lb-entry">
+            <div class="preview-lb-rank" style="font-size:20px">🥇</div>
+            <div class="demo-avatar demo-avatar-sm">IM</div>
+            <div class="preview-lb-info">
+              <div class="preview-lb-name">iba moulinga</div>
+              <div class="preview-lb-stats">48/60 pronos · niveau 7</div>
+            </div>
+            <div class="preview-lb-pts">2 840</div>
+          </div>
+          <div class="preview-lb-entry">
+            <div class="preview-lb-rank" style="font-size:20px">🥈</div>
+            <div class="demo-avatar demo-avatar-sm" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">JD</div>
+            <div class="preview-lb-info">
+              <div class="preview-lb-name">Jean Dupont</div>
+              <div class="preview-lb-stats">41/60 pronos · niveau 5</div>
+            </div>
+            <div class="preview-lb-pts">2 210</div>
+          </div>
+          <div class="preview-lb-entry">
+            <div class="preview-lb-rank" style="color:var(--text-3)">4</div>
+            <div class="demo-avatar demo-avatar-sm" style="background:linear-gradient(135deg,var(--green),#15803d)">AM</div>
+            <div class="preview-lb-info">
+              <div class="preview-lb-name">Alice M.</div>
+              <div class="preview-lb-stats">38/60 pronos · niveau 4</div>
+            </div>
+            <div class="preview-lb-pts" style="color:var(--text-2)">1 870</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props</p>
+        <table>
+          <tr><th>Prop</th><th>Détail</th></tr>
+          <tr><td><code class="svc">rank</code></td><td>1-3 → emoji, 4+ → chiffre</td></tr>
+          <tr><td><code class="svc">user</code></td><td>{ username, avatarUrl, level }</td></tr>
+          <tr><td><code class="svc">totalPoints</code></td><td>formaté avec espace millier</td></tr>
+          <tr><td><code class="svc">stats</code></td><td>{ correct, total }</td></tr>
+          <tr><td><code class="svc">isCurrentUser?</code></td><td>highlight subtil</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PredictionFormUnit -->
+  <div class="card" id="mol-pred-form">
+    <div class="card-header">
+      <div class="card-title">🎯 PredictionFormUnit</div>
+      <span class="pill pill-purple">Molecule</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Aperçu — Football / Basketball</p>
+        <div class="preview-box">
+          <div class="preview-pred-form">
+            <div class="preview-pred-team">Man City<div style="font-size:22px;margin-top:4px">🔵</div></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="preview-pred-input">2</div>
+              <div style="font-size:18px;color:var(--text-3)">—</div>
+              <div class="preview-pred-input">1</div>
+            </div>
+            <div class="preview-pred-team">Arsenal<div style="font-size:22px;margin-top:4px">🔴</div></div>
+          </div>
+        </div>
+        <br/>
+        <p class="section-h">Tennis (sets)</p>
+        <div class="preview-box" style="font-size:12px;color:var(--text-2)">
+          Liste dynamique de sets • bouton + Ajouter un set • Chaque set = 2 ScoreInputs
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props</p>
+        <table>
+          <tr><th>Prop</th><th>Détail</th></tr>
+          <tr><td><code class="svc">sportSlug</code></td><td>football|basketball|tennis|rugby</td></tr>
+          <tr><td><code class="svc">homeTeam</code></td><td>string</td></tr>
+          <tr><td><code class="svc">awayTeam</code></td><td>string</td></tr>
+          <tr><td><code class="svc">value</code></td><td>PredictionPayload</td></tr>
+          <tr><td><code class="svc">onChange</code></td><td>(val) => void</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Atoms utilisés</p>
+        <div style="font-size:12px;color:var(--text-2)">ScoreInput × 2 (ou N sets tennis) • Avatar équipe</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OddsRow -->
+  <div class="card" id="mol-odds">
+    <div class="card-header">
+      <div class="card-title">📈 OddsRow</div>
+      <span class="pill pill-purple">Molecule</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Aperçu</p>
+        <div class="preview-box">
+          <div class="preview-odds">
+            <div class="preview-odd"><div class="preview-odd-label">1</div><div class="preview-odd-value">2.10</div></div>
+            <div class="preview-odd"><div class="preview-odd-label">X</div><div class="preview-odd-value">3.40</div></div>
+            <div class="preview-odd"><div class="preview-odd-value">4.20</div><div class="preview-odd-label">2</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props</p>
+        <table>
+          <tr><th>Prop</th><th>Type</th></tr>
+          <tr><td><code class="svc">home</code></td><td>number (cote 1)</td></tr>
+          <tr><td><code class="svc">draw?</code></td><td>number | null (X — absent tennis/basket)</td></tr>
+          <tr><td><code class="svc">away</code></td><td>number (cote 2)</td></tr>
+          <tr><td><code class="svc">selectedSide?</code></td><td>'home'|'draw'|'away' — highlight</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NIVEAU 3 — ORGANISMS ==================== -->
+  <div id="organisms">
+    <div class="level-header organism">
+      <div>
+        <div class="level-number">Niveau 3</div>
+        <div class="level-title">Organisms</div>
+      </div>
+      <div class="level-desc">Sections de page indépendantes. Connectés à des services ou du contexte. Réutilisables entre screens.</div>
+    </div>
+  </div>
+
+  <!-- BottomTabNav -->
+  <div class="card" id="org-bottomnav">
+    <div class="card-header">
+      <div class="card-title">🧭 BottomTabNavigator</div>
+      <span class="pill pill-orange">Organism</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Aperçu</p>
+        <div class="preview-box">
+          <div class="preview-bottomnav">
+            <div class="preview-nav-item active"><div class="preview-nav-icon">🏠</div>Accueil</div>
+            <div class="preview-nav-item"><div class="preview-nav-icon">🏆</div>Classements</div>
+            <div class="preview-nav-item" style="color:var(--red)"><div class="preview-nav-icon" style="width:44px;height:44px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-12px;border:3px solid var(--bg)">●</div>Live</div>
+            <div class="preview-nav-item"><div class="preview-nav-icon">📊</div>Résultats</div>
+            <div class="preview-nav-item"><div class="preview-nav-icon">👤</div>Profil</div>
+          </div>
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Tabs</p>
+        <table>
+          <tr><th>Tab</th><th>Screen</th><th>Icône</th></tr>
+          <tr><td>Accueil</td><td>Dashboard</td><td>🏠</td></tr>
+          <tr><td>Classements</td><td>Leaderboard</td><td>🏆</td></tr>
+          <tr><td>Live</td><td>Live</td><td>● (surélevé)</td></tr>
+          <tr><td>Résultats</td><td>Results</td><td>📊</td></tr>
+          <tr><td>Profil</td><td>Profile</td><td>👤</td></tr>
+        </table>
+        <br/>
+        <div style="font-size:12px;color:var(--text-2)">Live tab surélevé, fond rouge, centré. Actif = --cyan. Inactif = --text-3.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeagueList -->
+  <div class="card" id="org-league-list">
+    <div class="card-header">
+      <div class="card-title">📋 LeagueList</div>
+      <span class="pill pill-orange">Organism</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Composition</p>
+        <div style="font-size:13px;color:var(--text-2);line-height:2">
+          FlatList de <strong>LeagueCard</strong> (molecule)<br/>
+          + Header «&nbsp;Mes Leagues&nbsp;» + lien «&nbsp;Gérer&nbsp;»<br/>
+          + Empty state (CTA créer/rejoindre)<br/>
+          + Pull-to-refresh<br/>
+          + Skeleton loading (3 cartes)
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props / connexion</p>
+        <table>
+          <tr><th>Prop</th><th>Source</th></tr>
+          <tr><td><code class="svc">leagues</code></td><td>leaguesService.getMyLeagues()</td></tr>
+          <tr><td><code class="svc">onLeaguePress</code></td><td>→ LeagueDetail</td></tr>
+          <tr><td><code class="svc">onManagePress</code></td><td>→ MyLeagues</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading skeleton</span>
+        <span class="state state-empty">Empty → CTA</span>
+        <span class="state state-error">Erreur réseau</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MatchList -->
+  <div class="card" id="org-match-list">
+    <div class="card-header">
+      <div class="card-title">📅 MatchList</div>
+      <span class="pill pill-orange">Organism</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Composition</p>
+        <div style="font-size:13px;color:var(--text-2);line-height:2">
+          SectionList de <strong>MatchCard</strong> (molecule)<br/>
+          groupées par journée / date / round<br/>
+          + Header de section (label journée)<br/>
+          + Filter tabs (compétitions, en haut)<br/>
+          + Toggle À venir / Terminés<br/>
+          + Pull-to-refresh + pagination scroll
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Variantes d'usage</p>
+        <table>
+          <tr><th>Screen</th><th>Mode</th></tr>
+          <tr><td>ResultsScreen</td><td>FINISHED, groupé par date</td></tr>
+          <tr><td>LeagueMatchday</td><td>SCHEDULED+LIVE, groupé par round</td></tr>
+          <tr><td>SportEventsScreen</td><td>Tous statuts, groupé par compétition</td></tr>
+          <tr><td>LiveScreen</td><td>LIVE uniquement, groupé par compétition</td></tr>
+        </table>
+        <br/>
+        <span class="state state-loading">Loading skeleton</span>
+        <span class="state state-empty">Aucun match</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeaderboardPanel -->
+  <div class="card" id="org-leaderboard">
+    <div class="card-header">
+      <div class="card-title">🥇 LeaderboardPanel</div>
+      <span class="pill pill-orange">Organism</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Composition</p>
+        <div style="font-size:13px;color:var(--text-2);line-height:2">
+          Tab selector (Global / Par Sport / Compétition)<br/>
+          + FlatList de <strong>LeaderboardEntry</strong> (molecule)<br/>
+          + Podium top-3 (or/argent/bronze mis en valeur)<br/>
+          + Pagination (50/page)<br/>
+          + Highlight ligne currentUser
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Props / connexion</p>
+        <table>
+          <tr><th>Prop</th><th>Détail</th></tr>
+          <tr><td><code class="svc">scope</code></td><td>GLOBAL | SPORT | COMPETITION</td></tr>
+          <tr><td><code class="svc">scopeId?</code></td><td>UUID si SPORT ou COMPETITION</td></tr>
+          <tr><td><code class="svc">currentUserId</code></td><td>pour highlight</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">gamificationService.getLeaderboard(scope, scopeId?, page)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NIVEAU 4 — SCREENS ==================== -->
+  <div id="screens">
+    <div class="level-header screen">
+      <div>
+        <div class="level-number">Niveau 4</div>
+        <div class="level-title">Screens</div>
+      </div>
+      <div class="level-desc">Assemblage d'organisms dans le contexte de la navigation. Gèrent les params de route et les appels de service.</div>
+    </div>
+  </div>
+
+  <!-- ========= AUTH ========= -->
+  <div style="margin: 24px 0 12px; display:flex; align-items:center; gap:12px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--green)">Authentification</div>
+    <div style="flex:1;height:1px;background:var(--border)"></div>
+    <span class="pill pill-green">5 écrans</span>
+  </div>
+
+  <!-- SplashScreen -->
+  <div class="card" id="screen-splash">
+    <div class="card-header">
+      <div class="card-title">🌐 SplashScreen</div>
+      <span class="route" style="margin-left:auto">Splash</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Interface</p>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Logo animé</td><td>Effet néon cyan/bleu, animation spring</td></tr>
+          <tr><td>Indicateur</td><td>ActivityIndicator pendant vérification</td></tr>
+          <tr><td>Bouton retry</td><td>Affiché uniquement si erreur réseau</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Atoms utilisés</p>
+        <div style="font-size:12px;color:var(--text-2)">Button (retry, variant secondary)</div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Condition</th><th>Destination</th></tr>
+          <tr><td>Authentifié</td><td><span class="nav-out">→ Dashboard</span></td></tr>
+          <tr><td>Premier lancement</td><td><span class="nav-out">→ Onboarding</span></td></tr>
+          <tr><td>Non authentifié</td><td><span class="nav-out">→ AuthChoice</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">authService.isAuthenticated()</span>
+        <span class="svc">authService.getCurrentUser()</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Erreur réseau → retry</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- OnboardingScreen -->
+  <div class="card" id="screen-onboarding">
+    <div class="card-header">
+      <div class="card-title">📱 OnboardingScreen</div>
+      <span class="route" style="margin-left:auto">Onboarding</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div class="screen-frame-status"><span>6:19</span><span>5G ▪▪▪ 🔋</span></div>
+            <div class="frame-onboard-icon">⚽</div>
+            <div class="frame-onboard-title">Prédis, Compare, Gagne</div>
+            <div class="frame-onboard-sub">Fais tes pronos sur tes matchs préférés et accumule des points en fonction de ta précision.</div>
+            <div class="frame-dots"><div class="frame-dot active"></div><div class="frame-dot"></div><div class="frame-dot"></div></div>
+            <div class="frame-btn-primary">Suivant</div>
+            <div class="frame-btn-ghost">Passer</div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Slides</p>
+          <table>
+            <tr><th>#</th><th>Titre</th><th>Icône</th></tr>
+            <tr><td>1</td><td>Prédis, Compare, Gagne</td><td>⚽</td></tr>
+            <tr><td>2</td><td>Système de Scoring</td><td>🏆</td></tr>
+            <tr><td>3</td><td>Joue avec tes Amis</td><td>👥</td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Composants utilisés</p>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+            FlatList horizontal (scroll snap) • PaginationDots (atom) • Button primary/ghost<br/>
+            Animations spring entre slides
+          </div>
+          <br/>
+          <p class="section-h">États</p>
+          <span class="state state-empty">Affiché une seule fois (firstLaunch flag)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AuthChoiceScreen -->
+  <div class="card" id="screen-authchoice">
+    <div class="card-header">
+      <div class="card-title">🔑 AuthChoiceScreen</div>
+      <span class="route" style="margin-left:auto">AuthChoice</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div class="frame-auth-logo">BIF</div>
+            <div class="frame-auth-title">Bienvenue !</div>
+            <div class="frame-auth-sub">Entrez votre email pour commencer</div>
+            <div class="frame-auth-input">votre@email.com</div>
+            <div class="frame-btn-primary" style="text-align:center;font-weight:700;font-size:11px;padding:10px;">CONTINUER</div>
+            <div class="frame-auth-divider">OU</div>
+            <div class="frame-btn-google"><div class="google-g"></div> Continuer avec Google</div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Interface</p>
+          <table>
+            <tr><th>Élément</th><th>Détail</th></tr>
+            <tr><td>Input email</td><td>Validation format en temps réel</td></tr>
+            <tr><td>Bouton Google</td><td>OAuth Google SDK mobile</td></tr>
+            <tr><td>Bouton Microsoft</td><td>OAuth MSAL WebView modal</td></tr>
+            <tr><td>CTA principal</td><td>«&nbsp;Continuer&nbsp;» → vérifie si email existe</td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Navigation</p>
+          <table>
+            <tr><th>Condition</th><th>Destination</th></tr>
+            <tr><td>Email existant</td><td><span class="nav-out">→ Login</span> <span class="nav-param">{ email }</span></td></tr>
+            <tr><td>Nouvel email</td><td><span class="nav-out">→ Register</span> <span class="nav-param">{ email }</span></td></tr>
+            <tr><td>Google / MS OAuth ✓</td><td><span class="nav-out">→ Dashboard</span></td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">authService.checkEmailExists(email)</span>
+          <br/><br/>
+          <p class="section-h">États</p>
+          <span class="state state-loading">Loading vérification</span>
+          <span class="state state-error">Email invalide</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LoginScreen -->
+  <div class="card" id="screen-login">
+    <div class="card-header">
+      <div class="card-title">🔓 LoginScreen</div>
+      <span class="route" style="margin-left:auto">Login</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Interface</p>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Champ email</td><td>Pré-rempli si passé en param</td></tr>
+          <tr><td>Champ password</td><td>Toggle visibilité (Input + Button ghost)</td></tr>
+          <tr><td>Bouton Google</td><td>OAuth Google</td></tr>
+          <tr><td>Bouton Microsoft</td><td>Modal WebView MSAL</td></tr>
+          <tr><td>Message erreur</td><td>Inline, sous le formulaire</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">email?: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Login réussi</td><td><span class="nav-out">→ Dashboard</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">authService.login(email, password)</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading soumission</span>
+        <span class="state state-error">Credentials invalides</span>
+        <span class="state state-error">Erreur réseau</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RegisterScreen -->
+  <div class="card" id="screen-register">
+    <div class="card-header">
+      <div class="card-title">📝 RegisterScreen</div>
+      <span class="route" style="margin-left:auto">Register</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Champs du formulaire</p>
+        <table>
+          <tr><th>Champ</th><th>Validation</th></tr>
+          <tr><td>Prénom</td><td>2–100 chars</td></tr>
+          <tr><td>Nom</td><td>2–100 chars</td></tr>
+          <tr><td>Email</td><td>format email (pré-rempli si param)</td></tr>
+          <tr><td>Pseudo</td><td>3–50 chars, alphanum + _</td></tr>
+          <tr><td>Date de naissance</td><td>YYYY-MM-DD</td></tr>
+          <tr><td>Mot de passe</td><td>≥8 chars, 1 maj, 1 min, 1 chiffre + indicateur</td></tr>
+          <tr><td>Confirmation MDP</td><td>Doit correspondre</td></tr>
+          <tr><td>Checkbox CGU</td><td>Obligatoire pour valider</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">email?: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Composants utilisés</p>
+        <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+          Input × 6 • ScoreInput (date) • Toggle (CGU)<br/>
+          PasswordStrengthBar (atom) • Button primary
+        </div>
+        <br/>
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Inscription réussie</td><td><span class="nav-out">→ Dashboard</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">authService.register(data)</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Email/pseudo déjà utilisé</span>
+        <span class="state state-error">Validation formulaire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= NAVIGATION PRINCIPALE ========= -->
+  <div style="margin: 32px 0 12px; display:flex; align-items:center; gap:12px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue)">Navigation principale</div>
+    <div style="flex:1;height:1px;background:var(--border)"></div>
+    <span class="pill pill-blue">3 écrans</span>
+  </div>
+
+  <!-- HomeScreen -->
+  <div class="card" id="screen-home">
+    <div class="card-header">
+      <div class="card-title">🏠 HomeScreen (Dashboard)</div>
+      <span class="route" style="margin-left:auto">Dashboard</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+              <div>
+                <div class="frame-welcome-sub">Bienvenue</div>
+                <div class="frame-welcome-name">iba</div>
+              </div>
+              <div class="demo-avatar" style="width:36px;height:36px;font-size:13px">IM</div>
+            </div>
+            <div class="frame-section-title"><span>Mes Leagues</span><span class="frame-manage">Gérer</span></div>
+            <div class="frame-league-card">
+              <div class="frame-league-top"><span class="frame-league-name">LIGA</span><span class="frame-league-badge">Privée</span></div>
+              <span class="frame-status-badge">✓ À JOUR</span>
+            </div>
+            <div class="frame-league-card" style="border-left-color:var(--basketball)">
+              <div class="frame-league-top"><span class="frame-league-name">Nba</span><span class="frame-league-badge">Privée</span></div>
+              <span class="frame-status-badge">✓ À JOUR</span>
+            </div>
+            <div class="frame-league-card" style="border-left-color:var(--blue)">
+              <div class="frame-league-top"><span class="frame-league-name">Ligue 1</span><span class="frame-league-badge">Privée</span></div>
+              <span class="frame-status-badge">✓ À JOUR</span>
+            </div>
+          </div>
+          <div class="preview-bottomnav">
+            <div class="preview-nav-item active" style="font-size:9px"><div style="font-size:16px">🏠</div>Accueil</div>
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">🏆</div>Classements</div>
+            <div class="preview-nav-item" style="color:var(--red);font-size:9px"><div style="width:32px;height:32px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--bg)">●</div>Live</div>
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">📊</div>Résultats</div>
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">👤</div>Profil</div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Sections</p>
+          <table>
+            <tr><th>Section</th><th>Organism / Composant</th></tr>
+            <tr><td>En-tête hero</td><td>Bienvenue + prénom + avatar (atom)</td></tr>
+            <tr><td>Mes Leagues</td><td><strong>LeagueList</strong> (organism)</td></tr>
+            <tr><td>Navigation</td><td><strong>BottomTabNavigator</strong> (organism)</td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">leaguesService.getMyLeagues()</span>
+          <span class="svc">eventsService.getMyUpcomingEvents()</span>
+          <span class="svc">predictionsService.getMyPredictions()</span>
+          <br/><br/>
+          <p class="section-h">Navigation</p>
+          <table>
+            <tr><th>Action</th><th>Destination</th></tr>
+            <tr><td>Tap ligue</td><td><span class="nav-out">→ LeagueDetail</span> <span class="nav-param">{ leagueId }</span></td></tr>
+            <tr><td>Tap «&nbsp;Gérer&nbsp;»</td><td><span class="nav-out">→ MyLeagues</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ProfileScreen -->
+  <div class="card" id="screen-profile">
+    <div class="card-header">
+      <div class="card-title">👤 ProfileScreen</div>
+      <span class="route" style="margin-left:auto">Profile</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:2px">MON COMPTE</div>
+            <div style="font-size:18px;font-weight:800;margin-bottom:12px">Profil</div>
+            <div style="background:var(--surface-2);border-radius:12px;padding:12px;margin-bottom:10px">
+              <div class="frame-profile-avatar">IM</div>
+              <div class="frame-profile-name">iba moulinga</div>
+              <div class="frame-profile-pseudo">@moulingaiba_q2q7p</div>
+              <div class="frame-profile-email">moulingaiba@gmail.com</div>
+              <div class="frame-profile-since"><span>Membre depuis mars 2026</span></div>
+            </div>
+            <div class="frame-settings-section">
+              <div class="frame-settings-label">Paramètres</div>
+              <div class="frame-settings-group">
+                <div class="frame-setting-item"><span class="frame-setting-icon">⚙️</span><div><div>Paramètres</div><div class="frame-setting-sub">Préférences de l'application</div></div><span class="frame-setting-right">›</span></div>
+                <div class="frame-setting-item"><span class="frame-setting-icon">🔔</span><div><div>Notifications</div><div class="frame-setting-sub">Alertes et rappels</div></div><span class="frame-setting-right">›</span></div>
+                <div class="frame-setting-item"><span class="frame-setting-icon">🌐</span><div>Langue</div><span class="frame-setting-right">Français</span></div>
+              </div>
+            </div>
+            <div class="frame-settings-section">
+              <div class="frame-settings-label">Compte</div>
+              <div class="frame-settings-group">
+                <div class="frame-setting-item frame-logout"><span class="frame-setting-icon">🚪</span><div><div>Déconnexion</div><div class="frame-setting-sub">Se déconnecter</div></div><span class="frame-setting-right" style="color:var(--red)">›</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Sections</p>
+          <table>
+            <tr><th>Section</th><th>Composants</th></tr>
+            <tr><td>Carte identité</td><td>Avatar (atom) + nom + pseudo + email + date</td></tr>
+            <tr><td>Paramètres</td><td>SettingsGroup (molecule → atoms)</td></tr>
+            <tr><td>Déconnexion</td><td>Button danger + Alert confirmation</td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">tokenStorage.getUser()</span>
+          <span class="svc">authService.logout()</span>
+          <br/><br/>
+          <p class="section-h">Navigation</p>
+          <table>
+            <tr><th>Action</th><th>Destination</th></tr>
+            <tr><td>Déconnexion (confirmé)</td><td><span class="nav-out">→ AuthChoice</span></td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Note admin</p>
+          <div style="font-size:12px;color:var(--purple)">Si role ≠ USER → point d'entrée Admin (icône discrète)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeaderboardScreen -->
+  <div class="card" id="screen-leaderboard">
+    <div class="card-header">
+      <div class="card-title">🏆 LeaderboardScreen</div>
+      <span class="route" style="margin-left:auto">Leaderboard</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px">
+              <span style="font-size:6px;color:var(--text-3)">←</span>
+              <div class="frame-leaderboard-title">Classements</div>
+            </div>
+            <div class="frame-lb-tabs">
+              <div class="frame-lb-tab active">Global</div>
+              <div class="frame-lb-tab">Par Sport</div>
+              <div class="frame-lb-tab">Compétition</div>
+            </div>
+            <div class="frame-empty-small">
+              <div class="frame-empty-icon">📊</div>
+              <div class="frame-empty-text">Aucun classement disponible</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Composition</p>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+            Tabs scope (atom SportChip) + <strong>LeaderboardPanel</strong> (organism)
+          </div>
+          <br/>
+          <p class="section-h">Scopes</p>
+          <table>
+            <tr><th>Scope</th><th>Données</th></tr>
+            <tr><td>GLOBAL</td><td>Tous utilisateurs</td></tr>
+            <tr><td>SPORT</td><td>Filtre par sportSlug</td></tr>
+            <tr><td>COMPÉTITION</td><td>Filtre par competitionId</td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">gamificationService.getLeaderboard(scope, scopeId?, page)</span>
+          <br/><br/>
+          <p class="section-h">États</p>
+          <span class="state state-loading">Loading par scope</span>
+          <span class="state state-empty">Aucune entrée</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= LIGUES ========= -->
+  <div style="margin: 32px 0 12px; display:flex; align-items:center; gap:12px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--purple)">Ligues</div>
+    <div style="flex:1;height:1px;background:var(--border)"></div>
+    <span class="pill pill-purple">5 écrans</span>
+  </div>
+
+  <!-- MyLeaguesScreen -->
+  <div class="card" id="screen-myleagues">
+    <div class="card-header">
+      <div class="card-title">🏅 MyLeaguesScreen</div>
+      <span class="route" style="margin-left:auto">MyLeagues</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div style="font-size:18px;font-weight:800;margin-bottom:12px">Mes Leagues</div>
+            <div class="frame-manage-actions">
+              <div class="frame-manage-btn-create">+ Créer</div>
+              <div class="frame-manage-btn-join">🔗 Rejoindre</div>
+            </div>
+            <div class="frame-league-list-item">
+              <div class="frame-league-list-top">
+                <div class="frame-league-list-avatar">L</div>
+                <div style="flex:1"><div class="frame-league-list-name">LIGA</div><div style="font-size:9px;color:var(--text-3)">LIGA</div></div>
+                <div class="frame-league-list-private">PRIVATE</div>
+              </div>
+              <div class="frame-league-code">Code: <span class="frame-league-code-val">75E054EB</span></div>
+            </div>
+            <div class="frame-league-list-item">
+              <div class="frame-league-list-top">
+                <div class="frame-league-list-avatar" style="background:linear-gradient(135deg,var(--basketball),#d97706)">N</div>
+                <div style="flex:1"><div class="frame-league-list-name">Nba</div><div style="font-size:9px;color:var(--text-3)">NBA</div></div>
+                <div class="frame-league-list-private">PRIVATE</div>
+              </div>
+              <div class="frame-league-code">Code: <span class="frame-league-code-val">AC6216B3</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Composition</p>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+            2 boutons d'action (atoms) + <strong>LeagueList</strong> (organism) avec code d'invitation visible
+          </div>
+          <br/>
+          <p class="section-h">Navigation</p>
+          <table>
+            <tr><th>Action</th><th>Destination</th></tr>
+            <tr><td>Créer</td><td><span class="nav-out">→ CreateLeague</span></td></tr>
+            <tr><td>Rejoindre</td><td><span class="nav-out">→ JoinLeague</span></td></tr>
+            <tr><td>Tap ligue</td><td><span class="nav-out">→ LeagueDetail</span> <span class="nav-param">{ leagueId }</span></td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">leaguesService.getMyLeagues()</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CreateLeagueScreen -->
+  <div class="card" id="screen-createleague">
+    <div class="card-header">
+      <div class="card-title">➕ CreateLeagueScreen</div>
+      <span class="route" style="margin-left:auto">CreateLeague</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Formulaire</p>
+        <table>
+          <tr><th>Champ</th><th>Type / Options</th></tr>
+          <tr><td>Nom</td><td>Input, 1–100 chars</td></tr>
+          <tr><td>Description</td><td>Textarea (optionnel)</td></tr>
+          <tr><td>Type</td><td>Toggle PRIVÉ / PUBLIC</td></tr>
+          <tr><td>Membres max</td><td>Input numérique (optionnel, min 2)</td></tr>
+          <tr><td>Sport</td><td>Chips Football / Basketball / Tennis</td></tr>
+          <tr><td>Compétitions</td><td>Multi-select checkboxes par sport</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Composants</p>
+        <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+          Input × 3 • Textarea • Toggle • SportChip × 3 • Badge «&nbsp;X compétitions sélectionnées&nbsp;» • Button primary
+        </div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Création réussie</td><td><span class="nav-out">→ MyLeagues</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">leaguesService.createLeague(data)</span>
+        <span class="svc">leaguesService.getAvailableCompetitions()</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading création</span>
+        <span class="state state-error">Validation formulaire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- JoinLeagueScreen -->
+  <div class="card" id="screen-joinleague">
+    <div class="card-header">
+      <div class="card-title">🔗 JoinLeagueScreen</div>
+      <span class="route" style="margin-left:auto">JoinLeague</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Interface</p>
+        <table>
+          <tr><th>Élément</th><th>Détail</th></tr>
+          <tr><td>Input code</td><td>8 chars max, forcé MAJUSCULES, font-code</td></tr>
+          <tr><td>Bouton rejoindre</td><td>Désactivé si &lt; 8 chars (Button primary)</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Composants</p>
+        <div style="font-size:12px;color:var(--text-2)">Input (variant code) • Button primary disabled/active</div>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Rejoindre réussi</td><td><span class="nav-out">→ MyLeagues</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">leaguesService.joinLeague(code)</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Code invalide · Déjà membre · Ligue pleine</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeagueDetailScreen -->
+  <div class="card" id="screen-leaguedetail">
+    <div class="card-header">
+      <div class="card-title">🏆 LeagueDetailScreen</div>
+      <span class="route" style="margin-left:auto">LeagueDetail</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Sections</p>
+        <table>
+          <tr><th>Section</th><th>Composants</th></tr>
+          <tr><td>Infos ligue</td><td>Badge type + nb membres + Badge code</td></tr>
+          <tr><td>Compétitions</td><td>SportChip list + Button modifier (ADMIN)</td></tr>
+          <tr><td>Classement</td><td><strong>LeaderboardPanel</strong> (organism, scope LEAGUE)</td></tr>
+          <tr><td>Actions</td><td>Button danger (Quitter / Supprimer)</td></tr>
+          <tr><td>Modal édition</td><td>Multi-select compétitions (ADMIN uniquement)</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">leagueId: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap matchs</td><td><span class="nav-out">→ LeagueMatchday</span> <span class="nav-param">{ leagueId, leagueName }</span></td></tr>
+          <tr><td>Quitter (confirmé)</td><td><span class="nav-out">→ MyLeagues</span></td></tr>
+          <tr><td>Supprimer (confirmé)</td><td><span class="nav-out">→ MyLeagues</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">leaguesService.getLeagueDetail(leagueId)</span>
+        <span class="svc">leaguesService.leaveLeague(leagueId)</span>
+        <span class="svc">leaguesService.deleteLeague(leagueId)</span>
+        <span class="svc">leaguesService.updateCompetitions()</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-auth">Admin : options supplémentaires</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LeagueMatchdayScreen -->
+  <div class="card" id="screen-leaguematchday">
+    <div class="card-header">
+      <div class="card-title">📅 LeagueMatchdayScreen</div>
+      <span class="route" style="margin-left:auto">LeagueMatchday</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Sections</p>
+        <table>
+          <tr><th>Section</th><th>Composants</th></tr>
+          <tr><td>Onglets journées</td><td>SportChip scroll horizontal, indicateur LIVE rouge</td></tr>
+          <tr><td>Liste matchs</td><td><strong>MatchList</strong> (organism, mode LEAGUE)</td></tr>
+          <tr><td>Bouton prono</td><td>Button primary + timer restant</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">leagueId: string</span>
+        <span class="nav-param">leagueName: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap match</td><td><span class="nav-out">→ EventDetail</span> <span class="nav-param">{ eventId }</span></td></tr>
+          <tr><td>Tap «&nbsp;Pronostiquer&nbsp;»</td><td><span class="nav-out">→ PredictionForm</span> <span class="nav-param">{ eventId, sportSlug, homeTeam, awayTeam }</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">leaguesService.getLeagueDetail()</span>
+        <span class="svc">eventsService.getEvents(filters)</span>
+        <span class="svc">liveService.getLiveEvents()</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucun match pour cette journée</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========= MATCHS ========= -->
+  <div style="margin: 32px 0 12px; display:flex; align-items:center; gap:12px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)">Matchs & Pronostics</div>
+    <div style="flex:1;height:1px;background:var(--border)"></div>
+    <span class="pill pill-cyan">5 écrans</span>
+  </div>
+
+  <!-- ResultsScreen -->
+  <div class="card" id="screen-results">
+    <div class="card-header">
+      <div class="card-title">📊 ResultsScreen</div>
+      <span class="route" style="margin-left:auto">Results</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div style="display:flex;align-items:center;gap:4px;margin-bottom:10px"><span style="font-size:8px;color:var(--text-3)">←</span><div class="frame-results-title">Résultats</div></div>
+            <div class="frame-sport-tabs">
+              <div class="frame-sport-tab active">⚽ Football</div>
+              <div class="frame-sport-tab" style="color:var(--basketball)">🏀 Basketball</div>
+              <div class="frame-sport-tab" style="color:var(--tennis)">🎾 Tennis</div>
+            </div>
+            <div style="display:flex;background:var(--surface-2);border-radius:var(--r-full);margin-bottom:10px;padding:2px">
+              <div style="flex:1;padding:5px;border-radius:var(--r-full);text-align:center;font-size:9px;font-weight:600;color:var(--text-2)">À venir</div>
+              <div style="flex:1;padding:5px;border-radius:var(--r-full);text-align:center;font-size:9px;font-weight:700;background:var(--cyan);color:var(--bg)">Terminés</div>
+            </div>
+            <div class="frame-competition-item"><div class="frame-comp-icon">⚽</div><div class="frame-comp-info"><div class="frame-comp-name">Bundesliga</div><div class="frame-comp-count">267 matchs terminés</div></div><span style="font-size:10px;color:var(--text-3)">›</span></div>
+            <div class="frame-competition-item"><div class="frame-comp-icon">⚽</div><div class="frame-comp-info"><div class="frame-comp-name">La Liga</div><div class="frame-comp-count">312 matchs terminés</div></div><span style="font-size:10px;color:var(--text-3)">›</span></div>
+            <div class="frame-competition-item"><div class="frame-comp-icon">⚽</div><div class="frame-comp-info"><div class="frame-comp-name">Ligue 1</div><div class="frame-comp-count">251 matchs terminés</div></div><span style="font-size:10px;color:var(--text-3)">›</span></div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Composition</p>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+            SportChip × 3 (atoms) • Toggle À venir/Terminés (atom)<br/>
+            Vue 1 : liste compétitions → tap<br/>
+            Vue 2 : <strong>MatchList</strong> (organism, mode RESULTS) avec SectionList par date
+          </div>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">eventsService.getResults(filters)</span>
+          <span class="svc">eventsService.getCompetitions(sport)</span>
+          <br/><br/>
+          <p class="section-h">États</p>
+          <span class="state state-loading">Loading</span>
+          <span class="state state-empty">Aucun résultat</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SportEventsScreen -->
+  <div class="card" id="screen-sportevents">
+    <div class="card-header">
+      <div class="card-title">⚽ SportEventsScreen</div>
+      <span class="route" style="margin-left:auto">SportEvents</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Sections</p>
+        <table>
+          <tr><th>Section</th><th>Composant</th></tr>
+          <tr><td>Onglets compétitions</td><td>SportChip scroll horizontal</td></tr>
+          <tr><td>Dropdown saison</td><td>Select atom</td></tr>
+          <tr><td>Liste events</td><td><strong>MatchList</strong> (organism, mode ALL)</td></tr>
+          <tr><td>Cotes</td><td><strong>OddsRow</strong> (molecule) par match</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">sportId: string</span>
+        <span class="nav-param">sportName: string</span>
+        <span class="nav-param">sportIcon: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap match</td><td><span class="nav-out">→ EventDetail</span> <span class="nav-param">{ eventId }</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">eventsService.getEvents(filters)</span>
+        <br/><br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-empty">Aucun match</span>
+        <span class="state state-error">Erreur réseau</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- EventDetailScreen -->
+  <div class="card" id="screen-eventdetail">
+    <div class="card-header">
+      <div class="card-title">🔍 EventDetailScreen</div>
+      <span class="route" style="margin-left:auto">EventDetail</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Sections</p>
+        <table>
+          <tr><th>Section</th><th>Composant</th></tr>
+          <tr><td>En-tête</td><td>Compétition + saison (atoms)</td></tr>
+          <tr><td>Card match</td><td><strong>MatchCard</strong> (molecule) étendue</td></tr>
+          <tr><td>Score LIVE</td><td>Score temps réel via WebSocket</td></tr>
+          <tr><td>Cotes</td><td><strong>OddsRow</strong> (molecule)</td></tr>
+          <tr><td>Mon pronostic</td><td>PredictionSummary (molecule) si déjà fait</td></tr>
+          <tr><td>CTA</td><td>Button primary «&nbsp;Pronostiquer&nbsp;» si SCHEDULED</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">eventId: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation</p>
+        <table>
+          <tr><th>Action</th><th>Destination</th></tr>
+          <tr><td>Tap «&nbsp;Pronostiquer&nbsp;»</td><td><span class="nav-out">→ PredictionForm</span> <span class="nav-param">{ eventId, sportSlug, homeTeam, awayTeam }</span></td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">eventsService.getEventDetail(eventId)</span>
+        <span class="svc">liveService.subscribeToMatch(fixtureId, onScore)</span>
+        <br/><br/>
+        <p class="section-h">Temps réel</p>
+        <div style="font-size:12px;color:var(--text-2);line-height:1.6">
+          Socket.io — abonnement à l'ouverture, désabonnement au unmount.<br/>Score mis à jour sans rechargement.
+        </div>
+        <br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading</span>
+        <span class="state state-error">Match introuvable</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PredictionFormScreen -->
+  <div class="card" id="screen-predform">
+    <div class="card-header">
+      <div class="card-title">🎯 PredictionFormScreen</div>
+      <span class="route" style="margin-left:auto">PredictionForm</span>
+    </div>
+    <div class="card-body-grid">
+      <div class="card-col">
+        <p class="section-h">Formulaires par sport</p>
+        <table>
+          <tr><th>Sport</th><th>Composant</th></tr>
+          <tr><td>⚽ Football</td><td><strong>PredictionFormUnit</strong> — Score dom / ext</td></tr>
+          <tr><td>🏀 Basketball</td><td><strong>PredictionFormUnit</strong> — Score dom / ext</td></tr>
+          <tr><td>🎾 Tennis</td><td><strong>PredictionFormUnit</strong> — Sets dynamiques</td></tr>
+          <tr><td>🏉 Rugby</td><td><strong>PredictionFormUnit</strong> — Score dom / ext</td></tr>
+        </table>
+        <div style="font-size:11px;color:var(--text-2);margin-top:8px">Factory pattern via <code style="font-family:var(--font-code)">PredictionFormFactory</code> selon sportSlug</div>
+        <br/>
+        <p class="section-h">Params reçus</p>
+        <span class="nav-param">eventId: string</span>
+        <span class="nav-param">sportSlug: string</span>
+        <span class="nav-param">homeTeam: string</span>
+        <span class="nav-param">awayTeam: string</span>
+      </div>
+      <div class="card-col">
+        <p class="section-h">Navigation / Actions</p>
+        <table>
+          <tr><th>Action</th><th>Résultat</th></tr>
+          <tr><td>Soumission réussie</td><td>Alert confirmation → retour</td></tr>
+          <tr><td>Erreur</td><td>Alert d'erreur détaillée</td></tr>
+        </table>
+        <br/>
+        <p class="section-h">Services</p>
+        <span class="svc">predictionsService.createPrediction(eventId, prediction)</span>
+        <br/><br/>
+        <p class="section-h">Règle métier</p>
+        <div style="font-size:12px;color:var(--text-2);line-height:1.6">Upsert — si pronostic existant, remplacé. Impossible si match n'est plus SCHEDULED.</div>
+        <br/>
+        <p class="section-h">États</p>
+        <span class="state state-loading">Loading soumission</span>
+        <span class="state state-error">Match commencé · Validation formulaire</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LiveScreen -->
+  <div class="card" id="screen-live">
+    <div class="card-header">
+      <div class="card-title"><span style="color:var(--red)">●</span> LiveScreen</div>
+      <span class="route" style="margin-left:auto">Live</span>
+    </div>
+    <div class="card-body">
+      <div class="screen-with-frame">
+        <div class="screen-frame">
+          <div class="screen-frame-notch"><div class="screen-frame-notch-dot"></div></div>
+          <div class="screen-frame-body">
+            <div class="frame-live-header">
+              <div class="frame-live-dot"></div>
+              <div class="frame-live-title">En Direct</div>
+            </div>
+            <div class="frame-live-sub" style="margin-bottom:10px">0 matchs en cours</div>
+            <div class="frame-sport-filter">
+              <div class="frame-sport-chip active">🏅 Tous</div>
+              <div class="frame-sport-chip">⚽ Football</div>
+              <div class="frame-sport-chip">🏀 Basketball</div>
+              <div class="frame-sport-chip">🎾</div>
+            </div>
+            <div class="frame-empty">
+              <div class="frame-empty-icon">📡</div>
+              <div class="frame-empty-text">Aucun match en direct</div>
+              <div class="frame-empty-sub">Les matchs en cours apparaîtront ici automatiquement</div>
+            </div>
+          </div>
+          <div class="preview-bottomnav">
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">🏠</div>Accueil</div>
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">🏆</div>Classements</div>
+            <div class="preview-nav-item" style="color:var(--red);font-size:9px"><div style="width:32px;height:32px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--bg)">●</div>Live</div>
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">📊</div>Résultats</div>
+            <div class="preview-nav-item" style="font-size:9px"><div style="font-size:16px">👤</div>Profil</div>
+          </div>
+        </div>
+        <div class="screen-frame-desc">
+          <p class="section-h">Composition</p>
+          <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+            Header «&nbsp;En Direct&nbsp;» + dot rouge animé<br/>
+            SportChip filter (atoms)<br/>
+            <strong>MatchList</strong> (organism, mode LIVE) groupé par compétition<br/>
+            Empty state si 0 matchs live
+          </div>
+          <br/>
+          <p class="section-h">Mise à jour</p>
+          <table>
+            <tr><th>Mécanisme</th><th>Fréquence</th></tr>
+            <tr><td>REST polling fallback</td><td>30 secondes</td></tr>
+            <tr><td>WebSocket data-service</td><td>Temps réel</td></tr>
+          </table>
+          <br/>
+          <p class="section-h">Services</p>
+          <span class="svc">liveService.getLiveEvents(sport)</span>
+          <br/><br/>
+          <div style="font-size:11px;color:var(--text-2);background:var(--surface-2);padding:10px;border-radius:var(--r-sm);margin-top:4px;border-left:2px solid var(--orange)">
+            Source : <strong>data-service</strong> (port 3001). Poll AllSports /30s → Redis pub/sub → WebSocket mobile.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION STACK ==================== -->
+  <div id="navigation" style="margin: 48px 0 16px; display:flex; align-items:center; gap:12px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3)">Navigation Stack</div>
+    <div style="flex:1;height:1px;background:var(--border)"></div>
+    <span class="pill pill-blue">18 routes</span>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">RootStackParamList</div></div>
+    <div class="card-body">
+<div class="nav-flow-box"><span class="nav-screen">Splash</span>           → [auth] <span class="nav-route">Dashboard</span> | [first-time] <span class="nav-route">Onboarding</span> | [no-auth] <span class="nav-route">AuthChoice</span>
+<span class="nav-screen">Onboarding</span>       → <span class="nav-route">AuthChoice</span>
+<span class="nav-screen">AuthChoice</span>       → <span class="nav-route">Login</span> { email } | <span class="nav-route">Register</span> { email } | <span class="nav-route">Dashboard</span> (OAuth)
+<span class="nav-screen">Login</span>            ← { email? }      → <span class="nav-route">Dashboard</span>
+<span class="nav-screen">Register</span>         ← { email? }      → <span class="nav-route">Dashboard</span>
+<span class="nav-screen">Dashboard</span>        → LeagueDetail | Live | Results | Leaderboard | Profile  <span class="nav-note">← bottom nav</span>
+<span class="nav-screen">Profile</span>          → <span class="nav-route">AuthChoice</span> (logout)
+<span class="nav-screen">MyLeagues</span>        → <span class="nav-route">CreateLeague</span> | <span class="nav-route">JoinLeague</span> | <span class="nav-route">LeagueDetail</span> { leagueId }
+<span class="nav-screen">CreateLeague</span>     → <span class="nav-route">MyLeagues</span> (success)
+<span class="nav-screen">JoinLeague</span>       → <span class="nav-route">MyLeagues</span> (success)
+<span class="nav-screen">LeagueDetail</span>     ← { leagueId }    → <span class="nav-route">LeagueMatchday</span> { leagueId, leagueName }
+<span class="nav-screen">LeagueMatchday</span>   ← { leagueId, leagueName } → <span class="nav-route">EventDetail</span> | <span class="nav-route">PredictionForm</span>
+<span class="nav-screen">SportEvents</span>      ← { sportId, sportName, sportIcon } → <span class="nav-route">EventDetail</span> { eventId }
+<span class="nav-screen">Results</span>          <span class="nav-note">← bottom nav</span>
+<span class="nav-screen">EventDetail</span>      ← { eventId }     → <span class="nav-route">PredictionForm</span> { eventId, sportSlug, homeTeam, awayTeam }
+<span class="nav-screen">PredictionForm</span>   ← { eventId, sportSlug, homeTeam, awayTeam }
+<span class="nav-screen">Live</span>             <span class="nav-note">← bottom nav</span>
+<span class="nav-screen">Leaderboard</span>      <span class="nav-note">← bottom nav</span>
+
+<span class="nav-note">Bottom Navigation (5 tabs) : Dashboard · Leaderboard · Live · Results · Profile</span></div>
+    </div>
+  </div>
+
+  <!-- ==================== SERVICES ==================== -->
+  <div id="services" style="margin: 32px 0 16px; display:flex; align-items:center; gap:12px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-3)">Services</div>
+    <div style="flex:1;height:1px;background:var(--border)"></div>
+    <span class="pill pill-green">10 services · mobile/src/services/</span>
+  </div>
+  <div class="card">
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">auth.service.ts</div>
+          <span class="svc">login(email, password)</span><span class="svc">register(data)</span><span class="svc">refreshToken()</span><span class="svc">logout()</span><span class="svc">logoutAll()</span><span class="svc">getCurrentUser()</span><span class="svc">isAuthenticated()</span><span class="svc">checkEmailExists(email)</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">events.service.ts</div>
+          <span class="svc">getUpcomingEvents(limit?)</span><span class="svc">getEvents(filters?)</span><span class="svc">getResults(filters?)</span><span class="svc">getCompetitions(sport?)</span><span class="svc">getMyUpcomingEvents(limit?)</span><span class="svc">getEventDetail(eventId)</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">leagues.service.ts</div>
+          <span class="svc">createLeague(data)</span><span class="svc">joinLeague(code)</span><span class="svc">getMyLeagues()</span><span class="svc">getLeagueDetail(leagueId)</span><span class="svc">getLeaderboard(leagueId)</span><span class="svc">leaveLeague(leagueId)</span><span class="svc">deleteLeague(leagueId)</span><span class="svc">getAvailableCompetitions()</span><span class="svc">updateCompetitions(id, ids)</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">predictions.service.ts</div>
+          <span class="svc">createPrediction(eventId, pred)</span><span class="svc">getMyPredictions(filters?)</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">live.service.ts</div>
+          <span class="svc">connect()</span><span class="svc">subscribeToMatch(id, cb)</span><span class="svc">unsubscribeFromMatch(id)</span><span class="svc">getLiveEvents(sport?)</span><span class="svc">disconnect()</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">gamification.service.ts</div>
+          <span class="svc">getLeaderboard(scope, scopeId?)</span><span class="svc">getAllBadges()</span><span class="svc">getMyBadges()</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">sports.service.ts</div>
+          <span class="svc">getSports()</span><span class="svc">getSportBySlug(slug)</span><span class="svc">getCompetitions()</span><span class="svc">getCompetition(id)</span><span class="svc">getSeasons()</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">tokenStorage.ts</div>
+          <span class="svc">getUser() / setUser(user)</span><span class="svc">getToken() / setToken(t)</span><span class="svc">getRefreshToken()</span><span class="svc">removeToken()</span><span class="svc">clear()</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">api.service.ts</div>
+          <span class="svc">get&lt;T&gt;(url)</span><span class="svc">post&lt;T&gt;(url, data)</span><span class="svc">put&lt;T&gt;(url, data)</span><span class="svc">delete&lt;T&gt;(url)</span>
+        </div>
+        <div style="background:var(--surface-2);border-radius:var(--r-md);padding:14px">
+          <div style="font-size:12px;font-weight:700;margin-bottom:8px;color:var(--cyan)">googleAuthService.ts</div>
+          <span class="svc">signOut()</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    PronoApp — Design System v1 · Atomic Design (4 niveaux) · React Native 0.79 · Mai 2026
+  </footer>
+
+</div>
+</body>
+</html>

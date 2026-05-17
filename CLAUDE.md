@@ -74,6 +74,12 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56 "docker logs pronoapp-api"
 - Terraform : `$$` pour échapper `$` bash dans les templates
 - API config mobile : `__DEV__` switch entre localhost (dev) et 15.237.90.56 (prod)
 
+## Règle de travail — IMPORTANT
+
+- **Ne jamais modifier le code sans demande explicite.** Par défaut, répondre uniquement par une analyse, une spec, ou une explication.
+- **Les modifications de code sont déclenchées uniquement par des skills** (slash commands) que l'utilisateur invoque lui-même. Claude ne touche pas au code de son propre chef.
+- **Ce que Claude peut faire librement** : lire le code, mettre à jour les specs (`docs/`), répondre à des questions, analyser, proposer.
+
 ## Rapports
 
 - **Format** : HTML avec couverture, TOC, callouts colorés, diagrammes ASCII, tableaux, code blocks, badges

@@ -29,11 +29,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Token invalide');
     }
 
-    // Le payload est attaché à req.user
     return {
-      sub: payload.sub,      // User ID
+      sub: payload.sub,
       email: payload.email,
       username: payload.username,
+      role: payload.role,
     };
   }
 }

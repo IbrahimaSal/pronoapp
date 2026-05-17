@@ -4,7 +4,7 @@ export class CorrectGoalDifferenceEvaluator implements ScoringEvaluator {
   evaluate(ctx: ScoringContext, configuredPoints: number): EvaluatorResult {
     const { prediction, result, sportSlug } = ctx;
 
-    if (!['football', 'rugby'].includes(sportSlug)) {
+    if (sportSlug !== 'football') {
       return { earned: false, points: 0 };
     }
 

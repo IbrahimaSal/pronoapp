@@ -22,7 +22,8 @@
     "data-service:prisma:deploy": "pnpm exec prisma migrate deploy --schema=data-service/prisma/schema.prisma",
     "data-service:seed": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/seed.ts",
     "data-service:update-seed": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/update-seed.ts",
-    "data-service:purge-season": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/purge-season.ts"
+    "data-service:purge-season": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/purge-season.ts",
+    "data-service:reset-competitions": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/reset-competitions.ts"
   },
   "private": true,
   "devDependencies": {
