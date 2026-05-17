@@ -27,8 +27,12 @@ export class FixtureUpsertService {
     const newStatus    = adapter.toFixtureStatus(raw) as FixtureStatus;
     const scheduledAt  = adapter.toScheduledAt(raw);
 
-    // Skip fixtures past the competition's season end — prevents seeding next-season data
-    if (dbComp.season_end && scheduledAt > dbComp.season_end) return;
+    // Skip fixtures past the competition's season end (compare dates only — time component ignored)
+    if (dbComp.season_end) {
+      const endDate = dbComp.season_end.toISOString().split('T')[0];
+      const scheduledDate = scheduledAt.toISOString().split('T')[0];
+      if (scheduledDate > endDate) return;
+    }
     const externalId   = String(raw.event_key);
 
     const existing = await this.repo.findFixtureByExternalId(dbSport.id, externalId);

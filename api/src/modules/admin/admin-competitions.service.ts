@@ -10,6 +10,31 @@ const SPORT_PATHS: Record<string, string> = {
   TENNIS: 'tennis',
 };
 
+const LEAGUE_NAME_OVERRIDES: Record<string, string> = {
+  '2155': 'Roland Garros',
+  '2156': 'Roland Garros',
+};
+
+const TENNIS_SCOPE_KEYS: Record<string, Set<string>> = {
+  GRAND_SLAM: new Set([
+    '1236', '1237', // Australian Open (ATP / WTA)
+    '2155', '2156', // French Open
+    '2053', '1379', // Wimbledon
+    '1217', '1218', // US Open
+  ]),
+  MASTERS_1000: new Set([
+    '1903', '1898', // Indian Wells
+    '1928', '1255', // Miami
+    '1970',         // Monte Carlo (ATP)
+    '2004', '2003', // Madrid
+    '2011', '2010', // Rome
+    '1531', '2077', '2078', '1533', // Canada alternating
+    '1210', '1209', // Cincinnati
+    '1667',         // Shanghai (ATP)
+    '1725',         // Paris Bercy (ATP)
+  ]),
+};
+
 @Injectable()
 export class AdminCompetitionsService {
   private readonly logger = new Logger(AdminCompetitionsService.name);
@@ -40,9 +65,12 @@ export class AdminCompetitionsService {
         s.slug                                                     AS sport,
         COUNT(f.id)::int                                           AS "fixtureCount",
         CASE
-          WHEN COUNT(f.id) = 0                               THEN 'INCONNU'
-          WHEN MIN(f.scheduled_at)::date > CURRENT_DATE      THEN 'A_VENIR'
-          WHEN MAX(f.scheduled_at)::date < CURRENT_DATE      THEN 'TERMINEE'
+          WHEN c.season_end IS NOT NULL AND c.season_end::date < CURRENT_DATE          THEN 'TERMINEE'
+          WHEN c.season_start IS NOT NULL AND c.season_start::date > CURRENT_DATE      THEN 'A_VENIR'
+          WHEN c.season_end IS NOT NULL                                                 THEN 'EN_COURS'
+          WHEN COUNT(f.id) = 0                                                          THEN 'INCONNU'
+          WHEN MIN(f.scheduled_at)::date > CURRENT_DATE                                THEN 'A_VENIR'
+          WHEN MAX(f.scheduled_at)::date < CURRENT_DATE                                THEN 'TERMINEE'
           ELSE 'EN_COURS'
         END                                                        AS status
       FROM ds.ds_competitions c
@@ -55,14 +83,13 @@ export class AdminCompetitionsService {
     return rows;
   }
 
-  async search(sport: string, q?: string, quick = false) {
+  async search(sport: string, q?: string, quick = false, scope?: string) {
     const sportUpper = sport.toUpperCase();
     const path = SPORT_PATHS[sportUpper];
     if (!path) throw new ConflictException(`Sport inconnu : ${sport}`);
 
     const today = new Date().toISOString().split('T')[0];
     const oneYearLater = new Date(Date.now() + 365 * 86400000).toISOString().split('T')[0];
-    // Saison courante : football août N-1, basketball octobre N-1, tennis janvier N
     const year = new Date().getFullYear();
     const seasonFrom: Record<string, string> = {
       FOOTBALL:   `${year - 1}-08-01`,
@@ -84,7 +111,12 @@ export class AdminCompetitionsService {
       this.logger.warn(`AllSports Leagues fetch error: ${e.message}`);
     }
 
-    if (q) {
+    const scopeUpper = scope?.toUpperCase();
+    const whitelist = scopeUpper ? TENNIS_SCOPE_KEYS[scopeUpper] : undefined;
+
+    if (whitelist) {
+      leagues = leagues.filter((l: any) => whitelist.has(String(l.league_key)));
+    } else if (q) {
       const lq = q.toLowerCase();
       leagues = leagues.filter(
         (l: any) =>
@@ -93,7 +125,7 @@ export class AdminCompetitionsService {
       );
     }
 
-    if (!quick) {
+    if (!quick && !whitelist) {
       leagues = leagues.slice(0, 25);
     }
 
@@ -108,16 +140,19 @@ export class AdminCompetitionsService {
         to_char(MIN(f.scheduled_at), 'YYYY-MM-DD') AS season_start,
         to_char(MAX(f.scheduled_at), 'YYYY-MM-DD') AS season_end,
         CASE
-          WHEN COUNT(f.id) = 0                          THEN 'INCONNU'
-          WHEN MIN(f.scheduled_at)::date > CURRENT_DATE THEN 'A_VENIR'
-          WHEN MAX(f.scheduled_at)::date < CURRENT_DATE THEN 'TERMINEE'
+          WHEN c.season_end IS NOT NULL AND c.season_end::date < CURRENT_DATE          THEN 'TERMINEE'
+          WHEN c.season_start IS NOT NULL AND c.season_start::date > CURRENT_DATE      THEN 'A_VENIR'
+          WHEN c.season_end IS NOT NULL                                                 THEN 'EN_COURS'
+          WHEN COUNT(f.id) = 0                                                          THEN 'INCONNU'
+          WHEN MIN(f.scheduled_at)::date > CURRENT_DATE                                THEN 'A_VENIR'
+          WHEN MAX(f.scheduled_at)::date < CURRENT_DATE                                THEN 'TERMINEE'
           ELSE 'EN_COURS'
         END AS status
       FROM ds.ds_competitions c
       JOIN ds.ds_sports s ON s.id = c.sport_id
       LEFT JOIN ds.ds_fixtures f ON f.competition_id = c.id
       WHERE s.slug = ${sportUpper}::ds."SportType"
-      GROUP BY c.external_id
+      GROUP BY c.external_id, c.season_start, c.season_end
     `;
     const existingSet = new Set(existingRows.map((r) => String(r.external_id)));
     const existingMap = new Map(existingRows.map((r) => [String(r.external_id), r]));
@@ -129,7 +164,7 @@ export class AdminCompetitionsService {
 
         const base = {
           externalId: leagueId,
-          name: league.league_name,
+          name: LEAGUE_NAME_OVERRIDES[leagueId] ?? league.league_name,
           country: league.country_name,
           logoUrl: league.league_logo ?? null,
           sport: sportUpper,
@@ -145,7 +180,7 @@ export class AdminCompetitionsService {
           };
         }
 
-        if (quick) {
+        if (quick || whitelist) {
           return { ...base, status: 'INCONNU' as const, seasonStart: null, seasonEnd: null };
         }
 
@@ -216,8 +251,8 @@ export class AdminCompetitionsService {
     if (existing.length) throw new ConflictException('Cette compétition est déjà en base');
 
     const id = randomUUID();
-    const seasonStart = dto.seasonStart ? new Date(dto.seasonStart) : null;
-    const seasonEnd = dto.seasonEnd ? new Date(dto.seasonEnd) : null;
+    const seasonStart = dto.seasonStart ? new Date(dto.seasonStart + 'T00:00:00Z') : null;
+    const seasonEnd = dto.seasonEnd ? new Date(dto.seasonEnd + 'T23:59:59Z') : null;
 
     await this.prisma.$executeRaw`
       INSERT INTO ds.ds_competitions

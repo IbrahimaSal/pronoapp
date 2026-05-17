@@ -88,6 +88,13 @@ Maintiens le backlog ordonné : P1 → P2 → P3. Quand l'utilisateur demande un
 ### Notes techniques
 - ...
 
+### Contrat de données *(obligatoire si le ticket touche l'ingestion ou l'affichage de données externes)*
+- **Source** : ex. AllSports API `met=Leagues` / `met=Fixtures`
+- **Champs consommés** : liste des champs utilisés avec leur type et valeur possible
+- **Champs absents ou non fiables** : ex. logo basket/tennis
+- **Source de vérité pour le statut** : champ DB explicite (`season_end`) ou agrégat sur données enfants (`MAX(scheduled_at)`) — préciser lequel et pourquoi
+- **Risques de mapping** : catégories API qui ne correspondent pas 1:1 au domaine
+
 **Story points** : X
 ```
 

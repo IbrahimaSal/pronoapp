@@ -60,6 +60,7 @@ Dans `docs/backlog.md`, change le statut du ticket :
 | `api/` auth, guards, roles | `/api-guards` |
 | `api/` module CRUD général | *(P2 — voir mémo)* |
 | `api/` scoring, évaluateurs | *(P2 — voir mémo)* |
+| `data-service/allsportsapi/`, `admin-competitions`, ingestion fixtures | `/sport-data` |
 | `data-service/` scripts | `/data-scripts` |
 | `data-service/` sync, consumer | *(P2 — voir mémo)* |
 | `mobile/` composants atomic | *(P2 — voir mémo)* |
@@ -108,6 +109,21 @@ Dans `docs/backlog.md` :
 > - Le mobile compile sans erreur TypeScript
 > - Les types sont cohérents entre API et mobile
 > - Zéro crash, zéro spinner infini, zéro donnée incohérente
+
+---
+
+## Pièges — référence technique
+
+> Lire uniquement si le ticket touche ces zones. Ne pas lire par défaut.
+
+**`$queryRaw` Prisma — snake_case obligatoire**
+Prisma ne fait aucune conversion sur les résultats de `$queryRaw`. Les colonnes arrivent avec le nom exact de la DB (`logo_url`, `season_start`…). Toujours utiliser des alias SQL camelCase explicites avec guillemets doubles : `c.logo_url AS "logoUrl"`. Toute interface TypeScript doit correspondre exactement aux alias SQL.
+
+**Dates PostgreSQL et UTC**
+`new Date("2026-05-17")` = `2026-05-17T00:00:00Z` (minuit). Un match à 21h ce jour-là sera `> season_end`. Toujours stocker `season_end` comme `T23:59:59Z`. Pour les comparaisons de statut : utiliser `::date < CURRENT_DATE` (jamais `< NOW()`). Pour dériver un statut : toujours préférer un champ explicite (`c.season_end`) comme source primaire, les agrégats sur données enfants (`MAX(f.scheduled_at)`) comme fallback — les données enfants peuvent être incomplètes (sync partielle, bug d'ingestion historique).
+
+**GROUP BY et colonnes non-agrégées (PostgreSQL)**
+Quand `GROUP BY` porte sur un non-PK (ex: `c.external_id`), toute colonne de `c` référencée dans SELECT ou CASE doit être dans GROUP BY ou dans un agrégat. Si `GROUP BY c.id` (PK), toutes les colonnes de la même table sont librement accessibles.
 
 ---
 

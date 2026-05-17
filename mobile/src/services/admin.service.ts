@@ -45,10 +45,11 @@ class AdminService {
     );
   }
 
-  async browseSection(sport: string, q: string, quick = false): Promise<SearchResult[]> {
+  async browseSection(sport: string, q?: string, quick = false, scope?: string): Promise<SearchResult[]> {
     const params = new URLSearchParams({ sport });
     if (q) params.append('q', q);
     if (quick) params.append('quick', 'true');
+    if (scope) params.append('scope', scope);
     return apiService.get<SearchResult[]>(
       `${API_CONFIG.ENDPOINTS.ADMIN.COMPETITIONS_SEARCH}?${params.toString()}`,
     );

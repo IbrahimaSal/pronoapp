@@ -27,7 +27,9 @@ const SPORT_LABELS: Record<Sport, string> = {
   TENNIS: '🎾 Tennis',
 };
 
-const SPORT_SECTIONS: Record<Sport, { label: string; q: string }[]> = {
+type SectionConfig = { label: string; q?: string; scope?: string };
+
+const SPORT_SECTIONS: Record<Sport, SectionConfig[]> = {
   FOOTBALL: [
     { label: '🌍 International', q: 'world' },
     { label: '🇪🇺 Coupes européennes', q: 'UEFA' },
@@ -45,9 +47,8 @@ const SPORT_SECTIONS: Record<Sport, { label: string; q: string }[]> = {
     { label: '🌍 International', q: 'world' },
   ],
   TENNIS: [
-    { label: '🏆 Grand Chelems (Open)', q: 'open' },
-    { label: '🎾 Wimbledon', q: 'wimbledon' },
-    { label: '🥇 Masters', q: 'masters' },
+    { label: '🏆 Grand Chelems', scope: 'GRAND_SLAM' },
+    { label: '🥇 Masters 1000', scope: 'MASTERS_1000' },
     { label: '🌍 Tous les tournois', q: '' },
   ],
 };
@@ -288,7 +289,7 @@ const AdminCompetitionsScreen: React.FC = () => {
     );
   }, []);
 
-  const toggleSection = useCallback(async (key: string, q: string, quick = false) => {
+  const toggleSection = useCallback(async (key: string, q?: string, scope?: string) => {
     const isOpen = expandedSections.has(key);
     setExpandedSections(prev => {
       const next = new Set(prev);
@@ -300,7 +301,7 @@ const AdminCompetitionsScreen: React.FC = () => {
 
     setSectionLoading(prev => ({ ...prev, [key]: true }));
     try {
-      const data = await adminService.browseSection(sport, q, quick);
+      const data = await adminService.browseSection(sport, q, false, scope);
       setSectionData(prev => ({ ...prev, [key]: data }));
     } catch {
       Alert.alert('Erreur', 'Impossible de charger cette section');
@@ -406,8 +407,8 @@ const AdminCompetitionsScreen: React.FC = () => {
             </View>
 
             {/* Accordion sections */}
-            {SPORT_SECTIONS[sport].map(({ label, q, quick }) => {
-              const key = `${sport}_${q}`;
+            {SPORT_SECTIONS[sport].map(({ label, q, scope }) => {
+              const key = `${sport}_${scope ?? q}`;
               const isOpen = expandedSections.has(key);
               const items = sectionData[key];
               const isLoading = sectionLoading[key];
@@ -416,7 +417,7 @@ const AdminCompetitionsScreen: React.FC = () => {
                 <View key={key} style={styles.section}>
                   <TouchableOpacity
                     style={styles.sectionHeader}
-                    onPress={() => toggleSection(key, q, quick)}
+                    onPress={() => toggleSection(key, q, scope)}
                     activeOpacity={0.7}
                   >
                     <Text style={styles.sectionLabel}>{label}</Text>

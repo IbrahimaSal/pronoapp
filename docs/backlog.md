@@ -32,57 +32,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## 🔴 P1 — Bloquant / Fondations
 
-### US-001 — SUPERADMIN fondation complète : rôle + reset BDD + gestion des compétitions
-**Priorité** : P1  
-**Module(s)** : `api/src/modules/auth`, `api/src/modules/users`, `api/src/modules/admin`, `data-service/scripts/`, `mobile/src/screens/Admin*`  
-**Statut** : ✅ Terminé  
-> *(Absorbe l'ancien US-005)*
-
-> En tant que SUPERADMIN, je veux que mon compte soit créé automatiquement au démarrage, disposer d'un script pour réinitialiser la base de données des compétitions, et gérer dynamiquement les compétitions disponibles depuis un écran dédié.
-
-### Critères d'acceptation
-
-**Rôle & Bootstrap**
-- [x] Migration Prisma : champ `role ENUM('SUPERADMIN','ADMIN','USER') DEFAULT 'USER'` sur la table `users`
-- [x] `onApplicationBootstrap` crée le compte SUPERADMIN si absent (idempotent — ne fait rien s'il existe déjà)
-- [x] L'email SUPERADMIN est réservé — toute tentative d'inscription avec cette adresse retourne 409
-- [x] Guard `RolesGuard` + décorateur `@Roles()` opérationnels sur les routes `/admin/*`
-- [x] Variables `.env` requises : `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`
-- [x] JWT retourné à la connexion contient le champ `role` dans le payload
-- [x] Route `GET /admin/ping` (SUPERADMIN uniquement) retourne 200 — valide le guard
-
-**Script reset BDD compétitions**
-- [x] Script `data-service/scripts/reset-competitions.ts` exécutable via `pnpm data-service:reset-competitions`
-- [x] Suppression dans l'ordre des FK : `ds_fixture_events` → `ds_fixture_scores` → `ds_fixture_stats` → `ds_fixtures` → `ds_sync_logs` → `ds_competitions`
-- [x] La table `events` (api) n'est PAS affectée — les events déjà liés restent intacts
-- [x] Confirmation interactive : l'utilisateur doit saisir "RESET" pour valider l'exécution
-- [x] Log du nombre de lignes supprimées par table
-- [x] Idempotent — peut être relancé sans erreur si les tables sont déjà vides
-
-**API compétitions (SUPERADMIN)**
-- [x] `GET /admin/competitions` — liste toutes les compétitions en base (logo, nom, sport, pays, nb fixtures, season_start, season_end, is_live_tracked)
-- [x] `GET /admin/competitions/search?sport=&q=` — appel AllSports `met=Leagues`, qualification du statut via `met=Fixtures`, retourne season_start/season_end, filtre les compétitions TERMINÉES
-- [x] `POST /admin/competitions` — crée l'entrée `ds_competitions` + déclenche backfill saison courante (séquence §4.3 specs-admin-roles.md)
-- [x] `DELETE /admin/competitions/:id` — cascade complète : predictions → ds_fixtures → league_competitions → ds_competition
-- [x] `PATCH /admin/competitions/:id` — modifier `is_live_tracked` et/ou `season_end`
-
-**Mobile — écran compétitions SUPERADMIN**
-- [x] ProfileScreen : bouton/menu "Admin" visible uniquement si `role !== 'USER'` (lu depuis le JWT)
-- [x] Tap "Admin" → AdminCompetitionsScreen (point d'entrée direct pour l'instant)
-- [x] Onglet **Actives** : liste des compétitions en base groupées par sport (Football / Basketball / Tennis), chaque item affiche logo, nom, pays, nb fixtures, bouton Supprimer
-- [x] Onglet **Rechercher** : sélecteur de sport, champ de recherche, résultats avec badges EN COURS (vert) / À VENIR (orange) / DÉJÀ AJOUTÉE (gris)
-- [x] Tap sur une compétition EN COURS ou À VENIR → modale de confirmation → appel `POST /admin/competitions`
-- [x] Après ajout : badge passe à DÉJÀ AJOUTÉE sans recharger la liste
-- [x] Suppression : modale explicite avec avertissement perte de données → appel `DELETE /admin/competitions/:id`
-- [x] Pull-to-refresh fonctionnel sur l'onglet Actives
-
-### Notes techniques
-- `is_live_tracked = true` par défaut sur toute compétition ajoutée
-- `season_start` et `season_end` calculés depuis les fixtures AllSports lors de la recherche (premier/dernier fixture retourné)
-- Le SUPERADMIN ne peut pas s'auto-rétrograder ni être supprimé via l'API
-- `competitions.json` devient obsolète et est retiré du processus de démarrage
-
-**Story points** : 16
+*(vide — US-001 terminé, voir section ✅ Terminés)*
 
 ---
 
@@ -349,6 +299,57 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 - Testable : après un match SCORED, ouvrir MyPredictions → tap → voir breakdown détaillé
 
 **Story points** : 5
+
+---
+
+### US-026 — MatchDetail : écran détail d'un match (timeline, stats, composition)
+**Priorité** : P2
+**Module(s)** : `api/src/modules/events/`, `data-service/src/worker/`, `mobile/src/screens/MatchDetailScreen`
+**Statut** : 🔵 À faire
+**Dépend de** : US-001 ✅, US-003 (consumer livescore enrichi)
+
+> En tant qu'utilisateur, je veux accéder au détail complet d'un match en cours ou terminé (timeline des événements, statistiques, compositions) depuis n'importe quel endroit où un match est affiché, afin de suivre ou analyser un match en profondeur.
+
+### Critères d'acceptation
+
+**Accès**
+- [ ] Icône ℹ️ visible sur chaque carte match dans ResultsScreen, SportEventsScreen, LiveScreen et PredictionFormScreen
+- [ ] Icône visible uniquement si le match est EN_COURS ou FINISHED — masquée si SCHEDULED
+- [ ] Tap → MatchDetailScreen (navigation push depuis n'importe quel écran parent)
+
+**MatchDetailScreen — contenu**
+- [ ] En-tête : logos équipes, score actuel, statut (minute / HT / FT / AET), compétition
+- [ ] Onglet **TIMELINE** : liste chronologique des événements (buts ⚽, cartons 🟨🟥, remplacements 🔄) avec minute et joueur
+- [ ] Onglet **STATS** : tableau comparatif domicile/extérieur (possession, tirs cadrés, corners, cartons — selon disponibilité AllSports)
+- [ ] Onglet **COMPOS** : compositions des deux équipes (XI titulaire + remplaçants) — affichage liste, pas schéma tactique
+- [ ] Si données absentes pour un onglet : message "Données non disponibles" — pas de crash
+- [ ] Match EN_COURS : indicateur de fraîcheur des données visible ("Mis à jour il y a X min")
+
+**Stratégie de cache (DB comme cache)**
+- [ ] `ds_fixture_events` (buts, cartons, remplacements), `ds_fixture_stats`, `ds_fixture_scores` alimentés par le data-service
+- [ ] Match FINISHED sans détails en DB → fetch on-demand `met=Fixtures` depuis AllSports → stockage permanent en DB
+- [ ] Match EN_COURS → consumer livescore BullMQ existant étendu pour écrire les événements en temps réel (~1min de fraîcheur)
+- [ ] API `GET /events/:id/details` : lit la DB, déclenche le fetch on-demand si nécessaire, retourne les données
+
+**Rafraîchissement mobile**
+- [ ] Match EN_COURS : pull-to-refresh manuel + auto-refresh toutes les 5 minutes côté mobile
+- [ ] Match FINISHED : pas de rafraîchissement (données permanentes)
+
+### Notes techniques
+- `met=Fixtures` AllSports retourne `goalscorers`, `cards`, `substitutes`, `statistics`, `lineups` dans la même réponse — 1 seul appel suffit pour tout
+- Structure `substitutes` ⚠️ : `home_scorer`/`away_scorer` sont des objets `{in, out, in_id, out_id}` — pas des strings (voir `/sport-data`)
+- `info: "home"` dans goalscorers = but contre son camp en faveur de l'équipe domicile
+- Football uniquement en v1 — basket et tennis ajoutés dans un ticket ultérieur si pertinent
+- Le consumer livescore existant opère déjà sur les matchs LIVE : l'extension consiste à écrire les events/stats dans les tables dédiées en plus du statut fixture
+
+### Contrat de données
+- **Source** : AllSports `met=Fixtures` (leagueId + from/to couvrant la date du match)
+- **Champs consommés** : `goalscorers[]`, `cards[]`, `substitutes[]`, `statistics[]`, `lineups{}`
+- **Champs absents ou non fiables** : `lineups` absent pour les petits matchs / matchs récents non encore enrichis
+- **Source de vérité pour le statut** : `ds_fixtures.status` (mis à jour par le consumer livescore)
+- **Risques de mapping** : `substitutes` réutilise la structure des goalscorers — parser différemment selon `score === "substitution"`
+
+**Story points** : 8
 
 ---
 
@@ -742,6 +743,28 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ---
 
+### RETOUR-001-I — Sections tennis : Roland Garros manquant, catégorisation Grand Chelems / Masters 1000
+**Sévérité** : 🟡 Mineur  
+**Module(s)** : `mobile/src/screens/AdminCompetitionsScreen.tsx`, `api/src/modules/admin/admin-competitions.service.ts`  
+**Statut** : 🟢 Monté en ticket → **US-025**
+
+**Comportement observé** :
+- Section "Grand Chelems (Open)" : Australian Open, US Open visibles mais Roland Garros absent (`q='open'` ne le capture pas si AllSports le nomme "Roland Garros" sans "open")
+- Section "Masters" : peu ou pas de résultats pour les ATP 1000 (`q='masters'` ne capture pas Indian Wells, Miami Open, Madrid Open…)
+- Section "Tous les tournois" : affiche tous les tournois y compris les petits (ATP 250, Challengers…)
+
+**Cause probable** : Les noms AllSports pour le tennis ne suivent pas une convention uniforme. Roland Garros n'inclut pas "open", les Masters 1000 s'appellent parfois "Open" (Miami Open, Madrid Open).
+
+**Fix proposé** :
+- Investiguer les noms exacts AllSports via l'endpoint `met=Leagues&sport=tennis`
+- Construire une whitelist de `league_key` pour les 4 Grand Chelems (Australian Open, Roland Garros, Wimbledon, US Open)
+- Construire une whitelist de `league_key` pour les ATP 1000 (Indian Wells, Miami, Monte-Carlo, Madrid, Rome, Canada, Cincinnati, Shanghai, Paris)
+- Ajouter endpoint backend `GET /admin/competitions/search?sport=TENNIS&scope=GRAND_SLAM` basé sur whitelist
+
+**Story points** : 3
+
+---
+
 ### RETOUR-001-G — Noms des compétitions en anglais (traduction FR différée)
 **Sévérité** : 🟡 Mineur  
 **Module(s)** : `api/src/modules/admin/`, `mobile/src/screens/AdminCompetitionsScreen.tsx`  
@@ -755,12 +778,24 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## ✅ Terminés
 
-*(vide)*
+### US-025 — Tennis : whitelist Grand Chelems et Masters 1000 dans AdminCompetitionsScreen
+**Priorité** : P2 | **Story points** : 3 | **Terminé le** : 2026-05-17
+
+Whitelist statique `TENNIS_SCOPE_KEYS` côté backend (GRAND_SLAM : 8 IDs, MASTERS_1000 : 17 IDs). Paramètre `scope=` sur `GET /admin/competitions/search`. Sections mobile remplacées par "Grand Chelems" et "Masters 1000" via scope. Les tournois TERMINEE restent affichés dans les sections scope (comportement voulu). league_key vérifiés par audit API réel en session précédente.
+
+---
+
+### US-001 — SUPERADMIN fondation complète : rôle + reset BDD + gestion des compétitions
+**Priorité** : P1 | **Story points** : 16 | **Terminé le** : 2026-05-17
+
+Rôle `SUPERADMIN` bootstrappé, guard `RolesGuard`, script reset BDD, API CRUD compétitions, écran `AdminCompetitionsScreen` avec sections collapsibles par pays/scope, statuts EN_COURS/À_VENIR/TERMINEE dérivés de `season_end` en priorité.
+
+Retours différés : RETOUR-001-H (logos basket/tennis → US-024), RETOUR-001-I (catégorisation tennis), RETOUR-001-G (traduction noms FR).
 
 ---
 
 ## Compteurs
-- Dernier US : **US-024**
+- Dernier US : **US-026**
 - Dernier BUG : *(aucun)*
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
@@ -781,8 +816,10 @@ P2  US-002  AdminDashboard + point d'entrée                              3pts
     US-007  BDD scoring v2 + catalogue 64 règles                         8pts
     US-015  AdminScoring : règles + paramètres globaux (SUPERADMIN)      8pts  ← monté de P3
     US-008  Pipeline scoring v2 : BASE + MULTI + PENALTY                 8pts
+    US-026  MatchDetail : timeline, stats, composition                     8pts
     US-009  PredictionForm v2 : saisie directe + bonus                   8pts
     US-010  MyPredictions + ScoringBreakdown                             5pts
+    US-025  Tennis : whitelist Grand Chelems + Masters 1000 (admin)       3pts
     US-021  Design System Atomic (UI refactor)                           13pts
 ─────────────────────────────────────────────────────────────────────────────
 P3  US-011  Scoring BONUS_META                                           5pts

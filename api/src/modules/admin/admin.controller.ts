@@ -39,8 +39,9 @@ export class AdminController {
     @Query('sport') sport: string,
     @Query('q') q?: string,
     @Query('quick') quick?: string,
+    @Query('scope') scope?: string,
   ) {
-    return this.competitions.search(sport, q, quick === 'true');
+    return this.competitions.search(sport, q, quick === 'true', scope);
   }
 
   @Post('competitions')
