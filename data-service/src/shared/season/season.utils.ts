@@ -30,8 +30,20 @@ export function normalizeSeason(s: string): string {
 /**
  * Retourne true si le fixture appartient à la saison courante,
  * ou si AllSports ne fournit pas le champ (fail-open).
+ * Pour le tennis, AllSports peut retourner "2026" ou "2025/2026" selon l'endpoint —
+ * on accepte les deux en vérifiant que l'année courante est présente dans le label.
  */
 export function isCurrentSeason(sport: SportType, leagueSeason?: string): boolean {
-  if (!leagueSeason) return true; // pas d'info → on ne filtre pas
-  return normalizeSeason(leagueSeason) === currentSeason(sport);
+  if (!leagueSeason) return true;
+  const normalized = normalizeSeason(leagueSeason);
+  const current = currentSeason(sport);
+  if (normalized === current) return true;
+  if (sport === 'TENNIS') {
+    return normalized.includes(String(new Date().getFullYear()));
+  }
+  if (sport === 'FOOTBALL') {
+    const year = new Date().getFullYear();
+    return normalized === String(year) || normalized === String(year + 1);
+  }
+  return false;
 }

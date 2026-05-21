@@ -25,7 +25,6 @@ import { LiveModule } from '../live/live.module';
 
 // Admin
 import { AdminController } from '../admin/admin.controller';
-import { BackfillService } from '../admin/backfill.service';
 
 @Module({
   imports: [
@@ -45,7 +44,6 @@ import { BackfillService } from '../admin/backfill.service';
   ],
   controllers: [AdminController],
   providers: [
-    BackfillService,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,

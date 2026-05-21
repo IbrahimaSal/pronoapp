@@ -1,0 +1,135 @@
+# Backlog PronoApp
+
+> Dernière mise à jour : 2026-05-22
+
+---
+
+## Méthode de travail
+
+### Vertical Slice
+Chaque story livre une tranche fonctionnelle end-to-end : API + mobile si applicable. On ne livre pas de migration BDD seule, pas de service sans écran, pas d'écran sans endpoint. Le livrables est testable manuellement en quelques minutes.
+
+### Principes INVEST
+| Principe | Application dans ce projet |
+|---|---|
+| **Independent** | Chaque story se développe sans attendre qu'une autre soit terminée. Les dépendances techniques (migrations) sont incluses dans la story qui en a besoin en premier. |
+| **Negotiable** | Le périmètre d'une story peut être réduit si la livraison du cœur de valeur est possible sans certains edge cases. |
+| **Valuable** | Toute story apporte une valeur visible : soit à l'utilisateur final, soit à l'équipe (outil dev indispensable). |
+| **Estimable** | L'effort est chiffrable en story points avant de démarrer. Si on ne sait pas estimer, la story se re-discute. |
+| **Small** | Terminable en 2-4 jours. Au-delà de 8 pts, on découpe. |
+| **Testable** | Chaque story a des critères d'acceptation vérifiables manuellement. Toute erreur est inacceptable. |
+
+### Ordre de livraison global
+> **SUPERADMIN → ADMIN → League Admin → Robustesse backend → Scoring → Mobile → UI**
+
+La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
+
+### Règle qualité absolue
+> Aucune erreur ne passe en livraison. Les écrans live, résultats et compétitions doivent s'afficher sans crash, sans spinner infini, sans donnée incohérente. Toute régression bloque la livraison.
+
+---
+
+## 🔴 P1 — Bloquant
+
+| Ticket | Titre | Points | Statut |
+|---|---|---|---|
+| [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
+
+---
+
+## 🟠 P2 — Important
+
+> Ordre de livraison : SUPERADMIN (suite) → ADMIN → League Admin → Robustesse backend → Scoring fondation → AdminScoring → Pipeline scoring → Mobile fonctionnel → UI
+
+| Ticket | Titre | Points | Statut |
+|---|---|---|---|
+| [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | 🔵 À faire |
+| [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
+| [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | 🔵 À faire |
+| [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | 🔵 À faire |
+| [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |
+| [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | 🔵 À faire |
+| [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | 🔵 À faire |
+| [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 8 | 🔵 À faire |
+| [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | 🔵 À faire |
+| [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | 🔵 À faire |
+
+---
+
+## 🟡 P3 — Améliorations
+
+| Ticket | Titre | Points | Statut |
+|---|---|---|---|
+| [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
+| [US-027](./US-027.md) | Tennis : compléter la whitelist WTA 1000 | 1 | 🔵 À faire |
+| [US-011](./US-011.md) | Scoring BONUS_META : streak, early bird, full matchday | 5 | 🔵 À faire |
+| [US-012](./US-012.md) | Scoring BONUS_MATCH football : buteurs et cartons | 8 | 🔵 À faire |
+| [US-013](./US-013.md) | Gamification : badges, XP et niveau | 8 | 🔵 À faire |
+| [US-017](./US-017.md) | AdminBadges : gestion des badges (SUPERADMIN) | 5 | 🔵 À faire |
+| [US-014](./US-014.md) | Live scoring provisoire | 5 | 🔵 À faire |
+| [US-018](./US-018.md) | UserStats : statistiques personnelles | 3 | 🔵 À faire |
+| [US-019](./US-019.md) | LeagueLeaderboard : classement dédié par ligue | 3 | 🔵 À faire |
+| [US-020](./US-020.md) | Notifications push : séquence complète | 8 | 🔵 À faire |
+| [US-022](./US-022.md) | CompetitionDetail : page dédiée d'une compétition | 3 | 🔵 À faire |
+| [US-024](./US-024.md) | Logos compétitions et équipes (AllSportsAPI) | 3 | 🔵 À faire |
+
+---
+
+## ✅ Terminés
+
+| Ticket | Titre | Points | Terminé le |
+|---|---|---|---|
+| [US-001](./US-001.md) | SUPERADMIN fondation complète | 16 | 2026-05-17 |
+| [US-025](./US-025.md) | Tennis : whitelist Grand Chelems et Masters 1000 | 3 | 2026-05-17 |
+| [US-002](./US-002.md) | AdminDashboard + point d'entrée admin | 3 | 2026-05-18 |
+| [US-003](./US-003.md) | Synchronisation des calendriers au démarrage | 8 | 2026-05-18 |
+
+---
+
+## Retours
+
+| Fichier | Contenu |
+|---|---|
+| [RETOURS-001](./RETOURS-001.md) | Retours A à I sur US-001 (AdminCompetitionsScreen) |
+
+---
+
+## Compteurs
+- Dernier US : **US-028**
+- Dernier BUG : **BUG-001**
+- Derniers retours : **RETOUR-001-H**
+- **US-005** : Absorbé dans US-001
+- **US-023** : Absorbé dans US-002
+
+---
+
+## Vue d'ensemble — ordre de livraison
+
+```
+P1  US-001  SUPERADMIN : rôle + reset BDD + gestion compétitions        16pts  ✅
+─────────────────────────────────────────────────────────────────────────────
+P2  US-002  AdminDashboard + point d'entrée                              3pts   ✅
+    US-004  Gestion utilisateurs (ADMIN + SUPERADMIN)                    8pts
+    US-016  League Admin : personnalisation scoring                       5pts  ← monté de P3
+    US-003  Sync calendriers au démarrage (CRITIQUE)                     8pts   ✅
+    US-006  Data quality : 0 erreur live/résultats/compétitions          5pts
+    US-007  BDD scoring v2 + catalogue 64 règles                         8pts
+    US-015  AdminScoring : règles + paramètres globaux (SUPERADMIN)      8pts  ← monté de P3
+    US-008  Pipeline scoring v2 : BASE + MULTI + PENALTY                 8pts
+    US-026  MatchDetail : timeline, stats, composition                     8pts
+    US-009  PredictionForm v2 : saisie directe + bonus                   8pts
+    US-010  MyPredictions + ScoringBreakdown                             5pts
+    US-025  Tennis : whitelist Grand Chelems + Masters 1000 (admin)       3pts   ✅
+    US-021  Design System Atomic (UI refactor)                           13pts
+─────────────────────────────────────────────────────────────────────────────
+P3  US-011  Scoring BONUS_META                                           5pts
+    US-012  Scoring BONUS_MATCH football                                  8pts
+    US-013  Gamification : badges, XP, niveau                            8pts
+    US-017  AdminBadges (SUPERADMIN)                                     5pts
+    US-014  Live scoring provisoire                                       5pts
+    US-018  UserStats                                                     3pts
+    US-019  LeagueLeaderboard dédié                                       3pts
+    US-020  Notifications push                                            8pts
+    US-022  CompetitionDetail                                             3pts
+    US-024  Logos compétitions + équipes                                 3pts
+```

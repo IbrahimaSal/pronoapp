@@ -16,6 +16,7 @@ export class JobProducer {
     @InjectQueue('livescore') private readonly livescoreQueue: Queue,
     @InjectQueue('stale-resolver') private readonly staleQueue: Queue,
     @InjectQueue('fixture-enrichment') private readonly enrichmentQueue: Queue,
+    @InjectQueue('backfill-single') private readonly backfillSingleQueue: Queue,
   ) {}
 
   async enqueueSyncDaily(mode: 'full' | 'today' = 'full', sport?: string): Promise<void> {
@@ -32,5 +33,9 @@ export class JobProducer {
 
   async enqueueEnrichment(fixtureId: string, sport: string): Promise<void> {
     await this.enrichmentQueue.add('enrich', { fixtureId, sport }, JOB_DEFAULTS);
+  }
+
+  async enqueueBackfillSingle(sport: string, externalId: string): Promise<void> {
+    await this.backfillSingleQueue.add('backfill-single', { sport, externalId }, JOB_DEFAULTS);
   }
 }

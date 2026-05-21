@@ -22,21 +22,30 @@ export class BackfillService {
   private seasonRange(sport: SportType): { from: string; to: string } {
     const now = new Date();
     const year = now.getFullYear();
-    // Football/Euroleague: season Aug–Jun ; NBA: Oct–Jul
     if (sport === 'BASKETBALL') {
       return { from: `${year - 1}-10-01`, to: `${year}-07-31` };
     }
-    // Football: season starts August
+    if (sport === 'TENNIS') {
+      return { from: `${year}-01-01`, to: `${year}-12-31` };
+    }
     const seasonStart = now.getMonth() >= 7 ? year : year - 1;
     return { from: `${seasonStart}-08-01`, to: `${seasonStart + 1}-07-31` };
   }
 
   async backfillSingle(sport: SportType, externalId: string): Promise<{ competition: string; fetched: number }> {
-    const { from, to } = this.seasonRange(sport);
     const comp = await this.prisma.dsCompetition.findFirst({
       where: { external_id: externalId, sport: { slug: sport } },
     });
     if (!comp) throw new Error(`Competition not found: ${sport}/${externalId}`);
+
+    let from: string;
+    let to: string;
+    if (comp.season_start && comp.season_end) {
+      from = comp.season_start.toISOString().slice(0, 10);
+      to   = comp.season_end.toISOString().slice(0, 10);
+    } else {
+      ({ from, to } = this.seasonRange(sport));
+    }
 
     this.logger.log(`Backfilling single: ${sport} ${comp.name} (leagueId=${externalId}, ${from}→${to})`);
     const fixtures = await this.allSports.getFixturesByLeague(sport, externalId, from, to);
@@ -54,7 +63,7 @@ export class BackfillService {
   }
 
   async backfill(sport?: SportType): Promise<{ competition: string; fetched: number; sport: string }[]> {
-    const sports: SportType[] = sport ? [sport] : ['FOOTBALL', 'BASKETBALL'];
+    const sports: SportType[] = sport ? [sport] : ['FOOTBALL', 'BASKETBALL', 'TENNIS'];
     const results: { competition: string; fetched: number; sport: string }[] = [];
 
     for (const s of sports) {

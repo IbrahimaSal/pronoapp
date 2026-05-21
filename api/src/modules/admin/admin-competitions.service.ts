@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
+import { InjectQueue } from '@nestjs/bullmq';
+import { Queue } from 'bullmq';
 import { firstValueFrom } from 'rxjs';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -44,6 +46,7 @@ export class AdminCompetitionsService {
     private readonly prisma: PrismaService,
     private readonly http: HttpService,
     private readonly config: ConfigService,
+    @InjectQueue('backfill-single') private readonly backfillSingleQueue: Queue,
   ) {}
 
   private apiKey(): string {
@@ -180,7 +183,7 @@ export class AdminCompetitionsService {
           };
         }
 
-        if (quick || whitelist) {
+        if (quick) {
           return { ...base, status: 'INCONNU' as const, seasonStart: null, seasonEnd: null };
         }
 
@@ -205,11 +208,15 @@ export class AdminCompetitionsService {
           fixtures = [];
         }
 
-        if (fixtures.length === 0) return null;
-
         const dates = fixtures.map((f: any) => f.event_date).filter(Boolean).sort();
         const seasonStart = dates[0] ?? null;
         const seasonEnd = dates[dates.length - 1] ?? null;
+
+        if (whitelist) {
+          return { ...base, status: 'INCONNU' as const, seasonStart, seasonEnd };
+        }
+
+        if (fixtures.length === 0) return null;
 
         const hasPast = fixtures.some((f: any) => f.event_date && f.event_date < today);
         const hasFuture = fixtures.some((f: any) => f.event_date && f.event_date >= today);
@@ -263,8 +270,10 @@ export class AdminCompetitionsService {
          true, true, ${seasonStart}, ${seasonEnd})
     `;
 
-    await this.triggerBackfill(sportUpper, dto.externalId).catch((e) =>
-      this.logger.warn(`Backfill trigger failed: ${e.message}`),
+    await this.backfillSingleQueue.add(
+      'backfill-single',
+      { sport: sportUpper, externalId: dto.externalId },
+      { attempts: 4, backoff: { type: 'exponential', delay: 1000 }, removeOnComplete: true, removeOnFail: 100 },
     );
 
     return { id, ...dto };
@@ -340,12 +349,6 @@ export class AdminCompetitionsService {
     };
   }
 
-  private async triggerBackfill(sport: string, externalId: string) {
-    const dsUrl = this.config.get<string>('DATA_SERVICE_URL', 'http://localhost:3001');
-    await firstValueFrom(
-      this.http.post(`${dsUrl}/admin/backfill/single`, { sport, externalId }, { timeout: 5000 }),
-    );
-  }
 }
 
 function randomUUID(): string {

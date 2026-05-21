@@ -4,6 +4,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerService } from './scheduler.service';
 import { CatchUpService } from './catch-up.service';
+import { BootstrapCalendarSyncService } from './bootstrap-calendar-sync.service';
+import { BackfillService } from '../admin/backfill.service';
 import { AllSportsApiModule } from '../allsportsapi/allsportsapi.module';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { FootballAdapter } from './adapters/football.adapter';
@@ -16,11 +18,12 @@ import { SyncDailyConsumer } from './consumers/sync-daily.consumer';
 import { LivescoreConsumer } from './consumers/livescore.consumer';
 import { FixtureEnrichmentConsumer } from './consumers/fixture-enrichment.consumer';
 import { StaleResolverConsumer } from './consumers/stale-resolver.consumer';
+import { BackfillSingleConsumer } from './consumers/backfill-single.consumer';
 import { JobProducer } from './producers/job.producer';
 import { FixtureRepository } from './repositories/fixture.repository';
 import { SyncLogRepository } from './repositories/sync-log.repository';
 
-const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment'];
+const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment', 'backfill-single'];
 
 @Module({
   imports: [
@@ -61,8 +64,11 @@ const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment
     FixtureEnrichmentConsumer,
     JobProducer,
     CatchUpService,
+    BootstrapCalendarSyncService,
     SchedulerService,
+    BackfillService,
+    BackfillSingleConsumer,
   ],
-  exports: [JobProducer, PrismaService, FixtureRepository, SyncLogRepository, AdapterRegistry, FixtureStateMachine, FixtureUpsertService],
+  exports: [JobProducer, PrismaService, FixtureRepository, SyncLogRepository, AdapterRegistry, FixtureStateMachine, FixtureUpsertService, BackfillService],
 })
 export class WorkerModule {}
