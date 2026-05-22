@@ -14,15 +14,15 @@ export class FixtureUpsertService {
     private readonly stateMachine: FixtureStateMachine,
   ) {}
 
-  async upsertFixture(sport: SportType, raw: RawFixture, { skipLive = true } = {}): Promise<void> {
+  async upsertFixture(sport: SportType, raw: RawFixture, { skipLive = true } = {}): Promise<'created' | 'updated' | 'skipped'> {
     const adapter    = this.adapters.get(sport);
     const dbSport    = await this.repo.upsertSport(sport);
     const dbComp     = await this.repo.findCompetitionByExternalId(
       dbSport.id,
       adapter.toCompetitionExternalId(raw),
     );
-    if (!dbComp) return; // Ignore fixtures from competitions not seeded via competitions.json
-    if (!isCurrentSeason(sport, raw.league_season)) return; // Mauvaise saison
+    if (!dbComp) return 'skipped'; // Ignore fixtures from competitions not seeded via competitions.json
+    if (!isCurrentSeason(sport, raw.league_season)) return 'skipped'; // Mauvaise saison
     const participants = adapter.toParticipants(raw);
     const newStatus    = adapter.toFixtureStatus(raw) as FixtureStatus;
     const scheduledAt  = adapter.toScheduledAt(raw);
@@ -31,13 +31,13 @@ export class FixtureUpsertService {
     if (dbComp.season_end) {
       const endDate = dbComp.season_end.toISOString().split('T')[0];
       const scheduledDate = scheduledAt.toISOString().split('T')[0];
-      if (scheduledDate > endDate) return;
+      if (scheduledDate > endDate) return 'skipped';
     }
     const externalId   = String(raw.event_key);
 
     const existing = await this.repo.findFixtureByExternalId(dbSport.id, externalId);
 
-    if (skipLive && existing?.status === 'LIVE') return;
+    if (skipLive && existing?.status === 'LIVE') return 'skipped';
 
     if (!existing) {
       const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
@@ -60,9 +60,12 @@ export class FixtureUpsertService {
         matchday:       isNaN(matchday!) ? null : matchday,
         round:          raw.event_round ?? null,
       });
+      return 'created';
     } else if (existing.status !== newStatus) {
       const liveHash = adapter.toLiveHash(raw);
       await this.stateMachine.transition(existing.id, newStatus, liveHash);
+      return 'updated';
     }
+    return 'skipped';
   }
 }

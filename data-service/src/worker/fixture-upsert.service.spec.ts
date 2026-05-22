@@ -74,10 +74,11 @@ describe('FixtureUpsertService', () => {
 
   beforeEach(() => {
     repo = {
-      upsertSport:             jest.fn().mockResolvedValue(makeSport()),
-      upsertCompetition:       jest.fn().mockResolvedValue(makeCompetition()),
-      findFixtureByExternalId: jest.fn().mockResolvedValue(null),
-      createFixture:           jest.fn().mockResolvedValue({} as DsFixture),
+      upsertSport:                  jest.fn().mockResolvedValue(makeSport()),
+      upsertCompetition:            jest.fn().mockResolvedValue(makeCompetition()),
+      findCompetitionByExternalId:  jest.fn().mockResolvedValue(makeCompetition()),
+      findFixtureByExternalId:      jest.fn().mockResolvedValue(null),
+      createFixture:                jest.fn().mockResolvedValue({} as DsFixture),
     } as unknown as jest.Mocked<FixtureRepository>;
 
     adapters = {

@@ -162,6 +162,7 @@ enum SportType {
 enum SyncType {
   FIRST_SEED
   UPDATE_SEED
+  BOOTSTRAP_CALENDAR
 
   @@schema("ds")
 }

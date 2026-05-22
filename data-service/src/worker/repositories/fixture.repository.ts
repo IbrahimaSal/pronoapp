@@ -72,6 +72,10 @@ export class FixtureRepository {
     return this.prisma.dsCompetition.findMany({ where: { sport_id: sportId } });
   }
 
+  findActiveCompetitionsForSport(sportId: string): Promise<DsCompetition[]> {
+    return this.prisma.dsCompetition.findMany({ where: { sport_id: sportId, is_active: true } });
+  }
+
   findCompetitionByExternalId(
     sportId: string,
     externalId: string,

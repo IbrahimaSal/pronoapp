@@ -2,6 +2,7 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { JobProducer } from './producers/job.producer';
 import { CatchUpService } from './catch-up.service';
+import { BootstrapCalendarSyncService } from './bootstrap-calendar-sync.service';
 
 @Injectable()
 export class SchedulerService implements OnApplicationBootstrap {
@@ -10,13 +11,14 @@ export class SchedulerService implements OnApplicationBootstrap {
   constructor(
     private readonly jobProducer: JobProducer,
     private readonly catchUp: CatchUpService,
+    private readonly bootstrapCalendar: BootstrapCalendarSyncService,
   ) {}
 
   async onApplicationBootstrap() {
-    // Catch-up: force-sync missed results since last run (equivalent to make db-update-seed)
     this.logger.log('Bootstrap: running catch-up sync');
     await this.catchUp.run();
-    // Full calendar refresh for upcoming fixtures
+    this.logger.log('Bootstrap: running per-competition calendar sync');
+    await this.bootstrapCalendar.run();
     this.logger.log('Bootstrap: enqueuing full sync-daily job');
     await this.jobProducer.enqueueSyncDaily('full');
   }
