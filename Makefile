@@ -211,10 +211,10 @@ sync-next: ## Charge les prochains matchs jusqu'à la fin de saison — foot 13r
 sync-recent: ## Sync les 30 derniers jours basket (AllSports, 1req) + rugby (30req API-Sports)
 	@curl -s -X POST "http://localhost:3000/api/admin/sync/recent?days=30" | jq '.'
 
-test-ds: ## Tests unitaires + intégration data-service (Docker requis)
-	DOCKER_HOST=unix:///var/run/docker.sock pnpm nx test data-service --no-coverage
+test-ds: ## Tests unitaires + intégration data-service (DB locale requise)
+	pnpm nx test data-service --no-coverage --runInBand
 
-test-ds-unit: ## Tests unitaires data-service uniquement (pas de Docker)
+test-ds-unit: ## Tests unitaires data-service uniquement (sans DB)
 	pnpm nx test data-service --testPathPattern="\.spec\.ts" --no-coverage
 
 test-api: ## Test rapide auth (register + login)

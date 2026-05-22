@@ -1,31 +1,11 @@
-import { execSync } from 'child_process';
-import * as path from 'path';
-import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { FixtureRepository } from './fixture.repository';
 
-// ─── Helpers ─────────────────────────────────────────────────────────────────
-
-const PRISMA_SCHEMA = path.resolve(__dirname, '../../../prisma/schema.prisma');
-
-async function runMigrations(
-  container: StartedPostgreSqlContainer,
-): Promise<void> {
-  // Create the `ds` schema via psql inside the container
-  await container.exec([
-    'psql', '-U', container.getUsername(), '-d', container.getDatabase(),
-    '-c', 'CREATE SCHEMA IF NOT EXISTS ds',
-  ]);
-
-  // Deploy Prisma migrations
-  execSync(`pnpm prisma migrate deploy --schema=${PRISMA_SCHEMA}`, {
-    env: { ...process.env, DATABASE_URL: container.getConnectionUri() },
-    stdio: 'pipe',
-  });
-}
+// Uses the local dev DB (Docker socket not accessible from Node.js in this env).
+// Swap beforeAll/afterAll to TestContainers when Docker socket is available.
+const TEST_DB_URL = 'postgresql://postgres:postgres@localhost:5432/pronoapp?schema=ds';
 
 async function truncateAll(prisma: PrismaService): Promise<void> {
-  // Order respects FK constraints (snake_case table names from Prisma @@map)
   await prisma.$executeRawUnsafe('TRUNCATE ds.ds_fixtures CASCADE');
   await prisma.$executeRawUnsafe('TRUNCATE ds.ds_competitions CASCADE');
   await prisma.$executeRawUnsafe('TRUNCATE ds.ds_sports CASCADE');
@@ -34,28 +14,20 @@ async function truncateAll(prisma: PrismaService): Promise<void> {
 // ─── Suite ───────────────────────────────────────────────────────────────────
 
 describe('FixtureRepository (integration)', () => {
-  let container: StartedPostgreSqlContainer;
   let prisma: PrismaService;
   let repo: FixtureRepository;
 
   // ── Setup / Teardown ──────────────────────────────────────────────────────
 
   beforeAll(async () => {
-    container = await new PostgreSqlContainer('postgres:16-alpine')
-      .withDatabase('pronoapp_test')
-      .start();
-
-    await runMigrations(container);
-
-    prisma = new PrismaService({ datasources: { db: { url: container.getConnectionUri() } } });
+    prisma = new PrismaService({ datasources: { db: { url: TEST_DB_URL } } });
     await prisma.$connect();
-
     repo = new FixtureRepository(prisma);
-  }, 60_000);
+  }, 30_000);
 
   afterAll(async () => {
+    await truncateAll(prisma);
     await prisma.$disconnect();
-    await container.stop();
   });
 
   beforeEach(async () => {

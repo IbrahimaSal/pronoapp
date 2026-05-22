@@ -175,9 +175,7 @@ export class FixtureRepository {
         status:       { in: ['SCHEDULED', 'LIVE'] },
         scheduled_at: { gte: watermark, lt: cutoff },
         sport_id:     sportId,
-        // No is_live_tracked filter here — upsertFixture already skips
-        // untracked competitions. We scan all fixtures so we don't miss
-        // anything when the watermark advances.
+        competition:  { is_live_tracked: true },
       },
       select: { scheduled_at: true },
     });
