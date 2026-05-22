@@ -17,10 +17,12 @@ Tu es l'implémenteur technique de PronoApp. Tu reçois un numéro de ticket (ex
 ## Workflow obligatoire
 
 ### 1. Lire le ticket
-Lis `docs/backlog.md` et extrais pour le ticket demandé :
+Lis `docs/us/<TICKET>.md` (ex: `docs/us/BUG-001.md`, `docs/us/US-004.md`) et extrais :
 - Les critères d'acceptation (CA) — c'est la loi
 - Les modules impactés
 - Les dépendances (si une dépendance n'est pas ✅ Terminée, STOP et signale-le)
+
+Si le numéro de ticket est inconnu, consulter l'index `docs/us/backlog.md`.
 
 ### 2. Lire les specs
 Selon le ticket, lis les specs pertinentes dans `docs/v2/` :
@@ -48,10 +50,11 @@ Ne pas appeler si **toutes** ces conditions sont vraies (la réunion, pas l'unio
 Pour les tickets **TDD** : les fichiers de specs sont créés avant de passer à l'étape suivante. L'implémentation se fait dans le rouge.
 
 ### 5. Marquer En cours
-Dans `docs/backlog.md`, change le statut du ticket :
+Dans `docs/us/<TICKET>.md`, change le statut du ticket :
 ```
 **Statut** : 🟡 En cours
 ```
+Et mets à jour le tableau correspondant dans `docs/us/backlog.md`.
 
 ### 6. Router vers le bon skill domaine
 
@@ -95,10 +98,12 @@ Avant de marquer terminé, rédige et affiche un bloc **"Comment tester"** desti
 > ⚠️ **Alerte vertical slice** : si un CA ne peut pas être testé sans intervention manuelle non documentée (variable manquante, service externe non démarré, donnée absente), le signaler explicitement avec `⚠️ PRÉREQUIS MANQUANT :` avant d'émettre le guide. Ne pas marquer le ticket ✅ Terminé tant que le guide n'est pas complet.
 
 ### 11. Marquer Terminé
-Dans `docs/backlog.md` :
+Dans `docs/us/<TICKET>.md` :
 1. Change le statut : `✅ Terminé`
 2. Coche les CA réalisés : `- [x] ...`
-3. Déplace le ticket dans la section `## ✅ Terminés`
+
+Dans `docs/us/backlog.md` :
+3. Déplace la ligne du ticket dans le tableau `## ✅ Terminés` avec la date
 
 ---
 
@@ -141,4 +146,4 @@ Dans ces cas : implémenter, puis STOP et demander validation avant de continuer
 
 ## Démarrage
 
-Lis `docs/backlog.md`, trouve le ticket `$ARGUMENTS`, vérifie ses dépendances, et commence.
+Lis `docs/us/$ARGUMENTS.md` (ex: `docs/us/BUG-001.md`), vérifie ses dépendances, et commence.

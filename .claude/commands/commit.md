@@ -1,22 +1,51 @@
 # /commit — Commit lié à un ticket PronoApp
 
-Committe les modifications stagées (index) avec un message conventionnel ancré sur le ticket en cours.
+Identifie les fichiers modifiés en lien avec le ticket en cours, les stage, et committe avec un message conventionnel.
+
+**Usage** : `/commit` ou `/commit US-042`
 
 ---
 
 ## Workflow
 
 ### 1. Identifier le ticket en cours
-Lis `docs/backlog.md` et trouve le ticket marqué `🟡 En cours`. Si `$ARGUMENTS` est fourni (ex: `US-042`), utilise ce numéro.
+Lis `docs/backlog.md` et trouve le ticket marqué `🟡 En cours`. Si `$ARGUMENTS` est fourni (ex: `US-042`), utilise ce numéro. Extrais :
+- Le numéro du ticket (ex: `US-025`)
+- Les **modules** listés dans `**Module(s)**`
 
-### 2. Lire les changements stagés
+### 2. Lister les fichiers modifiés
 ```bash
-git diff --cached --stat
-git diff --cached
+git status --short
 ```
-Si rien n'est stagé : STOP — afficher `Aucune modification stagée. Lance \`git add\` avant /commit.`
+Récupère tous les fichiers modifiés, non stagés et non trackés pertinents (ignorer `node_modules/`, `*.log`, `dump.rdb`, `.kotlin/`).
 
-### 3. Déduire le type et le scope
+### 3. Sélectionner les fichiers du ticket
+
+Croise les fichiers modifiés avec les modules du ticket. Règles de sélection :
+
+| Module du ticket | Fichiers inclus |
+|---|---|
+| `api/src/modules/<m>/` | Tous les fichiers sous ce chemin |
+| `mobile/src/screens/` | Les écrans nommés dans les modules du ticket |
+| `mobile/src/services/` | Les services liés aux modules du ticket |
+| `mobile/src/components/` | Les composants liés |
+| `mobile/src/types/` | Les types liés |
+| `data-service/src/` | Les fichiers sous les modules du ticket |
+| `.claude/commands/` | Uniquement si le ticket touche les skills |
+| `docs/backlog.md` | Toujours inclus (statut du ticket) |
+| `docs/v2/` | Si le ticket touche les specs |
+
+**Règle générale** : inclure tout fichier dont le chemin contient un des modules du ticket. En cas de doute, inclure plutôt qu'exclure — le message de commit documentera ce qui a changé.
+
+Si aucun fichier ne correspond : STOP — afficher la liste des fichiers modifiés et demander confirmation manuelle.
+
+### 4. Stager les fichiers
+```bash
+git add <fichier1> <fichier2> ...
+```
+Afficher la liste des fichiers stagés avant de continuer.
+
+### 5. Déduire le type et le scope
 
 **Type** (conventional commits) :
 
@@ -45,7 +74,7 @@ Si rien n'est stagé : STOP — afficher `Aucune modification stagée. Lance \`g
 | `docs/` | `docs` |
 | Mixte api + mobile | `api,mobile` |
 
-### 4. Composer le message
+### 6. Composer le message
 
 Format :
 ```
@@ -63,9 +92,12 @@ Règles :
 
 **Exemples** :
 ```
-feat(admin): add accordion sections with lazy loading to competition browser
+feat(admin,mobile): add tennis Grand Slam and Masters 1000 scope filter
 
-Ref: US-015
+- Whitelist statique ATP/WTA par scope côté backend
+- Sections dédiées dans AdminCompetitionsScreen
+
+Ref: US-025
 ```
 ```
 fix(admin): derive competition status from season_end field over fixture aggregate
@@ -74,13 +106,8 @@ Prevents TERMINEE status when last-round fixtures are missing from DB.
 
 Ref: BUG-042
 ```
-```
-chore(skills): add sport-data skill and update implement/chef-projet
 
-Ref: US-015
-```
-
-### 5. Committer
+### 7. Committer
 
 ```bash
 git commit -m "$(cat <<'EOF'
@@ -95,6 +122,5 @@ Afficher le hash du commit résultant.
 
 ## Ce que ce skill ne fait pas
 
-- Il ne `git add` rien — uniquement l'index tel quel.
 - Il ne push pas.
-- Il ne modifie pas le backlog.
+- Il ne modifie pas le backlog (sauf si `docs/backlog.md` est dans les fichiers du ticket).

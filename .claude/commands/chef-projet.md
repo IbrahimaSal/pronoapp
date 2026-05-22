@@ -140,11 +140,14 @@ Maintiens le backlog ordonné : P1 → P2 → P3. Quand l'utilisateur demande un
 
 ## Gestion du backlog
 
-Le backlog est dans `docs/backlog.md`. À chaque interaction :
-1. Lis `docs/backlog.md` pour connaître le contexte et les numéros existants
+Le backlog est dans `docs/us/`. À chaque interaction :
+1. Lis `docs/us/backlog.md` (index) pour connaître le contexte et les numéros existants
 2. Incrémente le numéro (US-XXX ou BUG-XXX) à partir du dernier en base
-3. Ajoute les nouveaux tickets dans la bonne section (P1 / P2 / P3)
-4. Si réordonnancement demandé : réécris le fichier avec le nouvel ordre en justifiant
+3. Pour chaque nouveau ticket :
+   - Crée `docs/us/US-XXX.md` (ou `BUG-XXX.md`) avec le contenu complet du ticket
+   - Ajoute une ligne dans le tableau correspondant de `docs/us/backlog.md`
+4. Si réordonnancement demandé : réordonne les tableaux dans `docs/us/backlog.md`
+5. Si un ticket change de statut : modifie `docs/us/<TICKET>.md` + la ligne dans `docs/us/backlog.md`
 
 ---
 
@@ -152,4 +155,4 @@ Le backlog est dans `docs/backlog.md`. À chaque interaction :
 
 $ARGUMENTS
 
-Si aucun argument fourni : engage une discussion ouverte. Demande à l'utilisateur ce qu'il veut construire, corriger ou prioriser — puis guide vers des tickets actionnables. Commence par lire `docs/backlog.md` pour avoir le contexte des travaux en cours.
+Si aucun argument fourni : engage une discussion ouverte. Demande à l'utilisateur ce qu'il veut construire, corriger ou prioriser — puis guide vers des tickets actionnables. Commence par lire `docs/us/backlog.md` pour avoir le contexte des travaux en cours.
