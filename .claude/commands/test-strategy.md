@@ -8,82 +8,191 @@ Tu ne codes pas l'implémentation — tu poses les specs qui guident ou valident
 
 ## Stack de référence
 
-- **Tests unitaires** : Jest — fonctions pures, aucune dépendance NestJS
-- **Tests intégration** : `@nestjs/testing` + `supertest` — module NestJS complet, vraie DB de test
-- **DB de test** : variable `DATABASE_URL_TEST` (branch Neon dédié)
+- **Tests unitaires (TU)** : Jest — fonctions pures, tout mocké, zéro NestJS, zéro DB
+- **Tests intégration (TI)** : Jest + TestContainers PostgreSQL — vraie DB éphémère, services mocqués si externes (AllSports, Redis)
+- **Tests E2E** : Jest + `@nestjs/testing` + Supertest — module NestJS complet booté en mémoire, vraie DB TestContainers ou `DATABASE_URL_TEST`
 - **Runner** : `pnpm test` (jamais `npx jest`)
+
+---
+
+## Quand utiliser quoi
+
+| Composant | Niveau | Approche |
+|---|---|---|
+| Evaluator / validator / calcul de points | **TU** | TDD |
+| Guard / auth / rôle JWT | **E2E Supertest** | TDD |
+| Idempotence / sync / bootstrap | **TI TestContainers** | TDD |
+| Cascade BDD / delete irréversible | **TI TestContainers** | TDD |
+| Endpoint CRUD sans logique métier | **E2E Supertest** | Post-implémentation |
+| Repository (requêtes Prisma complexes) | **TI TestContainers** | TDD |
+| Script one-shot / seed / migration | Aucun test formel | — |
 
 ---
 
 ## Workflow
 
 ### 1. Lire le ticket
-
-Lis `docs/backlog.md` et extrais :
+Lis `docs/us/<TICKET>.md` et extrais :
 - Les critères d'acceptation (CA)
 - Les notes techniques
-- Les mots-clés CRITIQUE / INACCEPTABLE
+- La stratégie de test si déjà documentée dans le ticket
 
-### 2. Classifier chaque composant du ticket
-
-Pour chaque CA ou groupe de CA, applique cette grille :
-
-| Composant | Niveau | Approche |
-|---|---|---|
-| Evaluator / validator / calcul de points | **TU** | **TDD** (specs avant code) |
-| Guard / auth / rôle JWT | **TI E2E** | **TDD** |
-| Idempotence / sync / bootstrap | **TI** | **TDD** |
-| Cascade BDD / delete irréversible | **TI E2E** | **TDD** |
-| CRUD API sans logique métier | **TI E2E** | Post-implémentation |
-| Script one-shot / seed / migration | Aucun test formel | — |
+### 2. Classifier chaque composant — appliquer la grille ci-dessus
 
 ### 3. Produire le plan
-
-Afficher clairement pour chaque composant :
-- Le fichier de spec à créer (chemin absolu)
-- L'approche : **TDD** ou **post-implémentation**
-- La liste des cas `it('...')` — formulation comportementale, pas structurelle
+Pour chaque composant :
+- Fichier de spec à créer (chemin absolu)
+- Approche : **TDD** ou **post-implémentation**
+- Liste des `it('...')` — formulation comportementale, jamais structurelle
 
 ### 4. Créer les fichiers de specs
 
-Créer chaque fichier `.spec.ts` ou `.e2e-spec.ts` avec :
-
-**Pour TDD :**
+**TDD :**
 ```ts
 it('description comportementale précise', async () => {
-  // Arrange : état initial
-  // Act : action déclenchée
-  // Assert : comportement attendu
-  expect(true).toBe(false); // force le rouge — à implémenter
+  // Arrange
+  // Act
+  // Assert
+  expect(true).toBe(false); // force le rouge
 });
 ```
 
-**Pour post-implémentation :**
+**Post-implémentation :**
 ```ts
 it('description comportementale précise', async () => {
   // TODO après implémentation
 });
 ```
 
-### 5. Indiquer l'infrastructure requise
+---
 
-Si des TI nécessitent une base de données :
-- Préciser le setup `beforeAll` / `beforeEach` (création module NestJS, connexion DB test)
-- Préciser si un `afterEach` de truncate est nécessaire
-- Rappeler : jamais mocker Prisma — utiliser `DATABASE_URL_TEST`
+## Patterns de référence
+
+### TI — TestContainers (DB éphémère)
+
+Utiliser pour : repositories, services avec logique DB, idempotence, bootstrap.  
+Pattern existant dans le projet : `fixture.repository.integration.spec.ts`.
+
+```ts
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
+import { execSync } from 'child_process';
+import * as path from 'path';
+
+const PRISMA_SCHEMA = path.resolve(__dirname, '../../../prisma/schema.prisma');
+
+let container: StartedPostgreSqlContainer;
+let prisma: PrismaService;
+
+beforeAll(async () => {
+  container = await new PostgreSqlContainer('postgres:16-alpine')
+    .withDatabase('pronoapp_test')
+    .start();
+
+  // Créer le schéma ds puis déployer les migrations Prisma
+  await container.exec(['psql', '-U', container.getUsername(), '-d', container.getDatabase(),
+    '-c', 'CREATE SCHEMA IF NOT EXISTS ds']);
+  execSync(`pnpm prisma migrate deploy --schema=${PRISMA_SCHEMA}`, {
+    env: { ...process.env, DATABASE_URL: container.getConnectionUri() },
+    stdio: 'pipe',
+  });
+
+  prisma = new PrismaService({ datasources: { db: { url: container.getConnectionUri() } } });
+  await prisma.$connect();
+}, 60_000);
+
+afterAll(async () => {
+  await prisma.$disconnect();
+  await container.stop();
+});
+
+beforeEach(async () => {
+  // Truncate dans l'ordre FK
+  await prisma.$executeRawUnsafe('TRUNCATE ds.ds_fixtures CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE ds.ds_competitions CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE ds.ds_sports CASCADE');
+});
+```
+
+Services externes (AllSports, Redis) : toujours mockés dans les TI.
+```ts
+const allSports = { getFixtures: jest.fn(), getFixturesByLeague: jest.fn() };
+const redis = { get: jest.fn(), set: jest.fn(), del: jest.fn(), decr: jest.fn() };
+```
+
+---
+
+### E2E Supertest — endpoints NestJS
+
+Utiliser pour : guards, pipes de validation, codes HTTP, middleware auth, contrat de l'API.  
+Supertest envoie de vraies requêtes HTTP en mémoire (pas de port réseau) — teste tout ce que Jest seul ne traverse pas (guards, interceptors, pipes).
+
+```ts
+import * as supertest from 'supertest';
+import { Test } from '@nestjs/testing';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+
+let app: INestApplication;
+
+beforeAll(async () => {
+  const module = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+
+  app = module.createNestApplication();
+  app.useGlobalPipes(new ValidationPipe()); // reproduire la config réelle
+  await app.init();
+}, 30_000);
+
+afterAll(async () => {
+  await app.close(); // libère les connexions Prisma
+});
+
+// Helper auth
+async function getToken(role = 'USER'): Promise<string> {
+  const res = await supertest(app.getHttpServer())
+    .post('/api/auth/login')
+    .send({ email: `${role.toLowerCase()}@test.com`, password: 'password' });
+  return res.body.access_token;
+}
+```
+
+**Règles Supertest :**
+- `beforeAll` pour l'app — jamais `beforeEach` (trop lent)
+- `afterAll` → `app.close()` obligatoire (libère les connexions)
+- Toujours tester les cas d'erreur autant que le happy path (401, 403, 404, 409, 422)
+- Tester le **contrat HTTP** (code, body, headers) — jamais l'implémentation interne
+
+```ts
+// ✅ Tester le contrat
+it('401 sans token', async () => {
+  await supertest(app.getHttpServer()).get('/api/admin').expect(401);
+});
+
+it('200 avec token SUPERADMIN', async () => {
+  const token = await getToken('SUPERADMIN');
+  await supertest(app.getHttpServer())
+    .get('/api/admin')
+    .set('Authorization', `Bearer ${token}`)
+    .expect(200);
+});
+
+// ❌ Jamais tester l'implémentation
+it('appelle prisma.user.findUnique', () => { ... }); // non
+```
 
 ---
 
 ## Règles absolues
 
-- **Jamais mocker Prisma** pour les TI — toujours une vraie DB de test
-- Les `it()` décrivent un **comportement**, pas une structure interne ("retourne 0 si vainqueur incorrect", pas "appelle la méthode evaluate")
-- Un **TU** est une fonction pure : zéro import NestJS, zéro DB
-- Un **TI E2E** boot le module via `@nestjs/testing` + `supertest` et fait de vrais appels HTTP
-- Pour les tickets marqués **CRITIQUE** : tous les cas listés dans les notes techniques deviennent des `it()` TDD
+- **Jamais mocker Prisma** dans les TI ou E2E — utiliser TestContainers ou `DATABASE_URL_TEST`
+- **Les `it()` décrivent un comportement** : "retourne 404 si compétition inexistante", jamais "appelle findById"
+- **TU = fonction pure** : zéro import NestJS, zéro DB, tout mocké
+- **TI TestContainers** : DB réelle éphémère, services externes mockés
+- **E2E Supertest** : module NestJS complet, DB réelle, HTTP en mémoire
+- **Tickets CRITIQUE** : tous les cas des notes techniques deviennent des `it()` TDD
 
 ---
 
 ## Démarrage
 
-Lis `docs/backlog.md`, trouve le ticket `$ARGUMENTS`, applique la grille de classification, produis le plan, crée les fichiers.
+Lis `docs/us/$ARGUMENTS.md`, applique la grille, produis le plan, crée les fichiers.

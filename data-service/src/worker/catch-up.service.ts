@@ -74,8 +74,25 @@ export class CatchUpService {
     const fromStr = fromDate.toISOString().slice(0, 10);
     this.logger.log(`catch-up(${sport}): window ${fromStr} → ${toStr}`);
 
-    const rawFixtures = await this.allSports.getFixtures(sport, fromStr, toStr);
-    if (rawFixtures.length === 0) {
+    // AllSports global endpoint rejects windows > 15 days — chunk into ≤14-day segments.
+    const allFixtures: RawFixture[] = [];
+    const windowEnd = new Date(toStr + 'T23:59:59Z');
+    let cursor = new Date(fromStr + 'T00:00:00Z');
+    while (cursor < windowEnd) {
+      const chunkEnd = new Date(Math.min(
+        cursor.getTime() + 14 * 86400_000,
+        windowEnd.getTime(),
+      ));
+      const chunk = await this.allSports.getFixtures(
+        sport,
+        cursor.toISOString().slice(0, 10),
+        chunkEnd.toISOString().slice(0, 10),
+      );
+      allFixtures.push(...chunk);
+      cursor = chunkEnd;
+    }
+
+    if (allFixtures.length === 0) {
       this.logger.warn(`catch-up(${sport}): AllSports returned 0 fixtures for window`);
       return { updated: 0, created: 0 };
     }
@@ -89,7 +106,7 @@ export class CatchUpService {
     let updated = 0;
     let created = 0;
 
-    for (const raw of rawFixtures) {
+    for (const raw of allFixtures) {
       try {
         const extLeagueId = adapter.toCompetitionExternalId(raw);
         const dbComp = compByExtId.get(extLeagueId);

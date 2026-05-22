@@ -33,6 +33,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | 🔵 À faire |
+| [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 🔵 À faire |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -83,6 +85,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-025](./US-025.md) | Tennis : whitelist Grand Chelems et Masters 1000 | 3 | 2026-05-17 |
 | [US-002](./US-002.md) | AdminDashboard + point d'entrée admin | 3 | 2026-05-18 |
 | [US-003](./US-003.md) | Synchronisation des calendriers au démarrage | 8 | 2026-05-18 |
+| [US-030](./US-030.md) | CatchUpService : fix limite 15j AllSports (chunks 14j) | 3 | 2026-05-22 |
 
 ---
 
@@ -95,8 +98,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-028**
-- Dernier BUG : **BUG-001**
+- Dernier US : **US-030**
+- Dernier BUG : **BUG-002**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
