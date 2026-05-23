@@ -90,10 +90,10 @@ export class FixtureRepository {
   findFixtureByExternalId(
     sportId: string,
     externalId: string,
-  ): Promise<Pick<DsFixture, 'id' | 'status'> | null> {
+  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score'> | null> {
     return this.prisma.dsFixture.findFirst({
       where:  { sport_id: sportId, external_id: externalId },
-      select: { id: true, status: true },
+      select: { id: true, status: true, home_score: true, away_score: true },
     });
   }
 

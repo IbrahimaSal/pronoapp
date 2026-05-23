@@ -47,10 +47,14 @@ function formatUpcomingDate(dateStr: string): string {
   const date = new Date(dateStr);
   const hh = date.getHours().toString().padStart(2, '0');
   const mm = date.getMinutes().toString().padStart(2, '0');
-  const diffDays = Math.floor((date.getTime() - Date.now()) / 86400000);
+  const now = new Date();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const matchMidnight = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diffDays = Math.round((matchMidnight - todayMidnight) / 86400000);
   if (diffDays === 0) return `Auj. ${hh}h${mm}`;
   if (diffDays === 1) return `Demain ${hh}h${mm}`;
-  if (diffDays < 7) return `Dans ${diffDays}j · ${hh}h${mm}`;
+  if (diffDays > 1 && diffDays < 7) return `Dans ${diffDays}j · ${hh}h${mm}`;
+  if (diffDays < 0) return `Il y a ${Math.abs(diffDays)}j · ${hh}h${mm}`;
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ` ${hh}h${mm}`;
 }
 

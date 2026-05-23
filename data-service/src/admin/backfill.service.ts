@@ -94,6 +94,8 @@ export class BackfillService {
         where: { sport: { slug: s }, is_live_tracked: true },
       });
 
+      const allFixturesForSport: RawFixture[] = [];
+
       for (const comp of competitions) {
         this.logger.log(`Backfilling ${s} ${comp.name} (leagueId=${comp.external_id}, ${from}→${to})`);
         const fixtures = await this.allSports.getFixturesByLeague(s, comp.external_id, from, to);
@@ -110,7 +112,10 @@ export class BackfillService {
 
         results.push({ sport: s, competition: comp.name, fetched: upserted });
         this.logger.log(`Backfilled ${upserted}/${fixtures.length} fixtures for ${comp.name}`);
+        allFixturesForSport.push(...fixtures);
       }
+
+      await this.lowerWatermarkIfNeeded(s, allFixturesForSport);
     }
 
     return results;

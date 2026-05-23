@@ -6,6 +6,11 @@ import { FixtureStateMachine } from './state-machine/fixture.state-machine';
 import { FixtureRepository } from './repositories/fixture.repository';
 import { isCurrentSeason } from '../shared/season/season.utils';
 
+function parseScore(s: string | undefined): number | null {
+  const n = parseInt(s?.trim() ?? '', 10);
+  return Number.isNaN(n) ? null : n;
+}
+
 @Injectable()
 export class FixtureUpsertService {
   constructor(
@@ -55,8 +60,8 @@ export class FixtureUpsertService {
         away_logo:      participants.awayLogo,
         scheduled_at:   scheduledAt,
         status:         newStatus,
-        home_score:     parseInt(home?.trim() ?? '', 10) || null,
-        away_score:     parseInt(away?.trim() ?? '', 10) || null,
+        home_score:     parseScore(home),
+        away_score:     parseScore(away),
         matchday:       isNaN(matchday!) ? null : matchday,
         round:          raw.event_round ?? null,
       });
@@ -65,6 +70,16 @@ export class FixtureUpsertService {
       const liveHash = adapter.toLiveHash(raw);
       await this.stateMachine.transition(existing.id, newStatus, liveHash);
       return 'updated';
+    } else if (existing.status === 'FINISHED' && existing.home_score === null) {
+      // Status unchanged but score is missing — repair it directly (bypasses state machine,
+      // no pubsub side-effect needed for an already-finished match)
+      const [home, away] = (raw.event_final_result ?? '- -').split(' - ');
+      const homeScore = parseScore(home);
+      const awayScore = parseScore(away);
+      if (homeScore !== null && awayScore !== null) {
+        await this.repo.updateFixtureStatus(existing.id, { status: 'FINISHED', home_score: homeScore, away_score: awayScore });
+        return 'updated';
+      }
     }
     return 'skipped';
   }
