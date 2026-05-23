@@ -33,8 +33,9 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | 🔵 À faire |
+| [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 🔵 À faire |
+| [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 🔵 À faire |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -90,6 +91,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-030](./US-030.md) | CatchUpService : fix limite 15j AllSports (chunks 14j) | 3 | 2026-05-22 |
 | [US-031](./US-031.md) | Test intégration CatchUpService (DB locale) | 2 | 2026-05-22 |
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | 2026-05-22 |
+| [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | 2026-05-23 |
 
 ---
 
@@ -103,7 +105,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-032**
-- Dernier BUG : **BUG-002**
+- Dernier BUG : **BUG-003**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

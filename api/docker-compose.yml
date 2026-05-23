@@ -97,6 +97,33 @@ services:
       - pronoapp-network
 
   # ============================================
+  # Data Service (NestJS — sync AllSports + live)
+  # ============================================
+  data-service:
+    build:
+      context: ..
+      dockerfile: data-service/Dockerfile
+    container_name: pronoapp-data-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/pronoapp
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      ALLSPORTS_FOOTBALL_KEY: ${ALLSPORTS_FOOTBALL_KEY:-}
+      ALLSPORTS_API_KEY: ${ALLSPORTS_API_KEY:-}
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pronoapp-network
+
+  # ============================================
   # pgAdmin (optionnel - interface graphique PostgreSQL)
   # ============================================
   pgadmin:

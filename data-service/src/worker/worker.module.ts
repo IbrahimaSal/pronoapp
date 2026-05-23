@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { SchedulerService } from './scheduler.service';
+import { PresenceService } from '../shared/presence/presence.service';
 import { CatchUpService } from './catch-up.service';
 import { BootstrapCalendarSyncService } from './bootstrap-calendar-sync.service';
 import { BackfillService } from '../admin/backfill.service';
@@ -63,6 +64,7 @@ const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment
     StaleResolverConsumer,
     FixtureEnrichmentConsumer,
     JobProducer,
+    PresenceService,
     CatchUpService,
     BootstrapCalendarSyncService,
     SchedulerService,

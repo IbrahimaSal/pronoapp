@@ -41,5 +41,9 @@ export const API_CONFIG = {
       COMPETITIONS: '/api/admin/competitions',
       COMPETITIONS_SEARCH: '/api/admin/competitions/search',
     },
+    PRESENCE: {
+      WAKE: '/api/presence/wake',
+      SLEEP: '/api/presence/sleep',
+    },
   },
 };

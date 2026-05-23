@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { AppState } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { presenceService } from '../services/presence.service';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import SplashScreen from '../screens/SplashScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
@@ -62,6 +64,20 @@ type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const App = () => {
+  useEffect(() => {
+    presenceService.wake();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') presenceService.wake();
+      if (state === 'background' || state === 'inactive') presenceService.sleep();
+    });
+    const hb = setInterval(() => presenceService.wake(), 30_000);
+    return () => {
+      sub.remove();
+      clearInterval(hb);
+      presenceService.sleep();
+    };
+  }, []);
+
   return (
     <NavigationContainer>
       <Stack.Navigator

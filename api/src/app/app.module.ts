@@ -19,6 +19,7 @@ import { GamificationModule } from '../modules/gamification/gamification.module'
 import { InsightsModule } from '../modules/insights/insights.module';
 import { LiveModule } from '../modules/live/live.module';
 import { AdminModule } from '../modules/admin/admin.module';
+import { PresenceModule } from '../modules/presence/presence.module';
 
 // Guards globaux
 import { JwtAuthGuard } from '../modules/auth/guards/jwt-auth-guard';
@@ -49,6 +50,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
     InsightsModule,
     LiveModule,
     AdminModule,
+    PresenceModule,
   ],
   providers: [
     {
