@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  FlatList,
   TextInput,
   ActivityIndicator,
   Alert,
@@ -53,6 +52,9 @@ const SPORT_SECTIONS: Record<Sport, SectionConfig[]> = {
   ],
 };
 
+const TENNIS_GRAND_SLAM_KEYS = new Set(['1236', '1237', '2155', '2156', '2053', '1379', '1217', '1218']);
+const TENNIS_MASTERS_1000_KEYS = new Set(['1903', '1898', '1928', '1255', '1970', '2004', '2003', '2011', '2010', '1531', '2077', '2078', '1533', '1210', '1209', '1667', '1725']);
+
 const COUNTRY_MAP: Record<string, { flag: string; fr: string }> = {
   France:        { flag: '🇫🇷', fr: 'France' },
   Germany:       { flag: '🇩🇪', fr: 'Allemagne' },
@@ -95,6 +97,49 @@ function countryLabel(country: string | null): string {
 function formatDate(iso: string | null): string {
   if (!iso) return '?';
   return new Date(iso).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+}
+
+function matchSection(comp: ActiveCompetition, section: SectionConfig, sport: Sport): boolean {
+  if (sport === 'TENNIS') {
+    if (section.scope === 'GRAND_SLAM') return TENNIS_GRAND_SLAM_KEYS.has(comp.externalId);
+    if (section.scope === 'MASTERS_1000') return TENNIS_MASTERS_1000_KEYS.has(comp.externalId);
+    if (section.q !== undefined) return true;
+    return false;
+  }
+  if (!section.q) return false;
+  const q = section.q.toLowerCase();
+  return (
+    (comp.country?.toLowerCase().includes(q) ?? false) ||
+    comp.name.toLowerCase().includes(q)
+  );
+}
+
+function groupBySection(
+  competitions: ActiveCompetition[],
+  sport: Sport,
+): Array<{ config: SectionConfig; items: ActiveCompetition[] }> {
+  const result: Array<{ config: SectionConfig; items: ActiveCompetition[] }> = [];
+  const matched = new Set<string>();
+
+  for (const section of SPORT_SECTIONS[sport]) {
+    const items = competitions.filter(c => !matched.has(c.id) && matchSection(c, section, sport));
+    items.forEach(c => matched.add(c.id));
+    if (items.length > 0) result.push({ config: section, items });
+  }
+
+  const others = competitions.filter(c => !matched.has(c.id));
+  if (others.length > 0) result.push({ config: { label: '🔘 Autres' }, items: others });
+
+  return result;
+}
+
+function sectionKey(sport: Sport, section: Pick<SectionConfig, 'scope' | 'q'>): string {
+  return `${sport}_${section.scope ?? section.q ?? 'autres'}`;
+}
+
+function allActiveSectionKeys(sport: Sport): Set<string> {
+  const keys = SPORT_SECTIONS[sport].map(s => sectionKey(sport, s));
+  return new Set([...keys, `${sport}_autres`]);
 }
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -181,6 +226,10 @@ const AdminCompetitionsScreen: React.FC = () => {
   // Actives tab
   const [actives, setActives] = useState<ActiveCompetition[]>([]);
   const [loadingActives, setLoadingActives] = useState(false);
+  const [activeSport, setActiveSport] = useState<Sport>('FOOTBALL');
+  const [activeExpandedSections, setActiveExpandedSections] = useState<Set<string>>(
+    () => allActiveSectionKeys('FOOTBALL'),
+  );
 
   // Ajouter tab — sections
   const [sport, setSport] = useState<Sport>('FOOTBALL');
@@ -219,6 +268,10 @@ const AdminCompetitionsScreen: React.FC = () => {
     setQuery('');
     setResults([]);
   }, [sport]);
+
+  useEffect(() => {
+    setActiveExpandedSections(allActiveSectionKeys(activeSport));
+  }, [activeSport]);
 
   const markAdded = useCallback((externalId: string) => {
     const patch = (list: SearchResult[]) =>
@@ -324,6 +377,67 @@ const AdminCompetitionsScreen: React.FC = () => {
     }
   }, [sport, query]);
 
+  const activeSections = useMemo(
+    () => groupBySection(actives.filter(c => c.sport === activeSport), activeSport),
+    [actives, activeSport],
+  );
+
+  const renderActiveSections = () => {
+    if (activeSections.length === 0) {
+      return <Text style={styles.empty}>Aucune compétition active</Text>;
+    }
+    return activeSections.map(({ config, items }) => {
+      const key = sectionKey(activeSport, config);
+      const isOpen = activeExpandedSections.has(key);
+      return (
+        <View key={key} style={styles.section}>
+          <TouchableOpacity
+            style={styles.sectionHeader}
+            onPress={() =>
+              setActiveExpandedSections(prev => {
+                const next = new Set(prev);
+                isOpen ? next.delete(key) : next.add(key);
+                return next;
+              })
+            }
+            activeOpacity={0.7}
+          >
+            <Text style={styles.sectionLabel}>{config.label}</Text>
+            <Text style={styles.chevron}>{isOpen ? '▲' : '▼'}</Text>
+          </TouchableOpacity>
+          {isOpen && (
+            <View style={styles.sectionBody}>
+              {items.map(item => (
+                <View key={item.id} style={styles.card}>
+                  <CompLogo logoUrl={item.logoUrl} name={item.name} />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.compName}>{item.name}</Text>
+                    <Text style={styles.compMeta}>
+                      {countryLabel(item.country)} · {item.fixtureCount} matchs
+                    </Text>
+                    {(item.seasonStart || item.seasonEnd) && (
+                      <Text style={styles.compDates}>
+                        {formatDate(item.seasonStart)} → {formatDate(item.seasonEnd)}
+                      </Text>
+                    )}
+                    <StatusBadge status={item.status} />
+                  </View>
+                  {removingId === item.id ? (
+                    <ActivityIndicator size="small" color="#EF4444" />
+                  ) : (
+                    <TouchableOpacity onPress={() => handleRemove(item)} style={styles.removeBtn}>
+                      <Text style={styles.removeBtnText}>✕</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      );
+    });
+  };
+
   return (
     <View style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
@@ -352,46 +466,30 @@ const AdminCompetitionsScreen: React.FC = () => {
         </View>
 
         {tab === 'actives' ? (
-          loadingActives ? (
-            <ActivityIndicator color="#22D3EE" style={{ marginTop: 40 }} />
-          ) : (
-            <FlatList
-              data={actives}
-              keyExtractor={item => item.id}
-              contentContainerStyle={{ padding: 16 }}
-              refreshControl={
-                <RefreshControl refreshing={loadingActives} onRefresh={loadActives} tintColor="#22D3EE" />
-              }
-              renderItem={({ item }) => (
-                <View style={styles.card}>
-                  <CompLogo logoUrl={item.logoUrl} name={item.name} />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.compName}>{item.name}</Text>
-                    <Text style={styles.compMeta}>
-                      {countryLabel(item.country)} · {item.fixtureCount} matchs
-                    </Text>
-                    {(item.seasonStart || item.seasonEnd) && (
-                      <Text style={styles.compDates}>
-                        {formatDate(item.seasonStart)} → {formatDate(item.seasonEnd)}
-                      </Text>
-                    )}
-                    <StatusBadge status={item.status} />
-                  </View>
-                  {removingId === item.id ? (
-                    <ActivityIndicator size="small" color="#EF4444" />
-                  ) : (
-                    <TouchableOpacity onPress={() => handleRemove(item)} style={styles.removeBtn}>
-                      <Text style={styles.removeBtnText}>✕</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              )}
-              ListEmptyComponent={<Text style={styles.empty}>Aucune compétition active</Text>}
-            />
-          )
+          <ScrollView
+            contentContainerStyle={{ padding: 16 }}
+            refreshControl={<RefreshControl refreshing={loadingActives} onRefresh={loadActives} tintColor="#22D3EE" />}
+          >
+            <View style={styles.sportRow}>
+              {SPORTS.map(s => (
+                <TouchableOpacity
+                  key={s}
+                  style={[styles.sportChip, activeSport === s && styles.sportChipActive]}
+                  onPress={() => setActiveSport(s)}
+                >
+                  <Text style={[styles.sportChipText, activeSport === s && styles.sportChipTextActive]}>
+                    {SPORT_LABELS[s]}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {loadingActives ? (
+              <ActivityIndicator color="#22D3EE" style={{ marginTop: 24 }} />
+            ) : renderActiveSections()}
+          </ScrollView>
         ) : (
           <ScrollView contentContainerStyle={{ padding: 16 }}>
-            {/* Sport chips */}
             <View style={styles.sportRow}>
               {SPORTS.map(s => (
                 <TouchableOpacity
@@ -406,9 +504,8 @@ const AdminCompetitionsScreen: React.FC = () => {
               ))}
             </View>
 
-            {/* Accordion sections */}
             {SPORT_SECTIONS[sport].map(({ label, q, scope }) => {
-              const key = `${sport}_${scope ?? q}`;
+              const key = sectionKey(sport, { scope, q });
               const isOpen = expandedSections.has(key);
               const items = sectionData[key];
               const isLoading = sectionLoading[key];

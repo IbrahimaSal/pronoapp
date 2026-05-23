@@ -63,7 +63,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
 | [US-031](./US-031.md) | Test intégration CatchUpService (TestContainers) | 2 | ✅ Terminé |
-| [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | 🔵 À faire |
+| [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
 | [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
 | [US-027](./US-027.md) | Tennis : compléter la whitelist WTA 1000 | 1 | 🔵 À faire |
 | [US-011](./US-011.md) | Scoring BONUS_META : streak, early bird, full matchday | 5 | 🔵 À faire |
@@ -89,6 +89,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-003](./US-003.md) | Synchronisation des calendriers au démarrage | 8 | 2026-05-18 |
 | [US-030](./US-030.md) | CatchUpService : fix limite 15j AllSports (chunks 14j) | 3 | 2026-05-22 |
 | [US-031](./US-031.md) | Test intégration CatchUpService (DB locale) | 2 | 2026-05-22 |
+| [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | 2026-05-22 |
 
 ---
 
