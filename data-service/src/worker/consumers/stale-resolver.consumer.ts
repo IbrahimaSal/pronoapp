@@ -92,19 +92,7 @@ export class StaleResolverConsumer extends WorkerHost {
     const rawFixtures = await this.allSports.getFixtures(sport, fromDate, toDate);
     apiCalls++;
 
-    if (rawFixtures.length === 0) {
-      // API returned nothing for the whole window — force-close zombies per date
-      for (const date of staleDates) {
-        const dateMs = new Date(date).getTime();
-        if (now - dateMs > ZOMBIE_THRESHOLD_MS) {
-          zombies += await this.forceCloseZombies(sport, dbSport.id, date);
-        } else {
-          this.logger.warn(
-            `stale-resolver(${sport}, ${date}): empty response — too recent for zombie close, skipping`,
-          );
-        }
-      }
-    } else {
+    if (rawFixtures.length > 0) {
       for (const raw of rawFixtures) {
         try {
           // skipLive=false: these fixtures are past their threshold, they are no longer
@@ -118,6 +106,21 @@ export class StaleResolverConsumer extends WorkerHost {
             `stale-resolver(${sport}) upsert error for ${raw.event_key}: ${err.message}`,
           );
         }
+      }
+    }
+
+    // Zombie-close any fixture still SCHEDULED after the upsert pass — covers two cases:
+    //   1. API returned empty for this date (nothing to upsert)
+    //   2. API returned data but the fixture still shows SCHEDULED (no final result from AllSports)
+    //      e.g. postponed/cancelled matches with empty event_status and event_final_result="-"
+    for (const date of staleDates) {
+      const dateMs = new Date(date).getTime();
+      if (now - dateMs > ZOMBIE_THRESHOLD_MS) {
+        zombies += await this.forceCloseZombies(sport, dbSport.id, date);
+      } else if (rawFixtures.length === 0) {
+        this.logger.warn(
+          `stale-resolver(${sport}, ${date}): empty response — too recent for zombie close, skipping`,
+        );
       }
     }
 
