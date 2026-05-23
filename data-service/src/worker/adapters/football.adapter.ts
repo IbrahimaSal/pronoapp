@@ -7,6 +7,7 @@ import {
   FixtureScoreDto,
   FixtureEventDto,
 } from './adapter.interface';
+import { footballScheduledAt } from '../../shared/time/scheduled-at';
 
 @Injectable()
 export class FootballAdapter implements ISportAdapter {
@@ -33,9 +34,7 @@ export class FootballAdapter implements ISportAdapter {
   }
 
   toScheduledAt(raw: RawFixture): Date {
-    const dateStr = `${raw.event_date}T${raw.event_time ?? '00:00'}:00Z`;
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? new Date() : d;
+    return footballScheduledAt(raw);
   }
 
   toParticipants(raw: RawFixture): FixtureParticipants {

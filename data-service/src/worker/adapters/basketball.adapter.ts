@@ -7,6 +7,7 @@ import {
   FixtureScoreDto,
   FixtureEventDto,
 } from './adapter.interface';
+import { basketballScheduledAt } from '../../shared/time/scheduled-at';
 
 const ALLSPORTS_FINISHED = new Set([
   'After Over Time',
@@ -36,9 +37,7 @@ export class BasketballAdapter implements ISportAdapter {
   }
 
   toScheduledAt(raw: RawFixture): Date {
-    const dateStr = `${raw.event_date}T${raw.event_time ?? '00:00'}:00Z`;
-    const d = new Date(dateStr);
-    return isNaN(d.getTime()) ? new Date() : d;
+    return basketballScheduledAt(raw);
   }
 
   toParticipants(raw: RawFixture): FixtureParticipants {
