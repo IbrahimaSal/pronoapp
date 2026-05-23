@@ -36,6 +36,9 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 🔵 À faire |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 🔵 À faire |
+| [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | 🔵 À faire |
+| [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 🔵 À faire |
+| [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add d'une compétition (watermark stale-resolver) | 3 | ✅ Terminé |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -92,6 +95,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-031](./US-031.md) | Test intégration CatchUpService (DB locale) | 2 | 2026-05-22 |
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | 2026-05-22 |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | 2026-05-23 |
+| [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add (watermark stale-resolver) | 3 | 2026-05-23 |
 
 ---
 
@@ -105,7 +109,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-032**
-- Dernier BUG : **BUG-003**
+- Dernier BUG : **BUG-006**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

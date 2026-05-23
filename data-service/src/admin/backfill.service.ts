@@ -1,8 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { SportType } from '@prisma/client-ds';
+
+const ONE_DAY_MS = 86_400_000;
 import { PrismaService } from '../shared/prisma/prisma.service';
-import { AllSportsApiService } from '../allsportsapi/allsportsapi.service';
+import { AllSportsApiService, RawFixture } from '../allsportsapi/allsportsapi.service';
 import { FixtureUpsertService } from '../worker/fixture-upsert.service';
+import { FixtureRepository } from '../worker/repositories/fixture.repository';
+import { AdapterRegistry } from '../worker/adapters/adapter.registry';
 
 @Injectable()
 export class BackfillService {
@@ -12,6 +16,8 @@ export class BackfillService {
     private readonly prisma: PrismaService,
     private readonly allSports: AllSportsApiService,
     private readonly upsert: FixtureUpsertService,
+    private readonly repo: FixtureRepository,
+    private readonly adapters: AdapterRegistry,
   ) {}
 
   /**
@@ -59,7 +65,23 @@ export class BackfillService {
       }
     }
     this.logger.log(`Backfilled ${upserted}/${fixtures.length} fixtures for ${comp.name}`);
+    await this.lowerWatermarkIfNeeded(sport, fixtures);
     return { competition: comp.name, fetched: upserted };
+  }
+
+  private async lowerWatermarkIfNeeded(sport: SportType, fixtures: RawFixture[]): Promise<void> {
+    if (fixtures.length === 0) return;
+    const sportRow = await this.repo.findSportBySlug(sport);
+    if (!sportRow?.stale_watermark) return;
+
+    const adapter = this.adapters.get(sport);
+    const oldest = fixtures.map(f => adapter.toScheduledAt(f)).reduce((a, b) => (a < b ? a : b));
+
+    if (oldest < sportRow.stale_watermark) {
+      const newWatermark = new Date(oldest.getTime() - ONE_DAY_MS);
+      await this.repo.updateSportWatermark(sportRow.id, newWatermark);
+      this.logger.log(`Lowered stale_watermark for ${sport} to ${newWatermark.toISOString()} — covers re-inserted historical fixtures`);
+    }
   }
 
   async backfill(sport?: SportType): Promise<{ competition: string; fetched: number; sport: string }[]> {
