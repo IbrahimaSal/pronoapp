@@ -78,7 +78,7 @@ export class AdminController {
   @Roles(Role.SUPERADMIN)
   patchCompetition(
     @Param('id') id: string,
-    @Body() body: { isLiveTracked?: boolean; seasonEnd?: string },
+    @Body() body: { isLiveTracked?: boolean; seasonEnd?: string; name?: string },
   ) {
     return this.competitions.patch(id, body);
   }

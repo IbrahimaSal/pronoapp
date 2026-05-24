@@ -37,7 +37,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | ✅ Terminé |
-| [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 🔵 À faire |
+| [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | ✅ Terminé |
 | [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add d'une compétition (watermark stale-resolver) | 3 | ✅ Terminé |
 | [BUG-007](./BUG-007.md) | Score null pour les matchs terminés 0-X (parseInt \|\| null) | 2 | ✅ Terminé |
 | [BUG-008](./BUG-008.md) | backfill() global ne lowere pas le watermark | 1 | ✅ Terminé |
@@ -114,6 +114,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 2026-05-24 |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 2026-05-25 |
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | 2026-05-25 |
+| [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 2026-05-25 |
 
 ---
 

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException, Logger } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { InjectQueue } from '@nestjs/bullmq';
@@ -13,8 +13,14 @@ const SPORT_PATHS: Record<string, string> = {
 };
 
 const LEAGUE_NAME_OVERRIDES: Record<string, string> = {
-  '2155': 'Roland Garros',
-  '2156': 'Roland Garros',
+  '2155': 'Roland Garros (ATP)',
+  '2156': 'Roland Garros (WTA)',
+  '1236': 'Australian Open (ATP)',
+  '1237': 'Australian Open (WTA)',
+  '2053': 'Wimbledon (ATP)',
+  '1379': 'Wimbledon (WTA)',
+  '1217': 'US Open (ATP)',
+  '1218': 'US Open (WTA)',
 };
 
 const TENNIS_SCOPE_KEYS: Record<string, Set<string>> = {
@@ -317,7 +323,7 @@ export class AdminCompetitionsService {
     `;
   }
 
-  async patch(id: string, dto: { isLiveTracked?: boolean; seasonEnd?: string }) {
+  async patch(id: string, dto: { isLiveTracked?: boolean; seasonEnd?: string; name?: string }) {
     const comp = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM ds.ds_competitions WHERE id = ${id}::uuid
     `;
@@ -332,6 +338,13 @@ export class AdminCompetitionsService {
       const seasonEnd = dto.seasonEnd ? new Date(dto.seasonEnd) : null;
       await this.prisma.$executeRaw`
         UPDATE ds.ds_competitions SET season_end = ${seasonEnd} WHERE id = ${id}::uuid
+      `;
+    }
+    if (dto.name !== undefined) {
+      const trimmed = dto.name.trim();
+      if (!trimmed) throw new BadRequestException('Le nom ne peut pas être vide');
+      await this.prisma.$executeRaw`
+        UPDATE ds.ds_competitions SET name = ${trimmed} WHERE id = ${id}::uuid
       `;
     }
   }
