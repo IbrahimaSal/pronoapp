@@ -7,6 +7,7 @@ import { AllSportsApiService, RawFixture } from '../allsportsapi/allsportsapi.se
 import { FixtureUpsertService } from '../worker/fixture-upsert.service';
 import { FixtureRepository } from '../worker/repositories/fixture.repository';
 import { AdapterRegistry } from '../worker/adapters/adapter.registry';
+import { JobProducer } from '../worker/producers/job.producer';
 
 @Injectable()
 export class BackfillService {
@@ -18,6 +19,7 @@ export class BackfillService {
     private readonly upsert: FixtureUpsertService,
     private readonly repo: FixtureRepository,
     private readonly adapters: AdapterRegistry,
+    private readonly jobProducer: JobProducer,
   ) {}
 
   /**
@@ -119,5 +121,17 @@ export class BackfillService {
     }
 
     return results;
+  }
+
+  async enqueueEnrichmentForSport(sport: SportType): Promise<number> {
+    const fixtures = await this.prisma.dsFixture.findMany({
+      where: { status: 'FINISHED', sport: { slug: sport } },
+      select: { id: true },
+    });
+    for (const f of fixtures) {
+      await this.jobProducer.enqueueEnrichment(f.id, sport);
+    }
+    this.logger.log(`Enqueued enrichment for ${fixtures.length} FINISHED ${sport} fixtures`);
+    return fixtures.length;
   }
 }

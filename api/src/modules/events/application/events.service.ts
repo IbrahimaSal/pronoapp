@@ -98,6 +98,7 @@ export class EventsService {
       homeScore: f.homeScore,
       awayScore: f.awayScore,
       period: f.period,
+      scores: f.scores,
     };
   }
 }

@@ -29,8 +29,8 @@ export interface RawFixture {
   goalscorers?: GoalScorer[];
   cards?: Card[];
   lineups?: Record<string, unknown>;
-  // Basketball extras
-  scores?: Record<string, string[]>;
+  // Basketball: Record<string, string[]> — Tennis: TennisSet[] — cast in adapter
+  scores?: unknown;
   // Tennis extras
   event_sets?: TennisSet[];
   event_first_player_logo?: string;
@@ -58,8 +58,9 @@ export interface Card {
 }
 
 export interface TennisSet {
-  score_first_player: string;
-  score_second_player: string;
+  score_first:  string;
+  score_second: string;
+  score_set:    string;
 }
 
 interface AllSportsResponse {

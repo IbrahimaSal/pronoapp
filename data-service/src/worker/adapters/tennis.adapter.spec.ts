@@ -88,3 +88,70 @@ describe('TennisAdapter.toFixtureStatus', () => {
     expect(adapter.toFixtureStatus(makeRaw({ event_status: 'Cancelled' }))).toBe('CANCELLED');
   });
 });
+
+describe('TennisAdapter.toScores', () => {
+  const adapter = new TennisAdapter();
+
+  it('parses scores from real AllSports "scores" key (score_first / score_second)', () => {
+    const raw = makeRaw({
+      scores: [
+        { score_first: '6', score_second: '2', score_set: '1' },
+        { score_first: '4', score_second: '6', score_set: '2' },
+        { score_first: '7', score_second: '5', score_set: '3' },
+      ] as any,
+    });
+    const result = adapter.toScores(raw);
+    expect(result).toHaveLength(3);
+    expect(result[0]).toEqual({ period: 'Set 1', homeScore: 6, awayScore: 2 });
+    expect(result[1]).toEqual({ period: 'Set 2', homeScore: 4, awayScore: 6 });
+    expect(result[2]).toEqual({ period: 'Set 3', homeScore: 7, awayScore: 5 });
+  });
+
+  it('falls back to event_sets key when scores is absent', () => {
+    const raw = makeRaw({
+      event_sets: [
+        { score_first: '6', score_second: '4', score_set: '1' },
+      ] as any,
+    });
+    const result = adapter.toScores(raw);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({ period: 'Set 1', homeScore: 6, awayScore: 4 });
+  });
+
+  it('returns empty array when both scores and event_sets are absent', () => {
+    expect(adapter.toScores(makeRaw())).toEqual([]);
+  });
+
+  it('skips set entries with non-numeric values', () => {
+    const raw = makeRaw({
+      scores: [
+        { score_first: '-', score_second: '-', score_set: '1' },
+        { score_first: '6', score_second: '3', score_set: '2' },
+      ] as any,
+    });
+    const result = adapter.toScores(raw);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({ period: 'Set 2', homeScore: 6, awayScore: 3 });
+  });
+});
+
+describe('TennisAdapter.toEvents', () => {
+  const adapter = new TennisAdapter();
+
+  it('emits SET_WON events for home and away wins', () => {
+    const raw = makeRaw({
+      scores: [
+        { score_first: '6', score_second: '2', score_set: '1' },
+        { score_first: '3', score_second: '6', score_set: '2' },
+      ] as any,
+    });
+    const events = adapter.toEvents(raw);
+    expect(events).toHaveLength(2);
+    expect(events[0]).toMatchObject({ type: 'SET_WON', detail: 'Set 1', teamSide: 'home' });
+    expect(events[1]).toMatchObject({ type: 'SET_WON', detail: 'Set 2', teamSide: 'away' });
+  });
+
+  it('returns empty array when no scores available', () => {
+    expect(adapter.toEvents(makeRaw())).toEqual([]);
+  });
+});

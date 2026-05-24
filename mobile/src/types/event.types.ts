@@ -1,5 +1,11 @@
 export type EventStatus = 'SCHEDULED' | 'LIVE' | 'FINISHED' | 'CANCELLED' | 'POSTPONED';
 
+export interface FixtureScore {
+  period: string;
+  homeScore: number;
+  awayScore: number;
+}
+
 export interface EventOdds {
   homeWin: number;
   draw?: number;
@@ -34,6 +40,9 @@ export interface EventDetail {
   season?: { id: string; name: string } | null;
   sportSlug: string;
   leagueNames?: string[];
+  homeScore?: number | null;
+  awayScore?: number | null;
+  scores?: FixtureScore[];
 }
 
 // Sport-specific result types

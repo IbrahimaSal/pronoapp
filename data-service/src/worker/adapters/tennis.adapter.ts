@@ -49,12 +49,12 @@ export class TennisAdapter implements ISportAdapter {
 
   toScores(raw: RawFixture): FixtureScoreDto[] {
     const scores: FixtureScoreDto[] = [];
-    const sets = raw.event_sets as TennisSet[] | undefined;
+    const sets = (raw.scores as TennisSet[] | undefined) ?? (raw.event_sets as TennisSet[] | undefined);
     if (!Array.isArray(sets)) return scores;
 
     sets.forEach((set, i) => {
-      const home = parseInt(set.score_first_player, 10);
-      const away = parseInt(set.score_second_player, 10);
+      const home = parseInt(set.score_first, 10);
+      const away = parseInt(set.score_second, 10);
       if (!isNaN(home) && !isNaN(away)) {
         scores.push({ period: `Set ${i + 1}`, homeScore: home, awayScore: away });
       }
@@ -65,12 +65,12 @@ export class TennisAdapter implements ISportAdapter {
 
   toEvents(raw: RawFixture): FixtureEventDto[] {
     const events: FixtureEventDto[] = [];
-    const sets = raw.event_sets as TennisSet[] | undefined;
+    const sets = (raw.scores as TennisSet[] | undefined) ?? (raw.event_sets as TennisSet[] | undefined);
     if (!Array.isArray(sets)) return events;
 
     sets.forEach((set, i) => {
-      const home = parseInt(set.score_first_player, 10);
-      const away = parseInt(set.score_second_player, 10);
+      const home = parseInt(set.score_first, 10);
+      const away = parseInt(set.score_second, 10);
       if (!isNaN(home) && !isNaN(away)) {
         const winner = home > away ? 'home' : 'away';
         events.push({ type: 'SET_WON', detail: `Set ${i + 1}`, teamSide: winner });
@@ -83,13 +83,19 @@ export class TennisAdapter implements ISportAdapter {
   toLiveHash(raw: RawFixture): Record<string, string> {
     const scoreStr = raw.event_live_result ?? raw.event_final_result ?? '- -';
     const [home, away] = scoreStr.split(' - ');
-    const sets = raw.event_sets as TennisSet[] | undefined;
+    const sets = (raw.scores as TennisSet[] | undefined) ?? (raw.event_sets as TennisSet[] | undefined);
     const currentSet = sets ? `Set ${sets.length}` : '';
+    const setsData = (sets ?? []).map((s, i) => ({
+      period: `Set ${i + 1}`,
+      home_score: parseInt(s.score_first, 10) || 0,
+      away_score: parseInt(s.score_second, 10) || 0,
+    }));
     return {
       status: this.toFixtureStatus(raw),
       homeScore: home?.trim().replace('-', '0') ?? '0',
       awayScore: away?.trim().replace('-', '0') ?? '0',
       period: currentSet,
+      sets: JSON.stringify(setsData),
       updatedAt: new Date().toISOString(),
     };
   }

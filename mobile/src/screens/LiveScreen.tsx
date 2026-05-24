@@ -139,6 +139,11 @@ const CompetitionView: React.FC<{
                   {event.awayCompetitor.name}
                 </Text>
               </View>
+              {event.sportSlug === 'tennis' && (event.sets?.length ?? 0) > 0 && (
+                <Text style={[styles.setsRow, { color: accentColor }]}>
+                  {event.sets!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
+                </Text>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -470,6 +475,7 @@ const styles = StyleSheet.create({
   teamsRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   teamName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
   teamNameRight: { textAlign: 'right' },
+  setsRow: { fontSize: 12, fontWeight: '600', marginTop: 6, textAlign: 'center', opacity: 0.85 },
   scoreBox: {
     paddingHorizontal: 14,
     paddingVertical: 6,

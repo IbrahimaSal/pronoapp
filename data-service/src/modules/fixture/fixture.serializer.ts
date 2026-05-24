@@ -56,7 +56,15 @@ export class FixtureSerializer {
     }
 
     if (sport === 'TENNIS') {
-      (base as any).sets = fixture.scores ?? [];
+      if (liveHash?.sets) {
+        try {
+          (base as any).sets = JSON.parse(liveHash.sets);
+        } catch {
+          (base as any).sets = fixture.scores ?? [];
+        }
+      } else {
+        (base as any).sets = fixture.scores ?? [];
+      }
     }
 
     if (fixture.events?.length) {

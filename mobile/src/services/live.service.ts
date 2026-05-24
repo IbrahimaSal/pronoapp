@@ -1,12 +1,19 @@
 import { io, Socket } from 'socket.io-client';
 import { API_CONFIG } from '../config/api.config';
 
+export interface LiveSetScore {
+  period: string;
+  homeScore: number;
+  awayScore: number;
+}
+
 export interface LiveScore {
   homeScore: string;
   awayScore: string;
   minute: string | null;
   period: string | null;
   updatedAt: string;
+  sets?: LiveSetScore[];
 }
 
 export interface LiveEventDto {
@@ -20,6 +27,7 @@ export interface LiveEventDto {
   homeCompetitor: { id: string; name: string; shortName: string | null; logoUrl: string | null };
   awayCompetitor: { id: string; name: string; shortName: string | null; logoUrl: string | null };
   liveScore: LiveScore | null;
+  sets?: LiveSetScore[];
 }
 
 // Shape retournée par data-service GET /api/v1/fixtures/today?status=LIVE
@@ -33,6 +41,16 @@ interface DsFixture {
   scheduledAt: string;
   status: string;
   live?: { minute?: string; period?: string; updatedAt?: string };
+  sets?: Array<{ period: string; home_score: number; away_score: number }>;
+}
+
+function parseSets(raw: unknown): LiveSetScore[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  return (raw as Array<{ period: string; home_score: number; away_score: number }>).map(s => ({
+    period: s.period,
+    homeScore: s.home_score,
+    awayScore: s.away_score,
+  }));
 }
 
 function mapDsFixture(f: DsFixture): LiveEventDto {
@@ -53,6 +71,7 @@ function mapDsFixture(f: DsFixture): LiveEventDto {
       period: f.live?.period ?? null,
       updatedAt: f.live?.updatedAt ?? new Date().toISOString(),
     },
+    sets: parseSets(f.sets),
   };
 }
 
@@ -79,12 +98,19 @@ class LiveService {
 
     const handler = (data: { fixtureId: string; data?: Record<string, string> }) => {
       if (data.fixtureId !== fixtureId || !data.data) return;
+      let sets: LiveSetScore[] | undefined;
+      if (data.data.sets) {
+        try {
+          sets = parseSets(JSON.parse(data.data.sets));
+        } catch { /* ignore */ }
+      }
       onScore({
         homeScore: data.data.homeScore ?? '0',
         awayScore: data.data.awayScore ?? '0',
         minute: data.data.minute ?? null,
         period: data.data.period ?? null,
         updatedAt: data.data.updatedAt ?? new Date().toISOString(),
+        sets,
       });
     };
 

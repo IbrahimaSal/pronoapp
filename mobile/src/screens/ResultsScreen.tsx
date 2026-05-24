@@ -127,6 +127,12 @@ const MatchCard: React.FC<{
   onPress: () => void;
 }> = ({ event, tab, accentColor, onPress }) => {
   const result = event.result as { homeScore?: number; awayScore?: number } | null;
+  const homeScore = event.homeScore ?? result?.homeScore;
+  const awayScore = event.awayScore ?? result?.awayScore;
+  const isTennis = event.sportSlug === 'tennis';
+  const sets = (isTennis && tab === 'finished' && event.scores?.length)
+    ? event.scores
+    : null;
 
   return (
     <TouchableOpacity style={styles.matchCard} onPress={onPress} activeOpacity={0.7}>
@@ -141,10 +147,10 @@ const MatchCard: React.FC<{
           <Text style={styles.teamName} numberOfLines={1}>
             {event.homeCompetitor?.name ?? 'Domicile'}
           </Text>
-          {tab === 'finished' && result ? (
+          {tab === 'finished' && homeScore != null && awayScore != null ? (
             <View style={[styles.scoreBadge, { backgroundColor: accentColor }]}>
               <Text style={styles.scoreText}>
-                {result.homeScore} – {result.awayScore}
+                {homeScore} – {awayScore}
               </Text>
             </View>
           ) : tab === 'finished' ? (
@@ -160,6 +166,11 @@ const MatchCard: React.FC<{
             {event.awayCompetitor?.name ?? 'Extérieur'}
           </Text>
         </View>
+        {sets && (
+          <Text style={[styles.setsText, { color: accentColor }]}>
+            {sets.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
+          </Text>
+        )}
         {tab === 'finished' && (
           <Text style={styles.matchDateSmall}>{formatShortDate(event.startsAt)}</Text>
         )}
@@ -582,6 +593,7 @@ const styles = StyleSheet.create({
   },
   vsText: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.4)' },
   matchDateSmall: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 6 },
+  setsText: { fontSize: 11, fontWeight: '600', marginTop: 4, textAlign: 'center' },
 
   centered: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
   emptyIcon: { fontSize: 48, marginBottom: 12 },

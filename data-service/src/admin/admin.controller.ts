@@ -44,4 +44,11 @@ export class AdminController {
     await this.jobProducer.enqueueBackfillSingle(body.sport, body.externalId);
     return { message: 'Backfill enqueued' };
   }
+
+  @Post('enrich')
+  @HttpCode(202)
+  async triggerEnrichment(@Query('sport') sport: string) {
+    const count = await this.backfillService.enqueueEnrichmentForSport(sport as SportType);
+    return { message: `Enrichment enqueued for ${count} fixtures`, count };
+  }
 }

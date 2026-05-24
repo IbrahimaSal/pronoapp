@@ -17,6 +17,10 @@ const fixtureInclude = {
       sport: { select: { slug: true } },
     },
   },
+  scores: {
+    select: { period: true, home_score: true, away_score: true },
+    orderBy: { period: 'asc' },
+  },
 } as const;
 
 function mapToFixtureWithRelations(row: any): FixtureWithRelations {
@@ -39,6 +43,11 @@ function mapToFixtureWithRelations(row: any): FixtureWithRelations {
     homeScore: row.home_score ?? null,
     awayScore: row.away_score ?? null,
     period: row.period ?? null,
+    scores: (row.scores ?? []).map((s: any) => ({
+      period: s.period,
+      homeScore: s.home_score,
+      awayScore: s.away_score,
+    })),
   };
 }
 

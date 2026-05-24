@@ -97,8 +97,10 @@ export class StaleResolverConsumer extends WorkerHost {
       // Zombie-close fixtures still SCHEDULED after upsert pass (empty status from AllSports,
       // e.g. postponed/cancelled with event_status="" and event_final_result="-")
       for (const date of staleDates) {
-        const dateMs = new Date(date).getTime();
-        if (now - dateMs > ZOMBIE_THRESHOLD_MS) {
+        // Use end-of-day (23:59:59Z) as reference: a date is a zombie only when even
+        // its last possible match is older than the zombie threshold.
+        const endOfDayMs = new Date(`${date}T23:59:59Z`).getTime();
+        if (now - endOfDayMs > ZOMBIE_THRESHOLD_MS) {
           zombies += await this.forceCloseZombies(sport, dbSport.id, date);
         } else if (rawFixtures.length === 0) {
           this.logger.warn(

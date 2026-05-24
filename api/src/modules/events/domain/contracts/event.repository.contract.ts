@@ -1,5 +1,11 @@
 import { FixtureStatus } from '@prisma/client';
 
+export interface FixtureScore {
+  period: string;
+  homeScore: number;
+  awayScore: number;
+}
+
 export interface FixtureWithRelations {
   id: string;
   externalId: string;
@@ -14,6 +20,7 @@ export interface FixtureWithRelations {
   homeScore: number | null;
   awayScore: number | null;
   period: string | null;
+  scores: FixtureScore[];
 }
 
 export interface CompetitionSummary {

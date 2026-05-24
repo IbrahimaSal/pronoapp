@@ -125,14 +125,30 @@ const EventDetailScreen: React.FC = () => {
                     <View style={styles.liveBadge}>
                       <View style={styles.liveDot} />
                       <Text style={styles.liveBadgeText}>
-                        {liveScore?.minute ? `LIVE ${liveScore.minute}'` : 'LIVE'}
+                        {liveScore?.minute
+                          ? `LIVE ${liveScore.minute}'`
+                          : liveScore?.period
+                          ? `LIVE · ${liveScore.period}`
+                          : 'LIVE'}
                       </Text>
                     </View>
+                    {event.sportSlug === 'tennis' && (liveScore?.sets?.length ?? 0) > 0 && (
+                      <Text style={styles.setsText}>
+                        {liveScore!.sets!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
+                      </Text>
+                    )}
                   </View>
                 ) : event.result ? (
-                  <Text style={styles.scoreText}>
-                    {(event.result as any).homeScore ?? '-'} - {(event.result as any).awayScore ?? '-'}
-                  </Text>
+                  <View style={styles.liveScoreContainer}>
+                    <Text style={styles.scoreText}>
+                      {(event.result as any).homeScore ?? '-'} - {(event.result as any).awayScore ?? '-'}
+                    </Text>
+                    {event.sportSlug === 'tennis' && (event.scores?.length ?? 0) > 0 && (
+                      <Text style={styles.setsText}>
+                        {event.scores!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
+                      </Text>
+                    )}
+                  </View>
                 ) : (
                   <Text style={styles.vsText}>VS</Text>
                 )}
@@ -252,6 +268,7 @@ const styles = StyleSheet.create({
   vsContainer: { paddingHorizontal: 12, alignItems: 'center' },
   vsText: { fontSize: 16, fontWeight: '900', color: 'rgba(255,255,255,0.4)' },
   scoreText: { fontSize: 24, fontWeight: '900', color: '#22D3EE' },
+  setsText: { fontSize: 13, fontWeight: '600', color: 'rgba(34,211,238,0.7)', letterSpacing: 0.5 },
   liveScoreContainer: { alignItems: 'center', gap: 6 },
   liveBadge: {
     flexDirection: 'row',
