@@ -35,7 +35,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 |---|---|---|---|
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
-| [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 🔵 À faire |
+| [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | 🔵 À faire |
 | [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 🔵 À faire |
 | [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add d'une compétition (watermark stale-resolver) | 3 | ✅ Terminé |
@@ -112,6 +112,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-013](./BUG-013.md) | Scores par set tennis absents de l'API et du mobile | 3 | 2026-05-24 |
 | [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | 2026-05-24 |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 2026-05-24 |
+| [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 2026-05-25 |
 
 ---
 

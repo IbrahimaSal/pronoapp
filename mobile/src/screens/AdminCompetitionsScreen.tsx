@@ -26,28 +26,28 @@ const SPORT_LABELS: Record<Sport, string> = {
   TENNIS: '🎾 Tennis',
 };
 
-type SectionConfig = { label: string; q?: string; scope?: string };
+type SectionConfig = { label: string; q?: string; scope?: string; countries?: string[] };
 
 const SPORT_SECTIONS: Record<Sport, SectionConfig[]> = {
   FOOTBALL: [
-    { label: '🌍 International', q: 'world' },
-    { label: '🇪🇺 Coupes européennes', q: 'UEFA' },
-    { label: '🇫🇷 France', q: 'france' },
-    { label: '🇩🇪 Allemagne', q: 'germany' },
-    { label: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre', q: 'england' },
-    { label: '🇪🇸 Espagne', q: 'spain' },
-    { label: '🇮🇹 Italie', q: 'italy' },
-    { label: '🇵🇹 Portugal', q: 'portugal' },
-    { label: '🇳🇱 Pays-Bas', q: 'netherlands' },
+    { label: '🌍 International',      q: 'world',       countries: ['World'] },
+    { label: '🇪🇺 Coupes européennes', q: 'UEFA',        countries: ['UEFA', 'Europe'] },
+    { label: '🇫🇷 France',            q: 'france',      countries: ['France'] },
+    { label: '🇩🇪 Allemagne',          q: 'germany',     countries: ['Germany'] },
+    { label: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Angleterre',      q: 'england',     countries: ['England'] },
+    { label: '🇪🇸 Espagne',            q: 'spain',       countries: ['Spain'] },
+    { label: '🇮🇹 Italie',             q: 'italy',       countries: ['Italy'] },
+    { label: '🇵🇹 Portugal',           q: 'portugal',    countries: ['Portugal'] },
+    { label: '🇳🇱 Pays-Bas',           q: 'netherlands', countries: ['Netherlands'] },
   ],
   BASKETBALL: [
-    { label: '🏀 NBA', q: 'NBA' },
-    { label: '🇪🇺 Europe', q: 'europe' },
-    { label: '🌍 International', q: 'world' },
+    { label: '🏀 NBA',          q: 'NBA',    countries: ['USA'] },
+    { label: '🇪🇺 Europe',      q: 'europe', countries: ['Europe'] },
+    { label: '🌍 International', q: 'world',  countries: ['World'] },
   ],
   TENNIS: [
-    { label: '🏆 Grand Chelems', scope: 'GRAND_SLAM' },
-    { label: '🥇 Masters 1000', scope: 'MASTERS_1000' },
+    { label: '🏆 Grand Chelems',     scope: 'GRAND_SLAM' },
+    { label: '🥇 Masters 1000',      scope: 'MASTERS_1000' },
     { label: '🌍 Tous les tournois', q: '' },
   ],
 };
@@ -106,12 +106,10 @@ function matchSection(comp: ActiveCompetition, section: SectionConfig, sport: Sp
     if (section.q !== undefined) return true;
     return false;
   }
-  if (!section.q) return false;
-  const q = section.q.toLowerCase();
-  return (
-    (comp.country?.toLowerCase().includes(q) ?? false) ||
-    comp.name.toLowerCase().includes(q)
-  );
+  if (section.countries) {
+    return section.countries.includes(comp.country ?? '');
+  }
+  return false;
 }
 
 function groupBySection(
