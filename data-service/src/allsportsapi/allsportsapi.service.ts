@@ -13,6 +13,8 @@ export interface RawFixture {
   event_away_team: string;
   event_home_team_logo?: string;
   event_away_team_logo?: string;
+  home_team_logo?: string;   // football uniquement
+  away_team_logo?: string;   // football uniquement
   event_final_result: string;
   event_live_result?: string;
   event_status: string;
@@ -91,7 +93,15 @@ export class AllSportsApiService {
   }
 
   private keyFor(sport: SportType): string {
-    return sport === 'FOOTBALL' ? this.footballKey : this.basketTennisKey;
+    switch (sport) {
+      case 'FOOTBALL':   return this.footballKey;
+      case 'BASKETBALL':
+      case 'TENNIS':     return this.basketTennisKey;
+      default: {
+        const _exhaustive: never = sport;
+        throw new Error(`keyFor: sport non géré: ${_exhaustive}`);
+      }
+    }
   }
 
   async getFixtures(sport: SportType, from: string, to?: string): Promise<RawFixture[]> {

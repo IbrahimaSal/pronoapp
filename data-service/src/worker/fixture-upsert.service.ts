@@ -70,6 +70,9 @@ export class FixtureUpsertService {
       const liveHash = adapter.toLiveHash(raw);
       await this.stateMachine.transition(existing.id, newStatus, liveHash);
       return 'updated';
+    } else if ((!existing.home_logo && participants.homeLogo) || (!existing.away_logo && participants.awayLogo)) {
+      await this.repo.updateFixtureLogos(existing.id, participants.homeLogo ?? existing.home_logo ?? '', participants.awayLogo ?? null);
+      return 'updated';
     } else if (existing.status === 'FINISHED' && existing.home_score === null) {
       // Status unchanged but score is missing — repair it directly (bypasses state machine,
       // no pubsub side-effect needed for an already-finished match)

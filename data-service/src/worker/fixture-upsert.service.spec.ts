@@ -79,6 +79,8 @@ describe('FixtureUpsertService', () => {
       findCompetitionByExternalId:  jest.fn().mockResolvedValue(makeCompetition()),
       findFixtureByExternalId:      jest.fn().mockResolvedValue(null),
       createFixture:                jest.fn().mockResolvedValue({} as DsFixture),
+      updateFixtureStatus:          jest.fn().mockResolvedValue({} as DsFixture),
+      updateFixtureLogos:           jest.fn().mockResolvedValue({} as DsFixture),
     } as unknown as jest.Mocked<FixtureRepository>;
 
     adapters = {
@@ -133,7 +135,7 @@ describe('FixtureUpsertService', () => {
 
   describe('skipLive flag', () => {
     it('skips fixture that is currently LIVE when skipLive=true (default)', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE', home_score: null, away_score: null });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE', home_score: null, away_score: null, home_logo: null, away_logo: null });
 
       await service.upsertFixture('FOOTBALL', makeRaw());
 
@@ -142,7 +144,7 @@ describe('FixtureUpsertService', () => {
     });
 
     it('processes LIVE fixture when skipLive=false', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE', home_score: null, away_score: null });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE', home_score: null, away_score: null, home_logo: null, away_logo: null });
       const adapter = makeAdapter('FINISHED');
       adapters.get.mockReturnValue(adapter);
 
@@ -154,7 +156,7 @@ describe('FixtureUpsertService', () => {
 
   describe('existing fixture — status transition', () => {
     it('calls stateMachine.transition when status changes', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null, home_logo: null, away_logo: null });
       const adapter = makeAdapter('FINISHED');
       adapters.get.mockReturnValue(adapter);
 
@@ -165,13 +167,38 @@ describe('FixtureUpsertService', () => {
     });
 
     it('does nothing when status has not changed', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null, home_logo: null, away_logo: null });
       // adapter returns SCHEDULED (same as existing)
 
       await service.upsertFixture('FOOTBALL', makeRaw());
 
       expect(stateMachine.transition).not.toHaveBeenCalled();
       expect(repo.createFixture).not.toHaveBeenCalled();
+    });
+
+    it('backfills logos when existing fixture has no logo but API provides one', async () => {
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null, home_logo: null, away_logo: null });
+      const adapter = makeAdapter('SCHEDULED');
+      (adapter.toParticipants as jest.Mock).mockReturnValue({ homeName: 'Arsenal', awayName: 'Chelsea', homeLogo: 'https://example.com/arsenal.png', awayLogo: 'https://example.com/chelsea.png' });
+      adapters.get.mockReturnValue(adapter);
+
+      const result = await service.upsertFixture('FOOTBALL', makeRaw());
+
+      expect(result).toBe('updated');
+      expect(repo.updateFixtureLogos).toHaveBeenCalledWith('fix-1', 'https://example.com/arsenal.png', 'https://example.com/chelsea.png');
+      expect(stateMachine.transition).not.toHaveBeenCalled();
+    });
+
+    it('skips logo backfill when existing fixture already has a logo', async () => {
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null, home_logo: 'https://existing.com/logo.png', away_logo: 'https://existing.com/away.png' });
+      const adapter = makeAdapter('SCHEDULED');
+      (adapter.toParticipants as jest.Mock).mockReturnValue({ homeName: 'Arsenal', awayName: 'Chelsea', homeLogo: 'https://example.com/arsenal.png', awayLogo: 'https://example.com/chelsea.png' });
+      adapters.get.mockReturnValue(adapter);
+
+      const result = await service.upsertFixture('FOOTBALL', makeRaw());
+
+      expect(result).toBe('skipped');
+      expect(repo.updateFixtureLogos).not.toHaveBeenCalled();
     });
   });
 

@@ -94,3 +94,26 @@ describe('FootballAdapter.toFixtureStatus', () => {
     expect(adapter.toFixtureStatus(makeRaw({ event_status: 'Postponed' }))).toBe('POSTPONED');
   });
 });
+
+describe('FootballAdapter.toParticipants', () => {
+  const adapter = new FootballAdapter();
+
+  it('reads home_team_logo as primary logo field (BUG-011)', () => {
+    const raw = makeRaw({ home_team_logo: 'https://cdn/home.png', away_team_logo: 'https://cdn/away.png' });
+    const p = adapter.toParticipants(raw);
+    expect(p.homeLogo).toBe('https://cdn/home.png');
+    expect(p.awayLogo).toBe('https://cdn/away.png');
+  });
+
+  it('falls back to event_home_team_logo when home_team_logo absent', () => {
+    const raw = makeRaw({ event_home_team_logo: 'https://cdn/fallback.png' });
+    const p = adapter.toParticipants(raw);
+    expect(p.homeLogo).toBe('https://cdn/fallback.png');
+  });
+
+  it('returns undefined when no logo field present', () => {
+    const p = adapter.toParticipants(makeRaw());
+    expect(p.homeLogo).toBeUndefined();
+    expect(p.awayLogo).toBeUndefined();
+  });
+});

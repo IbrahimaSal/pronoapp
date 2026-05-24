@@ -8,15 +8,19 @@ import { SportType } from '@prisma/client-ds';
 export function currentSeason(sport: SportType): string {
   const now   = new Date();
   const year  = now.getFullYear();
-  const month = now.getMonth(); // 0-indexed
-
-  if (sport === 'TENNIS') return String(year);
-
-  if (sport === 'BASKETBALL') return `${year - 1}/${year}`;
-
-  // FOOTBALL : saison démarre en août
-  const start = month >= 7 ? year : year - 1;
-  return `${start}/${start + 1}`;
+  const month = now.getMonth();
+  switch (sport) {
+    case 'TENNIS':     return String(year);
+    case 'BASKETBALL': return `${year - 1}/${year}`;
+    case 'FOOTBALL': {
+      const start = month >= 7 ? year : year - 1;
+      return `${start}/${start + 1}`;
+    }
+    default: {
+      const _exhaustive: never = sport;
+      throw new Error(`currentSeason: sport non géré: ${_exhaustive}`);
+    }
+  }
 }
 
 /**
@@ -36,14 +40,18 @@ export function normalizeSeason(s: string): string {
 export function isCurrentSeason(sport: SportType, leagueSeason?: string): boolean {
   if (!leagueSeason) return true;
   const normalized = normalizeSeason(leagueSeason);
-  const current = currentSeason(sport);
-  if (normalized === current) return true;
-  if (sport === 'TENNIS') {
-    return normalized.includes(String(new Date().getFullYear()));
+  if (normalized === currentSeason(sport)) return true;
+  const year = new Date().getFullYear();
+  switch (sport) {
+    case 'TENNIS':
+      return normalized.includes(String(year));
+    case 'FOOTBALL':
+      return normalized === String(year) || normalized === String(year + 1);
+    case 'BASKETBALL':
+      return false;
+    default: {
+      const _exhaustive: never = sport;
+      throw new Error(`isCurrentSeason: sport non géré: ${_exhaustive}`);
+    }
   }
-  if (sport === 'FOOTBALL') {
-    const year = new Date().getFullYear();
-    return normalized === String(year) || normalized === String(year + 1);
-  }
-  return false;
 }

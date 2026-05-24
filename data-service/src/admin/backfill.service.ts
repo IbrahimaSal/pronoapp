@@ -30,14 +30,18 @@ export class BackfillService {
   private seasonRange(sport: SportType): { from: string; to: string } {
     const now = new Date();
     const year = now.getFullYear();
-    if (sport === 'BASKETBALL') {
-      return { from: `${year - 1}-10-01`, to: `${year}-07-31` };
+    switch (sport) {
+      case 'BASKETBALL': return { from: `${year - 1}-10-01`, to: `${year}-07-31` };
+      case 'TENNIS':     return { from: `${year}-01-01`,     to: `${year}-12-31` };
+      case 'FOOTBALL': {
+        const seasonStart = now.getMonth() >= 7 ? year : year - 1;
+        return { from: `${seasonStart}-08-01`, to: `${seasonStart + 1}-07-31` };
+      }
+      default: {
+        const _exhaustive: never = sport;
+        throw new Error(`seasonRange: sport non géré: ${_exhaustive}`);
+      }
     }
-    if (sport === 'TENNIS') {
-      return { from: `${year}-01-01`, to: `${year}-12-31` };
-    }
-    const seasonStart = now.getMonth() >= 7 ? year : year - 1;
-    return { from: `${seasonStart}-08-01`, to: `${seasonStart + 1}-07-31` };
   }
 
   async backfillSingle(sport: SportType, externalId: string): Promise<{ competition: string; fetched: number }> {

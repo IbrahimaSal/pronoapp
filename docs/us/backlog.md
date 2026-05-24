@@ -34,7 +34,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
-| [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 🔵 À faire |
+| [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 🔵 À faire |
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | 🔵 À faire |
 | [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 🔵 À faire |
@@ -44,7 +44,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | ✅ Terminé |
 | [BUG-010](./BUG-010.md) | Tennis scores jamais ingérés (double mismatch de champs AllSports) | 2 | ✅ Terminé |
 | [BUG-013](./BUG-013.md) | Scores par set tennis absents de l'API et du mobile | 3 | ✅ Terminé |
-| [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | 🔵 À faire |
+| [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | ✅ Terminé |
 | [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ✅ Terminé |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
@@ -76,6 +76,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-031](./US-031.md) | Test intégration CatchUpService (TestContainers) | 2 | ✅ Terminé |
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
 | [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
+| [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match | 2 | 🔵 À faire |
 | [US-027](./US-027.md) | Tennis : compléter la whitelist WTA 1000 | 1 | 🔵 À faire |
 | [US-011](./US-011.md) | Scoring BONUS_META : streak, early bird, full matchday | 5 | 🔵 À faire |
 | [US-012](./US-012.md) | Scoring BONUS_MATCH football : buteurs et cartons | 8 | 🔵 À faire |
@@ -108,6 +109,9 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | 2026-05-24 |
 | [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | 2026-05-24 |
 | [BUG-010](./BUG-010.md) | Tennis scores jamais ingérés (double mismatch de champs AllSports) | 2 | 2026-05-24 |
+| [BUG-013](./BUG-013.md) | Scores par set tennis absents de l'API et du mobile | 3 | 2026-05-24 |
+| [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | 2026-05-24 |
+| [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | 2026-05-24 |
 
 ---
 
@@ -121,7 +125,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-032**
-- Dernier BUG : **BUG-012**
+- Dernier BUG : **BUG-014**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

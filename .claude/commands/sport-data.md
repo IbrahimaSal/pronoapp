@@ -635,6 +635,27 @@ Array d'objets, un par set joué ou commencé.
 | `score_second` | string | Jeux gagnés par le second joueur |
 | `score_set` | string | Numéro du set `"1"`, `"2"`, `"3"`… |
 
+**Notation tie-break :** quand un set se joue au tie-break, `score_first` ou `score_second` contient un nombre décimal. Le chiffre entier = jeux gagnés (toujours 7 en TB classique), la partie décimale = score du **perdant** au tie-break.
+
+```
+score_first: "7.7"  → vainqueur : 7 jeux, perdant : 7 pts TB → 7-6 (7) en faveur du joueur 1
+score_first: "6.3"  → vainqueur : 6 jeux, perdant : 3 pts TB → 6-3 ... non, ici cas super-TB
+```
+
+> Pattern de lecture : `parseInt(score_first)` = jeux du gagnant, `parseFloat(score_first) % 1 * 10` = score TB du perdant.
+
+**Pendant un match LIVE :**
+- Tous les sets sauf le dernier sont **terminés** — leur score est définitif
+- Le **dernier élément** de `scores` est le set **en cours** — `score_first`/`score_second` = jeux gagnés jusqu'ici dans ce set (score partiel)
+- `event_game_result` donne le score du **jeu en cours** à l'intérieur de ce set (`"30 - 40"`)
+- `event_status` donne le set en cours (`"Set 2"`, `"Set 3"`…)
+
+```typescript
+// Lire les sets correctement pendant le live
+const completedSets = scores.slice(0, -1);   // sets terminés, scores définitifs
+const currentSet   = scores[scores.length - 1]; // set en cours, score partiel
+```
+
 ⚠️ **Piège** : pour un match **à venir**, `scores` contient `[{score_first: "0", score_second: "0", score_set: "1"}]` — données fictives. Toujours vérifier `event_status === ""` avant de lire les scores.
 
 ### Sous-structure tennis : `statistics`
@@ -829,35 +850,39 @@ Les compétitions jouées sur **une seule année civile** utilisent `league_seas
 
 6. **`scores` tennis à venir** : pré-rempli `[{score_first:"0", score_second:"0", score_set:"1"}]` — données fictives, pas un vrai score.
 
-7. **Deux valeurs "données manquantes" en basketball** : `"-"` et `""` coexistent dans `player_statistics`. Ne pas traiter `"-"` comme `0`.
+7. **`scores` tennis — dernier set = set en cours** : pendant un match LIVE, `scores[last]` contient un score **partiel** (jeux joués dans le set en cours). `scores.slice(0, -1)` = sets terminés. `parseInt(score_first)` pour ignorer la notation tie-break décimale.
 
-8. **`met=Odds` retourne un objet** keyed par `matchId` string (pas un array) — seul endpoint avec cette structure.
+8. **Notation tie-break tennis** : `score_first: "7.7"` signifie victoire 7-6 au TB, le `.7` = points du **perdant** au tie-break. `parseInt()` donne les jeux gagnés ; `Math.round((parseFloat(v) % 1) * 10)` donne le score TB du perdant.
 
-9. **`coaches` s'écrit `"coache"`** dans les lineups football — typo intentionnelle de l'API.
+9. **Deux valeurs "données manquantes" en basketball** : `"-"` et `""` coexistent dans `player_statistics`. Ne pas traiter `"-"` comme `0`.
 
-10. **`country_name` en tennis** = catégorie de circuit (`"Atp Singles"`) — pas un pays géographique.
+10. **`met=Odds` retourne un objet** keyed par `matchId` string (pas un array) — seul endpoint avec cette structure.
 
-11. **La surface des terrains tennis** (Clay/Hard/Grass) n'est exposée dans aucun endpoint AllSports.
+11. **`coaches` s'écrit `"coache"`** dans les lineups football — typo intentionnelle de l'API.
 
-12. **`league_group`** : `null` en phase sans groupes, string (`"A"`, `"B"`…) en phase de groupes (Coupe du Monde, Champions League).
+12. **`country_name` en tennis** = catégorie de circuit (`"Atp Singles"`) — pas un pays géographique.
 
-13. **Doublons lineups basketball** : un même joueur physique peut apparaître deux fois avec des `player_id` différents.
+13. **La surface des terrains tennis** (Clay/Hard/Grass) n'est exposée dans aucun endpoint AllSports.
 
-14. **`event_final_result` avant un match** : `""` en football, `"-"` en basketball et tennis.
+14. **`league_group`** : `null` en phase sans groupes, string (`"A"`, `"B"`…) en phase de groupes (Coupe du Monde, Champions League).
 
-15. **`withPlayerStats=1` football** : ajoute `player_stats` (pas `player_statistics`), clés `home`/`away` (pas `home_team`/`away_team`). `player_position` est une string catégorie (`"Goalkeepers"`) — différent de `lineups` où c'est un int.
+15. **Doublons lineups basketball** : un même joueur physique peut apparaître deux fois avec des `player_id` différents.
 
-16. **`player_fouls_drawn`** peut être `null` (pas `0`) dans `player_stats` football. Ne pas faire de somme sans vérification.
+16. **`event_final_result` avant un match** : `""` en football, `"-"` en basketball et tennis.
 
-17. **Deux typos dans l'API football** : `players_minus_goals` (pluriel) et `player_dispossesed` (double `s` manquant).
+17. **`withPlayerStats=1` football** : ajoute `player_stats` (pas `player_statistics`), clés `home`/`away` (pas `home_team`/`away_team`). `player_position` est une string catégorie (`"Goalkeepers"`) — différent de `lineups` où c'est un int.
 
-18. **`met=H2H`** retourne un **objet** `{H2H, firstTeamResults, secondTeamResults}` — pas un array. Les fixtures dans cet objet sont allégées (pas de goalscorers, lineups, statistics).
+18. **`player_fouls_drawn`** peut être `null` (pas `0`) dans `player_stats` football. Ne pas faire de somme sans vérification.
 
-19. **`met=Standings` tennis** : `place` et `points` sont des **strings** (pas des ints). `league=WTP` pour WTA (pas `WTA`).
+19. **Deux typos dans l'API football** : `players_minus_goals` (pluriel) et `player_dispossesed` (double `s` manquant).
 
-20. **`met=Standings` basketball** : `standing_WO` et `standing_LO` (victoires/défaites en OT) valent `-1` quand non applicable — pas `0`.
+20. **`met=H2H`** retourne un **objet** `{H2H, firstTeamResults, secondTeamResults}` — pas un array. Les fixtures dans cet objet sont allégées (pas de goalscorers, lineups, statistics).
 
-21. **`met=Standings` tennis** retourne 2 000+ entrées sans pagination — ne pas appeler dans un flux temps réel.
+21. **`met=Standings` tennis** : `place` et `points` sont des **strings** (pas des ints). `league=WTP` pour WTA (pas `WTA`).
+
+22. **`met=Standings` basketball** : `standing_WO` et `standing_LO` (victoires/défaites en OT) valent `-1` quand non applicable — pas `0`.
+
+23. **`met=Standings` tennis** retourne 2 000+ entrées sans pagination — ne pas appeler dans un flux temps réel.
 
 ---
 

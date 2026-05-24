@@ -52,8 +52,8 @@ export class FootballAdapter implements ISportAdapter {
     return {
       homeName: raw.event_home_team,
       awayName: raw.event_away_team,
-      homeLogo: raw.event_home_team_logo || undefined,
-      awayLogo: raw.event_away_team_logo || undefined,
+      homeLogo: raw.home_team_logo || raw.event_home_team_logo || undefined,
+      awayLogo: raw.away_team_logo || raw.event_away_team_logo || undefined,
     };
   }
 

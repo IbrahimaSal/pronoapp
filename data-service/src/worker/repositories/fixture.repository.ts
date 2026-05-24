@@ -90,11 +90,19 @@ export class FixtureRepository {
   findFixtureByExternalId(
     sportId: string,
     externalId: string,
-  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score'> | null> {
+  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score' | 'home_logo' | 'away_logo'> | null> {
     return this.prisma.dsFixture.findFirst({
       where:  { sport_id: sportId, external_id: externalId },
-      select: { id: true, status: true, home_score: true, away_score: true },
+      select: { id: true, status: true, home_score: true, away_score: true, home_logo: true, away_logo: true },
     });
+  }
+
+  updateFixtureLogos(id: string, homeLogo: string, awayLogo: string | null): Promise<void> {
+    return this.prisma.dsFixture.update({
+      where:  { id },
+      data:   { home_logo: homeLogo, away_logo: awayLogo },
+      select: { id: true },
+    }).then(() => undefined);
   }
 
   findFixtureByIdWithSport(id: string): Promise<FixtureWithSport | null> {

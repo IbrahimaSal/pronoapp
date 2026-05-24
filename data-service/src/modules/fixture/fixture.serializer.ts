@@ -51,19 +51,25 @@ export class FixtureSerializer {
       };
     }
 
-    if (sport === 'FOOTBALL' || sport === 'BASKETBALL') {
-      (base as any).periods = fixture.scores ?? [];
-    }
-
-    if (sport === 'TENNIS') {
-      if (liveHash?.sets) {
-        try {
-          (base as any).sets = JSON.parse(liveHash.sets);
-        } catch {
+    switch (sport) {
+      case 'FOOTBALL':
+      case 'BASKETBALL':
+        (base as any).periods = fixture.scores ?? [];
+        break;
+      case 'TENNIS':
+        if (liveHash?.sets) {
+          try {
+            (base as any).sets = JSON.parse(liveHash.sets);
+          } catch {
+            (base as any).sets = fixture.scores ?? [];
+          }
+        } else {
           (base as any).sets = fixture.scores ?? [];
         }
-      } else {
-        (base as any).sets = fixture.scores ?? [];
+        break;
+      default: {
+        const _exhaustive: never = sport;
+        throw new Error(`toResponse: sport non géré: ${_exhaustive}`);
       }
     }
 
