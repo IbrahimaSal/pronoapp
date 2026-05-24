@@ -59,11 +59,16 @@ function formatUpcomingDate(dateStr: string): string {
 }
 
 function dayKey(dateStr: string): string {
-  return new Date(dateStr).toISOString().split('T')[0]; // "2026-03-09"
+  const d = new Date(dateStr);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
 }
 
 function dayLabel(key: string): string {
-  return new Date(key).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 interface Section {

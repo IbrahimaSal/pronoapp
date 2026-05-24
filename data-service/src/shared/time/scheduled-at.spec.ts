@@ -1,4 +1,4 @@
-import { localToUTC, footballScheduledAt, tennisScheduledAt } from './scheduled-at';
+import { localToUTC, footballScheduledAt, tennisScheduledAt, basketballScheduledAt } from './scheduled-at';
 
 /**
  * Ground truth established by calling AllSports API directly (2026-05-23):
@@ -127,5 +127,34 @@ describe('tennisScheduledAt — uses league_key for timezone (country_name unrel
       league_key: '9999',
     };
     expect(tennisScheduledAt(raw).toISOString()).toBe('2026-05-24T14:00:00.000Z');
+  });
+});
+
+describe('basketballScheduledAt — NBA Eastern Time', () => {
+  it('NBA (USA, EDT = UTC-4): 20:00 local Sunday → 00:00 UTC Monday', () => {
+    // NBA match Sunday 23 May 20:00 ET = Monday 24 May 00:00 UTC = 02:00 CEST
+    const raw = {
+      event_date: '2026-05-23',
+      event_time: '20:00',
+      country_name: 'USA',
+    };
+    expect(basketballScheduledAt(raw).toISOString()).toBe('2026-05-24T00:00:00.000Z');
+  });
+
+  it('NBA (USA, EST = UTC-5 in winter): 19:00 local → 00:00 UTC', () => {
+    const raw = {
+      event_date: '2026-01-15',
+      event_time: '19:00',
+      country_name: 'USA',
+    };
+    expect(basketballScheduledAt(raw).toISOString()).toBe('2026-01-16T00:00:00.000Z');
+  });
+
+  it('unknown country defaults to America/New_York', () => {
+    const raw = {
+      event_date: '2026-05-23',
+      event_time: '20:00',
+    };
+    expect(basketballScheduledAt(raw).toISOString()).toBe('2026-05-24T00:00:00.000Z');
   });
 });
