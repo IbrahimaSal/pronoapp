@@ -9,6 +9,17 @@ import {
 } from './adapter.interface';
 import { footballScheduledAt } from '../../shared/time/scheduled-at';
 
+const FOOTBALL_FINISHED = new Set([
+  'finished', 'ft', 'aet', 'pen',
+  'after et', 'finished aet',
+  'after pen.', 'after over time',
+  'awarded',
+]);
+
+const FOOTBALL_CANCELLED = new Set([
+  'cancelled', 'canceled', 'abandoned',
+]);
+
 @Injectable()
 export class FootballAdapter implements ISportAdapter {
   toFixtureStatus(raw: RawFixture): FixtureStatus {
@@ -16,9 +27,9 @@ export class FootballAdapter implements ISportAdapter {
 
     const status = (raw.event_status ?? '').toLowerCase().trim();
     if (!status || status === 'scheduled' || status === 'not started') return 'SCHEDULED';
-    if (status === 'finished' || status === 'ft' || status === 'aet' || status === 'pen') return 'FINISHED';
+    if (FOOTBALL_FINISHED.has(status)) return 'FINISHED';
+    if (FOOTBALL_CANCELLED.has(status)) return 'CANCELLED';
     if (status === 'postponed' || status === 'posponed') return 'POSTPONED';
-    if (status === 'cancelled' || status === 'canceled') return 'CANCELLED';
     if (status === 'suspended' || status === 'interrupted') return 'SUSPENDED';
 
     // Numeric minute = live (e.g. "45", "90")

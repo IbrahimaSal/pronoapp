@@ -195,4 +195,22 @@ export class FixtureRepository {
       select: { id: true, external_id: true },
     });
   }
+
+  /**
+   * Finds all SCHEDULED/LIVE fixtures older than `before`, ignoring the watermark.
+   * Used to close fixtures that fell below the watermark before crossing the zombie threshold.
+   */
+  findOrphanZombies(
+    sportId: string,
+    before: Date,
+  ): Promise<Pick<DsFixture, 'id' | 'external_id'>[]> {
+    return this.prisma.dsFixture.findMany({
+      where: {
+        sport_id:     sportId,
+        status:       { in: ['SCHEDULED', 'LIVE'] },
+        scheduled_at: { lt: before },
+      },
+      select: { id: true, external_id: true },
+    });
+  }
 }

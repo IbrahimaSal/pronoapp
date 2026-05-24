@@ -61,86 +61,88 @@ export class StaleResolverConsumer extends WorkerHost {
     const dbSport = await this.repo.findSportBySlug(sport);
     if (!dbSport) return { apiCalls: 0, updated: 0, zombies: 0 };
 
-    // Watermark: lower bound of the scan window.
-    // NULL on first run → scan from epoch (full history cleanup).
-    // After each successful run → advanced to cutoff.
     const watermark: Date = dbSport.stale_watermark ?? new Date(0);
-
-    // Find distinct dates in [watermark, cutoff[ with SCHEDULED or stuck-LIVE stale fixtures
-    // LIVE fixtures past their threshold are stuck (service was down when match ended)
     const staleFixtures = await this.repo.findStaleFixtures(dbSport.id, watermark, cutoff);
-
-    if (staleFixtures.length === 0) {
-      // No stale fixtures in window — advance watermark to current cutoff
-      await this.advanceWatermark(dbSport.id, cutoff);
-      return { apiCalls: 0, updated: 0, zombies: 0 };
-    }
-
-    const staleDates = [
-      ...new Set(staleFixtures.map((f) => f.scheduled_at.toISOString().split('T')[0])),
-    ].sort();
 
     let apiCalls = 0;
     let updated = 0;
     let zombies = 0;
-    let liveCount = 0;
 
-    // Batch all stale dates into a single API call (from earliest to latest)
-    // instead of one call per date — avoids rate limiting and reduces latency
-    const fromDate = staleDates[0];
-    const toDate = staleDates[staleDates.length - 1];
-    const rawFixtures = await this.allSports.getFixtures(sport, fromDate, toDate);
-    apiCalls++;
+    if (staleFixtures.length > 0) {
+      const staleDates = [
+        ...new Set(staleFixtures.map((f) => f.scheduled_at.toISOString().split('T')[0])),
+      ].sort();
 
-    if (rawFixtures.length > 0) {
-      for (const raw of rawFixtures) {
-        try {
-          // skipLive=false: these fixtures are past their threshold, they are no longer
-          // actively live — stale-resolver takes ownership to resolve them
-          await this.upsert.upsertFixture(sport, raw, { skipLive: false });
-          updated++;
-          const status = this.adapters.get(sport).toFixtureStatus(raw);
-          if (status === 'LIVE') liveCount++;
-        } catch (err) {
+      const fromDate = staleDates[0];
+      const toDate = staleDates[staleDates.length - 1];
+      const rawFixtures = await this.allSports.getFixtures(sport, fromDate, toDate);
+      apiCalls++;
+
+      let liveCount = 0;
+      if (rawFixtures.length > 0) {
+        for (const raw of rawFixtures) {
+          try {
+            await this.upsert.upsertFixture(sport, raw, { skipLive: false });
+            updated++;
+            const status = this.adapters.get(sport).toFixtureStatus(raw);
+            if (status === 'LIVE') liveCount++;
+          } catch (err) {
+            this.logger.warn(
+              `stale-resolver(${sport}) upsert error for ${raw.event_key}: ${err.message}`,
+            );
+          }
+        }
+      }
+
+      // Zombie-close fixtures still SCHEDULED after upsert pass (empty status from AllSports,
+      // e.g. postponed/cancelled with event_status="" and event_final_result="-")
+      for (const date of staleDates) {
+        const dateMs = new Date(date).getTime();
+        if (now - dateMs > ZOMBIE_THRESHOLD_MS) {
+          zombies += await this.forceCloseZombies(sport, dbSport.id, date);
+        } else if (rawFixtures.length === 0) {
           this.logger.warn(
-            `stale-resolver(${sport}) upsert error for ${raw.event_key}: ${err.message}`,
+            `stale-resolver(${sport}, ${date}): empty response — too recent for zombie close, skipping`,
           );
         }
       }
-    }
 
-    // Zombie-close any fixture still SCHEDULED after the upsert pass — covers two cases:
-    //   1. API returned empty for this date (nothing to upsert)
-    //   2. API returned data but the fixture still shows SCHEDULED (no final result from AllSports)
-    //      e.g. postponed/cancelled matches with empty event_status and event_final_result="-"
-    for (const date of staleDates) {
-      const dateMs = new Date(date).getTime();
-      if (now - dateMs > ZOMBIE_THRESHOLD_MS) {
-        zombies += await this.forceCloseZombies(sport, dbSport.id, date);
-      } else if (rawFixtures.length === 0) {
-        this.logger.warn(
-          `stale-resolver(${sport}, ${date}): empty response — too recent for zombie close, skipping`,
+      if (liveCount > 0) {
+        await this.livescoreQueue.add(
+          'poll',
+          { sport },
+          { attempts: 4, backoff: { type: 'exponential', delay: 1000 }, removeOnComplete: true },
         );
       }
-    }
 
-    if (liveCount > 0) {
-      await this.livescoreQueue.add(
-        'poll',
-        { sport },
-        { attempts: 4, backoff: { type: 'exponential', delay: 1000 }, removeOnComplete: true },
+      this.logger.log(
+        `stale-resolver(${sport}): watermark=${watermark.toISOString()}, cutoff=${cutoff.toISOString()}, ` +
+        `dates=[${staleDates.join(', ')}], apiCalls=${apiCalls}, updated=${updated}, zombies=${zombies}`,
       );
     }
 
-    // Advance watermark only after complete successful run
     await this.advanceWatermark(dbSport.id, cutoff);
 
-    this.logger.log(
-      `stale-resolver(${sport}): watermark=${watermark.toISOString()}, cutoff=${cutoff.toISOString()}, ` +
-      `dates=[${staleDates.join(', ')}], apiCalls=${apiCalls}, updated=${updated}, zombies=${zombies}`,
-    );
+    // Orphan sweep: fixtures that slipped below the watermark before crossing the zombie
+    // threshold are permanently invisible to findStaleFixtures. This pass closes them
+    // unconditionally, bypassing the watermark.
+    zombies += await this.sweepOrphanZombies(sport, dbSport.id);
 
     return { apiCalls, updated, zombies };
+  }
+
+  private async sweepOrphanZombies(sport: SportType, sportId: string): Promise<number> {
+    const before = new Date(Date.now() - ZOMBIE_THRESHOLD_MS);
+    const orphans = await this.repo.findOrphanZombies(sportId, before);
+    let count = 0;
+    for (const fixture of orphans) {
+      await this.stateMachine.transition(fixture.id, 'FINISHED', undefined);
+      this.logger.warn(
+        `stale-resolver(${sport}): orphan-zombie-close { fixtureId: ${fixture.id}, externalId: ${fixture.external_id} }`,
+      );
+      count++;
+    }
+    return count;
   }
 
   /**

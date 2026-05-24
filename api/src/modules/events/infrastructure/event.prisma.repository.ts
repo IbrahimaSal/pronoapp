@@ -50,6 +50,7 @@ export class EventPrismaRepository implements EventRepositoryContract {
     const rows = await this.prisma.dsFixture.findMany({
       where: {
         ...(filters?.status && { status: filters.status }),
+        ...(filters?.status === 'SCHEDULED' && { scheduled_at: { gt: new Date() } }),
         ...(filters?.competitionId && { competition_id: filters.competitionId }),
         competition: {
           is_active: true,
@@ -116,11 +117,14 @@ export class EventPrismaRepository implements EventRepositoryContract {
   async findUpcomingByCompetitions(competitionIds: string[], limit = 20): Promise<FixtureWithRelations[]> {
     if (competitionIds.length === 0) return [];
     const threeHoursAgo = new Date(Date.now() - 3 * 3600 * 1000);
+    const now = new Date();
     const rows = await this.prisma.dsFixture.findMany({
       where: {
-        status: { in: ['SCHEDULED', 'LIVE'] },
-        scheduled_at: { gt: threeHoursAgo },
         competition_id: { in: competitionIds },
+        OR: [
+          { status: 'LIVE',      scheduled_at: { gt: threeHoursAgo } },
+          { status: 'SCHEDULED', scheduled_at: { gt: now } },
+        ],
       },
       include: fixtureInclude,
       orderBy: { scheduled_at: 'asc' },

@@ -41,6 +41,10 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add d'une compétition (watermark stale-resolver) | 3 | ✅ Terminé |
 | [BUG-007](./BUG-007.md) | Score null pour les matchs terminés 0-X (parseInt \|\| null) | 2 | ✅ Terminé |
 | [BUG-008](./BUG-008.md) | backfill() global ne lowere pas le watermark | 1 | ✅ Terminé |
+| [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | ✅ Terminé |
+| [BUG-010](./BUG-010.md) | Tennis scores jamais ingérés (double mismatch de champs AllSports) | 2 | 🔵 À faire |
+| [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | 🔵 À faire |
+| [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ✅ Terminé |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -100,6 +104,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add (watermark stale-resolver) | 3 | 2026-05-23 |
 | [BUG-007](./BUG-007.md) | Score null pour les matchs 0-X (parseInt \|\| null) | 2 | 2026-05-23 |
 | [BUG-008](./BUG-008.md) | backfill() global ne lowere pas le watermark | 1 | 2026-05-23 |
+| [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | 2026-05-24 |
+| [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | 2026-05-24 |
 
 ---
 
@@ -113,7 +119,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-032**
-- Dernier BUG : **BUG-008**
+- Dernier BUG : **BUG-012**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

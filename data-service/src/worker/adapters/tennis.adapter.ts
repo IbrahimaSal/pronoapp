@@ -9,14 +9,23 @@ import {
 } from './adapter.interface';
 import { tennisScheduledAt } from '../../shared/time/scheduled-at';
 
+const TENNIS_FINISHED = new Set([
+  'finished', 'ft', 'after over time',
+  'walk over', 'w/o', 'retired', 'default',
+]);
+
 @Injectable()
 export class TennisAdapter implements ISportAdapter {
   toFixtureStatus(raw: RawFixture): FixtureStatus {
     if (raw.event_live === '1') return 'LIVE';
 
+    // event_winner is set by AllSports only when the match has a definitive result —
+    // catches terminal statuses (Walk Over, Retired…) even if the explicit list below is incomplete
+    if (raw.event_winner === 'First Player' || raw.event_winner === 'Second Player') return 'FINISHED';
+
     const status = (raw.event_status ?? '').trim().toLowerCase();
     if (!status || status === 'not started') return 'SCHEDULED';
-    if (status === 'finished' || status === 'ft' || status === 'after over time') return 'FINISHED';
+    if (TENNIS_FINISHED.has(status)) return 'FINISHED';
     if (status === 'postponed') return 'POSTPONED';
     if (status === 'cancelled' || status === 'canceled') return 'CANCELLED';
     if (status === 'suspended' || status === 'interrupted') return 'SUSPENDED';

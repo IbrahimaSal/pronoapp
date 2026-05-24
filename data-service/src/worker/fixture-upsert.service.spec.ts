@@ -133,7 +133,7 @@ describe('FixtureUpsertService', () => {
 
   describe('skipLive flag', () => {
     it('skips fixture that is currently LIVE when skipLive=true (default)', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE' });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE', home_score: null, away_score: null });
 
       await service.upsertFixture('FOOTBALL', makeRaw());
 
@@ -142,7 +142,7 @@ describe('FixtureUpsertService', () => {
     });
 
     it('processes LIVE fixture when skipLive=false', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE' });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'LIVE', home_score: null, away_score: null });
       const adapter = makeAdapter('FINISHED');
       adapters.get.mockReturnValue(adapter);
 
@@ -154,7 +154,7 @@ describe('FixtureUpsertService', () => {
 
   describe('existing fixture — status transition', () => {
     it('calls stateMachine.transition when status changes', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED' });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null });
       const adapter = makeAdapter('FINISHED');
       adapters.get.mockReturnValue(adapter);
 
@@ -165,7 +165,7 @@ describe('FixtureUpsertService', () => {
     });
 
     it('does nothing when status has not changed', async () => {
-      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED' });
+      repo.findFixtureByExternalId.mockResolvedValue({ id: 'fix-1', status: 'SCHEDULED', home_score: null, away_score: null });
       // adapter returns SCHEDULED (same as existing)
 
       await service.upsertFixture('FOOTBALL', makeRaw());
