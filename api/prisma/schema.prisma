@@ -138,6 +138,7 @@ model users {
   date_of_birth DateTime @db.Date
   avatar_url    String?  @db.VarChar(500)
   role          Role     @default(USER)
+  is_suspended  Boolean  @default(false)
   xp            Int      @default(0)
   level         Int      @default(1)
   created_at    DateTime @default(now()) @db.Timestamptz(6)

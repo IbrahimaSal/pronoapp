@@ -25,6 +25,7 @@ import LeagueMatchdayScreen from '../screens/LeagueMatchdayScreen';
 import AdminCompetitionsScreen from '../screens/AdminCompetitionsScreen';
 import AdminDashboardScreen from '../screens/AdminDashboardScreen';
 import AdminUsersScreen from '../screens/AdminUsersScreen';
+import AdminUserDetailScreen from '../screens/AdminUserDetailScreen';
 
 // Suppress react-native-screens warning with RN 0.79.x
 const originalWarn = console.warn;
@@ -59,6 +60,7 @@ type RootStackParamList = {
   AdminDashboard: undefined;
   AdminCompetitions: undefined;
   AdminUsers: undefined;
+  AdminUserDetail: { userId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -110,6 +112,7 @@ export const App = () => {
         <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
         <Stack.Screen name="AdminCompetitions" component={AdminCompetitionsScreen} />
         <Stack.Screen name="AdminUsers" component={AdminUsersScreen} />
+        <Stack.Screen name="AdminUserDetail" component={AdminUserDetailScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

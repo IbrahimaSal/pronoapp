@@ -11,6 +11,7 @@ export class User {
       public readonly createdAt: Date,
       public readonly role: Role = Role.USER,
       public readonly passwordHash?: string | null,
+      public readonly isSuspended: boolean = false,
     ) {}
 
     static create(data: {
@@ -46,6 +47,7 @@ export class User {
       created_at: Date;
       role?: string | null;
       password_hash?: string | null;
+      is_suspended?: boolean | null;
     }): User {
       return new User(
         data.id,
@@ -57,6 +59,7 @@ export class User {
         data.created_at,
         (data.role as Role) ?? Role.USER,
         data.password_hash,
+        data.is_suspended ?? false,
       );
     }
 

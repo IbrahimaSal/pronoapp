@@ -167,6 +167,8 @@ export class AuthService {
         });
 
         await this.userRepository.create(user);
+      } else if (user.isSuspended) {
+        throw new UnauthorizedException('Votre compte a été suspendu. Contactez un administrateur.');
       }
 
       // 5. Générer les tokens JWT
@@ -224,6 +226,8 @@ export class AuthService {
         });
 
         await this.userRepository.create(user);
+      } else if (user.isSuspended) {
+        throw new UnauthorizedException('Votre compte a été suspendu. Contactez un administrateur.');
       }
 
       // 5. Générer les tokens JWT

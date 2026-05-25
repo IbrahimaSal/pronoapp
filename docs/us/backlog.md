@@ -56,7 +56,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | 🔵 À faire |
+| [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | 🔵 À faire |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | 🔵 À faire |
@@ -115,6 +115,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | 2026-05-25 |
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | 2026-05-25 |
 | [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 2026-05-25 |
+| [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | 2026-05-25 |
 
 ---
 

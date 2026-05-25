@@ -5,6 +5,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { AdminController } from './admin.controller';
 import { AdminCompetitionsService } from './admin-competitions.service';
+import { AdminUsersService } from './admin-users.service';
 
 @Module({
   imports: [
@@ -25,6 +26,6 @@ import { AdminCompetitionsService } from './admin-competitions.service';
     BullModule.registerQueue({ name: 'backfill-single' }),
   ],
   controllers: [AdminController],
-  providers: [AdminCompetitionsService],
+  providers: [AdminCompetitionsService, AdminUsersService],
 })
 export class AdminModule {}

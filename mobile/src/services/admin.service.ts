@@ -1,6 +1,27 @@
 import { apiService } from './api.service';
 import { API_CONFIG } from '../config/api.config';
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  username: string;
+  firstName: string;
+  lastName: string;
+  avatarUrl: string | null;
+  role: 'USER' | 'ADMIN' | 'SUPERADMIN';
+  isSuspended: boolean;
+  xp?: number;
+  level?: number;
+  createdAt: string;
+}
+
+export interface AdminUserList {
+  data: AdminUser[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export type CompetitionLiveStatus = 'EN_COURS' | 'A_VENIR' | 'TERMINEE' | 'INCONNU';
 export type CompetitionStatus = 'EN_COURS' | 'A_VENIR' | 'TERMINEE' | 'DEJA_AJOUTEE' | 'INCONNU';
 
@@ -78,6 +99,24 @@ class AdminService {
 
   async removeCompetition(id: string): Promise<void> {
     await apiService.delete(`${API_CONFIG.ENDPOINTS.ADMIN.COMPETITIONS}/${id}`);
+  }
+
+  async listUsers(q?: string, page = 1): Promise<AdminUserList> {
+    const params = new URLSearchParams({ page: String(page) });
+    if (q) params.append('q', q);
+    return apiService.get<AdminUserList>(`${API_CONFIG.ENDPOINTS.ADMIN.USERS}?${params.toString()}`);
+  }
+
+  async getUser(id: string): Promise<AdminUser> {
+    return apiService.get<AdminUser>(`${API_CONFIG.ENDPOINTS.ADMIN.USERS}/${id}`);
+  }
+
+  async patchUser(id: string, dto: { username?: string; email?: string; isSuspended?: boolean }): Promise<void> {
+    await apiService.patch(`${API_CONFIG.ENDPOINTS.ADMIN.USERS}/${id}`, dto);
+  }
+
+  async patchUserRole(id: string, role: 'USER' | 'ADMIN'): Promise<void> {
+    await apiService.patch(`${API_CONFIG.ENDPOINTS.ADMIN.USERS}/${id}/role`, { role });
   }
 }
 

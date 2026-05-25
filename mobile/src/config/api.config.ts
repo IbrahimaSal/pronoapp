@@ -40,6 +40,7 @@ export const API_CONFIG = {
       STATS: '/api/admin/stats',
       COMPETITIONS: '/api/admin/competitions',
       COMPETITIONS_SEARCH: '/api/admin/competitions/search',
+      USERS: '/api/admin/users',
     },
     PRESENCE: {
       WAKE: '/api/presence/wake',
