@@ -21,31 +21,33 @@ export interface EventCompetitor {
 
 export interface EventDetail {
   id: string;
-  seasonId: string;
-  competitionId: string;
-  homeCompetitorId: string;
-  awayCompetitorId: string;
   startsAt: string;
   status: EventStatus;
   matchday: number | null;
   round: string | null;
-  odds: EventOdds | null;
-  result: Record<string, any> | null;
-  pointsCalculated: boolean;
-  createdAt: string;
-  updatedAt: string;
   homeCompetitor: EventCompetitor;
   awayCompetitor: EventCompetitor;
   competition: { id: string; name: string; slug: string };
-  season?: { id: string; name: string } | null;
   sportSlug: string;
-  leagueNames?: string[];
+  result: Record<string, any> | null;
   homeScore?: number | null;
   awayScore?: number | null;
+  period?: string | null;
   scores?: FixtureScore[];
+  externalId?: string;
+  // Fields not returned by current API — kept optional
+  odds?: EventOdds | null;
+  seasonId?: string | null;
+  competitionId?: string;
+  homeCompetitorId?: string;
+  awayCompetitorId?: string;
+  pointsCalculated?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+  season?: { id: string; name: string } | null;
+  leagueNames?: string[];
 }
 
-// Sport-specific result types
 export interface FootballResult {
   homeScore: number;
   awayScore: number;

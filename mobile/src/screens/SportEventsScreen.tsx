@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,63 +7,87 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { sportsService } from '../services/sports.service';
-import { eventsService } from '../services/events.service';
-import type { Competition, Season } from '../types/sport.types';
+import { eventsService, CompetitionSummary } from '../services/events.service';
 import type { EventDetail } from '../types/event.types';
+
+const STATUS_LABELS: Record<string, string> = {
+  SCHEDULED: 'À venir',
+  LIVE: 'LIVE',
+  FINISHED: 'Terminé',
+  CANCELLED: 'Annulé',
+  POSTPONED: 'Reporté',
+};
 
 const SportEventsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const route = useRoute<any>();
   const { sportId, sportName, sportIcon } = route.params;
 
-  const [competitions, setCompetitions] = useState<Competition[]>([]);
-  const [selectedCompetition, setSelectedCompetition] = useState<Competition | null>(null);
-  const [seasons, setSeasons] = useState<Season[]>([]);
+  const [competitions, setCompetitions] = useState<CompetitionSummary[]>([]);
+  const [selectedCompetition, setSelectedCompetition] = useState<CompetitionSummary | null>(null);
   const [events, setEvents] = useState<EventDetail[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadingEvents, setLoadingEvents] = useState(false);
 
-  useEffect(() => {
-    loadCompetitions();
+  const loadEventsForCompetition = useCallback(async (competitionId: string) => {
+    setLoadingEvents(true);
+    try {
+      const data = await eventsService.getEvents({ competitionId });
+      setEvents(data);
+    } catch {
+      setEvents([]);
+    } finally {
+      setLoadingEvents(false);
+    }
   }, []);
 
-  const loadCompetitions = async () => {
+  const loadCompetitions = useCallback(async () => {
     try {
-      const data = await sportsService.getCompetitions(sportId);
+      const data = await eventsService.getCompetitions(sportId);
       setCompetitions(data);
       if (data.length > 0) {
         setSelectedCompetition(data[0]);
-        await loadSeasons(data[0].id);
+        await loadEventsForCompetition(data[0].id);
       }
-    } catch (error) {
-      console.error('Failed to load competitions:', error);
+    } catch {
+      setCompetitions([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [sportId, loadEventsForCompetition]);
 
-  const loadSeasons = async (competitionId: string) => {
+  useEffect(() => {
+    loadCompetitions();
+  }, [loadCompetitions]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
     try {
-      const data = await sportsService.getSeasons(competitionId);
-      setSeasons(data);
-      if (data.length > 0) {
-        await loadEvents(data[0].id);
+      const data = await eventsService.getCompetitions(sportId);
+      setCompetitions(data);
+      const compToLoad = selectedCompetition
+        ? (data.find((c) => c.id === selectedCompetition.id) ?? data[0])
+        : data[0];
+      if (compToLoad) {
+        setSelectedCompetition(compToLoad);
+        const evts = await eventsService.getEvents({ competitionId: compToLoad.id });
+        setEvents(evts);
       }
-    } catch (error) {
-      console.error('Failed to load seasons:', error);
+    } catch {
+      // keep current state
+    } finally {
+      setRefreshing(false);
     }
-  };
+  }, [sportId, selectedCompetition]);
 
-  const loadEvents = async (seasonId: string) => {
-    try {
-      const data = await eventsService.getEvents({ seasonId });
-      setEvents(data);
-    } catch (error) {
-      console.error('Failed to load events:', error);
-    }
+  const handleSelectCompetition = (comp: CompetitionSummary) => {
+    setSelectedCompetition(comp);
+    loadEventsForCompetition(comp.id);
   };
 
   const formatDate = (dateStr: string) => {
@@ -87,7 +111,6 @@ const SportEventsScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
             <Text style={styles.backText}>{'←'}</Text>
@@ -96,94 +119,115 @@ const SportEventsScreen: React.FC = () => {
           <Text style={styles.headerTitle}>{sportName}</Text>
         </View>
 
-        {/* Competition Tabs */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsContainer}>
-          {competitions.map((comp) => (
-            <TouchableOpacity
-              key={comp.id}
-              style={[
-                styles.tab,
-                selectedCompetition?.id === comp.id && styles.tabActive,
-              ]}
-              onPress={() => {
-                setSelectedCompetition(comp);
-                loadSeasons(comp.id);
-              }}
+        {competitions.length === 0 ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyIcon}>📅</Text>
+            <Text style={styles.emptyTitle}>Aucune compétition active</Text>
+            <Text style={styles.emptySubtitle}>
+              Aucune compétition {sportName} n'est suivie pour le moment
+            </Text>
+          </View>
+        ) : (
+          <>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.tabsContainer}
+              contentContainerStyle={styles.tabsContent}
             >
-              <Text
-                style={[
-                  styles.tabText,
-                  selectedCompetition?.id === comp.id && styles.tabTextActive,
-                ]}
-              >
-                {comp.name}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-
-        {/* Events List */}
-        <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollContent}>
-          {events.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyIcon}>📅</Text>
-              <Text style={styles.emptyText}>Aucun événement pour le moment</Text>
-            </View>
-          ) : (
-            events.map((event) => (
-              <TouchableOpacity
-                key={event.id}
-                style={styles.eventCard}
-                onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
-              >
-                <View style={styles.eventHeader}>
-                  <Text style={styles.eventRound}>
-                    {event.matchday ? `J${event.matchday}` : event.round ?? ''}
-                  </Text>
-                  <Text style={styles.eventTime}>{formatDate(event.startsAt)}</Text>
-                  <View
+              {competitions.map((comp) => (
+                <TouchableOpacity
+                  key={comp.id}
+                  style={[
+                    styles.tab,
+                    selectedCompetition?.id === comp.id && styles.tabActive,
+                  ]}
+                  onPress={() => handleSelectCompetition(comp)}
+                  activeOpacity={0.7}
+                >
+                  <Text
                     style={[
-                      styles.statusBadge,
-                      event.status === 'FINISHED' && styles.statusFinished,
-                      event.status === 'LIVE' && styles.statusLive,
+                      styles.tabText,
+                      selectedCompetition?.id === comp.id && styles.tabTextActive,
                     ]}
                   >
-                    <Text style={styles.statusText}>{event.status}</Text>
-                  </View>
-                </View>
+                    {comp.name}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
 
-                <View style={styles.teamsRow}>
-                  <View style={styles.teamInfo}>
-                    <Text style={styles.teamName}>{event.homeCompetitor.name}</Text>
+            {loadingEvents ? (
+              <View style={styles.centered}>
+                <ActivityIndicator size="large" color="#22D3EE" />
+              </View>
+            ) : (
+              <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />
+                }
+              >
+                {events.length === 0 ? (
+                  <View style={styles.emptyState}>
+                    <Text style={styles.emptyIcon}>📅</Text>
+                    <Text style={styles.emptyTitle}>Aucun match</Text>
+                    <Text style={styles.emptySubtitle}>
+                      Aucun match disponible pour cette compétition
+                    </Text>
                   </View>
-                  <Text style={styles.vsText}>VS</Text>
-                  <View style={styles.teamInfo}>
-                    <Text style={styles.teamName}>{event.awayCompetitor.name}</Text>
-                  </View>
-                </View>
-
-                {event.odds && (
-                  <View style={styles.oddsRow}>
-                    <View style={styles.oddBox}>
-                      <Text style={styles.oddLabel}>1</Text>
-                      <Text style={styles.oddValue}>{event.odds.homeWin}</Text>
-                    </View>
-                    {event.odds.draw != null && (
-                      <View style={styles.oddBox}>
-                        <Text style={styles.oddLabel}>X</Text>
-                        <Text style={styles.oddValue}>{event.odds.draw}</Text>
+                ) : (
+                  events.map((event) => (
+                    <TouchableOpacity
+                      key={event.id}
+                      style={styles.eventCard}
+                      onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
+                      activeOpacity={0.7}
+                    >
+                      <View style={styles.eventHeader}>
+                        <Text style={styles.eventRound}>
+                          {event.matchday ? `J${event.matchday}` : (event.round ?? '')}
+                        </Text>
+                        <Text style={styles.eventTime}>{formatDate(event.startsAt)}</Text>
+                        <View
+                          style={[
+                            styles.statusBadge,
+                            event.status === 'FINISHED' && styles.statusFinished,
+                            event.status === 'LIVE' && styles.statusLive,
+                          ]}
+                        >
+                          <Text style={styles.statusText}>
+                            {STATUS_LABELS[event.status] ?? event.status}
+                          </Text>
+                        </View>
                       </View>
-                    )}
-                    <View style={styles.oddBox}>
-                      <Text style={styles.oddLabel}>2</Text>
-                      <Text style={styles.oddValue}>{event.odds.awayWin}</Text>
-                    </View>
-                  </View>
+
+                      <View style={styles.teamsRow}>
+                        <Text style={styles.teamName} numberOfLines={1}>
+                          {event.homeCompetitor.name}
+                        </Text>
+                        {event.homeScore != null && event.awayScore != null ? (
+                          <View style={styles.scoreBadge}>
+                            <Text style={styles.scoreText}>
+                              {event.homeScore} – {event.awayScore}
+                            </Text>
+                          </View>
+                        ) : (
+                          <Text style={styles.vsText}>VS</Text>
+                        )}
+                        <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+                          {event.awayCompetitor.name}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))
                 )}
-              </TouchableOpacity>
-            ))
-          )}
-        </ScrollView>
+              </ScrollView>
+            )}
+          </>
+        )}
       </SafeAreaView>
     </View>
   );
@@ -193,16 +237,17 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0F172A' },
   safeArea: { flex: 1 },
   loadingContainer: { flex: 1, backgroundColor: '#0F172A', justifyContent: 'center', alignItems: 'center' },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
   backButton: { padding: 8 },
   backText: { fontSize: 24, color: '#FFFFFF' },
   headerIcon: { fontSize: 28 },
   headerTitle: { fontSize: 24, fontWeight: '900', color: '#FFFFFF' },
-  tabsContainer: { maxHeight: 48, paddingHorizontal: 16 },
+  tabsContainer: { maxHeight: 48 },
+  tabsContent: { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
   tab: {
     paddingHorizontal: 16,
     paddingVertical: 10,
-    marginRight: 8,
     borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
@@ -211,9 +256,10 @@ const styles = StyleSheet.create({
   tabTextActive: { color: '#FFFFFF' },
   scrollView: { flex: 1 },
   scrollContent: { padding: 16, gap: 12 },
-  emptyState: { alignItems: 'center', paddingTop: 60 },
+  emptyState: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 32 },
   emptyIcon: { fontSize: 48, marginBottom: 12 },
-  emptyText: { fontSize: 16, color: 'rgba(255,255,255,0.5)' },
+  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', marginBottom: 6 },
+  emptySubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
   eventCard: {
     backgroundColor: 'rgba(30,41,59,0.9)',
     borderRadius: 16,
@@ -228,22 +274,18 @@ const styles = StyleSheet.create({
   statusFinished: { backgroundColor: 'rgba(16,185,129,0.2)' },
   statusLive: { backgroundColor: 'rgba(239,68,68,0.2)' },
   statusText: { fontSize: 10, fontWeight: '700', color: '#FFFFFF' },
-  teamsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  teamInfo: { flex: 1 },
-  teamName: { fontSize: 16, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
+  teamsRow: { flexDirection: 'row', alignItems: 'center' },
+  teamName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  teamNameRight: { textAlign: 'right' },
   vsText: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.4)', marginHorizontal: 12 },
-  oddsRow: { flexDirection: 'row', gap: 8 },
-  oddBox: {
-    flex: 1,
-    alignItems: 'center',
-    padding: 8,
+  scoreBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: '#22D3EE',
+    marginHorizontal: 10,
   },
-  oddLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.5)', marginBottom: 2 },
-  oddValue: { fontSize: 14, fontWeight: '900', color: '#22D3EE' },
+  scoreText: { fontSize: 15, fontWeight: '900', color: '#FFFFFF' },
 });
 
 export default SportEventsScreen;

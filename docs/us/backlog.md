@@ -59,7 +59,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 |---|---|---|---|
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
-| [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | 🔵 À faire |
+| [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | 🔵 À faire |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | 🔵 À faire |
@@ -118,6 +118,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 2026-05-25 |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | 2026-05-25 |
 | [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | 2026-05-25 |
+| [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | 2026-05-25 |
 
 ---
 
