@@ -44,6 +44,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | ✅ Terminé |
 | [BUG-010](./BUG-010.md) | Tennis scores jamais ingérés (double mismatch de champs AllSports) | 2 | ✅ Terminé |
 | [BUG-013](./BUG-013.md) | Scores par set tennis absents de l'API et du mobile | 3 | ✅ Terminé |
+| [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | ✅ Terminé |
 | [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | ✅ Terminé |
 | [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ✅ Terminé |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
@@ -116,6 +117,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | 2026-05-25 |
 | [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | 2026-05-25 |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | 2026-05-25 |
+| [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | 2026-05-25 |
 
 ---
 
@@ -129,7 +131,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-032**
-- Dernier BUG : **BUG-014**
+- Dernier BUG : **BUG-015**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

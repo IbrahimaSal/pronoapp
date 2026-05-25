@@ -80,6 +80,7 @@ export class AdminController {
 
   @Patch('competitions/:id')
   @Roles(Role.SUPERADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
   patchCompetition(
     @Param('id') id: string,
     @Body() body: { isLiveTracked?: boolean; seasonEnd?: string; name?: string },
