@@ -60,7 +60,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
-| [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | 🔵 À faire |
+| [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | 🔵 À faire |
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | 🔵 À faire |
@@ -77,6 +77,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-031](./US-031.md) | Test intégration CatchUpService (TestContainers) | 2 | ✅ Terminé |
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
 | [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
+| [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires) | ? | 🔵 À cadrer |
 | [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match | 2 | 🔵 À faire |
 | [US-027](./US-027.md) | Tennis : compléter la whitelist WTA 1000 | 1 | 🔵 À faire |
 | [US-011](./US-011.md) | Scoring BONUS_META : streak, early bird, full matchday | 5 | 🔵 À faire |
@@ -119,6 +120,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | 2026-05-25 |
 | [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | 2026-05-25 |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | 2026-05-25 |
+| [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | 2026-05-25 |
 
 ---
 
@@ -132,7 +134,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-032**
-- Dernier BUG : **BUG-015**
+- Dernier BUG : **BUG-016**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
