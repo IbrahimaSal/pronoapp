@@ -170,6 +170,9 @@ const MatchCard: React.FC<{
           <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
             {event.awayCompetitor?.name ?? 'Extérieur'}
           </Text>
+          {tab === 'finished' && (
+            <Text style={styles.detailIcon}>ℹ️</Text>
+          )}
         </View>
         {sets && (
           <Text style={[styles.setsText, { color: accentColor }]}>
@@ -328,7 +331,8 @@ const ResultsScreen: React.FC = () => {
       setCompHasMore(tab === 'finished' ? newEvents.length === PAGE_SIZE : false);
       setCompSkip(skip + newEvents.length);
       setCompEvents((prev) => {
-        const merged = skip === 0 ? newEvents : [...prev, ...newEvents];
+        const seen = new Set(prev.map((e) => e.id));
+        const merged = skip === 0 ? newEvents : [...prev, ...newEvents.filter((e) => !seen.has(e.id))];
         setCompSections(groupByMatchday(merged, tab));
         return merged;
       });
@@ -587,8 +591,9 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 16, borderBottomLeftRadius: 16,
   },
   matchTime: { fontSize: 11, fontWeight: '700', marginBottom: 6 },
-  matchRow: { flexDirection: 'row', alignItems: 'center' },
+  matchRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   teamName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
+  detailIcon: { fontSize: 14, marginLeft: 4 },
   teamNameRight: { textAlign: 'right' },
   scoreBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, marginHorizontal: 10 },
   scoreText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },

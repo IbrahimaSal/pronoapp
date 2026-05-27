@@ -1,6 +1,6 @@
 # Backlog PronoApp
 
-> Dernière mise à jour : 2026-05-22
+> Dernière mise à jour : 2026-05-27
 
 ---
 
@@ -47,6 +47,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | ✅ Terminé |
 | [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | ✅ Terminé |
 | [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ✅ Terminé |
+| [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | ✅ Terminé |
+| [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | ✅ Terminé |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -58,12 +60,13 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
+| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | ? | 🔵 À cadrer |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | 🔵 À faire |
-| [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | 🔵 À faire |
+| [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | ✅ Terminé |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 8 | 🔵 À faire |
 | [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | 🔵 À faire |
 | [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | 🔵 À faire |
@@ -78,6 +81,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
 | [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
 | [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires) | ? | 🔵 À cadrer |
+| [US-033](./US-033.md) | MatchDetail Football : compositions et temps forts | 5 | ✅ Terminé |
 | [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match | 2 | 🔵 À faire |
 | [US-027](./US-027.md) | Tennis : compléter la whitelist WTA 1000 | 1 | 🔵 À faire |
 | [US-011](./US-011.md) | Scoring BONUS_META : streak, early bird, full matchday | 5 | 🔵 À faire |
@@ -90,6 +94,9 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-020](./US-020.md) | Notifications push : séquence complète | 8 | 🔵 À faire |
 | [US-022](./US-022.md) | CompetitionDetail : page dédiée d'une compétition | 3 | 🔵 À faire |
 | [US-024](./US-024.md) | Logos compétitions et équipes (AllSportsAPI) | 3 | 🔵 À faire |
+| [US-034](./US-034.md) | MatchDetail : affichage vainqueur + circonstances exceptionnelles | ? | 🔵 À cadrer |
+| [US-035](./US-035.md) | MatchDetail : composition tactique avec schéma de terrain/parquet | ? | 🔵 À cadrer |
+| [US-036](./US-036.md) | MatchDetail Basket : statistiques individuelles des joueurs | ? | 🔵 À cadrer |
 
 ---
 
@@ -121,6 +128,10 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | 2026-05-25 |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | 2026-05-25 |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | 2026-05-25 |
+| [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | 2026-05-25 |
+| [US-033](./US-033.md) | MatchDetail : migration JSONB + compositions football | 5 | 2026-05-26 |
+| [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | 2026-05-27 |
+| [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | 2026-05-27 |
 
 ---
 
@@ -133,8 +144,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-032**
-- Dernier BUG : **BUG-016**
+- Dernier US : **US-037**
+- Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
