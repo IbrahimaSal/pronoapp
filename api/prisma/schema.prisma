@@ -60,13 +60,14 @@ model DsFixture {
   matchday       Int?
   round          String?       @db.VarChar(100)
   enriched_at    DateTime?     @db.Timestamptz(6)
+  events_json    Json?
+  stats_json     Json?
+  lineups_json   Json?
   created_at     DateTime      @default(now()) @db.Timestamptz(6)
   updated_at     DateTime      @updatedAt @db.Timestamptz(6)
 
   competition DsCompetition    @relation(fields: [competition_id], references: [id])
   scores      DsFixtureScore[]
-  events      DsFixtureEvent[]
-  stats       DsFixtureStat[]
   predictions predictions[]
   insights    event_insights[]
 
@@ -89,38 +90,6 @@ model DsFixtureScore {
 
   @@unique([fixture_id, period])
   @@map("ds_fixture_scores")
-  @@schema("ds")
-}
-
-model DsFixtureEvent {
-  id          String    @id @db.Uuid
-  fixture_id  String    @db.Uuid
-  type        EventType
-  minute      Int?
-  player      String?   @db.VarChar(150)
-  team_side   String?   @db.VarChar(10)
-  detail      String?   @db.VarChar(150)
-  occurred_at DateTime? @db.Timestamptz(6)
-  created_at  DateTime  @default(now()) @db.Timestamptz(6)
-
-  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
-
-  @@index([fixture_id, type])
-  @@map("ds_fixture_events")
-  @@schema("ds")
-}
-
-model DsFixtureStat {
-  id         String @id @db.Uuid
-  fixture_id String @db.Uuid
-  key        String @db.VarChar(100)
-  home_value String @db.VarChar(50)
-  away_value String @db.VarChar(50)
-
-  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
-
-  @@unique([fixture_id, key])
-  @@map("ds_fixture_stats")
   @@schema("ds")
 }
 
@@ -540,15 +509,3 @@ enum FixtureStatus {
   @@schema("ds")
 }
 
-enum EventType {
-  GOAL
-  YELLOW_CARD
-  RED_CARD
-  SUBSTITUTION
-  PENALTY_GOAL
-  OWN_GOAL
-  QUARTER_END
-  SET_WON
-
-  @@schema("ds")
-}

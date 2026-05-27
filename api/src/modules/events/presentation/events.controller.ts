@@ -82,6 +82,16 @@ export class EventsController {
   }
 
   @Public()
+  @Get(':id/details')
+  @ApiOperation({ summary: 'Get fixture timeline, stats and lineups' })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200 })
+  @ApiResponse({ status: 404 })
+  async getDetails(@Param('id') id: string) {
+    return this.eventsService.getDetails(id);
+  }
+
+  @Public()
   @Get(':id')
   @ApiOperation({ summary: 'Get fixture by ID' })
   @ApiParam({ name: 'id' })

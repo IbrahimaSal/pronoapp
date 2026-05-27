@@ -4,6 +4,7 @@ import { AllSportsApiService, RawFixture } from '../allsportsapi/allsportsapi.se
 import { AdapterRegistry } from './adapters/adapter.registry';
 import { FixtureStateMachine } from './state-machine/fixture.state-machine';
 import { FixtureRepository } from './repositories/fixture.repository';
+import { JobProducer } from './producers/job.producer';
 import { isCurrentSeason } from '../shared/season/season.utils';
 
 function parseScore(s: string | undefined): number | null {
@@ -17,6 +18,7 @@ export class FixtureUpsertService {
     private readonly repo: FixtureRepository,
     private readonly adapters: AdapterRegistry,
     private readonly stateMachine: FixtureStateMachine,
+    private readonly jobProducer: JobProducer,
   ) {}
 
   async upsertFixture(sport: SportType, raw: RawFixture, { skipLive = true } = {}): Promise<'created' | 'updated' | 'skipped'> {
@@ -50,7 +52,7 @@ export class FixtureUpsertService {
         ? parseInt(raw.event_round.replace(/\D/g, ''), 10) || null
         : null;
 
-      await this.repo.createFixture({
+      const created = await this.repo.createFixture({
         sport_id:       dbSport.id,
         competition_id: dbComp.id,
         external_id:    externalId,
@@ -65,6 +67,11 @@ export class FixtureUpsertService {
         matchday:       isNaN(matchday!) ? null : matchday,
         round:          raw.event_round ?? null,
       });
+
+      if (newStatus === 'FINISHED') {
+        await this.jobProducer.enqueueEnrichment(created.id, sport);
+      }
+
       return 'created';
     } else if (existing.status !== newStatus) {
       const liveHash = adapter.toLiveHash(raw);

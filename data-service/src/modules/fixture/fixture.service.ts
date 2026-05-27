@@ -90,7 +90,7 @@ export class FixtureService {
 
     const fixture = await this.prisma.dsFixture.findUnique({
       where: { id },
-      include: { competition: true, sport: true, scores: true, events: true },
+      include: { competition: true, sport: true, scores: true },
     });
 
     if (!fixture) return null;

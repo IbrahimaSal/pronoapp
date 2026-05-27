@@ -80,6 +80,20 @@ export class TennisAdapter implements ISportAdapter {
     return events;
   }
 
+  toEventsJson(_raw: RawFixture): null {
+    return null;
+  }
+
+  toStatsJson(raw: RawFixture): Record<string, unknown> | null {
+    const stats = (raw as any).statistics;
+    if (!Array.isArray(stats) || stats.length === 0) return null;
+    return { tennis_stats: stats };
+  }
+
+  toLineupsJson(_raw: RawFixture): null {
+    return null;
+  }
+
   toLiveHash(raw: RawFixture): Record<string, string> {
     const scoreStr = raw.event_live_result ?? raw.event_final_result ?? '- -';
     const [home, away] = scoreStr.split(' - ');

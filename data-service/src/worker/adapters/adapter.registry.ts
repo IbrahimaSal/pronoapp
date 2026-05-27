@@ -14,7 +14,7 @@ export class AdapterRegistry {
     private readonly basketball: BasketballAdapter,
     private readonly tennis: TennisAdapter,
   ) {
-    this.map = new Map([
+    this.map = new Map<SportType, ISportAdapter>([
       ['FOOTBALL', football],
       ['BASKETBALL', basketball],
       ['TENNIS', tennis],

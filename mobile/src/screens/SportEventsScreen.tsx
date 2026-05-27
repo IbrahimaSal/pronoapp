@@ -202,6 +202,9 @@ const SportEventsScreen: React.FC = () => {
                             {STATUS_LABELS[event.status] ?? event.status}
                           </Text>
                         </View>
+                        {(event.status === 'LIVE' || event.status === 'FINISHED') && (
+                          <Text style={styles.detailIcon}>ℹ️</Text>
+                        )}
                       </View>
 
                       <View style={styles.teamsRow}>
@@ -267,7 +270,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
   },
-  eventHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  eventHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 6 },
+  detailIcon: { fontSize: 14 },
   eventRound: { fontSize: 12, fontWeight: '700', color: '#22D3EE' },
   eventTime: { fontSize: 12, color: 'rgba(255,255,255,0.6)' },
   statusBadge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.1)' },

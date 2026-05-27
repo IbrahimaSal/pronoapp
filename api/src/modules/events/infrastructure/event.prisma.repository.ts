@@ -3,6 +3,7 @@ import { FixtureStatus } from '@prisma/client';
 import {
   CompetitionSummary,
   EventRepositoryContract,
+  FixtureDetails,
   FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -86,7 +87,7 @@ export class EventPrismaRepository implements EventRepositoryContract {
         },
       },
       include: fixtureInclude,
-      orderBy: [{ matchday: 'desc' }, { scheduled_at: 'desc' }],
+      orderBy: [{ matchday: 'desc' }, { scheduled_at: 'desc' }, { id: 'asc' }],
       take,
       skip: filters?.skip ?? 0,
     });
@@ -177,6 +178,29 @@ export class EventPrismaRepository implements EventRepositoryContract {
         };
       }),
     );
+  }
+
+  async findDetails(id: string): Promise<FixtureDetails | null> {
+    const fixture = await this.prisma.dsFixture.findUnique({
+      where: { id },
+      select: { enriched_at: true, events_json: true, stats_json: true, lineups_json: true },
+    });
+    if (!fixture) return null;
+    const eventsData = fixture.events_json as any;
+    const statsData = fixture.stats_json as any;
+    return {
+      events: (eventsData?.events ?? []).map((e: any, i: number) => ({
+        id: `${id}-evt-${i}`,
+        type: e.type,
+        minute: e.minute ?? null,
+        player: e.player ?? null,
+        teamSide: e.teamSide ?? null,
+        detail: e.detail ?? null,
+      })),
+      stats: statsData?.stats ?? [],
+      lineups: fixture.lineups_json ?? null,
+      enrichedAt: fixture.enriched_at ?? null,
+    };
   }
 
   async markPointsCalculated(id: string): Promise<void> {

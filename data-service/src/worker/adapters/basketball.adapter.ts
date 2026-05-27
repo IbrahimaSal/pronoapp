@@ -104,6 +104,27 @@ export class BasketballAdapter implements ISportAdapter {
     return events;
   }
 
+  toEventsJson(_raw: RawFixture): null {
+    return null;
+  }
+
+  toStatsJson(raw: RawFixture): Record<string, unknown> | null {
+    const stats = (raw as any).statistics;
+    if (!Array.isArray(stats) || stats.length === 0) return null;
+    return {
+      stats: stats.map((s: any) => ({
+        key: String(s.type ?? s.name ?? ''),
+        homeValue: String(s.home ?? s.home_value ?? ''),
+        awayValue: String(s.away ?? s.away_value ?? ''),
+      })),
+      players: (raw as any).player_statistics ?? null,
+    };
+  }
+
+  toLineupsJson(raw: RawFixture): Record<string, unknown> | null {
+    return raw.lineups ? (raw.lineups as Record<string, unknown>) : null;
+  }
+
   toLiveHash(raw: RawFixture): Record<string, string> {
     const scoreStr = raw.event_live_result ?? raw.event_final_result ?? '- -';
     const [home, away] = scoreStr.split(' - ');

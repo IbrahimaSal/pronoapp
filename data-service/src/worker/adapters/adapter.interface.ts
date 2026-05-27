@@ -22,12 +22,22 @@ export interface FixtureEventDto {
   detail?: string;
 }
 
+export interface FixtureStatDto {
+  key: string;
+  homeValue: string;
+  awayValue: string;
+}
+
 export interface ISportAdapter {
   toFixtureStatus(raw: RawFixture): FixtureStatus;
   toScheduledAt(raw: RawFixture): Date;
   toParticipants(raw: RawFixture): FixtureParticipants;
   toScores(raw: RawFixture): FixtureScoreDto[];
   toEvents(raw: RawFixture): FixtureEventDto[];
+  toStats?(raw: RawFixture): FixtureStatDto[];
+  toEventsJson?(raw: RawFixture): Record<string, unknown> | null;
+  toStatsJson?(raw: RawFixture): Record<string, unknown> | null;
+  toLineupsJson?(raw: RawFixture): Record<string, unknown> | null;
   toLiveHash(raw: RawFixture): Record<string, string>;
   toCompetitionExternalId(raw: RawFixture): string;
   toCompetitionName(raw: RawFixture): string;

@@ -123,6 +123,7 @@ const CompetitionView: React.FC<{
                   <View style={styles.liveBadgeDot} />
                   <Text style={styles.liveBadgeText}>LIVE {timeLabel}</Text>
                 </View>
+                <Text style={styles.detailIcon}>ℹ️</Text>
               </View>
 
               {/* Teams + Score */}
@@ -457,7 +458,8 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },
-  matchCardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12, marginTop: 4 },
+  matchCardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, marginTop: 4 },
+  detailIcon: { fontSize: 14 },
   liveBadge: {
     flexDirection: 'row',
     alignItems: 'center',

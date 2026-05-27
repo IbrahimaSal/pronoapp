@@ -102,6 +102,17 @@ export class LivescoreConsumer extends WorkerHost {
         } else if (newStatus === 'LIVE') {
           await this.stateMachine.updateLiveHash(fixture.id, liveHash);
         }
+
+        // Write live events to JSONB if present in feed
+        if (newStatus === 'LIVE') {
+          const eventsJson = adapter.toEventsJson?.(raw) ?? null;
+          if (eventsJson !== null) {
+            await this.prisma.dsFixture.update({
+              where: { id: fixture.id },
+              data: { events_json: eventsJson as any },
+            });
+          }
+        }
       }
     }
 

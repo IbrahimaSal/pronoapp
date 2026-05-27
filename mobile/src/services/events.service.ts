@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { EventDetail } from '../types/event.types';
+import type { EventDetail, MatchDetails } from '../types/event.types';
 
 export interface CompetitionSummary {
   id: string;
@@ -50,6 +50,10 @@ class EventsService {
 
   async getEventDetail(eventId: string): Promise<EventDetail> {
     return apiService.get<EventDetail>(`/api/events/${eventId}`);
+  }
+
+  async getEventDetails(eventId: string): Promise<MatchDetails> {
+    return apiService.get<MatchDetails>(`/api/events/${eventId}/details`);
   }
 }
 

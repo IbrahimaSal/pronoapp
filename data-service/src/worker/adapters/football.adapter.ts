@@ -6,6 +6,7 @@ import {
   FixtureParticipants,
   FixtureScoreDto,
   FixtureEventDto,
+  FixtureStatDto,
 } from './adapter.interface';
 import { footballScheduledAt } from '../../shared/time/scheduled-at';
 
@@ -122,7 +123,67 @@ export class FootballAdapter implements ISportAdapter {
       }
     }
 
+    // substitutes: home_scorer / away_scorer are objects {in, out, in_id, out_id}
+    if (Array.isArray(raw.substitutes)) {
+      for (const s of raw.substitutes) {
+        const minute = s.time ? parseInt(s.time, 10) : undefined;
+        if (s.home_scorer && typeof s.home_scorer === 'object' && s.home_scorer.in) {
+          events.push({
+            type: 'SUBSTITUTION',
+            minute: isNaN(minute!) ? undefined : minute,
+            player: `${s.home_scorer.in} ← ${s.home_scorer.out ?? ''}`,
+            teamSide: 'home',
+          });
+        }
+        if (s.away_scorer && typeof s.away_scorer === 'object' && s.away_scorer.in) {
+          events.push({
+            type: 'SUBSTITUTION',
+            minute: isNaN(minute!) ? undefined : minute,
+            player: `${s.away_scorer.in} ← ${s.away_scorer.out ?? ''}`,
+            teamSide: 'away',
+          });
+        }
+      }
+    }
+
     return events;
+  }
+
+  toStats(raw: RawFixture): FixtureStatDto[] {
+    if (!Array.isArray(raw.statistics)) return [];
+    return raw.statistics
+      .filter((s: any) => s.type && s.home != null && s.away != null)
+      .map((s: any) => ({
+        key: String(s.type),
+        homeValue: String(s.home),
+        awayValue: String(s.away),
+      }));
+  }
+
+  toEventsJson(raw: RawFixture): Record<string, unknown> | null {
+    const events = this.toEvents(raw);
+    if (events.length === 0) return null;
+    return {
+      events: events.map((e) => ({
+        type: e.type,
+        minute: e.minute ?? null,
+        player: e.player ?? null,
+        teamSide: e.teamSide ?? null,
+        detail: e.detail ?? null,
+      })),
+    };
+  }
+
+  toStatsJson(raw: RawFixture): Record<string, unknown> | null {
+    const stats = this.toStats(raw);
+    if (stats.length === 0) return null;
+    const deduped = new Map<string, { homeValue: string; awayValue: string }>();
+    for (const s of stats) deduped.set(s.key, { homeValue: s.homeValue, awayValue: s.awayValue });
+    return { stats: Array.from(deduped.entries()).map(([key, v]) => ({ key, ...v })) };
+  }
+
+  toLineupsJson(raw: RawFixture): Record<string, unknown> | null {
+    return raw.lineups ? (raw.lineups as Record<string, unknown>) : null;
   }
 
   toLiveHash(raw: RawFixture): Record<string, string> {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,14 +7,238 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  RefreshControl,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
 import { liveService, LiveScore } from '../services/live.service';
-import type { EventDetail } from '../types/event.types';
+import type { EventDetail, MatchDetails, MatchEvent } from '../types/event.types';
 import type { Prediction } from '../types/prediction.types';
+
+type Tab = 'TIMELINE' | 'STATS' | 'COMPOS';
+
+const PERIOD_LABELS: Record<string, string> = {
+  'Set 1': 'Set 1', 'Set 2': 'Set 2', 'Set 3': 'Set 3',
+  'Set 4': 'Set 4', 'Set 5': 'Set 5',
+  'Q1': '1er quart', 'Q2': '2e quart', 'Q3': '3e quart', 'Q4': '4e quart', 'OT': 'Prolongation',
+  'HT': 'Mi-temps', 'FT': 'Résultat final',
+};
+
+const EVENT_ICONS: Record<string, string> = {
+  GOAL: '⚽',
+  PENALTY_GOAL: '⚽ (P)',
+  OWN_GOAL: '⚽ (CSC)',
+  YELLOW_CARD: '🟨',
+  RED_CARD: '🟥',
+  SUBSTITUTION: '🔄',
+};
+
+function formatFreshness(dateStr: string | null): string | null {
+  if (!dateStr) return null;
+  const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 60000);
+  if (diff < 1) return 'Mis à jour à l\'instant';
+  return `Mis à jour il y a ${diff} min`;
+}
+
+const TimelineTab: React.FC<{ events: MatchEvent[]; homeName: string; awayName: string }> = ({ events, homeName, awayName }) => {
+  if (events.length === 0) {
+    return (
+      <View style={styles.emptyTab}>
+        <Text style={styles.emptyTabText}>Données non disponibles</Text>
+      </View>
+    );
+  }
+  return (
+    <View>
+      {events.map((e) => {
+        const isHome = e.teamSide === 'home';
+        const isAway = e.teamSide === 'away';
+        const icon = EVENT_ICONS[e.type] ?? '•';
+        const minute = e.minute != null ? `${e.minute}'` : '–';
+        const player = e.player ?? '';
+        const detail = e.detail;
+        return (
+          <View key={e.id} style={styles.eventRow}>
+            {/* Home side */}
+            <View style={styles.eventSideHome}>
+              {isHome && (
+                <>
+                  <Text style={styles.eventIcon}>{icon}</Text>
+                  <View style={styles.eventInfo}>
+                    <Text style={[styles.eventPlayer, styles.eventPlayerHome]} numberOfLines={1}>{player}</Text>
+                    {detail ? <Text style={[styles.eventDetail, styles.eventDetailHome]}>{detail}</Text> : null}
+                  </View>
+                </>
+              )}
+            </View>
+            {/* Center minute */}
+            <View style={styles.eventCenter}>
+              <Text style={styles.eventMinute}>{minute}</Text>
+            </View>
+            {/* Away side */}
+            <View style={styles.eventSideAway}>
+              {isAway && (
+                <>
+                  <View style={styles.eventInfo}>
+                    <Text style={[styles.eventPlayer, styles.eventPlayerAway]} numberOfLines={1}>{player}</Text>
+                    {detail ? <Text style={[styles.eventDetail, styles.eventDetailAway]}>{detail}</Text> : null}
+                  </View>
+                  <Text style={styles.eventIcon}>{icon}</Text>
+                </>
+              )}
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const PeriodScoresTimeline: React.FC<{
+  scores: Array<{ period: string; homeScore: number; awayScore: number }>;
+  homeName: string;
+  awayName: string;
+}> = ({ scores, homeName, awayName }) => {
+  if (scores.length === 0) {
+    return (
+      <View style={styles.emptyTab}>
+        <Text style={styles.emptyTabText}>Données non disponibles</Text>
+      </View>
+    );
+  }
+  return (
+    <View>
+      <View style={styles.periodHeader}>
+        <Text style={[styles.periodHeaderTeam, { textAlign: 'right' }]} numberOfLines={1}>{homeName}</Text>
+        <View style={styles.periodHeaderCenter} />
+        <Text style={[styles.periodHeaderTeam, { textAlign: 'left' }]} numberOfLines={1}>{awayName}</Text>
+      </View>
+      {scores.map((s) => {
+        const homeWins = s.homeScore > s.awayScore;
+        const awayWins = s.awayScore > s.homeScore;
+        return (
+          <View key={s.period} style={styles.periodRow}>
+            <Text style={[styles.periodScore, homeWins && styles.periodScoreWinner]}>{s.homeScore}</Text>
+            <View style={styles.periodLabelBox}>
+              <Text style={styles.periodLabel}>{PERIOD_LABELS[s.period] ?? s.period}</Text>
+            </View>
+            <Text style={[styles.periodScore, styles.periodScoreRight, awayWins && styles.periodScoreWinner]}>{s.awayScore}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const POSITION_LABELS: Record<number, string> = {
+  1: 'GK', 2: 'DEF', 3: 'DEF', 4: 'DEF', 5: 'DEF',
+  6: 'MID', 7: 'MID', 8: 'MID', 9: 'ATT', 10: 'ATT', 11: 'ATT',
+};
+
+const ComposTab: React.FC<{ lineups: any; sportSlug: string; homeName: string; awayName: string }> = ({ lineups, sportSlug, homeName, awayName }) => {
+  if (!lineups?.home_team || !lineups?.away_team) {
+    return (
+      <View style={styles.emptyTab}>
+        <Text style={styles.emptyTabText}>Données non disponibles</Text>
+      </View>
+    );
+  }
+
+  const isFootball = sportSlug === 'football';
+
+  const renderPlayer = (p: any, side: 'home' | 'away', idx: number) => {
+    const name = p.lineup_player ?? p.player ?? '';
+    const number = p.lineup_number ?? p.jersey_number ?? null;
+    const posNum = p.lineup_position ?? null;
+    const posLabel = isFootball && posNum ? (POSITION_LABELS[Number(posNum)] ?? '') : '';
+    return (
+      <View key={`${side}-${idx}`} style={[styles.playerRow, side === 'away' && styles.playerRowAway]}>
+        {isFootball && number != null && (
+          <View style={styles.playerNumber}>
+            <Text style={styles.playerNumberText}>{number}</Text>
+          </View>
+        )}
+        <Text style={styles.playerName} numberOfLines={1}>{name}</Text>
+        {isFootball && posLabel ? <Text style={styles.playerPos}>{posLabel}</Text> : null}
+      </View>
+    );
+  };
+
+  const homeStarters = lineups.home_team.starting_lineups ?? [];
+  const awayStarters = lineups.away_team.starting_lineups ?? [];
+  const homeSubs = lineups.home_team.substitutes ?? [];
+  const awaySubs = lineups.away_team.substitutes ?? [];
+  const homeCoach = lineups.home_team.coaches?.[0]?.lineup_player ?? null;
+  const awayCoach = lineups.away_team.coaches?.[0]?.lineup_player ?? null;
+
+  return (
+    <View>
+      <View style={styles.composHeader}>
+        <Text style={styles.composTeamTitle} numberOfLines={1}>{homeName}</Text>
+        <Text style={styles.composTeamTitle} numberOfLines={1}>{awayName}</Text>
+      </View>
+
+      <Text style={styles.composSection}>TITULAIRES</Text>
+      <View style={styles.composRow}>
+        <View style={styles.composSide}>{homeStarters.map((p: any, i: number) => renderPlayer(p, 'home', i))}</View>
+        <View style={styles.composDivider} />
+        <View style={styles.composSide}>{awayStarters.map((p: any, i: number) => renderPlayer(p, 'away', i))}</View>
+      </View>
+
+      {(homeSubs.length > 0 || awaySubs.length > 0) && (
+        <>
+          <Text style={styles.composSection}>REMPLAÇANTS</Text>
+          <View style={styles.composRow}>
+            <View style={styles.composSide}>{homeSubs.map((p: any, i: number) => renderPlayer(p, 'home', i))}</View>
+            <View style={styles.composDivider} />
+            <View style={styles.composSide}>{awaySubs.map((p: any, i: number) => renderPlayer(p, 'away', i))}</View>
+          </View>
+        </>
+      )}
+
+      {(homeCoach || awayCoach) && (
+        <View style={styles.coachRow}>
+          <Text style={styles.coachText} numberOfLines={1}>{homeCoach ?? '–'}</Text>
+          <Text style={styles.coachLabel}>Coach</Text>
+          <Text style={[styles.coachText, { textAlign: 'right' }]} numberOfLines={1}>{awayCoach ?? '–'}</Text>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const StatsTab: React.FC<{ stats: MatchDetails['stats'] }> = ({ stats }) => {
+  if (stats.length === 0) {
+    return (
+      <View style={styles.emptyTab}>
+        <Text style={styles.emptyTabText}>Données non disponibles</Text>
+      </View>
+    );
+  }
+  return (
+    <View>
+      {stats.map((s) => {
+        const total = parseFloat(s.homeValue) + parseFloat(s.awayValue);
+        const homeRatio = total > 0 ? parseFloat(s.homeValue) / total : 0.5;
+        return (
+          <View key={s.key} style={styles.statRow}>
+            <Text style={styles.statValue}>{s.homeValue}</Text>
+            <View style={styles.statBarContainer}>
+              <Text style={styles.statKey} numberOfLines={1}>{s.key}</Text>
+              <View style={styles.statBar}>
+                <View style={[styles.statBarHome, { flex: homeRatio }]} />
+                <View style={[styles.statBarAway, { flex: 1 - homeRatio }]} />
+              </View>
+            </View>
+            <Text style={[styles.statValue, styles.statValueRight]}>{s.awayValue}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
 
 const EventDetailScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
@@ -22,13 +246,41 @@ const EventDetailScreen: React.FC = () => {
   const { eventId } = route.params;
 
   const [event, setEvent] = useState<EventDetail | null>(null);
+  const [details, setDetails] = useState<MatchDetails | null>(null);
   const [myPrediction, setMyPrediction] = useState<Prediction | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState<Tab>('TIMELINE');
   const [liveScore, setLiveScore] = useState<LiveScore | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
+  const refreshIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const loadDetails = useCallback(async () => {
+    try {
+      const data = await eventsService.getEventDetails(eventId);
+      setDetails(data);
+    } catch {
+      // details remain null — tabs show "Données non disponibles"
+    }
+  }, [eventId]);
+
+  const loadData = useCallback(async () => {
+    try {
+      const [eventData, predictions] = await Promise.all([
+        eventsService.getEventDetail(eventId),
+        predictionsService.getMyPredictions({ eventId }).catch(() => []),
+      ]);
+      setEvent(eventData);
+      if (predictions.length > 0) setMyPrediction(predictions[0]);
+    } catch (error) {
+      console.error('Failed to load event:', error);
+    } finally {
+      setLoading(false);
+    }
+  }, [eventId]);
 
   useEffect(() => {
-    loadData();
+    Promise.all([loadData(), loadDetails()]);
   }, []);
 
   useEffect(() => {
@@ -37,43 +289,31 @@ const EventDetailScreen: React.FC = () => {
       unsubRef.current = liveService.subscribeToMatch(event.id, (score) => {
         setLiveScore(score);
       });
+      // Auto-refresh details every 5 minutes for LIVE matches
+      refreshIntervalRef.current = setInterval(() => loadDetails(), 5 * 60 * 1000);
     }
     return () => {
       if (event?.status === 'LIVE') {
         liveService.unsubscribeFromMatch(event?.id ?? '');
       }
       unsubRef.current?.();
+      if (refreshIntervalRef.current) clearInterval(refreshIntervalRef.current);
     };
   }, [event?.id, event?.status]);
 
-  const loadData = async () => {
-    try {
-      const [eventData, predictions] = await Promise.all([
-        eventsService.getEventDetail(eventId),
-        predictionsService.getMyPredictions({ eventId }).catch(() => []),
-      ]);
-      setEvent(eventData);
-      if (predictions.length > 0) {
-        setMyPrediction(predictions[0]);
-      }
-    } catch (error) {
-      console.error('Failed to load event:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([loadData(), loadDetails()]);
+    setRefreshing(false);
+  }, [loadData, loadDetails]);
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('fr-FR', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      hour: '2-digit',
-      minute: '2-digit',
+  const formatDate = (dateStr: string) =>
+    new Date(dateStr).toLocaleDateString('fr-FR', {
+      weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
     });
-  };
 
   const canPredict = event?.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
+  const hasDetailsTabs = event?.status === 'LIVE' || event?.status === 'FINISHED';
 
   if (loading || !event) {
     return (
@@ -83,10 +323,15 @@ const EventDetailScreen: React.FC = () => {
     );
   }
 
+  const freshnessLabel = hasDetailsTabs ? formatFreshness(details?.enrichedAt ?? null) : null;
+
   return (
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />}
+        >
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
@@ -168,6 +413,58 @@ const EventDetailScreen: React.FC = () => {
               <Text style={styles.statusText}>{event.status}</Text>
             </View>
           </View>
+
+          {/* Tabs for LIVE/FINISHED */}
+          {hasDetailsTabs && (
+            <View style={styles.tabsSection}>
+              {event.status === 'LIVE' && freshnessLabel && (
+                <Text style={styles.freshnessLabel}>{freshnessLabel}</Text>
+              )}
+              <View style={styles.tabBar}>
+                {(['TIMELINE', 'STATS', 'COMPOS'] as Tab[]).map((tab) => (
+                  <TouchableOpacity
+                    key={tab}
+                    style={[styles.tabButton, activeTab === tab && styles.tabButtonActive]}
+                    onPress={() => setActiveTab(tab)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                      {tab}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+
+              <View style={styles.tabContent}>
+                {activeTab === 'TIMELINE' && (() => {
+                  const sport = event.sportSlug;
+                  const periodScores = event.scores ?? [];
+                  if (sport === 'football') {
+                    return details
+                      ? <TimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                      : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>;
+                  }
+                  return (
+                    <PeriodScoresTimeline
+                      scores={periodScores}
+                      homeName={event.homeCompetitor.name}
+                      awayName={event.awayCompetitor.name}
+                    />
+                  );
+                })()}
+                {activeTab === 'STATS' && (
+                  details
+                    ? <StatsTab stats={details.stats} />
+                    : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>
+                )}
+                {activeTab === 'COMPOS' && (
+                  details
+                    ? <ComposTab lineups={details.lineups} sportSlug={event.sportSlug} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                    : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>
+                )}
+              </View>
+            </View>
+          )}
 
           {/* Odds */}
           {event.odds && (
@@ -291,6 +588,143 @@ const styles = StyleSheet.create({
   },
   statusLive: { backgroundColor: 'rgba(239,68,68,0.3)' },
   statusText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+  // Tabs
+  tabsSection: { marginBottom: 24 },
+  freshnessLabel: { fontSize: 11, color: 'rgba(255,255,255,0.4)', textAlign: 'center', marginBottom: 8 },
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(30,41,59,0.9)',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  tabButton: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
+  tabButtonActive: { backgroundColor: '#22D3EE' },
+  tabText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
+  tabTextActive: { color: '#0F172A' },
+  tabContent: {
+    backgroundColor: 'rgba(30,41,59,0.9)',
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    minHeight: 80,
+  },
+  emptyTab: { alignItems: 'center', justifyContent: 'center', paddingVertical: 24 },
+  emptyTabText: { fontSize: 14, color: 'rgba(255,255,255,0.4)' },
+  // Timeline events — center-line layout
+  eventRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  eventSideHome: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 8,
+    paddingRight: 8,
+  },
+  eventCenter: {
+    width: 40,
+    alignItems: 'center',
+  },
+  eventSideAway: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 8,
+    paddingLeft: 8,
+  },
+  eventMinute: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: 'rgba(255,255,255,0.6)',
+    textAlign: 'center',
+  },
+  eventIcon: { fontSize: 18 },
+  eventInfo: { flexShrink: 1 },
+  eventPlayer: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
+  eventPlayerHome: { textAlign: 'right' },
+  eventPlayerAway: { textAlign: 'left' },
+  eventDetail: { fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
+  eventDetailHome: { textAlign: 'right' },
+  eventDetailAway: { textAlign: 'left' },
+  // Period scores (tennis sets / basketball quarters)
+  periodHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.1)',
+    marginBottom: 4,
+  },
+  periodHeaderTeam: { flex: 1, fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
+  periodHeaderCenter: { width: 120 },
+  periodRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  periodScore: {
+    flex: 1,
+    fontSize: 22,
+    fontWeight: '900',
+    color: 'rgba(255,255,255,0.4)',
+    textAlign: 'right',
+    paddingRight: 16,
+  },
+  periodScoreRight: { textAlign: 'left', paddingRight: 0, paddingLeft: 16 },
+  periodScoreWinner: { color: '#22D3EE' },
+  periodLabelBox: {
+    width: 120,
+    alignItems: 'center',
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  periodLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.6)', textAlign: 'center' },
+  // Stats
+  statRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.06)',
+  },
+  statValue: { fontSize: 13, fontWeight: '700', color: '#FFFFFF', width: 40, textAlign: 'left' },
+  statValueRight: { textAlign: 'right' },
+  statBarContainer: { flex: 1, alignItems: 'center', gap: 4 },
+  statKey: { fontSize: 11, color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
+  statBar: { flexDirection: 'row', height: 6, width: '100%', borderRadius: 3, overflow: 'hidden' },
+  statBarHome: { backgroundColor: '#22D3EE' },
+  statBarAway: { backgroundColor: '#6366F1' },
+  // Compositions
+  composHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
+  composTeamTitle: { flex: 1, fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.6)', textAlign: 'center' },
+  composSection: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.3)', letterSpacing: 1, textAlign: 'center', marginVertical: 8 },
+  composRow: { flexDirection: 'row' },
+  composSide: { flex: 1 },
+  composDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 4 },
+  playerRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, gap: 6 },
+  playerRowAway: { justifyContent: 'flex-end' },
+  playerNumber: { width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(34,211,238,0.15)', alignItems: 'center', justifyContent: 'center' },
+  playerNumberText: { fontSize: 10, fontWeight: '700', color: '#22D3EE' },
+  playerName: { flex: 1, fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
+  playerPos: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.4)', width: 28 },
+  coachRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', gap: 8 },
+  coachText: { flex: 1, fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
+  coachLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.3)', letterSpacing: 0.5 },
+  // Other sections
   section: { marginBottom: 24 },
   sectionTitle: { fontSize: 18, fontWeight: '900', color: '#FFFFFF', marginBottom: 12 },
   oddsRow: { flexDirection: 'row', gap: 12 },

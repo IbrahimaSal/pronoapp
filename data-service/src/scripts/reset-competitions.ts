@@ -2,8 +2,7 @@
  * reset-competitions.ts — Réinitialise toutes les données de compétitions et fixtures
  *
  * Supprime dans l'ordre des FK :
- *   ds_fixture_events → ds_fixture_scores → ds_fixture_stats →
- *   ds_fixtures → ds_sync_logs → ds_competitions → (ds_sports conservés)
+ *   ds_fixture_scores → ds_fixtures → ds_sync_logs → ds_competitions → (ds_sports conservés)
  *
  * La table publique `predictions` n'est PAS touchée (références via ds_fixtures déjà supprimées).
  *
@@ -28,10 +27,8 @@ function prompt(question: string): Promise<string> {
 async function main() {
   console.log('\n⚠️  RÉINITIALISATION DES COMPÉTITIONS\n');
   console.log('Cette opération supprime :');
-  console.log('  - Tous les événements de fixtures (ds_fixture_events)');
   console.log('  - Tous les scores détaillés (ds_fixture_scores)');
-  console.log('  - Toutes les stats (ds_fixture_stats)');
-  console.log('  - Tous les matchs (ds_fixtures)');
+  console.log('  - Tous les matchs (ds_fixtures) [events/stats/lineups en JSONB supprimés avec]');
   console.log('  - Tous les logs de sync (ds_sync_logs)');
   console.log('  - Toutes les compétitions (ds_competitions)');
   console.log('\nLes sports (ds_sports) sont conservés.\n');
@@ -56,14 +53,8 @@ async function main() {
 
   console.log('\nSuppression en cours...');
 
-  const events = await prisma.$executeRaw`DELETE FROM ds.ds_fixture_events`;
-  console.log(`  ds_fixture_events : ${events} lignes supprimées`);
-
   const scores = await prisma.$executeRaw`DELETE FROM ds.ds_fixture_scores`;
   console.log(`  ds_fixture_scores : ${scores} lignes supprimées`);
-
-  const stats = await prisma.$executeRaw`DELETE FROM ds.ds_fixture_stats`;
-  console.log(`  ds_fixture_stats  : ${stats} lignes supprimées`);
 
   const fixtures = await prisma.$executeRaw`DELETE FROM ds.ds_fixtures`;
   console.log(`  ds_fixtures       : ${fixtures} lignes supprimées`);

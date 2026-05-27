@@ -69,3 +69,25 @@ export interface TennisResult {
 }
 
 export type EventResult = FootballResult | BasketballResult | TennisResult;
+
+export interface MatchEvent {
+  id: string;
+  type: string;
+  minute: number | null;
+  player: string | null;
+  teamSide: 'home' | 'away' | null;
+  detail: string | null;
+}
+
+export interface MatchStat {
+  key: string;
+  homeValue: string;
+  awayValue: string;
+}
+
+export interface MatchDetails {
+  events: MatchEvent[];
+  stats: MatchStat[];
+  lineups: any | null;
+  enrichedAt: string | null;
+}

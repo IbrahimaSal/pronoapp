@@ -49,31 +49,24 @@ export class FixtureEnrichmentConsumer extends WorkerHost {
       });
     }
 
-    // Persist events (delete old ones first for idempotency)
-    const events = adapter.toEvents(raw);
-    if (events.length > 0) {
-      await this.prisma.dsFixtureEvent.deleteMany({ where: { fixture_id: fixtureId } });
-      await this.prisma.dsFixtureEvent.createMany({
-        data: events.map((e) => ({
-          fixture_id: fixtureId,
-          type: e.type,
-          minute: e.minute,
-          player: e.player,
-          team_side: e.teamSide,
-          detail: e.detail,
-        })),
-      });
-    }
+    // Persist JSONB details + mark enriched in a single update
+    const eventsJson = adapter.toEventsJson?.(raw) ?? null;
+    const statsJson = adapter.toStatsJson?.(raw) ?? null;
+    const lineupsJson = adapter.toLineupsJson?.(raw) ?? null;
 
-    // Mark enriched
     await this.prisma.dsFixture.update({
       where: { id: fixtureId },
-      data: { enriched_at: new Date() },
+      data: {
+        events_json: eventsJson as any ?? undefined,
+        stats_json: statsJson as any ?? undefined,
+        lineups_json: lineupsJson as any ?? undefined,
+        enriched_at: new Date(),
+      },
     });
 
     // Invalidate REST cache
     await this.redis.del(`api:fixture:${fixtureId}`);
 
-    this.logger.log(`Enriched fixture ${fixtureId}: ${scores.length} scores, ${events.length} events`);
+    this.logger.log(`Enriched fixture ${fixtureId}: ${scores.length} scores, events=${eventsJson != null}, stats=${statsJson != null}, lineups=${lineupsJson != null}`);
   }
 }
