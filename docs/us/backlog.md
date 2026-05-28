@@ -60,7 +60,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
-| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | ? | 🔵 À cadrer |
+| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | ✅ Terminé |
+| [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint) | 4 | 🔵 À faire |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
@@ -132,6 +133,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-033](./US-033.md) | MatchDetail : migration JSONB + compositions football | 5 | 2026-05-26 |
 | [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | 2026-05-27 |
 | [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | 2026-05-27 |
+| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | 2026-05-28 |
 
 ---
 
@@ -144,7 +146,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-037**
+- Dernier US : **US-038**
 - Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

@@ -1,0 +1,788 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PronoApp · Match Detail Terminé — US-034/035/036</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#080c12;--s1:#0f1520;--s2:#161e2e;--s3:#1e293b;--b:#1e293b;--bl:#2d3f57;--t:#f1f5f9;--t2:#94a3b8;--t3:#4b5e78;--cyan:#00e5ff;--cd:rgba(0,229,255,.12);--blue:#3b82f6;--bd:rgba(59,130,246,.12);--green:#22c55e;--gd:rgba(34,197,94,.12);--orange:#f59e0b;--od:rgba(245,158,11,.12);--red:#ef4444;--rd:rgba(239,68,68,.12);--purple:#a78bfa;--pd:rgba(167,139,250,.12);--gold:#fbbf24;--fu:'Outfit',sans-serif;--fc:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--fu);font-size:14px;line-height:1.5}
+.main{padding:36px 44px;max-width:1300px;margin:0 auto}
+.ph{margin-bottom:40px;padding-bottom:22px;border-bottom:1px solid var(--b)}
+.ph h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blue) 60%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.ph p{color:var(--t2);font-size:13px;margin-bottom:12px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;border:1px solid}
+.pc{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}.pp{background:var(--pd);color:var(--purple);border-color:rgba(167,139,250,.25)}.po{background:var(--od);color:var(--orange);border-color:rgba(245,158,11,.25)}.pr{background:var(--rd);color:var(--red);border-color:rgba(239,68,68,.25)}.pg{background:var(--gd);color:var(--green);border-color:rgba(34,197,94,.25)}.pb{background:var(--bd);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.sec{margin:44px 0 16px;display:flex;align-items:center;gap:12px}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.sec-l{flex:1;height:1px;background:var(--b)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px}
+.phone{background:var(--s1);border-radius:26px;border:2px solid var(--bl);overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.5);width:100%}
+.notch{height:6px;background:var(--bg);display:flex;justify-content:center;align-items:center;padding-top:1px}
+.notch-pill{width:40px;height:3px;border-radius:2px;background:var(--b)}
+.status{display:flex;justify-content:space-between;padding:4px 11px 0;font-size:8px;color:var(--t3);font-family:var(--fc)}
+.pbody{padding:10px 11px 0}
+.pfooter{padding:0 11px 10px}
+.plabel{text-align:center;font-size:10px;color:var(--t3);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.bnav{display:flex;border-top:1px solid var(--b);background:var(--s1);padding:8px 0 4px}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--t3)}
+.bni.on{color:var(--cyan)}.bni-i{font-size:15px}
+.bni-live{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--s1);font-size:9px;color:#fff}
+.slbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.card{background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:5px;border:1px solid var(--b)}
+.card.acyan{border-left:3px solid var(--cyan)}.card.ared{border-left:3px solid var(--red)}.card.aorange{border-left:3px solid var(--orange)}.card.ablue{border-left:3px solid var(--blue)}.card.agreen{border-left:3px solid var(--green)}.card.apurple{border-left:3px solid var(--purple)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:9999px;font-size:8px;font-weight:700}
+.b-live{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}.b-green{background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.3)}.b-orange{background:var(--od);color:var(--orange);border:1px solid rgba(245,158,11,.3)}.b-purple{background:var(--pd);color:var(--purple);border:1px solid rgba(167,139,250,.3)}.b-blue{background:var(--bd);color:var(--blue);border:1px solid rgba(59,130,246,.3)}.b-grey{background:var(--s3);color:var(--t2);border:1px solid var(--bl)}.b-red{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--bg);flex-shrink:0}
+.av.sm{width:24px;height:24px;font-size:9px}.av.lg{width:46px;height:46px;font-size:15px;border:2px solid var(--cyan)}.av.or{background:linear-gradient(135deg,var(--orange),#d97706)}.av.pu{background:linear-gradient(135deg,var(--purple),#7c3aed)}.av.gr{background:linear-gradient(135deg,var(--green),#15803d)}.av.pk{background:linear-gradient(135deg,#f472b6,#ec4899)}
+.inp{background:var(--s3);border:1px solid var(--bl);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--t2);width:100%;margin-bottom:6px;font-family:var(--fu)}
+.inp.foc{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,229,255,.1)}
+.si{width:48px;height:48px;background:var(--s3);border:2px solid var(--cyan);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--cyan);font-family:var(--fc)}
+.si.empty{border-color:var(--bl);color:var(--t3);font-size:14px}
+.btn{padding:9px 14px;border-radius:9999px;font-size:10px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;cursor:default}
+.btn.pr{background:var(--cyan);color:var(--bg)}.btn.se{border:1px solid var(--bl);color:var(--t)}.btn.da{background:var(--rd);border:1px solid rgba(239,68,68,.3);color:var(--red)}.btn.gh{color:var(--t2);text-decoration:underline;font-size:9px}.btn.pu{background:var(--pd);border:1px solid rgba(167,139,250,.3);color:var(--purple)}.btn.or{background:var(--od);border:1px solid rgba(245,158,11,.3);color:var(--orange)}.btn.gr{background:var(--gd);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.tgl{width:36px;height:19px;border-radius:10px;position:relative;flex-shrink:0;cursor:default}
+.tgl.on{background:rgba(0,229,255,.18);border:1px solid rgba(0,229,255,.35)}.tgl.off{background:var(--s3);border:1px solid var(--bl)}
+.tgl-k{position:absolute;top:2px;width:13px;height:13px;border-radius:50%}
+.tgl.on .tgl-k{right:2px;background:var(--cyan)}.tgl.off .tgl-k{left:2px;background:var(--t3)}
+.tab{padding:4px 9px;border-radius:9999px;font-size:8px;font-weight:600;border:1px solid var(--bl);color:var(--t2);cursor:default}
+.tab.on{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}.tab.fb{background:rgba(59,130,246,.15);color:#3b82f6;border-color:rgba(59,130,246,.3)}.tab.bk{background:rgba(245,158,11,.15);color:#f59e0b;border-color:rgba(245,158,11,.3)}.tab.tn{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.3)}.tab.rd{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3)}
+.tabs{display:flex;gap:3px;margin-bottom:9px;flex-wrap:wrap}
+.tbar{display:flex;background:var(--s2);border-radius:9999px;padding:2px;margin-bottom:9px}
+.tbar-o{flex:1;text-align:center;padding:4px;border-radius:9999px;font-size:8px;font-weight:600;color:var(--t2)}.tbar-o.on{background:var(--cyan);color:var(--bg)}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.li:last-child{border-bottom:none}
+.li-ic{width:28px;height:28px;border-radius:8px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;border:1px solid var(--bl)}
+.li-info{flex:1}.li-main{font-size:10px;font-weight:600}.li-sub{font-size:8px;color:var(--t2)}.li-r{font-size:9px;color:var(--t3)}.li-r.cyan{color:var(--cyan)}
+.gh{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:5px 0 3px}
+.divider{height:1px;background:var(--b);margin:8px 0}
+.match{background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:5px;border:1px solid var(--b)}
+.mteams{display:flex;align-items:center;gap:5px;margin-bottom:5px}.mteam{flex:1;font-size:10px;font-weight:700}.mteam.r{text-align:right}
+.mscore{background:var(--s3);border-radius:5px;padding:3px 8px;font-family:var(--fc);font-weight:800;font-size:13px;color:var(--cyan);border:1px solid var(--bl);white-space:nowrap}
+.mmeta{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--t2);flex-wrap:wrap}
+.lb-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.5)}.lb-row:last-child{border-bottom:none}
+.lb-rk{width:20px;text-align:center;font-weight:800;font-family:var(--fc);font-size:10px;flex-shrink:0}
+.lb-pts{font-weight:800;color:var(--cyan);font-family:var(--fc);font-size:11px}.lb-nm{font-size:10px;font-weight:600;flex:1}.lb-st{font-size:8px;color:var(--t2)}
+.dlt{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px}.dlt.up{color:var(--green);background:var(--gd)}.dlt.dn{color:var(--red);background:var(--rd)}
+.pot{background:linear-gradient(90deg,rgba(0,229,255,.07),rgba(59,130,246,.07));border:1px solid rgba(0,229,255,.14);border-radius:8px;padding:8px 9px;margin-bottom:8px}
+.pot-t{font-size:8px;color:var(--t2);margin-bottom:3px}.pot-v{font-size:15px;font-weight:800;color:var(--cyan);font-family:var(--fc)}.pot-s{font-size:8px;color:var(--t3);margin-top:1px}
+.cdown{display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.25);border-radius:5px;padding:2px 8px;font-family:var(--fc);font-weight:600}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}.ldot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite;flex-shrink:0}
+.prog{height:4px;background:var(--s3);border-radius:9999px;overflow:hidden;margin-top:3px}.prog-f{height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.stat-box{background:var(--s2);border-radius:8px;padding:8px 9px;border:1px solid var(--b);text-align:center}
+.stat-n{font-size:18px;font-weight:800;font-family:var(--fc);color:var(--cyan)}.stat-l{font-size:8px;color:var(--t2);margin-top:1px}
+.odds{display:flex;gap:3px;margin-top:5px}.odd{flex:1;background:var(--s3);border:1px solid var(--bl);border-radius:5px;padding:4px 3px;text-align:center}
+.odd-l{font-size:8px;font-weight:700;color:var(--t3)}.odd-v{font-size:10px;font-weight:700;font-family:var(--fc)}.odd.sel{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.4)}.odd.sel .odd-v{color:var(--cyan)}
+.htabs{display:flex;gap:3px;overflow:hidden;margin-bottom:8px}
+.windows{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.win{padding:2px 5px;border-radius:4px;font-size:8px;font-weight:600;background:var(--s3);border:1px solid var(--bl);color:var(--t2);cursor:default}.win.sel{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.35);color:var(--cyan)}
+.coll{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.12);border-radius:8px;margin-bottom:5px;cursor:default}
+.coll-t{font-size:9px;font-weight:700;color:var(--cyan)}.coll-h{font-size:8px;color:var(--t2)}
+.cmp{background:var(--s3);border-radius:8px;padding:8px 9px;margin-bottom:8px;border:1px solid var(--bl)}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.cmp-l{font-size:8px;font-weight:700;color:var(--t2)}.cmp-v{font-family:var(--fc);font-size:11px;font-weight:800}
+.sc-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(30,41,59,.4);font-size:9px}.sc-row:last-child{border-bottom:none}
+.sc-row.tot{border-top:1px solid var(--bl);padding-top:8px;margin-top:3px;font-weight:800;font-size:12px}
+.scp{font-family:var(--fc);font-weight:700}.scp.p{color:var(--green)}.scp.n{color:var(--red)}.scp.m{color:var(--orange)}.scp.tot{color:var(--cyan);font-size:14px}
+.ck{color:var(--green);margin-right:2px}.cx{color:var(--red);margin-right:2px}
+.notif{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.notif:last-child{border-bottom:none}.notif.unr{background:rgba(0,229,255,.025)}
+.notif-i{font-size:16px;flex-shrink:0;margin-top:1px}.notif-b{flex:1}.notif-t{font-size:9px;font-weight:600;margin-bottom:1px}.notif-tm{font-size:8px;color:var(--t3)}
+.unrdot{width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0;margin-top:5px}
+.bc{background:var(--s2);border-radius:9px;padding:9px;border:1px solid var(--b);text-align:center}
+.bc.ep{border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.04)}.bc.ra{border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.04)}.bc.le{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.04)}.bc.lk{opacity:.5}
+.bc-i{font-size:26px;margin-bottom:4px}.bc-n{font-size:9px;font-weight:700;margin-bottom:1px}.bc-r{font-size:8px;font-weight:700;letter-spacing:.5px}
+.bc-r.le{color:var(--gold)}.bc-r.ep{color:var(--purple)}.bc-r.ra{color:var(--blue)}.bc-r.co{color:var(--t2)}.bc-d{font-size:8px;color:var(--t2);margin-top:2px}
+.ar-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.4)}.ar-row:last-child{border-bottom:none}
+.ar-lbl{flex:1;font-size:9px;font-weight:600}.ar-pts{font-family:var(--fc);font-size:9px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.2);padding:2px 8px;border-radius:4px;min-width:46px;text-align:center}
+.ar-pts.cu{color:var(--cyan);background:var(--cd);border-color:rgba(0,229,255,.2)}.ar-pts.di{color:var(--t3);background:var(--s3);border-color:var(--b)}
+.ap-row{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-bottom:1px solid rgba(30,41,59,.4)}.ap-row:last-child{border-bottom:none}
+.ap-lbl{font-size:9px;font-weight:600}.ap-sub{font-size:8px;color:var(--t2);margin-top:1px}.ap-val{font-family:var(--fc);font-size:10px;color:var(--cyan)}
+/* Terrain Football */
+.field{background:linear-gradient(180deg,#15803d 0%,#166534 100%);border-radius:8px;position:relative;padding:10px;border:2px solid rgba(255,255,255,.15)}
+.player-dot{width:22px;height:22px;border-radius:50%;background:rgba(0,229,255,.85);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#000;position:relative;z-index:2;cursor:default;flex-shrink:0}
+.player-dot.away{background:rgba(239,68,68,.85);color:#fff}
+/* Nav bar */
+.nav-bar{background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50}
+.nav-bar a{font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b)}
+.nav-bar a:hover{background:var(--s2);color:var(--t)}
+.nav-bar .active{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}
+/* Stat table */
+.stbl{width:100%;border-collapse:collapse;font-size:9px}
+.stbl th{text-align:left;color:var(--t3);font-weight:700;letter-spacing:.8px;padding:4px 5px;border-bottom:1px solid var(--b);font-size:8px;text-transform:uppercase}
+.stbl th.r{text-align:right}.stbl td{padding:5px 5px;border-bottom:1px solid rgba(30,41,59,.4);font-size:9px}
+.stbl td.r{text-align:right;font-family:var(--fc);font-weight:700;color:var(--cyan)}
+.stbl tr:last-child td{border-bottom:none}
+.stbl .nm{font-weight:700}.stbl .pos{font-size:8px;color:var(--t3);margin-top:1px}
+.stbl .pts-cell{color:var(--t);font-family:var(--fc);font-weight:800;font-size:10px}
+/* Score Hero */
+.score-hero{background:linear-gradient(180deg,rgba(0,229,255,.04) 0%,transparent 100%);border:1px solid rgba(0,229,255,.12);border-radius:11px;padding:10px 9px;margin-bottom:8px;text-align:center}
+.sh-comp{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.sh-teams{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.sh-team{flex:1;text-align:center}
+.sh-name{font-size:10px;font-weight:700;color:var(--t);margin-bottom:2px}
+.sh-name.winner{color:#fff;font-weight:800;text-shadow:0 0 12px rgba(255,255,255,.3)}
+.sh-name.loser{color:var(--t3);font-weight:500}
+.sh-emoji{font-size:14px;margin-bottom:2px}
+.sh-score{font-size:28px;font-weight:800;font-family:var(--fc);color:var(--cyan);line-height:1}
+.sh-score.winner{color:#fff;text-shadow:0 0 20px rgba(255,255,255,.5)}
+.sh-score.loser{color:var(--t3)}
+.sh-sep{font-size:16px;color:var(--t3);font-family:var(--fc);padding:0 2px}
+.sh-badge{text-align:center;margin-top:6px}
+/* Timeline */
+.tl{display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.tl-ev{display:flex;align-items:center;gap:5px;font-size:8px}
+.tl-min{color:var(--t3);font-family:var(--fc);font-size:8px;width:22px;flex-shrink:0;text-align:right}
+.tl-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);flex-shrink:0}
+.tl-dot.away{background:var(--t3)}
+.tl-txt{color:var(--t2)}
+.tl-txt.home{color:var(--t);font-weight:600}
+/* My prono recap */
+.my-prono{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.15);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.my-prono-t{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+.my-prono-v{font-size:9px;color:var(--t);margin-bottom:2px}
+.my-prono-r{font-size:8px;color:var(--t2)}
+/* Field layout */
+.field-half{padding:6px 4px;border-radius:6px}
+.field-line{display:flex;justify-content:space-around;align-items:center;margin-bottom:8px}
+.field-line:last-child{margin-bottom:0}
+.field-center-line{height:1px;background:rgba(255,255,255,.15);margin:4px 0;position:relative}
+.field-center-circle{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.15);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.field-label{font-size:8px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.8px;text-transform:uppercase;text-align:center;margin-bottom:3px}
+.player-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.player-name{font-size:8px;color:rgba(255,255,255,.6);font-weight:600;text-align:center;max-width:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid3,.grid2,.grid4{grid-template-columns:1fr}.main{padding:14px}}</style></head><body>
+
+<div class="nav-bar">
+  <strong style="color:var(--cyan);margin-right:6px">PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a class="active" href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+</div>
+
+<div class="main">
+<div class="ph">
+  <h1>Match Detail — Terminé</h1>
+  <p>Vainqueur &amp; Résultat · Compositions tactiques · Stats individuelles — US-034, US-035, US-036</p>
+  <div class="pills">
+    <span class="pill pg">US-034 — Résultat final</span>
+    <span class="pill pb">US-035 — Compositions</span>
+    <span class="pill pp">US-036 — Stats individuelles</span>
+    <span class="pill pc">5 écrans</span>
+  </div>
+</div>
+
+<!-- ══ SECTION 1 — VAINQUEUR & RÉSULTAT ══ -->
+<div class="sec"><span class="sec-t" style="color:var(--cyan)">Vainqueur &amp; Résultat</span><div class="sec-l"></div><span class="pill pc">US-034</span></div>
+<div class="grid3">
+
+  <!-- 1 — Football FINISHED vainqueur -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ●●●●</span></div>
+      <div class="pbody">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+          <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--t3)">←</span><span style="font-size:8px;color:var(--t2)">⚽ Champions League · QF Retour</span></div>
+          <span class="badge b-grey">TERMINÉ</span>
+        </div>
+
+        <!-- Score hero -->
+        <div class="score-hero">
+          <div class="sh-teams">
+            <!-- Real Madrid (winner) -->
+            <div class="sh-team">
+              <div class="sh-emoji">🤍</div>
+              <div class="sh-name winner">Real Madrid</div>
+            </div>
+            <!-- Scores -->
+            <div style="display:flex;align-items:center;gap:3px">
+              <div class="sh-score winner">3</div>
+              <div class="sh-sep">—</div>
+              <div class="sh-score loser">1</div>
+            </div>
+            <!-- PSG (loser) -->
+            <div class="sh-team">
+              <div class="sh-emoji" style="opacity:.4">🔵</div>
+              <div class="sh-name loser">PSG</div>
+            </div>
+          </div>
+          <div class="sh-badge"><span class="badge b-grey">TERMINÉ</span></div>
+        </div>
+
+        <!-- Mon prono -->
+        <div class="my-prono">
+          <div class="my-prono-t">Mon prono</div>
+          <div class="my-prono-v">J'avais dit : Real Madrid 2-1</div>
+          <div class="my-prono-r" style="margin-bottom:4px">
+            <span class="ck">✓</span>Vainqueur
+            &nbsp;&nbsp;<span class="cx">✗</span>Score exact
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:4px;background:var(--gd);border:1px solid rgba(34,197,94,.3);border-radius:5px;padding:2px 8px">
+            <span style="font-size:8px;color:var(--green);font-weight:800;font-family:var(--fc)">+80 pts</span>
+          </div>
+        </div>
+
+        <!-- Onglets -->
+        <div class="tabs">
+          <div class="tab on">RÉSUMÉ</div>
+          <div class="tab">STATS</div>
+          <div class="tab">COMPOS</div>
+        </div>
+
+        <!-- Timeline buts -->
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:5px">Buts</div>
+        <div class="tl">
+          <div class="tl-ev">
+            <div class="tl-min">23'</div>
+            <div class="tl-dot"></div>
+            <div class="tl-txt home">⚽ Vinicius Jr. <span style="color:var(--t3)">(Real)</span></div>
+          </div>
+          <div class="tl-ev">
+            <div class="tl-min">41'</div>
+            <div class="tl-dot away"></div>
+            <div class="tl-txt">⚽ Dembélé <span style="color:var(--t3)">(PSG)</span></div>
+          </div>
+          <div class="tl-ev">
+            <div class="tl-min">67'</div>
+            <div class="tl-dot"></div>
+            <div class="tl-txt home">⚽ Bellingham <span style="color:var(--t3)">(Real)</span></div>
+          </div>
+          <div class="tl-ev">
+            <div class="tl-min">89'</div>
+            <div class="tl-dot"></div>
+            <div class="tl-txt home">⚽ Mbappé <span style="color:var(--t3);font-size:8px">(CSC)</span> <span style="color:var(--t3)">(Real)</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:8px 11px 0"></div>
+      <div class="bnav">
+        <div class="bni"><div class="bni-i">🏠</div>Home</div>
+        <div class="bni"><div class="bni-i">🔍</div>Explorer</div>
+        <div class="bni"><div class="bni-live">⚡</div>Live</div>
+        <div class="bni on"><div class="bni-i">📊</div>Matchs</div>
+        <div class="bni"><div class="bni-i">👤</div>Moi</div>
+      </div>
+    </div>
+    <div class="plabel">Football Terminé — Vainqueur (US-034)</div>
+  </div>
+
+  <!-- 2 — Football ABANDONNÉ -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ●●●●</span></div>
+      <div class="pbody">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+          <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--t3)">←</span><span style="font-size:8px;color:var(--t2)">⚽ Ligue 1 · J34</span></div>
+          <span class="badge b-orange">⚠️ ABANDONNÉ</span>
+        </div>
+
+        <!-- Score hero — match nul abandonné -->
+        <div class="score-hero" style="border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.03)">
+          <div class="sh-teams">
+            <div class="sh-team">
+              <div class="sh-emoji">🔴</div>
+              <div class="sh-name" style="color:var(--t2)">Lyon</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:3px">
+              <div style="font-size:28px;font-weight:800;font-family:var(--fc);color:var(--t2);line-height:1">1</div>
+              <div class="sh-sep">—</div>
+              <div style="font-size:28px;font-weight:800;font-family:var(--fc);color:var(--t2);line-height:1">1</div>
+            </div>
+            <div class="sh-team">
+              <div class="sh-emoji">⚪</div>
+              <div class="sh-name" style="color:var(--t2)">Monaco</div>
+            </div>
+          </div>
+          <div class="sh-badge" style="margin-top:6px">
+            <span class="badge b-orange" style="font-size:9px;padding:3px 9px">⚠️ ABANDONNÉ</span>
+          </div>
+          <div style="font-size:8px;color:var(--orange);text-align:center;margin-top:5px;line-height:1.4">Match arrêté à la 67e minute<br><span style="color:var(--t3)">Envahissement de terrain</span></div>
+        </div>
+
+        <!-- Mon prono -->
+        <div class="my-prono" style="border-color:rgba(245,158,11,.2);background:rgba(245,158,11,.04)">
+          <div class="my-prono-t" style="color:var(--orange)">Mon prono</div>
+          <div class="my-prono-v">J'avais dit : Monaco 2-1</div>
+          <div style="font-size:8px;color:var(--t2);margin-top:3px">Match annulé — pronostics remboursés</div>
+          <div style="display:inline-flex;align-items:center;gap:4px;background:var(--s3);border:1px solid var(--bl);border-radius:5px;padding:2px 8px;margin-top:4px">
+            <span style="font-size:8px;color:var(--t3);font-family:var(--fc)">0 pts déduits</span>
+          </div>
+        </div>
+
+        <!-- Explication -->
+        <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);border-radius:8px;padding:8px 10px;margin-bottom:8px">
+          <div style="font-size:8px;font-weight:700;color:var(--orange);margin-bottom:3px">Circonstance exceptionnelle</div>
+          <div style="font-size:8px;color:var(--t2);line-height:1.5">La LFP a officiellement déclaré ce match <strong style="color:var(--t)">non officiel</strong>. Tous les pronostics sont automatiquement remboursés. Aucun point ne sera attribué ni déduit.</div>
+        </div>
+
+        <!-- Statut officiel -->
+        <div style="display:flex;align-items:center;gap:6px;padding:6px 9px;background:var(--s2);border-radius:8px;border:1px solid var(--b)">
+          <span style="font-size:14px">📋</span>
+          <div>
+            <div style="font-size:9px;font-weight:600">Décision LFP</div>
+            <div style="font-size:8px;color:var(--t3)">Match à rejouer — date TBD</div>
+          </div>
+          <span class="badge b-orange" style="margin-left:auto">En attente</span>
+        </div>
+      </div>
+      <div style="padding:8px 11px 0"></div>
+      <div class="bnav">
+        <div class="bni"><div class="bni-i">🏠</div>Home</div>
+        <div class="bni"><div class="bni-i">🔍</div>Explorer</div>
+        <div class="bni"><div class="bni-live">⚡</div>Live</div>
+        <div class="bni on"><div class="bni-i">📊</div>Matchs</div>
+        <div class="bni"><div class="bni-i">👤</div>Moi</div>
+      </div>
+    </div>
+    <div class="plabel">Football — Abandonné (US-034)</div>
+  </div>
+
+  <!-- 3 — Tennis WALK-OVER -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ●●●●</span></div>
+      <div class="pbody">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+          <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--t3)">←</span><span style="font-size:8px;color:var(--t2)">🎾 Roland Garros · QF</span></div>
+          <span class="badge b-grey">TERMINÉ</span>
+        </div>
+
+        <!-- Score hero — tennis walk-over -->
+        <div class="score-hero" style="border-color:rgba(34,197,94,.12);background:rgba(34,197,94,.03)">
+          <div class="sh-teams" style="align-items:flex-end">
+            <!-- Alcaraz (winner) -->
+            <div class="sh-team">
+              <div style="font-size:10px;margin-bottom:2px">🏆</div>
+              <div class="sh-name winner">Alcaraz</div>
+              <div style="font-size:8px;color:var(--green);font-weight:700;margin-top:2px">ESP</div>
+            </div>
+            <!-- vs -->
+            <div style="display:flex;flex-direction:column;align-items:center;gap:2px;padding-bottom:4px">
+              <div style="font-size:11px;color:var(--t3);font-weight:600">vs</div>
+              <div style="font-size:8px;color:var(--t3)">Sets</div>
+            </div>
+            <!-- Zverev (loser) -->
+            <div class="sh-team">
+              <div style="font-size:10px;margin-bottom:2px;opacity:.3">🎾</div>
+              <div class="sh-name loser">Zverev</div>
+              <div style="font-size:8px;color:var(--t3);margin-top:2px">GER</div>
+            </div>
+          </div>
+          <!-- Sets score -->
+          <div style="display:flex;justify-content:center;gap:8px;margin-top:6px">
+            <div style="background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);border-radius:5px;padding:3px 12px;font-family:var(--fc);font-size:12px;font-weight:800;color:var(--green)">W/O</div>
+          </div>
+          <div class="sh-badge" style="margin-top:6px">
+            <span class="badge b-red" style="font-size:9px;padding:3px 10px">🚷 WALK-OVER (Zverev)</span>
+          </div>
+        </div>
+
+        <!-- Explication WO -->
+        <div style="background:rgba(239,68,68,.05);border:1px solid rgba(239,68,68,.15);border-radius:8px;padding:8px 9px;margin-bottom:8px;text-align:center">
+          <div style="font-size:8px;color:var(--t2)">Zverev forfait avant le match</div>
+          <div style="font-size:8px;color:var(--t3);margin-top:1px">Blessure à la cheville — aucun jeu disputé</div>
+        </div>
+
+        <!-- Mon prono -->
+        <div class="my-prono">
+          <div class="my-prono-t">Mon prono</div>
+          <div class="my-prono-v">J'avais dit : Alcaraz en 3 sets</div>
+          <div class="my-prono-r" style="margin-bottom:4px">
+            <span class="ck">🎯</span>Vainqueur correct
+          </div>
+          <div style="font-size:8px;color:var(--t3);margin-bottom:4px">Sets non comptabilisés — match non joué</div>
+          <div style="display:inline-flex;align-items:center;gap:4px;background:var(--gd);border:1px solid rgba(34,197,94,.3);border-radius:5px;padding:2px 8px">
+            <span style="font-size:8px;color:var(--green);font-weight:800;font-family:var(--fc)">+30 pts</span>
+          </div>
+        </div>
+
+        <!-- Règle WO -->
+        <div style="background:var(--s2);border-radius:8px;padding:8px 9px;border:1px solid var(--b)">
+          <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin-bottom:4px">Règle Walk-Over</div>
+          <div class="ar-row" style="padding:3px 0">
+            <div class="ar-lbl">Vainqueur correct</div>
+            <div class="ar-pts cu">+30 pts</div>
+          </div>
+          <div class="ar-row" style="padding:3px 0">
+            <div class="ar-lbl">Score en sets</div>
+            <div class="ar-pts di">N/A</div>
+          </div>
+          <div class="ar-row" style="padding:3px 0">
+            <div class="ar-lbl">Bonus prédictions</div>
+            <div class="ar-pts di">Remboursés</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:8px 11px 0"></div>
+      <div class="bnav">
+        <div class="bni"><div class="bni-i">🏠</div>Home</div>
+        <div class="bni"><div class="bni-i">🔍</div>Explorer</div>
+        <div class="bni"><div class="bni-live">⚡</div>Live</div>
+        <div class="bni on"><div class="bni-i">📊</div>Matchs</div>
+        <div class="bni"><div class="bni-i">👤</div>Moi</div>
+      </div>
+    </div>
+    <div class="plabel">Tennis — Walk-Over (US-034)</div>
+  </div>
+
+</div><!-- /grid3 -->
+
+<!-- ══ SECTION 2 — COMPOSITIONS ET STATS ══ -->
+<div class="sec"><span class="sec-t" style="color:var(--purple)">Compositions &amp; Stats Individuelles</span><div class="sec-l"></div><span class="pill pb">US-035</span><span class="pill pp">US-036</span></div>
+
+<div class="grid2">
+
+  <!-- 4 — Composition tactique TERRAIN -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ●●●●</span></div>
+      <div class="pbody">
+        <!-- Header compact -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+          <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--t3)">←</span><span style="font-size:8px;color:var(--t2)">⚽ Champions League · SF</span></div>
+          <span class="badge b-grey">TERMINÉ</span>
+        </div>
+        <!-- Mini score -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;padding:4px 0;background:var(--s2);border-radius:8px;border:1px solid var(--b)">
+          <span style="font-size:8px;font-weight:700">PSG</span>
+          <span style="font-size:11px;font-weight:800;font-family:var(--fc);color:var(--cyan)">2</span>
+          <span style="font-size:10px;color:var(--t3)">—</span>
+          <span style="font-size:11px;font-weight:800;font-family:var(--fc);color:var(--t3)">1</span>
+          <span style="font-size:8px;font-weight:700;color:var(--t3)">Bayern</span>
+        </div>
+        <!-- Toggle -->
+        <div class="tabs">
+          <div class="tab">LISTE</div>
+          <div class="tab on">TERRAIN</div>
+        </div>
+
+        <!-- Schéma terrain -->
+        <div class="field">
+          <!-- PSG label -->
+          <div class="field-label" style="color:rgba(0,229,255,.6)">PSG · 4-3-3</div>
+
+          <!-- ATT ligne (Dembélé, Ramos, Barcola) -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot">DEM</div>
+              <div class="player-name">Dembélé</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">RAM</div>
+              <div class="player-name">Ramos</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">BAR</div>
+              <div class="player-name">Barcola</div>
+            </div>
+          </div>
+
+          <!-- MID ligne (Fabián, Vitinha, ZE) -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot">FAB</div>
+              <div class="player-name">Fabián</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">VIT</div>
+              <div class="player-name">Vitinha</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">ZAI</div>
+              <div class="player-name">Zaïre-E.</div>
+            </div>
+          </div>
+
+          <!-- DEF ligne (Hakimi, Marquinhos, Pacho, Mendes) -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot">HAK</div>
+              <div class="player-name">Hakimi</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">MAR</div>
+              <div class="player-name">Marq.</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">PAC</div>
+              <div class="player-name">Pacho</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot">MEN</div>
+              <div class="player-name">Mendes</div>
+            </div>
+          </div>
+
+          <!-- GK -->
+          <div class="field-line" style="margin-bottom:4px">
+            <div class="player-wrap">
+              <div class="player-dot">DON</div>
+              <div class="player-name">Donarr.</div>
+            </div>
+          </div>
+
+          <!-- Centre ligne + cercle -->
+          <div class="field-center-line"><div class="field-center-circle"></div></div>
+
+          <!-- Bayern label -->
+          <div class="field-label" style="color:rgba(239,68,68,.6);margin-top:4px">BAYERN · 4-2-3-1</div>
+
+          <!-- GK Bayern -->
+          <div class="field-line" style="margin-top:4px">
+            <div class="player-wrap">
+              <div class="player-dot away">NEU</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Neuer</div>
+            </div>
+          </div>
+
+          <!-- DEF Bayern -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot away">KAN</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Kana</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot away">UPM</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Upame.</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot away">KIM</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Kim</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot away">DAV</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Davies</div>
+            </div>
+          </div>
+
+          <!-- MID Bayern (double pivot) -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot away">KIM</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Kimmich</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot away">PAL</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Palinha</div>
+            </div>
+          </div>
+
+          <!-- ATT Bayern (3 derrière + 1 pointe) -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot away">GNU</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Gnabry</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot away">MUL</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Müller</div>
+            </div>
+            <div class="player-wrap">
+              <div class="player-dot away">SANé</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Sané</div>
+            </div>
+          </div>
+
+          <!-- Pointe (Kane) -->
+          <div class="field-line">
+            <div class="player-wrap">
+              <div class="player-dot away">KAN</div>
+              <div class="player-name" style="color:rgba(255,255,255,.45)">Kane</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Légende -->
+        <div style="display:flex;gap:9px;margin-top:5px;margin-bottom:6px;justify-content:center">
+          <div style="display:flex;align-items:center;gap:3px">
+            <div style="width:8px;height:8px;border-radius:50%;background:rgba(0,229,255,.85)"></div>
+            <span style="font-size:8px;color:var(--t2)">PSG</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:3px">
+            <div style="width:8px;height:8px;border-radius:50%;background:rgba(239,68,68,.85)"></div>
+            <span style="font-size:8px;color:var(--t2)">Bayern</span>
+          </div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="bni"><div class="bni-i">🏠</div>Home</div>
+        <div class="bni"><div class="bni-i">🔍</div>Explorer</div>
+        <div class="bni"><div class="bni-live">⚡</div>Live</div>
+        <div class="bni on"><div class="bni-i">📊</div>Matchs</div>
+        <div class="bni"><div class="bni-i">👤</div>Moi</div>
+      </div>
+    </div>
+    <div class="plabel">Composition Tactique — Vue Terrain (US-035)</div>
+  </div>
+
+  <!-- 5 — Stats individuelles NBA -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ●●●●</span></div>
+      <div class="pbody">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+          <div style="display:flex;align-items:center;gap:4px"><span style="font-size:9px;color:var(--t3)">←</span><span style="font-size:8px;color:var(--t2)">🏀 NBA · Playoffs</span></div>
+          <span class="badge b-grey">TERMINÉ</span>
+        </div>
+        <!-- Score NBA -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;padding:5px;background:var(--s2);border-radius:8px;border:1px solid var(--b)">
+          <div style="text-align:center">
+            <div style="font-size:8px;font-weight:700;color:var(--orange)">OKC</div>
+            <div style="font-size:16px;font-weight:800;font-family:var(--fc);color:var(--t)">118</div>
+          </div>
+          <div style="font-size:10px;color:var(--t3)">—</div>
+          <div style="text-align:center">
+            <div style="font-size:8px;font-weight:700;color:var(--blue)">BOS</div>
+            <div style="font-size:16px;font-weight:800;font-family:var(--fc);color:var(--t3)">104</div>
+          </div>
+        </div>
+
+        <!-- Onglets -->
+        <div class="tabs">
+          <div class="tab">RÉSUMÉ</div>
+          <div class="tab on">STATS</div>
+          <div class="tab">COMPOS</div>
+        </div>
+
+        <!-- OKC Stats -->
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--orange);margin-bottom:4px;display:flex;align-items:center;gap:5px">
+          <span>⚡ OKC — TITULAIRES</span>
+          <div style="flex:1;height:1px;background:rgba(245,158,11,.2)"></div>
+        </div>
+        <table class="stbl" style="margin-bottom:8px">
+          <thead>
+            <tr>
+              <th>Joueur</th>
+              <th class="r">PTS</th>
+              <th class="r">REB</th>
+              <th class="r">AST</th>
+              <th class="r">MIN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="nm">SGA</div><div class="pos">SG</div></td>
+              <td class="r" style="color:var(--cyan);font-size:11px;font-weight:800">34</td>
+              <td class="r">6</td>
+              <td class="r">7</td>
+              <td class="r" style="color:var(--t3)">38</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Holmgren</div><div class="pos">C</div></td>
+              <td class="r" style="font-size:10px">18</td>
+              <td class="r" style="color:var(--purple)">11</td>
+              <td class="r">2</td>
+              <td class="r" style="color:var(--t3)">34</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Williams</div><div class="pos">PG</div></td>
+              <td class="r">14</td>
+              <td class="r">3</td>
+              <td class="r">4</td>
+              <td class="r" style="color:var(--t3)">29</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Wallace</div><div class="pos">SF</div></td>
+              <td class="r">12</td>
+              <td class="r">4</td>
+              <td class="r">1</td>
+              <td class="r" style="color:var(--t3)">26</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Dort</div><div class="pos">SG</div></td>
+              <td class="r">8</td>
+              <td class="r">2</td>
+              <td class="r">3</td>
+              <td class="r" style="color:var(--t3)">27</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- BOS Stats -->
+        <div style="font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--blue);margin-bottom:4px;display:flex;align-items:center;gap:5px">
+          <span>🍀 BOS — TITULAIRES</span>
+          <div style="flex:1;height:1px;background:rgba(59,130,246,.2)"></div>
+        </div>
+        <table class="stbl">
+          <thead>
+            <tr>
+              <th>Joueur</th>
+              <th class="r">PTS</th>
+              <th class="r">REB</th>
+              <th class="r">AST</th>
+              <th class="r">MIN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="nm">Brown</div><div class="pos">SG</div></td>
+              <td class="r" style="font-size:10px">22</td>
+              <td class="r">5</td>
+              <td class="r">3</td>
+              <td class="r" style="color:var(--t3)">36</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Tatum</div><div class="pos">SF</div></td>
+              <td class="r">18</td>
+              <td class="r">8</td>
+              <td class="r">6</td>
+              <td class="r" style="color:var(--t3)">38</td>
+            </tr>
+            <tr>
+              <td><div class="nm">White</div><div class="pos">PG</div></td>
+              <td class="r">14</td>
+              <td class="r">3</td>
+              <td class="r">5</td>
+              <td class="r" style="color:var(--t3)">30</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Porzingis</div><div class="pos">C</div></td>
+              <td class="r">11</td>
+              <td class="r">7</td>
+              <td class="r">1</td>
+              <td class="r" style="color:var(--t3)">22</td>
+            </tr>
+            <tr>
+              <td><div class="nm">Holiday</div><div class="pos">PG</div></td>
+              <td class="r">9</td>
+              <td class="r">4</td>
+              <td class="r">4</td>
+              <td class="r" style="color:var(--t3)">28</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:3px 11px 0"></div>
+      <div class="bnav">
+        <div class="bni"><div class="bni-i">🏠</div>Home</div>
+        <div class="bni"><div class="bni-i">🔍</div>Explorer</div>
+        <div class="bni"><div class="bni-live">⚡</div>Live</div>
+        <div class="bni on"><div class="bni-i">📊</div>Matchs</div>
+        <div class="bni"><div class="bni-i">👤</div>Moi</div>
+      </div>
+    </div>
+    <div class="plabel">Stats Individuelles — NBA (US-036)</div>
+  </div>
+
+</div><!-- /grid2 -->
+
+</div><!-- /main -->
+</body></html>

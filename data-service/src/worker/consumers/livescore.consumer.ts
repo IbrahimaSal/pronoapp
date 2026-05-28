@@ -103,14 +103,32 @@ export class LivescoreConsumer extends WorkerHost {
           await this.stateMachine.updateLiveHash(fixture.id, liveHash);
         }
 
-        // Write live events to JSONB if present in feed
+        // Write live data (events, stats, period scores) during LIVE
         if (newStatus === 'LIVE') {
           const eventsJson = adapter.toEventsJson?.(raw) ?? null;
-          if (eventsJson !== null) {
+          const statsJson = adapter.toStatsJson?.(raw) ?? null;
+          if (eventsJson !== null || statsJson !== null) {
             await this.prisma.dsFixture.update({
               where: { id: fixture.id },
-              data: { events_json: eventsJson as any },
+              data: {
+                ...(eventsJson !== null ? { events_json: eventsJson as any } : {}),
+                ...(statsJson !== null ? { stats_json: statsJson as any } : {}),
+              },
             });
+          }
+
+          // Upsert period scores (tennis sets / basket quarters)
+          const scores = adapter.toScores(raw);
+          if (scores.length > 0) {
+            await Promise.all(
+              scores.map((score) =>
+                this.prisma.dsFixtureScore.upsert({
+                  where: { fixture_id_period: { fixture_id: fixture.id, period: score.period } },
+                  update: { home_score: score.homeScore, away_score: score.awayScore },
+                  create: { fixture_id: fixture.id, period: score.period, home_score: score.homeScore, away_score: score.awayScore },
+                }),
+              ),
+            );
           }
         }
       }

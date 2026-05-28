@@ -53,6 +53,7 @@ export interface FixtureDetails {
   stats: FixtureStat[];
   lineups: any | null;
   enrichedAt: Date | null;
+  scores: FixtureScore[];
 }
 
 export interface EventRepositoryContract {

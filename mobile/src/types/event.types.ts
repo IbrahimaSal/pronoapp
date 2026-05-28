@@ -90,4 +90,5 @@ export interface MatchDetails {
   stats: MatchStat[];
   lineups: any | null;
   enrichedAt: string | null;
+  scores: Array<{ period: string; homeScore: number; awayScore: number }>;
 }

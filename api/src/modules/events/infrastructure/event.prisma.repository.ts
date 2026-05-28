@@ -183,7 +183,13 @@ export class EventPrismaRepository implements EventRepositoryContract {
   async findDetails(id: string): Promise<FixtureDetails | null> {
     const fixture = await this.prisma.dsFixture.findUnique({
       where: { id },
-      select: { enriched_at: true, events_json: true, stats_json: true, lineups_json: true },
+      select: {
+        enriched_at: true,
+        events_json: true,
+        stats_json: true,
+        lineups_json: true,
+        scores: { select: { period: true, home_score: true, away_score: true }, orderBy: { period: 'asc' } },
+      },
     });
     if (!fixture) return null;
     const eventsData = fixture.events_json as any;
@@ -200,6 +206,11 @@ export class EventPrismaRepository implements EventRepositoryContract {
       stats: statsData?.stats ?? [],
       lineups: fixture.lineups_json ?? null,
       enrichedAt: fixture.enriched_at ?? null,
+      scores: (fixture.scores ?? []).map((s) => ({
+        period: s.period,
+        homeScore: s.home_score,
+        awayScore: s.away_score,
+      })),
     };
   }
 

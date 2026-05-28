@@ -289,8 +289,8 @@ const EventDetailScreen: React.FC = () => {
       unsubRef.current = liveService.subscribeToMatch(event.id, (score) => {
         setLiveScore(score);
       });
-      // Auto-refresh details every 5 minutes for LIVE matches
-      refreshIntervalRef.current = setInterval(() => loadDetails(), 5 * 60 * 1000);
+      // Auto-refresh details every minute for LIVE matches
+      refreshIntervalRef.current = setInterval(() => loadDetails(), 60 * 1000);
     }
     return () => {
       if (event?.status === 'LIVE') {
@@ -438,12 +438,12 @@ const EventDetailScreen: React.FC = () => {
               <View style={styles.tabContent}>
                 {activeTab === 'TIMELINE' && (() => {
                   const sport = event.sportSlug;
-                  const periodScores = event.scores ?? [];
                   if (sport === 'football') {
                     return details
                       ? <TimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
                       : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>;
                   }
+                  const periodScores = details?.scores?.length ? details.scores : (event.scores ?? []);
                   return (
                     <PeriodScoresTimeline
                       scores={periodScores}

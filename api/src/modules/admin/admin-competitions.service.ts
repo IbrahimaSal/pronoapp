@@ -298,17 +298,7 @@ export class AdminCompetitionsService {
       )
     `;
     await this.prisma.$executeRaw`
-      DELETE FROM ds.ds_fixture_events WHERE fixture_id IN (
-        SELECT id FROM ds.ds_fixtures WHERE competition_id = ${id}::uuid
-      )
-    `;
-    await this.prisma.$executeRaw`
       DELETE FROM ds.ds_fixture_scores WHERE fixture_id IN (
-        SELECT id FROM ds.ds_fixtures WHERE competition_id = ${id}::uuid
-      )
-    `;
-    await this.prisma.$executeRaw`
-      DELETE FROM ds.ds_fixture_stats WHERE fixture_id IN (
         SELECT id FROM ds.ds_fixtures WHERE competition_id = ${id}::uuid
       )
     `;
