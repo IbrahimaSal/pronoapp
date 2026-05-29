@@ -6,6 +6,11 @@ export class Prediction {
     public readonly leagueId: string | null,
     public readonly prediction: Record<string, any>,
     public readonly oddsSnapshot: Record<string, any> | null,
+    public readonly oddsHome: number | null,
+    public readonly oddsDraw: number | null,
+    public readonly oddsAway: number | null,
+    public readonly oddsMultiplier: number | null,
+    public readonly submittedAt: Date | null,
     public readonly pointsEarned: number | null,
     public readonly breakdown: Record<string, any> | null,
     public readonly createdAt: Date,
@@ -19,6 +24,11 @@ export class Prediction {
     leagueId?: string;
     prediction: Record<string, any>;
     oddsSnapshot?: Record<string, any>;
+    oddsHome?: number | null;
+    oddsDraw?: number | null;
+    oddsAway?: number | null;
+    oddsMultiplier?: number | null;
+    submittedAt?: Date | null;
   }): Prediction {
     const now = new Date();
     return new Prediction(
@@ -28,6 +38,11 @@ export class Prediction {
       data.leagueId ?? null,
       data.prediction,
       data.oddsSnapshot ?? null,
+      data.oddsHome ?? null,
+      data.oddsDraw ?? null,
+      data.oddsAway ?? null,
+      data.oddsMultiplier ?? null,
+      data.submittedAt ?? now,
       null,
       null,
       now,
@@ -42,6 +57,11 @@ export class Prediction {
     league_id: string | null;
     prediction: any;
     odds_snapshot: any;
+    odds_home: any;
+    odds_draw: any;
+    odds_away: any;
+    odds_multiplier: any;
+    submitted_at: Date | null;
     points_earned: number | null;
     breakdown: any;
     created_at: Date;
@@ -54,6 +74,11 @@ export class Prediction {
       data.league_id,
       data.prediction as Record<string, any>,
       data.odds_snapshot as Record<string, any> | null,
+      data.odds_home != null ? Number(data.odds_home) : null,
+      data.odds_draw != null ? Number(data.odds_draw) : null,
+      data.odds_away != null ? Number(data.odds_away) : null,
+      data.odds_multiplier != null ? Number(data.odds_multiplier) : null,
+      data.submitted_at,
       data.points_earned,
       data.breakdown as Record<string, any> | null,
       data.created_at,
@@ -68,7 +93,11 @@ export class Prediction {
       fixtureId: this.fixtureId,
       leagueId: this.leagueId,
       prediction: this.prediction,
-      oddsSnapshot: this.oddsSnapshot,
+      oddsHome: this.oddsHome,
+      oddsDraw: this.oddsDraw,
+      oddsAway: this.oddsAway,
+      oddsMultiplier: this.oddsMultiplier,
+      submittedAt: this.submittedAt,
       pointsEarned: this.pointsEarned,
       breakdown: this.breakdown,
       createdAt: this.createdAt,

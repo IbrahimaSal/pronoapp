@@ -7,6 +7,7 @@ import {
 import { Prediction } from '../../domain/entities/prediction.entity';
 import { PredictionValidatorFactory } from '../../domain/validators/prediction-validator.factory';
 import { PrismaService } from '../../../../prisma/prisma.service';
+import { computeOddsMultiplier } from '../../../scoring/domain/evaluators/compute-odds-multiplier';
 
 @Injectable()
 export class CreatePredictionUseCase {
@@ -21,8 +22,10 @@ export class CreatePredictionUseCase {
     fixtureId: string;
     leagueId?: string;
     prediction: Record<string, any>;
+    oddsHome?: number;
+    oddsDraw?: number;
+    oddsAway?: number;
   }): Promise<Prediction> {
-    // 1. Load fixture with sport info
     const fixture = await this.prisma.dsFixture.findUnique({
       where: { id: input.fixtureId },
       include: { competition: { include: { sport: true } } },
@@ -32,7 +35,6 @@ export class CreatePredictionUseCase {
     if (fixture.status !== 'SCHEDULED') throw new BadRequestException('Can only predict on scheduled fixtures');
     if (new Date() >= fixture.scheduled_at) throw new BadRequestException('Cannot predict after the fixture has started');
 
-    // 2. Validate prediction by sport
     const sportSlug = fixture.competition.sport.slug.toLowerCase();
     const validator = PredictionValidatorFactory.getValidator(sportSlug);
     if (!validator) throw new BadRequestException(`No validator found for sport: ${sportSlug}`);
@@ -40,15 +42,33 @@ export class CreatePredictionUseCase {
     const validationResult = validator.validate(input.prediction);
     if (!validationResult.valid) throw new BadRequestException(validationResult.errors.join('; '));
 
-    // 3. Upsert prediction
+    const { oddsHome, oddsDraw, oddsAway } = input;
+    const predictedOutcome = this.predictedOutcome(sportSlug, input.prediction);
+    const predictedOdds = predictedOutcome === 'home' ? oddsHome : predictedOutcome === 'away' ? oddsAway : oddsDraw;
+    const oddsMultiplier = computeOddsMultiplier(predictedOdds ?? null, predictedOutcome === 'draw');
+
     const prediction = Prediction.create({
       id: randomUUID(),
       userId: input.userId,
       fixtureId: input.fixtureId,
       leagueId: input.leagueId,
       prediction: input.prediction,
+      oddsHome: oddsHome ?? null,
+      oddsDraw: oddsDraw ?? null,
+      oddsAway: oddsAway ?? null,
+      oddsMultiplier,
+      submittedAt: new Date(),
     });
 
     return this.predictionRepo.upsert(prediction);
+  }
+
+  private predictedOutcome(sportSlug: string, prediction: Record<string, any>): 'home' | 'away' | 'draw' {
+    if (sportSlug === 'tennis') return prediction.winner ?? 'home';
+    const home = prediction.homeScore as number;
+    const away = prediction.awayScore as number;
+    if (home > away) return 'home';
+    if (away > home) return 'away';
+    return 'draw';
   }
 }

@@ -7,6 +7,13 @@ import {
 import { EvaluatorRegistry } from '../../domain/evaluators/evaluator.registry';
 import { ScoringContext } from '../../domain/evaluators/evaluator.interface';
 
+interface BreakdownEntry {
+  ruleKey: string;
+  label: string;
+  points: number;
+  satisfied: boolean;
+}
+
 @Injectable()
 export class CalculatePointsForEventUseCase {
   private readonly logger = new Logger(CalculatePointsForEventUseCase.name);
@@ -19,13 +26,11 @@ export class CalculatePointsForEventUseCase {
   ) {}
 
   async execute(fixtureId: string): Promise<{ predictionsScored: number }> {
-    // 1. Load fixture with sport info
     const fixture = await this.prisma.dsFixture.findUnique({
       where: { id: fixtureId },
       include: {
-        competition: {
-          include: { sport: true },
-        },
+        competition: { include: { sport: true } },
+        scores: true,
       },
     });
 
@@ -34,94 +39,130 @@ export class CalculatePointsForEventUseCase {
 
     const sportSlug = fixture.competition.sport.slug.toLowerCase();
     const competitionId = fixture.competition_id;
-    const result: Record<string, any> = {
-      homeScore: fixture.home_score,
-      awayScore: fixture.away_score,
-    };
+    const result = this.buildResult(sportSlug, fixture);
 
-    // 2. Load all predictions for this fixture
+    const pointsFloor = await this.loadPointsFloor();
+
+    const allRules = await this.scoringRuleRepo.findApplicableRules(sportSlug);
+    const baseRules = allRules.filter(r => r.category === 'BASE');
+    const penaltyRules = allRules.filter(r => r.category === 'PENALTY');
+
+    const ruleIds = allRules.map(r => r.id);
+    const leagueRules = await this.prisma.league_rules.findMany({
+      where: { rule_id: { in: ruleIds } },
+    });
+    const leagueRuleMap = new Map(leagueRules.map(lr => [`${lr.league_id}:${lr.rule_id}`, lr]));
+
     const predictions = await this.prisma.predictions.findMany({
       where: { fixture_id: fixtureId },
     });
 
-    // 3. Load applicable scoring rules (sport-specific + global)
-    const rules = await this.scoringRuleRepo.findApplicableRules(sportSlug);
-
-    // 4. Check league rule overrides (if applicable)
-    const leagueRules = await this.prisma.league_rules.findMany({
-      where: { rule_id: { in: rules.map((r) => r.id) } },
-    });
-    const leagueRuleMap = new Map(leagueRules.map((lr) => [`${lr.league_id}:${lr.rule_id}`, lr]));
-
-    // 5. Score each prediction
     let predictionsScored = 0;
 
     for (const prediction of predictions) {
       const predictionData = prediction.prediction as Record<string, any>;
-      const oddsSnapshot = prediction.odds_snapshot as Record<string, any> | null;
+      const multiplier = Number(prediction.odds_multiplier ?? 1.0);
+      const ctx: ScoringContext = { prediction: predictionData, result, odds: null, sportSlug };
+      const breakdown: BreakdownEntry[] = [];
+      let pointsBase = 0;
+      let pointsPenalty = 0;
 
-      const ctx: ScoringContext = {
-        prediction: predictionData,
-        result,
-        odds: oddsSnapshot,
-        sportSlug,
-      };
+      for (const rule of baseRules) {
+        const override = prediction.league_id ? leagueRuleMap.get(`${prediction.league_id}:${rule.id}`) : undefined;
+        if (override && !override.is_active) continue;
 
-      const breakdown: Record<string, any> = {};
-      let totalPoints = 0;
-
-      for (const rule of rules) {
         const evaluator = this.registry.get(rule.evaluator);
         if (!evaluator) continue;
 
-        const points = rule.defaultPoints;
-        const evalResult = evaluator.evaluate(ctx, points);
+        const pts = override?.points ?? rule.defaultPoints;
+        const res = evaluator.evaluate(ctx, pts, rule.evaluatorConfig ?? undefined);
 
-        if (evalResult.earned) {
-          breakdown[rule.key] = {
-            points: evalResult.points,
-            detail: evalResult.detail,
-          };
-          totalPoints += evalResult.points;
-        }
+        breakdown.push({ ruleKey: rule.key, label: rule.label, points: res.points, satisfied: res.earned });
+        if (res.earned) pointsBase += res.points;
       }
 
-      // 6. Persist scoring results
+      for (const rule of penaltyRules) {
+        const override = prediction.league_id ? leagueRuleMap.get(`${prediction.league_id}:${rule.id}`) : undefined;
+        if (override && !override.is_active) continue;
+
+        const evaluator = this.registry.get(rule.evaluator);
+        if (!evaluator) continue;
+
+        const pts = override?.points ?? rule.defaultPoints;
+        const res = evaluator.evaluate(ctx, pts, rule.evaluatorConfig ?? undefined);
+
+        breakdown.push({ ruleKey: rule.key, label: rule.label, points: res.points, satisfied: res.earned });
+        if (res.earned) pointsPenalty += Math.abs(res.points);
+      }
+
+      const pointsEarned = Math.max(pointsFloor, Math.round(pointsBase * multiplier) - pointsPenalty);
+
       await this.prisma.predictions.update({
         where: { id: prediction.id },
         data: {
-          points_earned: totalPoints,
-          breakdown,
+          points_base: pointsBase,
+          points_multiplier: multiplier,
+          points_penalty: pointsPenalty,
+          points_earned: pointsEarned,
+          breakdown: breakdown as any,
+          scoring_status: 'SCORED',
         },
       });
 
-      // 7. Update rankings (3 scopes)
-      await this.updateRankings(
-        prediction.user_id,
-        totalPoints,
-        fixture.competition.sport.id,
-        competitionId,
-      );
-
+      await this.updateRankings(prediction.user_id, pointsEarned, fixture.competition.sport.id, competitionId);
       predictionsScored++;
     }
 
-    // 8. Recalculate ranks for all 3 scopes
     await this.recalculateRanks('GLOBAL', null);
     await this.recalculateRanks('SPORT', fixture.competition.sport.id);
     await this.recalculateRanks('COMPETITION', competitionId);
 
     this.logger.log(`Scored ${predictionsScored} predictions for fixture ${fixtureId}`);
-
     return { predictionsScored };
   }
 
-  private async updateRankings(
-    userId: string,
-    points: number,
-    sportId: string,
-    seasonId: string,
-  ): Promise<void> {
+  private buildResult(sportSlug: string, fixture: any): Record<string, any> {
+    const result: Record<string, any> = {
+      homeScore: fixture.home_score ?? 0,
+      awayScore: fixture.away_score ?? 0,
+    };
+
+    if (sportSlug === 'football') {
+      const ht = fixture.scores?.find((s: any) => s.period === 'HT');
+      if (ht) {
+        result.htHomeScore = ht.home_score;
+        result.htAwayScore = ht.away_score;
+      }
+    }
+
+    if (sportSlug === 'basketball') {
+      result.hasOt = fixture.scores?.some((s: any) => s.period === 'OT') ?? false;
+    }
+
+    if (sportSlug === 'tennis') {
+      const sets: Array<{ home: number; away: number }> = (fixture.scores ?? [])
+        .filter((s: any) => s.period?.startsWith('Set'))
+        .sort((a: any, b: any) => a.period.localeCompare(b.period))
+        .map((s: any) => ({ home: s.home_score, away: s.away_score }));
+
+      result.sets = sets;
+      result.totalSetsWon = {
+        home: sets.filter(s => s.home > s.away).length,
+        away: sets.filter(s => s.away > s.home).length,
+      };
+    }
+
+    return result;
+  }
+
+  private async loadPointsFloor(): Promise<number> {
+    const setting = await this.prisma.global_settings.findUnique({
+      where: { key: 'scoring.points_floor' },
+    });
+    return setting ? (setting.value as number) : 0;
+  }
+
+  private async updateRankings(userId: string, points: number, sportId: string, seasonId: string): Promise<void> {
     const isCorrect = points > 0;
     const scopes: Array<{ scope: 'GLOBAL' | 'SPORT' | 'COMPETITION'; scopeId: string | null }> = [
       { scope: 'GLOBAL', scopeId: null },
@@ -132,11 +173,7 @@ export class CalculatePointsForEventUseCase {
     for (const { scope, scopeId } of scopes) {
       await this.prisma.rankings.upsert({
         where: {
-          user_id_scope_scope_id: {
-            user_id: userId,
-            scope,
-            scope_id: scopeId ?? '',
-          },
+          user_id_scope_scope_id: { user_id: userId, scope, scope_id: scopeId ?? '' },
         },
         create: {
           id: crypto.randomUUID(),
@@ -155,18 +192,13 @@ export class CalculatePointsForEventUseCase {
       });
     }
 
-    // Update user XP and level
     await this.prisma.users.update({
       where: { id: userId },
-      data: {
-        xp: { increment: points },
-        level: this.calculateLevel(points),
-      },
+      data: { xp: { increment: points } },
     });
   }
 
   private async recalculateRanks(scope: string, scopeId: string | null): Promise<void> {
-    // Use raw SQL for ROW_NUMBER window function
     await this.prisma.$executeRaw`
       UPDATE rankings r
       SET rank = sub.new_rank
@@ -178,22 +210,5 @@ export class CalculatePointsForEventUseCase {
       ) sub
       WHERE r.id = sub.id
     `;
-  }
-
-  private calculateLevel(totalXp: number): number {
-    const levels = [
-      { level: 25, xp: 50000 },
-      { level: 20, xp: 30000 },
-      { level: 15, xp: 15000 },
-      { level: 10, xp: 5000 },
-      { level: 5, xp: 1000 },
-      { level: 3, xp: 300 },
-      { level: 2, xp: 100 },
-    ];
-
-    for (const { level, xp } of levels) {
-      if (totalXp >= xp) return level;
-    }
-    return 1;
   }
 }

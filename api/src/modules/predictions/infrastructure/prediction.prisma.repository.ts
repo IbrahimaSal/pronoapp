@@ -16,13 +16,18 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
       },
     });
 
+    const oddsFields = {
+      odds_home: prediction.oddsHome ?? undefined,
+      odds_draw: prediction.oddsDraw ?? undefined,
+      odds_away: prediction.oddsAway ?? undefined,
+      odds_multiplier: prediction.oddsMultiplier ?? undefined,
+      submitted_at: prediction.submittedAt ?? new Date(),
+    };
+
     if (existing) {
       const updated = await this.prisma.predictions.update({
         where: { id: existing.id },
-        data: {
-          prediction: prediction.prediction,
-          odds_snapshot: prediction.oddsSnapshot ?? undefined,
-        },
+        data: { prediction: prediction.prediction, ...oddsFields },
       });
       return Prediction.fromPersistence(updated);
     }
@@ -34,7 +39,7 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
         fixture_id: prediction.fixtureId,
         league_id: prediction.leagueId ?? null,
         prediction: prediction.prediction,
-        odds_snapshot: prediction.oddsSnapshot ?? undefined,
+        ...oddsFields,
       },
     });
     return Prediction.fromPersistence(created);

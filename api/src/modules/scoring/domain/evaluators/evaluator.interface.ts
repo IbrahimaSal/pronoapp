@@ -12,5 +12,5 @@ export interface EvaluatorResult {
 }
 
 export interface ScoringEvaluator {
-  evaluate(ctx: ScoringContext, configuredPoints: number): EvaluatorResult;
+  evaluate(ctx: ScoringContext, configuredPoints: number, config?: Record<string, unknown>): EvaluatorResult;
 }
