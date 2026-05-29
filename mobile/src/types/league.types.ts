@@ -51,3 +51,25 @@ export interface LeagueMember {
     avatarUrl: string | null;
   };
 }
+
+export interface LeagueRuleView {
+  ruleId: string;
+  key: string;
+  label: string;
+  category: string;
+  sportSlug: string | null;
+  isEnabledGlobally: boolean;
+  defaultPoints: number;
+  minPoints: number;
+  maxPoints: number;
+  overridePoints: number | null;
+  overrideIsActive: boolean | null;
+  effectivePoints: number;
+  effectiveIsActive: boolean;
+}
+
+export interface LeagueRuleOverride {
+  ruleId: string;
+  points?: number | null;
+  isActive?: boolean | null;
+}

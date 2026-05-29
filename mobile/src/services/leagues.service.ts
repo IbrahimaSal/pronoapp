@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { League, LeagueMember, AvailableCompetition } from '../types/league.types';
+import type { League, LeagueMember, AvailableCompetition, LeagueRuleView, LeagueRuleOverride } from '../types/league.types';
 
 class LeaguesService {
   async createLeague(data: {
@@ -42,6 +42,18 @@ class LeaguesService {
 
   async updateCompetitions(leagueId: string, competitionIds: string[]): Promise<void> {
     await apiService.put(`/api/leagues/${leagueId}/seasons`, { seasonIds: competitionIds });
+  }
+
+  async getLeagueRules(leagueId: string): Promise<LeagueRuleView[]> {
+    return apiService.get<LeagueRuleView[]>(`/api/leagues/${leagueId}/rules`);
+  }
+
+  async updateLeagueRules(leagueId: string, rules: LeagueRuleOverride[]): Promise<LeagueRuleView[]> {
+    return apiService.put<LeagueRuleView[]>(`/api/leagues/${leagueId}/rules`, { rules });
+  }
+
+  async resetLeagueRules(leagueId: string): Promise<LeagueRuleView[]> {
+    return apiService.delete<LeagueRuleView[]>(`/api/leagues/${leagueId}/rules/reset`);
   }
 }
 

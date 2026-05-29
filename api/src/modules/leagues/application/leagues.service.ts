@@ -170,6 +170,68 @@ export class LeaguesService {
     return this.leagueRepo.findAvailableCompetitions();
   }
 
+  async getLeagueRules(userId: string, leagueId: string) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) throw new NotFoundException('League not found');
+
+    const isMember = await this.leagueRepo.isMember(leagueId, userId);
+    if (!isMember) throw new ForbiddenException('You are not a member of this league');
+
+    return this.leagueRepo.getLeagueRules(leagueId);
+  }
+
+  async updateLeagueRules(
+    userId: string,
+    leagueId: string,
+    rules: Array<{ ruleId: string; points?: number | null; isActive?: boolean | null }>,
+  ) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) throw new NotFoundException('League not found');
+
+    const role = await this.leagueRepo.getMemberRole(leagueId, userId);
+    if (role !== 'ADMIN') throw new ForbiddenException('Only league admins can update scoring rules');
+
+    const allRules = await this.leagueRepo.getLeagueRules(leagueId);
+    const ruleMap = new Map(allRules.map((r) => [r.ruleId, r]));
+
+    for (const input of rules) {
+      const rule = ruleMap.get(input.ruleId);
+      if (!rule) throw new BadRequestException(`Unknown rule: ${input.ruleId}`);
+
+      if (input.points !== undefined && input.points !== null) {
+        if (input.points < rule.minPoints || input.points > rule.maxPoints) {
+          throw new BadRequestException(
+            `Points for rule "${rule.label}" must be between ${rule.minPoints} and ${rule.maxPoints}`,
+          );
+        }
+      }
+
+      if (input.isActive === true && !rule.isEnabledGlobally) {
+        throw new BadRequestException(`Rule "${rule.label}" is disabled globally and cannot be activated`);
+      }
+    }
+
+    const normalised = rules.map((r) => ({
+      ruleId: r.ruleId,
+      points: r.points ?? null,
+      isActive: r.isActive ?? null,
+    }));
+
+    await this.leagueRepo.upsertLeagueRules(leagueId, normalised);
+    return this.leagueRepo.getLeagueRules(leagueId);
+  }
+
+  async resetLeagueRules(userId: string, leagueId: string) {
+    const league = await this.leagueRepo.findById(leagueId);
+    if (!league) throw new NotFoundException('League not found');
+
+    const role = await this.leagueRepo.getMemberRole(leagueId, userId);
+    if (role !== 'ADMIN') throw new ForbiddenException('Only league admins can reset scoring rules');
+
+    await this.leagueRepo.resetLeagueRules(leagueId);
+    return this.leagueRepo.getLeagueRules(leagueId);
+  }
+
   async deleteLeague(userId: string, leagueId: string) {
     const league = await this.leagueRepo.findById(leagueId);
     if (!league) {

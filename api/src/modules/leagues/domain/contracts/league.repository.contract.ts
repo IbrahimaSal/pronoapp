@@ -5,6 +5,22 @@ export interface LeagueMemberWithUser extends ReturnType<LeagueMember['toJSON']>
   user: { id: string; username: string; avatarUrl: string | null };
 }
 
+export interface LeagueRuleView {
+  ruleId: string;
+  key: string;
+  label: string;
+  category: string;
+  sportSlug: string | null;
+  isEnabledGlobally: boolean;
+  defaultPoints: number;
+  minPoints: number;
+  maxPoints: number;
+  overridePoints: number | null;
+  overrideIsActive: boolean | null;
+  effectivePoints: number;
+  effectiveIsActive: boolean;
+}
+
 export interface AvailableCompetition {
   id: string;
   name: string;
@@ -34,6 +50,7 @@ export interface LeagueRepositoryContract {
   removeMember(leagueId: string, userId: string): Promise<void>;
   findMembers(leagueId: string): Promise<LeagueMemberWithUser[]>;
   isMember(leagueId: string, userId: string): Promise<boolean>;
+  getMemberRole(leagueId: string, userId: string): Promise<'ADMIN' | 'MEMBER' | null>;
   getMemberCount(leagueId: string): Promise<number>;
   inviteCodeExists(code: string): Promise<boolean>;
   addCompetitions(leagueId: string, competitionIds: string[]): Promise<void>;
@@ -41,6 +58,9 @@ export interface LeagueRepositoryContract {
   findCompetitions(leagueId: string): Promise<LeagueCompetitionWithDetails[]>;
   findAvailableCompetitions(): Promise<AvailableCompetition[]>;
   delete(id: string): Promise<void>;
+  getLeagueRules(leagueId: string): Promise<LeagueRuleView[]>;
+  upsertLeagueRules(leagueId: string, rules: Array<{ ruleId: string; points: number | null; isActive: boolean | null }>): Promise<void>;
+  resetLeagueRules(leagueId: string): Promise<void>;
 }
 
 export const LEAGUE_REPOSITORY = Symbol('LEAGUE_REPOSITORY');

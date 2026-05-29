@@ -126,6 +126,8 @@ const LeagueDetailScreen: React.FC = () => {
   };
 
   const isCreator = league && currentUserId && league.creatorId === currentUserId;
+  const currentMember = members.find((m) => m.userId === currentUserId);
+  const isAdmin = currentMember?.role === 'ADMIN';
   const linkedComps = league?.competitions ?? [];
   const sports = [...new Set(availableComps.map((c) => c.sportSlug))];
   const compsBySport = sports.reduce<Record<string, AvailableCompetition[]>>((acc, s) => {
@@ -224,6 +226,15 @@ const LeagueDetailScreen: React.FC = () => {
           ))}
 
           <View style={styles.actionsSection}>
+            {isAdmin && (
+              <TouchableOpacity
+                style={styles.rulesButton}
+                onPress={() => navigation.navigate('AdminLeagueRules', { leagueId, leagueName: league.name })}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.rulesButtonText}>⚙️ Règles de scoring</Text>
+              </TouchableOpacity>
+            )}
             {isCreator ? (
               <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteLeague}>
                 <Text style={styles.deleteButtonText}>Supprimer la league</Text>
@@ -330,7 +341,9 @@ const styles = StyleSheet.create({
   memberName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
   memberRole: { fontSize: 10, color: 'rgba(255,255,255,0.4)' },
   memberPoints: { fontSize: 16, fontWeight: '900', color: '#22D3EE' },
-  actionsSection: { marginTop: 8 },
+  actionsSection: { marginTop: 8, gap: 10 },
+  rulesButton: { borderWidth: 1, borderColor: 'rgba(34,211,238,0.4)', borderRadius: 12, paddingVertical: 12, alignItems: 'center', backgroundColor: 'rgba(34,211,238,0.05)' },
+  rulesButtonText: { fontSize: 13, fontWeight: '700', color: '#22D3EE' },
   leaveButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#F97316', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
   leaveButtonText: { fontSize: 14, fontWeight: '700', color: '#F97316' },
   deleteButton: { backgroundColor: 'rgba(239,68,68,0.15)', borderWidth: 1, borderColor: '#EF4444', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },

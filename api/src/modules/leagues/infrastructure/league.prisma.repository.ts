@@ -4,6 +4,7 @@ import {
   LeagueMemberWithUser,
   LeagueCompetitionWithDetails,
   AvailableCompetition,
+  LeagueRuleView,
 } from '../domain/contracts/league.repository.contract';
 import { League } from '../domain/entities/league.entity';
 import { LeagueMember } from '../domain/entities/league-member.entity';
@@ -100,6 +101,14 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
     return count > 0;
   }
 
+  async getMemberRole(leagueId: string, userId: string): Promise<'ADMIN' | 'MEMBER' | null> {
+    const member = await this.prisma.league_members.findUnique({
+      where: { league_id_user_id: { league_id: leagueId, user_id: userId } },
+      select: { role: true },
+    });
+    return (member?.role as 'ADMIN' | 'MEMBER') ?? null;
+  }
+
   async getMemberCount(leagueId: string): Promise<number> {
     return this.prisma.league_members.count({ where: { league_id: leagueId } });
   }
@@ -170,5 +179,66 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
     await this.prisma.league_competitions.deleteMany({ where: { league_id: id } });
     await this.prisma.league_members.deleteMany({ where: { league_id: id } });
     await this.prisma.leagues.delete({ where: { id } });
+  }
+
+  async getLeagueRules(leagueId: string): Promise<LeagueRuleView[]> {
+    const globalRules = await this.prisma.scoring_rules.findMany({
+      orderBy: [{ sport_slug: 'asc' }, { display_order: 'asc' }],
+    });
+
+    const overrides = await this.prisma.league_rules.findMany({
+      where: { league_id: leagueId },
+    });
+    const overrideMap = new Map(overrides.map((o) => [o.rule_id, o]));
+
+    return globalRules.map((rule) => {
+      const override = overrideMap.get(rule.id) ?? null;
+      return {
+        ruleId: rule.id,
+        key: rule.key,
+        label: rule.label,
+        category: rule.category,
+        sportSlug: rule.sport_slug ?? null,
+        isEnabledGlobally: rule.is_enabled,
+        defaultPoints: rule.default_points,
+        minPoints: rule.min_points,
+        maxPoints: rule.max_points,
+        overridePoints: override?.points ?? null,
+        overrideIsActive: override ? override.is_active : null,
+        effectivePoints: override?.points ?? rule.default_points,
+        effectiveIsActive: override ? override.is_active : rule.is_enabled,
+      };
+    });
+  }
+
+  async upsertLeagueRules(
+    leagueId: string,
+    rules: Array<{ ruleId: string; points: number | null; isActive: boolean | null }>,
+  ): Promise<void> {
+    for (const rule of rules) {
+      if (rule.points === null && rule.isActive === null) {
+        await this.prisma.league_rules.deleteMany({
+          where: { league_id: leagueId, rule_id: rule.ruleId },
+        });
+      } else {
+        await this.prisma.league_rules.upsert({
+          where: { league_id_rule_id: { league_id: leagueId, rule_id: rule.ruleId } },
+          update: {
+            ...(rule.points !== null && { points: rule.points }),
+            ...(rule.isActive !== null && { is_active: rule.isActive }),
+          },
+          create: {
+            league_id: leagueId,
+            rule_id: rule.ruleId,
+            points: rule.points,
+            is_active: rule.isActive ?? true,
+          },
+        });
+      }
+    }
+  }
+
+  async resetLeagueRules(leagueId: string): Promise<void> {
+    await this.prisma.league_rules.deleteMany({ where: { league_id: leagueId } });
   }
 }

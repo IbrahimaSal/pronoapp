@@ -62,7 +62,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | ✅ Terminé |
 | [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint) | 4 | 🔵 À faire |
-| [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | 🔵 À faire |
+| [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | ✅ Terminé (2026-05-29) |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |

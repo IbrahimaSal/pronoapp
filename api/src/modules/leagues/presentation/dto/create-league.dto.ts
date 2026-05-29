@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsArray, IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
+import { IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, Min, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
 import { LeagueType } from '@prisma/client';
 
 export class CreateLeagueDto {
@@ -45,4 +46,28 @@ export class JoinLeagueDto {
   @IsString()
   @IsNotEmpty()
   inviteCode: string;
+}
+
+export class LeagueRuleOverrideDto {
+  @ApiProperty()
+  @IsUUID()
+  ruleId: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  points?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean | null;
+}
+
+export class UpdateLeagueRulesDto {
+  @ApiProperty({ type: [LeagueRuleOverrideDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => LeagueRuleOverrideDto)
+  rules: LeagueRuleOverrideDto[];
 }

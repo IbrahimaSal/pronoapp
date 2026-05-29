@@ -2,7 +2,7 @@ import { Controller, Post, Get, Put, Delete, Body, Param } from '@nestjs/common'
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam } from '@nestjs/swagger';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { LeaguesService } from '../application/leagues.service';
-import { CreateLeagueDto, JoinLeagueDto, UpdateSeasonsDto } from './dto/create-league.dto';
+import { CreateLeagueDto, JoinLeagueDto, UpdateSeasonsDto, UpdateLeagueRulesDto } from './dto/create-league.dto';
 
 @ApiTags('Leagues')
 @ApiBearerAuth()
@@ -94,6 +94,40 @@ export class LeaguesController {
     @Body() dto: UpdateSeasonsDto,
   ) {
     return this.leaguesService.updateSeasons(userId, id, dto.seasonIds);
+  }
+
+  @Get(':id/rules')
+  @ApiOperation({ summary: 'Get league scoring rules (members only)' })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200 })
+  async getLeagueRules(
+    @CurrentUser('sub') userId: string,
+    @Param('id') id: string,
+  ) {
+    return this.leaguesService.getLeagueRules(userId, id);
+  }
+
+  @Put(':id/rules')
+  @ApiOperation({ summary: 'Update league scoring rules (admin only)' })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200 })
+  async updateLeagueRules(
+    @CurrentUser('sub') userId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateLeagueRulesDto,
+  ) {
+    return this.leaguesService.updateLeagueRules(userId, id, dto.rules);
+  }
+
+  @Delete(':id/rules/reset')
+  @ApiOperation({ summary: 'Reset all league scoring rules to global defaults (admin only)' })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200 })
+  async resetLeagueRules(
+    @CurrentUser('sub') userId: string,
+    @Param('id') id: string,
+  ) {
+    return this.leaguesService.resetLeagueRules(userId, id);
   }
 
   @Delete(':id/leave')
