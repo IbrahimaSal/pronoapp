@@ -137,16 +137,32 @@ const POSITION_LABELS: Record<number, string> = {
   6: 'MID', 7: 'MID', 8: 'MID', 9: 'ATT', 10: 'ATT', 11: 'ATT',
 };
 
-const ComposTab: React.FC<{ lineups: any; sportSlug: string; homeName: string; awayName: string }> = ({ lineups, sportSlug, homeName, awayName }) => {
-  if (!lineups?.home_team || !lineups?.away_team) {
+const ComposTab: React.FC<{ lineups: any; playerStats: any | null; sportSlug: string; homeName: string; awayName: string }> = ({ lineups, playerStats, sportSlug, homeName, awayName }) => {
+  const isFootball = sportSlug === 'football';
+  const isBasketball = sportSlug === 'basketball';
+
+  const homeStarters: any[] = lineups?.home_team?.starting_lineups ?? [];
+  const awayStarters: any[] = lineups?.away_team?.starting_lineups ?? [];
+  const homeSubs: any[] = lineups?.home_team?.substitutes ?? [];
+  const awaySubs: any[] = lineups?.away_team?.substitutes ?? [];
+  const homeCoach = lineups?.home_team?.coaches?.[0]?.lineup_player ?? null;
+  const awayCoach = lineups?.away_team?.coaches?.[0]?.lineup_player ?? null;
+
+  const homePlayersFromStats: any[] = isBasketball && homeStarters.length === 0 ? (playerStats?.home_team ?? []) : [];
+  const awayPlayersFromStats: any[] = isBasketball && awayStarters.length === 0 ? (playerStats?.away_team ?? []) : [];
+
+  const effectiveHomeStarters = homeStarters.length > 0 ? homeStarters : homePlayersFromStats;
+  const effectiveAwayStarters = awayStarters.length > 0 ? awayStarters : awayPlayersFromStats;
+
+  const hasAnyData = effectiveHomeStarters.length > 0 || effectiveAwayStarters.length > 0 || homeSubs.length > 0 || awaySubs.length > 0;
+
+  if (!hasAnyData) {
     return (
       <View style={styles.emptyTab}>
         <Text style={styles.emptyTabText}>Données non disponibles</Text>
       </View>
     );
   }
-
-  const isFootball = sportSlug === 'football';
 
   const renderPlayer = (p: any, side: 'home' | 'away', idx: number) => {
     const name = p.lineup_player ?? p.player ?? '';
@@ -166,13 +182,6 @@ const ComposTab: React.FC<{ lineups: any; sportSlug: string; homeName: string; a
     );
   };
 
-  const homeStarters = lineups.home_team.starting_lineups ?? [];
-  const awayStarters = lineups.away_team.starting_lineups ?? [];
-  const homeSubs = lineups.home_team.substitutes ?? [];
-  const awaySubs = lineups.away_team.substitutes ?? [];
-  const homeCoach = lineups.home_team.coaches?.[0]?.lineup_player ?? null;
-  const awayCoach = lineups.away_team.coaches?.[0]?.lineup_player ?? null;
-
   return (
     <View>
       <View style={styles.composHeader}>
@@ -182,9 +191,9 @@ const ComposTab: React.FC<{ lineups: any; sportSlug: string; homeName: string; a
 
       <Text style={styles.composSection}>TITULAIRES</Text>
       <View style={styles.composRow}>
-        <View style={styles.composSide}>{homeStarters.map((p: any, i: number) => renderPlayer(p, 'home', i))}</View>
+        <View style={styles.composSide}>{effectiveHomeStarters.map((p: any, i: number) => renderPlayer(p, 'home', i))}</View>
         <View style={styles.composDivider} />
-        <View style={styles.composSide}>{awayStarters.map((p: any, i: number) => renderPlayer(p, 'away', i))}</View>
+        <View style={styles.composSide}>{effectiveAwayStarters.map((p: any, i: number) => renderPlayer(p, 'away', i))}</View>
       </View>
 
       {(homeSubs.length > 0 || awaySubs.length > 0) && (
@@ -209,8 +218,36 @@ const ComposTab: React.FC<{ lineups: any; sportSlug: string; homeName: string; a
   );
 };
 
-const StatsTab: React.FC<{ stats: MatchDetails['stats'] }> = ({ stats }) => {
-  if (stats.length === 0) {
+const PlayerStatsTable: React.FC<{ players: any[]; side: 'home' | 'away' }> = ({ players, side }) => {
+  if (!players || players.length === 0) return null;
+  const isHome = side === 'home';
+  return (
+    <View style={[styles.playerStatsTable, isHome ? styles.playerStatsHome : styles.playerStatsAway]}>
+      <View style={styles.playerStatsHeader}>
+        <Text style={[styles.playerStatsCell, styles.playerStatsCellName]}>Joueur</Text>
+        <Text style={styles.playerStatsCell}>MIN</Text>
+        <Text style={styles.playerStatsCell}>PTS</Text>
+        <Text style={styles.playerStatsCell}>REB</Text>
+        <Text style={styles.playerStatsCell}>AST</Text>
+      </View>
+      {players.map((p: any, i: number) => (
+        <View key={`${side}-${i}`} style={styles.playerStatsRow}>
+          <Text style={[styles.playerStatsCell, styles.playerStatsCellName]} numberOfLines={1}>{p.player ?? ''}</Text>
+          <Text style={styles.playerStatsCell}>{p.player_minutes?.split(':')[0] ?? '-'}</Text>
+          <Text style={styles.playerStatsCell}>{p.player_points || '-'}</Text>
+          <Text style={styles.playerStatsCell}>{p.player_total_rebounds || '-'}</Text>
+          <Text style={styles.playerStatsCell}>{p.player_assists || '-'}</Text>
+        </View>
+      ))}
+    </View>
+  );
+};
+
+const StatsTab: React.FC<{ stats: MatchDetails['stats']; playerStats: any | null; sportSlug: string }> = ({ stats, playerStats, sportSlug }) => {
+  const hasTeamStats = stats.length > 0;
+  const hasPlayerStats = sportSlug === 'basketball' && playerStats && (playerStats.home_team?.length > 0 || playerStats.away_team?.length > 0);
+
+  if (!hasTeamStats && !hasPlayerStats) {
     return (
       <View style={styles.emptyTab}>
         <Text style={styles.emptyTabText}>Données non disponibles</Text>
@@ -219,7 +256,7 @@ const StatsTab: React.FC<{ stats: MatchDetails['stats'] }> = ({ stats }) => {
   }
   return (
     <View>
-      {stats.map((s) => {
+      {hasTeamStats && stats.map((s) => {
         const total = parseFloat(s.homeValue) + parseFloat(s.awayValue);
         const homeRatio = total > 0 ? parseFloat(s.homeValue) / total : 0.5;
         return (
@@ -236,6 +273,13 @@ const StatsTab: React.FC<{ stats: MatchDetails['stats'] }> = ({ stats }) => {
           </View>
         );
       })}
+      {hasPlayerStats && (
+        <View style={styles.playerStatsSection}>
+          <Text style={styles.composSection}>STATS PAR JOUEUR</Text>
+          <PlayerStatsTable players={playerStats.home_team ?? []} side="home" />
+          <PlayerStatsTable players={playerStats.away_team ?? []} side="away" />
+        </View>
+      )}
     </View>
   );
 };
@@ -454,12 +498,12 @@ const EventDetailScreen: React.FC = () => {
                 })()}
                 {activeTab === 'STATS' && (
                   details
-                    ? <StatsTab stats={details.stats} />
+                    ? <StatsTab stats={details.stats} playerStats={details.playerStats} sportSlug={event.sportSlug} />
                     : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>
                 )}
                 {activeTab === 'COMPOS' && (
                   details
-                    ? <ComposTab lineups={details.lineups} sportSlug={event.sportSlug} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                    ? <ComposTab lineups={details.lineups} playerStats={details.playerStats} sportSlug={event.sportSlug} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
                     : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>
                 )}
               </View>
@@ -724,6 +768,14 @@ const styles = StyleSheet.create({
   coachRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', gap: 8 },
   coachText: { flex: 1, fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
   coachLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.3)', letterSpacing: 0.5 },
+  playerStatsSection: { marginTop: 16 },
+  playerStatsTable: { marginBottom: 16 },
+  playerStatsHome: {},
+  playerStatsAway: {},
+  playerStatsHeader: { flexDirection: 'row', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', marginBottom: 2 },
+  playerStatsRow: { flexDirection: 'row', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)' },
+  playerStatsCell: { flex: 1, fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.7)', textAlign: 'center' },
+  playerStatsCellName: { flex: 3, textAlign: 'left' },
   // Other sections
   section: { marginBottom: 24 },
   sectionTitle: { fontSize: 18, fontWeight: '900', color: '#FFFFFF', marginBottom: 12 },

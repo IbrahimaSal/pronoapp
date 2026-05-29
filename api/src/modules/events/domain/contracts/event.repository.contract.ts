@@ -52,6 +52,7 @@ export interface FixtureDetails {
   events: FixtureDetailEvent[];
   stats: FixtureStat[];
   lineups: any | null;
+  playerStats: any | null;
   enrichedAt: Date | null;
   scores: FixtureScore[];
 }

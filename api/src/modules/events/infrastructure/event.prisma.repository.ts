@@ -205,6 +205,7 @@ export class EventPrismaRepository implements EventRepositoryContract {
       })),
       stats: statsData?.stats ?? [],
       lineups: fixture.lineups_json ?? null,
+      playerStats: statsData?.players ?? null,
       enrichedAt: fixture.enriched_at ?? null,
       scores: (fixture.scores ?? []).map((s) => ({
         period: s.period,

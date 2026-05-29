@@ -18,7 +18,7 @@ import { ScoringService } from '../../scoring/application/scoring.service';
 export class EventsService {
   private readonly logger = new Logger(EventsService.name);
 
-  private static readonly EMPTY_DETAILS: FixtureDetails = { events: [], stats: [], lineups: null, enrichedAt: null, scores: [] };
+  private static readonly EMPTY_DETAILS: FixtureDetails = { events: [], stats: [], lineups: null, playerStats: null, enrichedAt: null, scores: [] };
 
   constructor(
     @Inject(EVENT_REPOSITORY)

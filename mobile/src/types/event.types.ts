@@ -89,6 +89,7 @@ export interface MatchDetails {
   events: MatchEvent[];
   stats: MatchStat[];
   lineups: any | null;
+  playerStats: any | null;
   enrichedAt: string | null;
   scores: Array<{ period: string; homeScore: number; awayScore: number }>;
 }
