@@ -1,0 +1,381 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PronoApp · Détail Compétition</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#080c12;--s1:#0f1520;--s2:#161e2e;--s3:#1e293b;--b:#1e293b;--bl:#2d3f57;--t:#f1f5f9;--t2:#94a3b8;--t3:#4b5e78;--cyan:#00e5ff;--cd:rgba(0,229,255,.12);--blue:#3b82f6;--bd:rgba(59,130,246,.12);--green:#22c55e;--gd:rgba(34,197,94,.12);--orange:#f59e0b;--od:rgba(245,158,11,.12);--red:#ef4444;--rd:rgba(239,68,68,.12);--purple:#a78bfa;--pd:rgba(167,139,250,.12);--gold:#fbbf24;--fu:'Outfit',sans-serif;--fc:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--fu);font-size:14px;line-height:1.5}
+.main{padding:36px 44px;max-width:1300px;margin:0 auto}
+.ph{margin-bottom:40px;padding-bottom:22px;border-bottom:1px solid var(--b)}
+.ph h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blue) 60%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.ph p{color:var(--t2);font-size:13px;margin-bottom:12px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;border:1px solid}
+.pc{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}.pp{background:var(--pd);color:var(--purple);border-color:rgba(167,139,250,.25)}.po{background:var(--od);color:var(--orange);border-color:rgba(245,158,11,.25)}.pr{background:var(--rd);color:var(--red);border-color:rgba(239,68,68,.25)}.pg{background:var(--gd);color:var(--green);border-color:rgba(34,197,94,.25)}.pb{background:var(--bd);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.sec{margin:44px 0 16px;display:flex;align-items:center;gap:12px}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.sec-l{flex:1;height:1px;background:var(--b)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+.phone{background:var(--s1);border-radius:26px;border:2px solid var(--bl);overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.5);width:100%}
+.notch{height:6px;background:var(--bg);display:flex;justify-content:center;align-items:center;padding-top:1px}
+.notch-pill{width:40px;height:3px;border-radius:2px;background:var(--b)}
+.status{display:flex;justify-content:space-between;padding:4px 11px 0;font-size:8px;color:var(--t3);font-family:var(--fc)}
+.pbody{padding:10px 11px 0}
+.pfooter{padding:0 11px 10px}
+.plabel{text-align:center;font-size:10px;color:var(--t3);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.bnav{display:flex;border-top:1px solid var(--b);background:var(--s1);padding:8px 0 4px}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--t3)}
+.bni.on{color:var(--cyan)}.bni-i{font-size:15px}
+.bni-live{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--s1);font-size:9px;color:#fff}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:9999px;font-size:8px;font-weight:700}
+.b-green{background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.3)}.b-orange{background:var(--od);color:var(--orange);border:1px solid rgba(245,158,11,.3)}.b-blue{background:var(--bd);color:var(--blue);border:1px solid rgba(59,130,246,.3)}.b-red{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.tab{padding:4px 9px;border-radius:9999px;font-size:8px;font-weight:600;border:1px solid var(--bl);color:var(--t2);cursor:default}
+.tab.on{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}
+.tabs{display:flex;gap:3px;margin-bottom:9px;flex-wrap:wrap}
+.gh{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:5px 0 3px}
+.cdown{display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.25);border-radius:5px;padding:2px 8px;font-family:var(--fc);font-weight:600}
+.prog{height:4px;background:var(--s3);border-radius:9999px;overflow:hidden;margin-top:3px}.prog-f{height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.stat-box{background:var(--s2);border-radius:8px;padding:8px 9px;border:1px solid var(--b);text-align:center}
+.stat-n{font-size:18px;font-weight:800;font-family:var(--fc);color:var(--cyan)}.stat-l{font-size:8px;color:var(--t2);margin-top:1px}
+.cmp{background:var(--s3);border-radius:8px;padding:8px 9px;margin-bottom:5px;border:1px solid var(--bl)}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.cmp-l{font-size:8px;font-weight:700;color:var(--t2)}.cmp-v{font-family:var(--fc);font-size:11px;font-weight:800}
+.lb-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.5)}.lb-row:last-child{border-bottom:none}
+.lb-rk{width:20px;text-align:center;font-weight:800;font-family:var(--fc);font-size:10px;flex-shrink:0}
+.lb-pts{font-weight:800;color:var(--cyan);font-family:var(--fc);font-size:11px}.lb-nm{font-size:10px;font-weight:600;flex:1}.lb-st{font-size:8px;color:var(--t2)}
+.dlt{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px}.dlt.up{color:var(--green);background:var(--gd)}.dlt.dn{color:var(--red);background:var(--rd)}
+.ck{color:var(--green);margin-right:2px}.cx{color:var(--red);margin-right:2px}
+.btn{padding:9px 14px;border-radius:9999px;font-size:10px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;cursor:default}
+.btn.pr{background:var(--cyan);color:var(--bg)}
+.nav-bar{background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50}
+.nav-bar a{font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b)}
+.nav-bar a:hover{background:var(--s2);color:var(--t)}
+.nav-bar .active{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}.main{padding:14px}}</style></head><body>
+<div class="nav-bar">
+  <strong style="color:var(--cyan);margin-right:6px">PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a class="active" href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+</div>
+<div class="main">
+<div class="ph">
+  <h1>Détail Compétition</h1>
+  <p>Page dédiée d'une compétition · Stats · Matchs · Classement</p>
+  <div class="pills"><span class="pill pg">US-022</span><span class="pill pc">3 onglets</span><span class="pill pb">Champions League</span></div>
+</div>
+
+<div class="sec"><span class="sec-t" style="color:var(--blue)">Onglets Compétition</span><div class="sec-l"></div><span class="pill pb">3 écrans</span></div>
+<div class="grid3">
+
+  <!-- ECRAN 1 — A VENIR -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="pbody">
+        <!-- Header compét -->
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--t3)">←</span>
+          <div style="font-size:14px;font-weight:800">Champions League</div>
+          <div style="font-size:16px;margin-left:3px">⭐</div>
+        </div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:6px">UEFA · Europe · Août 25 → Juin 26</div>
+
+        <!-- Badge status -->
+        <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px">
+          <span class="badge b-green">EN COURS</span>
+          <span style="font-size:8px;color:var(--t3);font-family:var(--fc)">J32/38</span>
+        </div>
+
+        <!-- Mes stats UCL -->
+        <div class="stat-grid" style="margin-bottom:8px">
+          <div class="stat-box">
+            <div class="stat-n">42</div>
+            <div class="stat-l">Mes pronos UCL</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n" style="color:var(--green)">44%</div>
+            <div class="stat-l">Corrects</div>
+          </div>
+          <div class="stat-box" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:left">
+            <div>
+              <div class="stat-l">Ligue Friends</div>
+              <div style="font-size:12px;font-weight:800;font-family:var(--fc);color:var(--orange);margin-top:2px">#2</div>
+            </div>
+            <div style="text-align:right">
+              <div class="stat-l">Ligue LIGA</div>
+              <div style="font-size:12px;font-weight:800;font-family:var(--fc);color:var(--cyan);margin-top:2px">#5</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <div class="tab on">À venir</div>
+          <div class="tab">Résultats</div>
+          <div class="tab">Classement</div>
+        </div>
+
+        <!-- Matchs à venir -->
+        <div class="gh">3 PROCHAINS MATCHS</div>
+
+        <!-- Match 1 avec Early Bird -->
+        <div style="background:var(--s2);border-radius:9px;padding:8px 10px;margin-bottom:5px;border:1px solid rgba(245,158,11,.2)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+            <span style="font-size:8px;color:var(--t2)">SF Aller · Demain 21h00</span>
+            <div class="cdown" style="font-size:8px">⚡ Early Bird 18h</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:10px;font-weight:700">PSG</div>
+            <div style="font-size:8px;color:var(--t3);font-family:var(--fc)">vs</div>
+            <div style="font-size:10px;font-weight:700;text-align:right">Arsenal</div>
+          </div>
+        </div>
+
+        <!-- Match 2 -->
+        <div style="background:var(--s2);border-radius:9px;padding:8px 10px;margin-bottom:5px;border:1px solid var(--b)">
+          <div style="font-size:8px;color:var(--t2);margin-bottom:4px">SF Aller · 21 mai 21h00</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:10px;font-weight:700">Madrid</div>
+            <div style="font-size:8px;color:var(--t3);font-family:var(--fc)">vs</div>
+            <div style="font-size:10px;font-weight:700;text-align:right">Bayern</div>
+          </div>
+        </div>
+
+        <!-- Match 3 -->
+        <div style="background:var(--s2);border-radius:9px;padding:8px 10px;margin-bottom:8px;border:1px solid var(--b)">
+          <div style="font-size:8px;color:var(--t2);margin-bottom:4px">SF Retour · 28 mai 21h00</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:10px;font-weight:700">Arsenal</div>
+            <div style="font-size:8px;color:var(--t3);font-family:var(--fc)">vs</div>
+            <div style="font-size:10px;font-weight:700;text-align:right">PSG</div>
+          </div>
+        </div>
+
+        <div class="btn pr" style="margin-bottom:8px">🎯 Pronostiquer les 3 matchs</div>
+      </div>
+      <div class="pfooter">
+        <div class="bnav">
+          <div class="bni"><div class="bni-i">🏠</div><span>Accueil</span></div>
+          <div class="bni on"><div class="bni-i">⚽</div><span>Matchs</span></div>
+          <div class="bni"><div class="bni-live">▶</div><span style="margin-top:2px">Live</span></div>
+          <div class="bni"><div class="bni-i">🎯</div><span>Pronos</span></div>
+          <div class="bni"><div class="bni-i">👤</div><span>Profil</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Champions League — À venir</div>
+  </div>
+
+  <!-- ECRAN 2 — RESULTATS -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="pbody">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--t3)">←</span>
+          <div style="font-size:14px;font-weight:800">Champions League</div>
+          <div style="font-size:16px;margin-left:3px">⭐</div>
+        </div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:8px">UEFA · Europe · EN COURS J32/38</div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <div class="tab">À venir</div>
+          <div class="tab on">Résultats</div>
+          <div class="tab">Classement</div>
+        </div>
+
+        <!-- Journée QF Retour -->
+        <div class="gh">QF RETOUR · 14 mai</div>
+
+        <!-- Match résultat 1 -->
+        <div style="background:var(--s2);border-radius:9px;padding:8px 10px;margin-bottom:5px;border:1px solid rgba(34,197,94,.15)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <div style="font-size:10px;font-weight:700">PSG</div>
+            <div style="background:var(--s3);border-radius:5px;padding:3px 8px;font-family:var(--fc);font-weight:800;font-size:13px;color:var(--t);border:1px solid var(--bl)">3 – 1</div>
+            <div style="font-size:10px;font-weight:700;text-align:right">Bayern</div>
+          </div>
+          <div class="cmp" style="margin-bottom:4px">
+            <div class="cmp-row" style="margin-bottom:0"><div class="cmp-l">MON PRONO</div><div class="cmp-v" style="color:var(--cyan);font-size:9px">PSG 2–1</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:8px;color:var(--t2)"><span class="ck">✓</span>Vainq. <span class="ck">✓</span>Écart <span class="ck">✓</span>1er but</div>
+            <span class="badge b-green" style="font-size:8px">+250 pts</span>
+          </div>
+        </div>
+
+        <!-- Match résultat 2 -->
+        <div style="background:var(--s2);border-radius:9px;padding:8px 10px;margin-bottom:5px;border:1px solid rgba(239,68,68,.1)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <div style="font-size:10px;font-weight:700">Arsenal</div>
+            <div style="background:var(--s3);border-radius:5px;padding:3px 8px;font-family:var(--fc);font-weight:800;font-size:13px;color:var(--t);border:1px solid var(--bl)">0 – 1</div>
+            <div style="font-size:10px;font-weight:700;text-align:right">Madrid</div>
+          </div>
+          <div class="cmp" style="margin-bottom:4px">
+            <div class="cmp-row" style="margin-bottom:0"><div class="cmp-l">MON PRONO</div><div class="cmp-v" style="color:var(--cyan);font-size:9px">Arsenal 1–0</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:8px;color:var(--t2)"><span class="cx">✗</span>Vainq. <span class="cx">✗</span>Score</div>
+            <span class="badge b-red" style="font-size:8px">+0 pts</span>
+          </div>
+        </div>
+
+        <!-- Journée QF Aller -->
+        <div class="gh">QF ALLER · 8 mai</div>
+
+        <div style="background:var(--s2);border-radius:9px;padding:8px 10px;margin-bottom:5px;border:1px solid rgba(34,197,94,.15)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+            <div style="font-size:10px;font-weight:700">Bayern</div>
+            <div style="background:var(--s3);border-radius:5px;padding:3px 8px;font-family:var(--fc);font-weight:800;font-size:13px;color:var(--t);border:1px solid var(--bl)">2 – 0</div>
+            <div style="font-size:10px;font-weight:700;text-align:right">Atletico</div>
+          </div>
+          <div class="cmp" style="margin-bottom:4px">
+            <div class="cmp-row" style="margin-bottom:0"><div class="cmp-l">MON PRONO</div><div class="cmp-v" style="color:var(--cyan);font-size:9px">Bayern 2–1</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="font-size:8px;color:var(--t2)"><span class="ck">✓</span>Vainq. <span class="ck">✓</span>Écart</div>
+            <span class="badge b-green" style="font-size:8px">+85 pts</span>
+          </div>
+        </div>
+      </div>
+      <div class="pfooter">
+        <div class="bnav">
+          <div class="bni"><div class="bni-i">🏠</div><span>Accueil</span></div>
+          <div class="bni on"><div class="bni-i">⚽</div><span>Matchs</span></div>
+          <div class="bni"><div class="bni-live">▶</div><span style="margin-top:2px">Live</span></div>
+          <div class="bni"><div class="bni-i">🎯</div><span>Pronos</span></div>
+          <div class="bni"><div class="bni-i">👤</div><span>Profil</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Champions League — Résultats</div>
+  </div>
+
+  <!-- ECRAN 3 — CLASSEMENT -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="pbody">
+        <!-- Header -->
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:5px">
+          <span style="font-size:9px;color:var(--t3)">←</span>
+          <div style="font-size:14px;font-weight:800">Champions League</div>
+          <div style="font-size:16px;margin-left:3px">⭐</div>
+        </div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:8px">UEFA · Europe · EN COURS J32/38</div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <div class="tab">À venir</div>
+          <div class="tab">Résultats</div>
+          <div class="tab on">Classement</div>
+        </div>
+
+        <!-- Ma ligue selector -->
+        <div style="background:var(--s2);border:1px solid rgba(0,229,255,.2);border-radius:9px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:9px;font-weight:700;color:var(--cyan)">Ligue Friends</div>
+            <div style="font-size:8px;color:var(--t2)">Classement UCL uniquement</div>
+          </div>
+          <span style="color:var(--cyan);font-size:11px">▼</span>
+        </div>
+
+        <!-- Classement ligue sur UCL -->
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b);overflow:hidden;margin-bottom:8px">
+          <div class="lb-row" style="padding:6px 10px">
+            <div class="lb-rk" style="color:var(--gold)">1</div>
+            <div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--bg);flex-shrink:0">JD</div>
+            <div class="lb-nm">Jean D.</div>
+            <div>
+              <div class="lb-pts" style="font-size:10px">1 420 pts</div>
+              <div style="font-size:8px;color:var(--t2)">38/42 pronos · 46%</div>
+            </div>
+          </div>
+          <div class="lb-row" style="padding:6px 10px;background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.1)">
+            <div class="lb-rk" style="color:var(--cyan)">2</div>
+            <div style="width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:var(--bg);flex-shrink:0">IS</div>
+            <div class="lb-nm" style="color:var(--cyan)">Moi</div>
+            <div>
+              <div class="lb-pts" style="font-size:10px">1 250 pts</div>
+              <div style="font-size:8px;color:var(--t2)">42/42 pronos · 44%</div>
+            </div>
+          </div>
+          <div class="lb-row" style="padding:6px 10px">
+            <div class="lb-rk" style="color:var(--t2)">3</div>
+            <div style="width:22px;height:22px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">MK</div>
+            <div class="lb-nm">Marc K.</div>
+            <div>
+              <div class="lb-pts" style="font-size:10px">1 180 pts</div>
+              <div style="font-size:8px;color:var(--t2)">35/42 pronos · 41%</div>
+            </div>
+          </div>
+          <div class="lb-row" style="padding:6px 10px">
+            <div class="lb-rk" style="color:var(--t2)">4</div>
+            <div style="width:22px;height:22px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">SL</div>
+            <div class="lb-nm">Sara L.</div>
+            <div>
+              <div class="lb-pts" style="font-size:10px">980 pts</div>
+              <div style="font-size:8px;color:var(--t2)">30/42 pronos · 38%</div>
+            </div>
+          </div>
+          <div class="lb-row" style="padding:6px 10px">
+            <div class="lb-rk" style="color:var(--t2)">5</div>
+            <div style="width:22px;height:22px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">PR</div>
+            <div class="lb-nm">Pedro R.</div>
+            <div>
+              <div class="lb-pts" style="font-size:10px">870 pts</div>
+              <div style="font-size:8px;color:var(--t2)">28/42 pronos · 35%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats globales compét -->
+        <div class="gh">STATS COMPÉTITION</div>
+        <div style="background:var(--s2);border-radius:8px;padding:8px 10px;border:1px solid var(--b)">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:8px;color:var(--t2)">Pronos faits sur cette compét</span>
+            <span style="font-size:8px;font-weight:700;font-family:var(--fc)">42 / 42</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:8px;color:var(--t2)">Taux réussite</span>
+            <span style="font-size:8px;font-weight:700;font-family:var(--fc);color:var(--green)">44%</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-size:8px;color:var(--t2)">Ma ligue — 5 joueurs</span>
+            <span style="font-size:8px;font-weight:700;font-family:var(--fc);color:var(--orange)">#2</span>
+          </div>
+        </div>
+      </div>
+      <div class="pfooter">
+        <div class="bnav">
+          <div class="bni"><div class="bni-i">🏠</div><span>Accueil</span></div>
+          <div class="bni on"><div class="bni-i">⚽</div><span>Matchs</span></div>
+          <div class="bni"><div class="bni-live">▶</div><span style="margin-top:2px">Live</span></div>
+          <div class="bni"><div class="bni-i">🎯</div><span>Pronos</span></div>
+          <div class="bni"><div class="bni-i">👤</div><span>Profil</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Champions League — Classement</div>
+  </div>
+</div>
+
+<div style="margin-top:44px;padding:20px 0;border-top:1px solid var(--b);text-align:center;color:var(--t3);font-size:11px">
+  PronoApp · Compétition — <a href="screens-notifications.html" style="color:var(--cyan);text-decoration:none">← Notifications</a> · <a href="screens-admin-scoring.html" style="color:var(--cyan);text-decoration:none">Admin Scoring →</a>
+</div>
+</div></body></html>
