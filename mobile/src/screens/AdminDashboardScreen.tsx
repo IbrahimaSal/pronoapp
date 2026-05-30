@@ -18,6 +18,7 @@ type RootStackParamList = {
   AdminDashboard: undefined;
   AdminCompetitions: undefined;
   AdminUsers: undefined;
+  AdminScoring: undefined;
 };
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'AdminDashboard'>;
@@ -109,6 +110,29 @@ const AdminDashboardScreen: React.FC = () => {
                 <Text style={styles.tileSub}>Consulter et modérer les comptes</Text>
               </View>
               <Text style={styles.tileChevron}>›</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.tile, !isSuperAdmin && styles.tileDisabled]}
+              onPress={() => {
+                if (isSuperAdmin) {
+                  navigation.navigate('AdminScoring');
+                } else {
+                  Alert.alert('Accès restreint', 'Accès réservé au SuperAdmin');
+                }
+              }}
+              activeOpacity={isSuperAdmin ? 0.7 : 1}
+            >
+              <Text style={styles.tileIcon}>📊</Text>
+              <View style={styles.tileLabels}>
+                <Text style={[styles.tileName, !isSuperAdmin && styles.tileNameDisabled]}>
+                  Scoring
+                </Text>
+                <Text style={styles.tileSub}>
+                  {isSuperAdmin ? 'Règles globales et paramètres' : 'Accès réservé au SuperAdmin'}
+                </Text>
+              </View>
+              <Text style={[styles.tileChevron, !isSuperAdmin && styles.tileChevronDisabled]}>›</Text>
             </TouchableOpacity>
           </ScrollView>
         )}

@@ -66,7 +66,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016) | 8 | ✅ Terminé (2026-05-31) |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
-| [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |
+| [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | ✅ Terminé (2026-05-31) |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | ✅ Terminé (2026-05-29) |
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | ✅ Terminé |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 8 | 🔵 À faire |

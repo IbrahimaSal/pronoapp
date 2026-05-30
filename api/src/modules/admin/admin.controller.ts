@@ -8,14 +8,17 @@ import {
   Param,
   Patch,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/enums/role.enum';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AdminCompetitionsService } from './admin-competitions.service';
 import { AdminUsersService } from './admin-users.service';
+import { AdminScoringService } from './admin-scoring.service';
 
 @Controller('admin')
 @UseGuards(RolesGuard)
@@ -23,6 +26,7 @@ export class AdminController {
   constructor(
     private readonly competitions: AdminCompetitionsService,
     private readonly users: AdminUsersService,
+    private readonly scoring: AdminScoringService,
   ) {}
 
   @Get('ping')
@@ -122,5 +126,38 @@ export class AdminController {
     @Body() body: { role: string },
   ) {
     return this.users.patchRole(id, body.role);
+  }
+
+  // ─── Scoring admin ──────────────────────────────────────────────────────────
+
+  @Get('scoring/rules')
+  @Roles(Role.SUPERADMIN)
+  listScoringRules() {
+    return this.scoring.listRules();
+  }
+
+  @Patch('scoring/rules/:id')
+  @Roles(Role.SUPERADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  patchScoringRule(
+    @Param('id') id: string,
+    @Body() body: { isEnabled?: boolean; defaultPoints?: number; isDefault?: boolean },
+  ) {
+    return this.scoring.patchRule(id, body);
+  }
+
+  @Get('scoring/settings')
+  @Roles(Role.SUPERADMIN)
+  getScoringSettings() {
+    return this.scoring.getSettings();
+  }
+
+  @Put('scoring/settings')
+  @Roles(Role.SUPERADMIN)
+  putScoringSettings(
+    @CurrentUser('sub') userId: string,
+    @Body() body: { updates: { key: string; value: unknown }[] },
+  ) {
+    return this.scoring.putSettings(userId, body.updates);
   }
 }

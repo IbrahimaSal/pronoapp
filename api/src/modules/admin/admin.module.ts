@@ -6,6 +6,7 @@ import { PrismaModule } from '../../prisma/prisma.module';
 import { AdminController } from './admin.controller';
 import { AdminCompetitionsService } from './admin-competitions.service';
 import { AdminUsersService } from './admin-users.service';
+import { AdminScoringService } from './admin-scoring.service';
 
 @Module({
   imports: [
@@ -26,6 +27,6 @@ import { AdminUsersService } from './admin-users.service';
     BullModule.registerQueue({ name: 'backfill-single' }),
   ],
   controllers: [AdminController],
-  providers: [AdminCompetitionsService, AdminUsersService],
+  providers: [AdminCompetitionsService, AdminUsersService, AdminScoringService],
 })
 export class AdminModule {}

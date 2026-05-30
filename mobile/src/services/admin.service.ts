@@ -58,6 +58,37 @@ export interface AdminStats {
   competitionsCount: number;
 }
 
+export interface AdminScoringRule {
+  id: string;
+  key: string;
+  label: string;
+  description: string | null;
+  category: string;
+  sportSlug: string | null;
+  defaultPoints: number;
+  minPoints: number;
+  maxPoints: number;
+  isEnabled: boolean;
+  isDefault: boolean;
+  leagueCount: number;
+}
+
+export interface GlobalSetting {
+  id: string;
+  key: string;
+  value: unknown;
+  label: string | null;
+  description: string | null;
+  category: string | null;
+  valueType: 'integer' | 'boolean' | 'decimal' | 'select' | null;
+  minValue: unknown;
+  maxValue: unknown;
+  options: unknown;
+  isPublic: boolean;
+  updatedAt: string;
+  updaterName: string | null;
+}
+
 class AdminService {
   async getStats(): Promise<AdminStats> {
     return apiService.get<AdminStats>(API_CONFIG.ENDPOINTS.ADMIN.STATS);
@@ -117,6 +148,22 @@ class AdminService {
 
   async patchUserRole(id: string, role: 'USER' | 'ADMIN'): Promise<void> {
     await apiService.patch(`${API_CONFIG.ENDPOINTS.ADMIN.USERS}/${id}/role`, { role });
+  }
+
+  async listScoringRules(): Promise<AdminScoringRule[]> {
+    return apiService.get('/api/admin/scoring/rules');
+  }
+
+  async patchScoringRule(id: string, dto: { isEnabled?: boolean; defaultPoints?: number; isDefault?: boolean }): Promise<void> {
+    await apiService.patch(`/api/admin/scoring/rules/${id}`, dto);
+  }
+
+  async getAdminSettings(): Promise<GlobalSetting[]> {
+    return apiService.get('/api/admin/scoring/settings');
+  }
+
+  async putSettings(updates: { key: string; value: unknown }[]): Promise<GlobalSetting[]> {
+    return apiService.put('/api/admin/scoring/settings', { updates });
   }
 }
 

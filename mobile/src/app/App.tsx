@@ -27,6 +27,10 @@ import AdminDashboardScreen from '../screens/AdminDashboardScreen';
 import AdminUsersScreen from '../screens/AdminUsersScreen';
 import AdminUserDetailScreen from '../screens/AdminUserDetailScreen';
 import LeagueRulesScreen from '../screens/LeagueRulesScreen';
+import AdminScoringScreen from '../screens/AdminScoringScreen';
+import AdminRuleDetailScreen from '../screens/AdminRuleDetailScreen';
+import AdminGlobalParamsScreen from '../screens/AdminGlobalParamsScreen';
+import type { AdminScoringRule } from '../services/admin.service';
 
 // Suppress react-native-screens warning with RN 0.79.x
 const originalWarn = console.warn;
@@ -63,6 +67,9 @@ type RootStackParamList = {
   AdminUsers: undefined;
   AdminUserDetail: { userId: string };
   LeagueRules: { leagueId: string; leagueName: string; isAdmin: boolean; scoringPreset?: string };
+  AdminScoring: undefined;
+  AdminRuleDetail: { rule: AdminScoringRule };
+  AdminGlobalParams: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -116,6 +123,9 @@ export const App = () => {
         <Stack.Screen name="AdminUsers" component={AdminUsersScreen} />
         <Stack.Screen name="AdminUserDetail" component={AdminUserDetailScreen} />
         <Stack.Screen name="LeagueRules" component={LeagueRulesScreen} />
+        <Stack.Screen name="AdminScoring" component={AdminScoringScreen} />
+        <Stack.Screen name="AdminRuleDetail" component={AdminRuleDetailScreen} />
+        <Stack.Screen name="AdminGlobalParams" component={AdminGlobalParamsScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );
