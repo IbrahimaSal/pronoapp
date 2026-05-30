@@ -3,6 +3,22 @@ import { IsArray, IsBoolean, IsEnum, IsInt, IsNotEmpty, IsOptional, IsString, Is
 import { Type } from 'class-transformer';
 import { LeagueType } from '@prisma/client';
 
+export class LeagueRuleOverrideDto {
+  @ApiProperty()
+  @IsUUID()
+  ruleId: string;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  points?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean | null;
+}
+
 export class CreateLeagueDto {
   @ApiProperty({ example: 'The Predictors' })
   @IsString()
@@ -58,22 +74,6 @@ export class JoinLeagueDto {
   @IsString()
   @IsNotEmpty()
   inviteCode: string;
-}
-
-export class LeagueRuleOverrideDto {
-  @ApiProperty()
-  @IsUUID()
-  ruleId: string;
-
-  @ApiPropertyOptional({ nullable: true })
-  @IsOptional()
-  @IsInt()
-  points?: number | null;
-
-  @ApiPropertyOptional({ nullable: true })
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean | null;
 }
 
 export class UpdateLeagueRulesDto {
