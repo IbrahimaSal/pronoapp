@@ -527,8 +527,10 @@ const inOT = 'OverTime' in scores && scores['OverTime'].length > 0;
 
 ### Sous-structure basketball : `statistics`
 
-Même forme `{type, home, away}` mais uniquement **4 statistiques** :
-`"Total Assists"`, `"Total Blocks"`, `"Total Steals"`, `"Total Turnovers"`
+Même forme `{type, home, away}`. **17 types observés** (NBA playoffs, mai 2025) :
+`"Total Assists"`, `"Total Blocks"`, `"Total Field Goals"`, `"Attempts Field Goals"`, `"Pct Field Goals"`, `"Total FreeThrows"`, `"Pct FreeThrows"`, `"Attempts FreeThrows"`, `"Total Personal Fouls"`, `"Total Rebounds"`, `"Defense Rebounds"`, `"Offence Rebounds"`, `"Total Steals"`, `"Total Threepoint Goals"`, `"Pct Threepoint Goals"`, `"Attempts Threepoint Goals"`, `"Total Turnovers"`
+
+⚠️ Le nombre de types varie selon la compétition — toujours itérer sur le tableau, ne jamais hardcoder les clés.
 
 ### Sous-structure basketball : `lineups`
 
@@ -552,7 +554,7 @@ Objet avec `home_team` et `away_team`, chacun tableau de joueurs.
 | `player` | string | Nom abrégé |
 | `player_id` | int | ID du joueur |
 | `player_points` | string | Points marqués |
-| `player_minutes` | string | `"42:18"` — format MM:SS |
+| `player_minutes` | string | Minutes jouées — entier string `"30"` ⚠️ PAS format `"MM:SS"` (observé NBA playoffs 2025) |
 | `player_field_goals_made` / `_attempts` | string | `"5"` / `"7"` — ou `"-"` si absent |
 | `player_threepoint_goals_made` / `_attempts` | string | idem |
 | `player_freethrows_goals_made` / `_attempts` | string | idem |
@@ -656,7 +658,17 @@ const completedSets = scores.slice(0, -1);   // sets terminés, scores définiti
 const currentSet   = scores[scores.length - 1]; // set en cours, score partiel
 ```
 
-⚠️ **Piège** : pour un match **à venir**, `scores` contient `[{score_first: "0", score_second: "0", score_set: "1"}]` — données fictives. Toujours vérifier `event_status === ""` avant de lire les scores.
+⚠️ **Piège 1 — match à venir** : `scores` contient `[{score_first: "0", score_second: "0", score_set: "1"}]`. Toujours vérifier `event_status === ""` avant de lire les scores.
+
+⚠️ **Piège 2 — sets non joués (match terminé)** : un match fini `"2 - 0"` retourne **5 entrées** (Set 1 → 5), les sets 3-4-5 étant des fantômes `{score_first: "0", score_second: "0"}`. Règle de filtrage — ignorer tout set où les deux scores valent `"0"` (impossible comme score réel en tennis) :
+
+```typescript
+const realSets = scores.filter(s => !(s.score_first === '0' && s.score_second === '0'));
+// Ou : dériver du nombre de sets joués via event_final_result
+const [p1Sets, p2Sets] = event_final_result.split(' - ').map(Number);
+const setsPlayed = p1Sets + p2Sets;
+const realSets = scores.slice(0, setsPlayed);
+```
 
 ### Sous-structure tennis : `statistics`
 
@@ -672,13 +684,19 @@ Structure **par joueur et par période** — très différente du football/baske
 | `won` | int / null | Numérateur si ratio |
 | `total` | int / null | Dénominateur si ratio |
 
-**Stats "Service"** : `"Aces"`, `"Double Faults"`, `"1st serve percentage"`, `"1st serve points won"`, `"2nd serve points won"`, `"Break Points Saved"`, `"Average 1st serve speed"`, `"Average 2nd serve speed"` (km/h — uniquement pour `period="match"`)
+Noms exacts observés (observé Roland Garros 2025 — casse exacte) :
 
-**Stats "Return"** : `"1st return points won"`, `"2nd return points won"`, `"Break Points Converted"`
+**Service** : `"Aces"`, `"Double Faults"`, `"1st Serve Percentage"`, `"1st Serve Points Won"`, `"2nd Serve Points Won"`, `"Break Points Saved"`, `"Average 1st Serve Speed"`, `"Average 2nd Serve Speed"` (km/h — uniquement pour `period="match"`)
 
-**Stats "Points"** : `"Winners"`, `"Unforced errors"`, `"Net points won"`, `"Service Points Won"`, `"Return Points Won"`, `"Total Points Won"`, `"Last 10 balls"`, `"Match points saved"`
+**Return** : `"1st Return Points Won"`, `"2nd Return Points Won"`, `"Break Points Converted"`
 
-**Stats "Games"** : `"Service games won"`, `"Return games won"`, `"Total games won"`
+**Points** : `"Winners"`, `"Unforced Errors"`, `"Net Points Won"`, `"Service Points Won"`, `"Return Points Won"`, `"Total Points Won"`, `"Last 10 Balls"`, `"Match Points Saved"`
+
+**Games** : `"Service Games Won"`, `"Return Games Won"`, `"Total Games Won"`
+
+⚠️ **Champs `won`/`total`** : remplis (int) pour les stats ratios (ex: `1st Serve Points Won → won=32, total=55`), `null` pour les valeurs absolues (Aces, Winners, Double Faults…).
+
+⚠️ **Périodes** : pour un match en 2 sets → périodes `"match"`, `"set1"`, `"set2"`. Chaque stat apparaît 2 fois (une par joueur) × N périodes = N entrées par stat totales.
 
 ### Sous-structure tennis : `pointbypoint`
 
@@ -848,9 +866,9 @@ Les compétitions jouées sur **une seule année civile** utilisent `league_seas
 
 5. **URLs logos différentes** : `/logo/` (football), `/logo-basketball/` (basketball), `/logo-tennis/` (tennis). Présence non garantie (`null` fréquent en tennis/basket).
 
-6. **`scores` tennis à venir** : pré-rempli `[{score_first:"0", score_second:"0", score_set:"1"}]` — données fictives, pas un vrai score.
+6. **`scores` tennis — fantômes systématiques** : l'API retourne toujours 5 entrées (Set 1 → 5). Pour un match terminé `"2 - 0"`, les sets 3, 4, 5 ont `{score_first:"0", score_second:"0"}`. Pour un match à venir, le Set 1 a aussi `{0, 0}`. Filtrer impérativement : `scores.filter(s => !(s.score_first === '0' && s.score_second === '0'))`.
 
-7. **`scores` tennis — dernier set = set en cours** : pendant un match LIVE, `scores[last]` contient un score **partiel** (jeux joués dans le set en cours). `scores.slice(0, -1)` = sets terminés. `parseInt(score_first)` pour ignorer la notation tie-break décimale.
+7. **`scores` tennis — dernier set = set en cours** : pendant un match LIVE, `realSets[last]` contient un score **partiel** (jeux joués dans le set en cours). `realSets.slice(0, -1)` = sets terminés. `parseInt(score_first)` pour ignorer la notation tie-break décimale.
 
 8. **Notation tie-break tennis** : `score_first: "7.7"` signifie victoire 7-6 au TB, le `.7` = points du **perdant** au tie-break. `parseInt()` donne les jeux gagnés ; `Math.round((parseFloat(v) % 1) * 10)` donne le score TB du perdant.
 
@@ -951,6 +969,70 @@ const score = event_final_result && event_final_result !== '- -' && event_final_
 | NBA (regular season + playoffs) | **766** |
 
 Regular season et playoffs = même `league_key`. `league_round: null` pour tous les matchs — impossible de distinguer les deux phases via l'API. Inférer par date (regular : oct → mi-avril, playoffs : mi-avril → juillet). `season_end` non prédictible (best-of-7) : utiliser fin juillet comme valeur de sécurité.
+
+---
+
+## Détails match — mapping JSONB par sport (US-033)
+
+Référence pour l'implémentation des colonnes JSONB `events_json`, `stats_json`, `scores_json`, `lineups_json` sur `ds_fixtures`.
+
+### Football
+
+| Colonne JSONB | Source AllSports | Notes |
+|---|---|---|
+| `events_json` | `goalscorers` + `cards` + `substitutes` | Voir sous-structures dédiées ci-dessus |
+| `stats_json` | `statistics[]` | `{type, home, away}` — dédupliquer par `type` (doublons fréquents) |
+| `lineups_json` | `lineups` | Blob natif — `home_team`/`away_team` avec `starting_lineups`, `substitutes`, `coaches` |
+
+### Basketball
+
+| Colonne JSONB | Source AllSports | Notes |
+|---|---|---|
+| `events_json` | **null** | Pas d'événements basketball (pas de goalscorers/cards/substitutes style football) |
+| `stats_json` | `{team: statistics[], players: player_statistics}` | 17+ stats équipe + stats individuelles complètes |
+| `scores_json` | `scores` object | `{1stQuarter, 2ndQuarter, 3rdQuarter, 4thQuarter, OverTime?}` — chaque valeur est `[{score_home, score_away}]` ou `[]` |
+| `lineups_json` | `lineups` | `starting_lineups` + `substitutes` — clé joueur : `player_id` (pas `player_key`) |
+
+Structure `stats_json` basketball (observé NBA playoffs 2025) :
+```typescript
+{
+  team: [{ type: "Total Assists", home: "30", away: "19" }, ...],  // 17 types
+  players: {
+    home_team: [{ player, player_id, player_points, player_minutes /* "30", pas "MM:SS" */, player_assists, player_rebounds, player_blocks, player_steals, player_turnovers, player_plus_minus, player_field_goals_made, player_field_goals_attempts, player_threepoint_goals_made, player_threepoint_goals_attempts, player_freethrows_goals_made, player_freethrows_goals_attempts, player_personal_fouls, player_oncourt /* "False" string */, player_position /* "" souvent vide */ }],
+    away_team: [...]
+  }
+}
+```
+
+### Tennis
+
+| Colonne JSONB | Source AllSports | Notes |
+|---|---|---|
+| `events_json` | **null** | Pas d'événements (sport individuel) |
+| `stats_json` | `statistics[]` | Structure par joueur + période : `{player_key, period, type, name, value, won, total}` |
+| `scores_json` | `scores[]` | `[{score_first, score_second, score_set}]` — notation tie-break décimale (voir piège #8) |
+| `lineups_json` | **null** | Sport individuel — pas d'équipes |
+
+⚠️ `stats_json` tennis n'est PAS `{home, away}` comme foot/basket — c'est structuré par `player_key` et `period` (`"match"`, `"set1"`, `"set2"`…). Champs `won`/`total` null pour valeurs absolues, entiers pour ratios.
+
+Lecture `scores_json` tennis :
+```typescript
+// Filtrer les sets fantômes (unplayed sets = {0, 0})
+const realSets = scores.filter(s => !(s.score_first === '0' && s.score_second === '0'));
+// Pendant le live : realSets[last] = set en cours (score partiel en jeux)
+const completedSets = realSets.slice(0, -1);
+const currentSet   = realSets[realSets.length - 1];
+// Tie-break : score_first = "7.7" → parseInt = 7 jeux, (0.7 * 10) = 7 pts TB perdant
+```
+
+### Récap par colonne
+
+| Colonne | Football | Basketball | Tennis |
+|---|---|---|---|
+| `events_json` | ✅ buts + cartons + remplacements | null | null |
+| `stats_json` | ✅ ~23 stats `{type, home, away}` | ✅ `{team, players}` | ✅ array par joueur/période |
+| `scores_json` | _(non utilisé — scores dans `ds_fixture_scores`)_ | ✅ par quart | ✅ par set |
+| `lineups_json` | ✅ 11+11 titulaires + remplaçants | ✅ starting + substitutes | null |
 
 ---
 
