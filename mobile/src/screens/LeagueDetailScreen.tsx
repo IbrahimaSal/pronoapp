@@ -226,15 +226,18 @@ const LeagueDetailScreen: React.FC = () => {
           ))}
 
           <View style={styles.actionsSection}>
-            {isAdmin && (
-              <TouchableOpacity
-                style={styles.rulesButton}
-                onPress={() => navigation.navigate('AdminLeagueRules', { leagueId, leagueName: league.name })}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.rulesButtonText}>⚙️ Règles de scoring</Text>
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity
+              style={styles.rulesButton}
+              onPress={() => navigation.navigate('LeagueRules', {
+                leagueId,
+                leagueName: league.name,
+                isAdmin: !!isAdmin,
+                scoringPreset: league.settings?.scoringPreset,
+              })}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.rulesButtonText}>📋 Règles de scoring</Text>
+            </TouchableOpacity>
             {isCreator ? (
               <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteLeague}>
                 <Text style={styles.deleteButtonText}>Supprimer la league</Text>

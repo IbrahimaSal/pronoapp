@@ -5,6 +5,7 @@ export interface PredictionRepositoryContract {
   findByUserAndFixture(userId: string, fixtureId: string, leagueId?: string): Promise<Prediction | null>;
   findByUser(userId: string, filters?: { fixtureId?: string }): Promise<Prediction[]>;
   findByFixture(fixtureId: string): Promise<Prediction[]>;
+  countByLeague(leagueId: string): Promise<number>;
 }
 
 export const PREDICTION_REPOSITORY = Symbol('PREDICTION_REPOSITORY');

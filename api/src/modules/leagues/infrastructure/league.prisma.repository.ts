@@ -181,34 +181,43 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
     await this.prisma.leagues.delete({ where: { id } });
   }
 
-  async getLeagueRules(leagueId: string): Promise<LeagueRuleView[]> {
-    const globalRules = await this.prisma.scoring_rules.findMany({
+  private async loadGlobalRules() {
+    return this.prisma.scoring_rules.findMany({
       orderBy: [{ sport_slug: 'asc' }, { display_order: 'asc' }],
     });
+  }
 
-    const overrides = await this.prisma.league_rules.findMany({
-      where: { league_id: leagueId },
-    });
+  private toRuleView(rule: { id: string; key: string; label: string; category: string; sport_slug: string | null; is_enabled: boolean; default_points: number; min_points: number; max_points: number }, override: { points: number | null; is_active: boolean } | null): LeagueRuleView {
+    return {
+      ruleId: rule.id,
+      key: rule.key,
+      label: rule.label,
+      category: rule.category,
+      sportSlug: rule.sport_slug ?? null,
+      isEnabledGlobally: rule.is_enabled,
+      defaultPoints: rule.default_points,
+      minPoints: rule.min_points,
+      maxPoints: rule.max_points,
+      overridePoints: override?.points ?? null,
+      overrideIsActive: override ? override.is_active : null,
+      effectivePoints: override?.points ?? rule.default_points,
+      effectiveIsActive: override ? override.is_active : rule.is_enabled,
+    };
+  }
+
+  async getGlobalRules(): Promise<LeagueRuleView[]> {
+    const rules = await this.loadGlobalRules();
+    return rules.map((r) => this.toRuleView(r, null));
+  }
+
+  async getLeagueRules(leagueId: string): Promise<LeagueRuleView[]> {
+    const [globalRules, overrides] = await Promise.all([
+      this.loadGlobalRules(),
+      this.prisma.league_rules.findMany({ where: { league_id: leagueId } }),
+    ]);
+
     const overrideMap = new Map(overrides.map((o) => [o.rule_id, o]));
-
-    return globalRules.map((rule) => {
-      const override = overrideMap.get(rule.id) ?? null;
-      return {
-        ruleId: rule.id,
-        key: rule.key,
-        label: rule.label,
-        category: rule.category,
-        sportSlug: rule.sport_slug ?? null,
-        isEnabledGlobally: rule.is_enabled,
-        defaultPoints: rule.default_points,
-        minPoints: rule.min_points,
-        maxPoints: rule.max_points,
-        overridePoints: override?.points ?? null,
-        overrideIsActive: override ? override.is_active : null,
-        effectivePoints: override?.points ?? rule.default_points,
-        effectiveIsActive: override ? override.is_active : rule.is_enabled,
-      };
-    });
+    return globalRules.map((rule) => this.toRuleView(rule, overrideMap.get(rule.id) ?? null));
   }
 
   async upsertLeagueRules(
@@ -236,9 +245,5 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
         });
       }
     }
-  }
-
-  async resetLeagueRules(leagueId: string): Promise<void> {
-    await this.prisma.league_rules.deleteMany({ where: { league_id: leagueId } });
   }
 }

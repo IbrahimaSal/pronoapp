@@ -73,3 +73,5 @@ export interface LeagueRuleOverride {
   points?: number | null;
   isActive?: boolean | null;
 }
+
+export type ScoringPreset = 'STANDARD' | 'COMPETITIF' | 'FUN' | 'CUSTOM';

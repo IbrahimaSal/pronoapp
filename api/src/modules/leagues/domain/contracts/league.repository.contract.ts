@@ -58,9 +58,9 @@ export interface LeagueRepositoryContract {
   findCompetitions(leagueId: string): Promise<LeagueCompetitionWithDetails[]>;
   findAvailableCompetitions(): Promise<AvailableCompetition[]>;
   delete(id: string): Promise<void>;
+  getGlobalRules(): Promise<LeagueRuleView[]>;
   getLeagueRules(leagueId: string): Promise<LeagueRuleView[]>;
   upsertLeagueRules(leagueId: string, rules: Array<{ ruleId: string; points: number | null; isActive: boolean | null }>): Promise<void>;
-  resetLeagueRules(leagueId: string): Promise<void>;
 }
 
 export const LEAGUE_REPOSITORY = Symbol('LEAGUE_REPOSITORY');

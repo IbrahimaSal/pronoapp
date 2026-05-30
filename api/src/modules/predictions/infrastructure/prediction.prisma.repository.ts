@@ -69,4 +69,8 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
     });
     return preds.map(Prediction.fromPersistence);
   }
+
+  async countByLeague(leagueId: string): Promise<number> {
+    return this.prisma.predictions.count({ where: { league_id: leagueId } });
+  }
 }

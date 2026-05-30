@@ -1,4 +1,4 @@
-import { randomBytes } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import {
   Inject,
   Injectable,
@@ -6,11 +6,14 @@ import {
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import {
   LEAGUE_REPOSITORY,
   LeagueRepositoryContract,
 } from '../domain/contracts/league.repository.contract';
+import {
+  PREDICTION_REPOSITORY,
+  PredictionRepositoryContract,
+} from '../../predictions/domain/contracts/prediction.repository.contract';
 import { League } from '../domain/entities/league.entity';
 
 @Injectable()
@@ -18,6 +21,8 @@ export class LeaguesService {
   constructor(
     @Inject(LEAGUE_REPOSITORY)
     private readonly leagueRepo: LeagueRepositoryContract,
+    @Inject(PREDICTION_REPOSITORY)
+    private readonly predictionRepo: PredictionRepositoryContract,
   ) {}
 
   async createLeague(input: {
@@ -27,6 +32,8 @@ export class LeaguesService {
     type?: 'PUBLIC' | 'PRIVATE';
     maxMembers?: number;
     competitionIds?: string[];
+    rules?: Array<{ ruleId: string; points?: number | null; isActive?: boolean | null }>;
+    scoringPreset?: string;
   }) {
     const inviteCode = await this.generateUniqueInviteCode();
 
@@ -38,11 +45,11 @@ export class LeaguesService {
       creatorId: input.userId,
       inviteCode,
       maxMembers: input.maxMembers,
+      settings: input.scoringPreset ? { scoringPreset: input.scoringPreset } : {},
     });
 
     const created = await this.leagueRepo.create(league);
 
-    // Add creator as ADMIN
     await this.leagueRepo.addMember({
       id: randomUUID(),
       leagueId: created.id,
@@ -50,9 +57,17 @@ export class LeaguesService {
       role: 'ADMIN',
     });
 
-    // Link seasons if provided
     if (input.competitionIds?.length) {
       await this.leagueRepo.addCompetitions(created.id, input.competitionIds);
+    }
+
+    if (input.rules?.length) {
+      const normalised = input.rules.map((r) => ({
+        ruleId: r.ruleId,
+        points: r.points ?? null,
+        isActive: r.isActive ?? null,
+      }));
+      await this.leagueRepo.upsertLeagueRules(created.id, normalised);
     }
 
     return created.toJSON();
@@ -170,6 +185,10 @@ export class LeaguesService {
     return this.leagueRepo.findAvailableCompetitions();
   }
 
+  async getGlobalRules() {
+    return this.leagueRepo.getGlobalRules();
+  }
+
   async getLeagueRules(userId: string, leagueId: string) {
     const league = await this.leagueRepo.findById(leagueId);
     if (!league) throw new NotFoundException('League not found');
@@ -185,11 +204,15 @@ export class LeaguesService {
     leagueId: string,
     rules: Array<{ ruleId: string; points?: number | null; isActive?: boolean | null }>,
   ) {
-    const league = await this.leagueRepo.findById(leagueId);
-    if (!league) throw new NotFoundException('League not found');
+    const [league, role, predCount] = await Promise.all([
+      this.leagueRepo.findById(leagueId),
+      this.leagueRepo.getMemberRole(leagueId, userId),
+      this.predictionRepo.countByLeague(leagueId),
+    ]);
 
-    const role = await this.leagueRepo.getMemberRole(leagueId, userId);
+    if (!league) throw new NotFoundException('League not found');
     if (role !== 'ADMIN') throw new ForbiddenException('Only league admins can update scoring rules');
+    if (predCount > 0) throw new ForbiddenException('Scoring rules are locked once the first prediction is submitted');
 
     const allRules = await this.leagueRepo.getLeagueRules(leagueId);
     const ruleMap = new Map(allRules.map((r) => [r.ruleId, r]));
@@ -218,17 +241,6 @@ export class LeaguesService {
     }));
 
     await this.leagueRepo.upsertLeagueRules(leagueId, normalised);
-    return this.leagueRepo.getLeagueRules(leagueId);
-  }
-
-  async resetLeagueRules(userId: string, leagueId: string) {
-    const league = await this.leagueRepo.findById(leagueId);
-    if (!league) throw new NotFoundException('League not found');
-
-    const role = await this.leagueRepo.getMemberRole(leagueId, userId);
-    if (role !== 'ADMIN') throw new ForbiddenException('Only league admins can reset scoring rules');
-
-    await this.leagueRepo.resetLeagueRules(leagueId);
     return this.leagueRepo.getLeagueRules(leagueId);
   }
 

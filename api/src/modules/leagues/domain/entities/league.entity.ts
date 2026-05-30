@@ -24,6 +24,7 @@ export class League {
     creatorId: string;
     inviteCode: string;
     maxMembers?: number;
+    settings?: Record<string, any>;
   }): League {
     const now = new Date();
     return new League(
@@ -35,7 +36,7 @@ export class League {
       data.creatorId,
       data.inviteCode,
       data.maxMembers ?? null,
-      {},
+      data.settings ?? {},
       true,
       now,
       now,

@@ -32,6 +32,18 @@ export class CreateLeagueDto {
   @IsArray()
   @IsUUID('4', { each: true })
   seasonIds?: string[];
+
+  @ApiPropertyOptional({ example: 'COMPETITIF', description: 'Scoring preset identifier' })
+  @IsOptional()
+  @IsString()
+  scoringPreset?: string;
+
+  @ApiPropertyOptional({ type: [LeagueRuleOverrideDto], description: 'Initial rule overrides applied at creation' })
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => LeagueRuleOverrideDto)
+  rules?: LeagueRuleOverrideDto[];
 }
 
 export class UpdateSeasonsDto {

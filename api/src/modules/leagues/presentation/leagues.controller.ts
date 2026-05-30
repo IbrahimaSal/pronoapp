@@ -24,6 +24,8 @@ export class LeaguesController {
       type: dto.type,
       maxMembers: dto.maxMembers,
       competitionIds: dto.seasonIds,
+      scoringPreset: dto.scoringPreset,
+      rules: dto.rules,
     });
   }
 
@@ -96,6 +98,13 @@ export class LeaguesController {
     return this.leaguesService.updateSeasons(userId, id, dto.seasonIds);
   }
 
+  @Get('rules/global')
+  @ApiOperation({ summary: 'Get global scoring rules (authenticated users)' })
+  @ApiResponse({ status: 200 })
+  async getGlobalRules() {
+    return this.leaguesService.getGlobalRules();
+  }
+
   @Get(':id/rules')
   @ApiOperation({ summary: 'Get league scoring rules (members only)' })
   @ApiParam({ name: 'id' })
@@ -117,17 +126,6 @@ export class LeaguesController {
     @Body() dto: UpdateLeagueRulesDto,
   ) {
     return this.leaguesService.updateLeagueRules(userId, id, dto.rules);
-  }
-
-  @Delete(':id/rules/reset')
-  @ApiOperation({ summary: 'Reset all league scoring rules to global defaults (admin only)' })
-  @ApiParam({ name: 'id' })
-  @ApiResponse({ status: 200 })
-  async resetLeagueRules(
-    @CurrentUser('sub') userId: string,
-    @Param('id') id: string,
-  ) {
-    return this.leaguesService.resetLeagueRules(userId, id);
   }
 
   @Delete(':id/leave')

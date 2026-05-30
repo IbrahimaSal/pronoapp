@@ -63,6 +63,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | ✅ Terminé |
 | [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint) | 4 | 🔵 À faire |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | ✅ Terminé (2026-05-29) |
+| [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016) | 8 | ✅ Terminé (2026-05-31) |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | 🔵 À faire |
@@ -135,6 +136,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | 2026-05-27 |
 | [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | 2026-05-27 |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | 2026-05-28 |
+| [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016) | 8 | 2026-05-31 |
 
 ---
 

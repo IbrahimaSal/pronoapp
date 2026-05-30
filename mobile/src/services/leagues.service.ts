@@ -8,8 +8,22 @@ class LeaguesService {
     type?: 'PUBLIC' | 'PRIVATE';
     maxMembers?: number;
     competitionIds?: string[];
+    scoringPreset?: string;
+    rules?: import('../types/league.types').LeagueRuleOverride[];
   }): Promise<League> {
-    return apiService.post<League>('/api/leagues', { ...data, seasonIds: data.competitionIds });
+    return apiService.post<League>('/api/leagues', {
+      name: data.name,
+      description: data.description,
+      type: data.type,
+      maxMembers: data.maxMembers,
+      seasonIds: data.competitionIds,
+      scoringPreset: data.scoringPreset,
+      rules: data.rules,
+    });
+  }
+
+  async getGlobalRules(): Promise<import('../types/league.types').LeagueRuleView[]> {
+    return apiService.get('/api/leagues/rules/global');
   }
 
   async joinLeague(inviteCode: string): Promise<League> {
@@ -52,9 +66,6 @@ class LeaguesService {
     return apiService.put<LeagueRuleView[]>(`/api/leagues/${leagueId}/rules`, { rules });
   }
 
-  async resetLeagueRules(leagueId: string): Promise<LeagueRuleView[]> {
-    return apiService.delete<LeagueRuleView[]>(`/api/leagues/${leagueId}/rules/reset`);
-  }
 }
 
 export const leaguesService = new LeaguesService();
