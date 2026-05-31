@@ -53,7 +53,7 @@ type RootStackParamList = {
   Register: undefined;
   SportEvents: { sportId: string; sportName: string; sportIcon: string };
   EventDetail: { eventId: string };
-  PredictionForm: { eventId: string; sportSlug: string; homeTeam: string; awayTeam: string };
+  PredictionForm: { eventId: string; sportSlug: string; homeTeam: string; awayTeam: string; startsAt: string };
   MyLeagues: undefined;
   CreateLeague: undefined;
   JoinLeague: undefined;

@@ -538,9 +538,24 @@ const EventDetailScreen: React.FC = () => {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Mon pronostic</Text>
               <View style={styles.predictionCard}>
-                <Text style={styles.predictionData}>
-                  {JSON.stringify(myPrediction.prediction)}
-                </Text>
+                {myPrediction.prediction.homeScore != null && myPrediction.prediction.awayScore != null ? (
+                  <View style={styles.predictionScoreRow}>
+                    <Text style={styles.predictionTeam} numberOfLines={1}>{event.homeCompetitor.name}</Text>
+                    <View style={styles.predictionScoreBadge}>
+                      <Text style={styles.predictionScoreText}>
+                        {myPrediction.prediction.homeScore} – {myPrediction.prediction.awayScore}
+                      </Text>
+                    </View>
+                    <Text style={[styles.predictionTeam, { textAlign: 'right' }]} numberOfLines={1}>{event.awayCompetitor.name}</Text>
+                  </View>
+                ) : myPrediction.prediction.winner != null ? (
+                  <Text style={styles.predictionData}>
+                    Vainqueur : {myPrediction.prediction.winner === 'home' ? event.homeCompetitor.name : event.awayCompetitor.name}
+                    {myPrediction.prediction.sets ? ` · ${myPrediction.prediction.sets.map((s: any) => `${s.home}-${s.away}`).join(' ')}` : ''}
+                  </Text>
+                ) : (
+                  <Text style={styles.predictionData}>{JSON.stringify(myPrediction.prediction)}</Text>
+                )}
                 {myPrediction.pointsEarned != null && (
                   <View style={styles.pointsRow}>
                     <Text style={styles.pointsLabel}>Points gagnés</Text>
@@ -560,6 +575,7 @@ const EventDetailScreen: React.FC = () => {
                 sportSlug: event.sportSlug,
                 homeTeam: event.homeCompetitor.name,
                 awayTeam: event.awayCompetitor.name,
+                startsAt: event.startsAt,
               })}
             >
               <Text style={styles.ctaText}>
@@ -799,6 +815,10 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(34,211,238,0.3)',
   },
   predictionData: { fontSize: 14, color: '#FFFFFF', marginBottom: 8 },
+  predictionScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
+  predictionTeam: { flex: 1, fontSize: 13, fontWeight: '700', color: '#E2E8F0' },
+  predictionScoreBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(34,211,238,0.15)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.4)' },
+  predictionScoreText: { fontSize: 18, fontWeight: '900', color: '#22D3EE' },
   pointsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   pointsLabel: { fontSize: 14, color: 'rgba(255,255,255,0.6)' },
   pointsValue: { fontSize: 20, fontWeight: '900', color: '#10B981' },

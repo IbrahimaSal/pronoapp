@@ -1,343 +1,217 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  Vibration,
+} from 'react-native';
+import { useCountdown } from '../../hooks/useCountdown';
+import RecapCard from './RecapCard';
+import type { ScoringRule } from './PredictionFormFactory';
 
 interface Props {
   homeTeam: string;
   awayTeam: string;
+  startsAt: string;
+  baseRules: ScoringRule[];
   onSubmit: (prediction: Record<string, any>) => void;
   initialValues?: Record<string, any>;
+  submitting?: boolean;
 }
 
 interface SetScore {
-  home: number;
-  away: number;
+  home: string;
+  away: string;
 }
 
 const TennisPredictionForm: React.FC<Props> = ({
   homeTeam,
   awayTeam,
+  startsAt,
+  baseRules,
   onSubmit,
   initialValues,
+  submitting,
 }) => {
-  const [winner, setWinner] = useState<'home' | 'away' | null>(
-    initialValues?.winner ?? null
-  );
-  const [sets, setSets] = useState<SetScore[]>(
-    initialValues?.sets ?? [{ home: 0, away: 0 }]
-  );
+  const initSets: SetScore[] = initialValues?.sets
+    ? initialValues.sets.map((s: any) => ({ home: String(s.home), away: String(s.away) }))
+    : [{ home: '', away: '' }];
 
-  const adjustSetScore = (
-    setIndex: number,
-    player: 'home' | 'away',
-    delta: number
-  ) => {
-    const newSets = [...sets];
-    const currentScore = newSets[setIndex][player];
-    newSets[setIndex][player] = Math.max(0, Math.min(7, currentScore + delta));
-    setSets(newSets);
-  };
+  const [winner, setWinner] = useState<'home' | 'away' | null>(initialValues?.winner ?? null);
+  const [sets, setSets] = useState<SetScore[]>(initSets);
+  const countdown = useCountdown(startsAt);
 
-  const addSet = () => {
-    if (sets.length < 5) {
-      setSets([...sets, { home: 0, away: 0 }]);
-    }
-  };
+  const maxBasePoints = baseRules
+    .filter((r) => r.isEnabled && r.category === 'BASE')
+    .reduce((sum, r) => sum + r.defaultPoints, 0);
 
-  const removeSet = () => {
-    if (sets.length > 1) {
-      setSets(sets.slice(0, -1));
-    }
-  };
+  const canSubmit = winner !== null && !submitting;
 
   const handleSubmit = () => {
-    if (!winner) {
-      return;
-    }
+    if (!canSubmit) return;
+    Vibration.vibrate(50);
     onSubmit({
       winner,
-      sets,
+      sets: sets.map((s) => ({
+        home: s.home !== '' ? parseInt(s.home, 10) : 0,
+        away: s.away !== '' ? parseInt(s.away, 10) : 0,
+      })),
     });
   };
 
-  return (
-    <ScrollView style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Make Your Prediction</Text>
+  const updateSet = (index: number, side: 'home' | 'away', value: string) => {
+    if (!/^\d{0,1}$/.test(value)) return;
+    setSets((prev) => prev.map((s, i) => i === index ? { ...s, [side]: value } : s));
+  };
 
-        {/* Winner Picker */}
-        <Text style={styles.sectionLabel}>Winner</Text>
-        <View style={styles.winnerContainer}>
-          <TouchableOpacity
-            style={[
-              styles.winnerButton,
-              winner === 'home' && styles.winnerButtonActive,
-            ]}
-            onPress={() => setWinner('home')}
-          >
-            <Text
-              style={[
-                styles.winnerButtonText,
-                winner === 'home' && styles.winnerButtonTextActive,
-              ]}
+  const addSet = () => {
+    if (sets.length < 5) setSets((prev) => [...prev, { home: '', away: '' }]);
+  };
+
+  const removeSet = () => {
+    if (sets.length > 1) setSets((prev) => prev.slice(0, -1));
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+
+      {/* ── Vainqueur ── */}
+      <View style={styles.section}>
+        <Text style={styles.sectionLabel}>🎾 Vainqueur</Text>
+        <View style={styles.winnerRow}>
+          {(['home', 'away'] as const).map((side) => (
+            <TouchableOpacity
+              key={side}
+              style={[styles.winnerBtn, winner === side && styles.winnerBtnActive]}
+              onPress={() => setWinner(side)}
+              activeOpacity={0.7}
             >
-              {homeTeam}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.winnerButton,
-              winner === 'away' && styles.winnerButtonActive,
-            ]}
-            onPress={() => setWinner('away')}
-          >
-            <Text
-              style={[
-                styles.winnerButtonText,
-                winner === 'away' && styles.winnerButtonTextActive,
-              ]}
-            >
-              {awayTeam}
-            </Text>
-          </TouchableOpacity>
+              <Text style={[styles.winnerBtnText, winner === side && styles.winnerBtnTextActive]}>
+                {side === 'home' ? homeTeam : awayTeam}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
-        {/* Sets Management */}
+        {countdown !== '' && (
+          <View style={styles.countdownRow}>
+            <Text style={styles.countdownText}>⏱ Modifiable encore {countdown}</Text>
+          </View>
+        )}
+      </View>
+
+      {/* ── Sets ── */}
+      <View style={styles.section}>
         <View style={styles.setsHeader}>
           <Text style={styles.sectionLabel}>Sets ({sets.length})</Text>
-          <View style={styles.setButtons}>
+          <View style={styles.setsBtns}>
             <TouchableOpacity
-              style={[styles.setButton, sets.length >= 5 && styles.setButtonDisabled]}
+              style={[styles.setBtn, sets.length >= 5 && styles.setBtnDisabled]}
               onPress={addSet}
               disabled={sets.length >= 5}
+              activeOpacity={0.7}
             >
-              <Text style={styles.setButtonText}>+ Add Set</Text>
+              <Text style={styles.setBtnText}>+ Ajouter un set</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.setButton, sets.length <= 1 && styles.setButtonDisabled]}
+              style={[styles.setBtn, sets.length <= 1 && styles.setBtnDisabled]}
               onPress={removeSet}
               disabled={sets.length <= 1}
+              activeOpacity={0.7}
             >
-              <Text style={styles.setButtonText}>- Remove</Text>
+              <Text style={styles.setBtnText}>− Supprimer</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Sets Score Inputs */}
-        {sets.map((set, index) => (
-          <View key={index} style={styles.setSection}>
-            <Text style={styles.setNumber}>Set {index + 1}</Text>
-
-            {/* Home Player Set Score */}
+        {sets.map((set, idx) => (
+          <View key={idx} style={styles.setCard}>
+            <Text style={styles.setTitle}>Set {idx + 1}</Text>
             <View style={styles.setScoreRow}>
-              <Text style={styles.playerLabel}>{homeTeam}</Text>
-              <View style={styles.scoreContainer}>
-                <TouchableOpacity
-                  style={styles.scoreButton}
-                  onPress={() => adjustSetScore(index, 'home', -1)}
-                >
-                  <Text style={styles.scoreButtonText}>-</Text>
-                </TouchableOpacity>
-                <View style={styles.scoreDisplaySmall}>
-                  <Text style={styles.scoreTextSmall}>{set.home}</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.scoreButton}
-                  onPress={() => adjustSetScore(index, 'home', 1)}
-                >
-                  <Text style={styles.scoreButtonText}>+</Text>
-                </TouchableOpacity>
+              <View style={styles.setTeamBlock}>
+                <Text style={styles.setTeamName} numberOfLines={1}>{homeTeam}</Text>
+                <TextInput
+                  style={styles.setInput}
+                  value={set.home}
+                  onChangeText={(v) => updateSet(idx, 'home', v)}
+                  keyboardType="numeric"
+                  placeholder="—"
+                  placeholderTextColor="#334155"
+                  selectTextOnFocus
+                  maxLength={1}
+                />
               </View>
-            </View>
-
-            {/* Away Player Set Score */}
-            <View style={styles.setScoreRow}>
-              <Text style={styles.playerLabel}>{awayTeam}</Text>
-              <View style={styles.scoreContainer}>
-                <TouchableOpacity
-                  style={styles.scoreButton}
-                  onPress={() => adjustSetScore(index, 'away', -1)}
-                >
-                  <Text style={styles.scoreButtonText}>-</Text>
-                </TouchableOpacity>
-                <View style={styles.scoreDisplaySmall}>
-                  <Text style={styles.scoreTextSmall}>{set.away}</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.scoreButton}
-                  onPress={() => adjustSetScore(index, 'away', 1)}
-                >
-                  <Text style={styles.scoreButtonText}>+</Text>
-                </TouchableOpacity>
+              <Text style={styles.setSep}>–</Text>
+              <View style={styles.setTeamBlock}>
+                <Text style={styles.setTeamName} numberOfLines={1}>{awayTeam}</Text>
+                <TextInput
+                  style={styles.setInput}
+                  value={set.away}
+                  onChangeText={(v) => updateSet(idx, 'away', v)}
+                  keyboardType="numeric"
+                  placeholder="—"
+                  placeholderTextColor="#334155"
+                  selectTextOnFocus
+                  maxLength={1}
+                />
               </View>
             </View>
           </View>
         ))}
-
-        {/* Submit Button */}
-        <TouchableOpacity
-          style={[styles.submitButton, !winner && styles.submitButtonDisabled]}
-          onPress={handleSubmit}
-          disabled={!winner}
-        >
-          <Text style={styles.submitButtonText}>Submit Prediction</Text>
-        </TouchableOpacity>
       </View>
+
+      {/* ── RÉCAP ── */}
+      {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
+
+      <TouchableOpacity
+        style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
+        onPress={handleSubmit}
+        disabled={!canSubmit}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.submitBtnText}>
+          {submitting ? 'Envoi…' : '✓ Confirmer mon prono'}
+        </Text>
+      </TouchableOpacity>
+
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#0F172A',
-  },
-  card: {
-    backgroundColor: 'rgba(30, 41, 59, 0.9)',
-    borderRadius: 12,
-    padding: 20,
-    margin: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-    marginBottom: 24,
-    textAlign: 'center',
-  },
-  sectionLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    marginBottom: 12,
-  },
-  winnerContainer: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 24,
-  },
-  winnerButton: {
-    flex: 1,
-    paddingVertical: 16,
-    backgroundColor: '#1E293B',
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#1E293B',
-    alignItems: 'center',
-  },
-  winnerButtonActive: {
-    borderColor: '#22D3EE',
-    backgroundColor: 'rgba(34, 211, 238, 0.2)',
-  },
-  winnerButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#94A3B8',
-  },
-  winnerButtonTextActive: {
-    color: '#22D3EE',
-  },
-  setsHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  setButtons: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  setButton: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    backgroundColor: '#1E293B',
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: '#22D3EE',
-  },
-  setButtonDisabled: {
-    opacity: 0.5,
-  },
-  setButtonText: {
-    fontSize: 12,
-    color: '#22D3EE',
-    fontWeight: '600',
-  },
-  setSection: {
-    backgroundColor: '#1E293B',
-    borderRadius: 8,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  setNumber: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    color: '#22D3EE',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
-  setScoreRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  playerLabel: {
-    fontSize: 14,
-    color: '#FFFFFF',
-    flex: 1,
-  },
-  scoreContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  scoreButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: '#0F172A',
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#22D3EE',
-  },
-  scoreButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#22D3EE',
-  },
-  scoreDisplaySmall: {
-    width: 50,
-    height: 40,
-    backgroundColor: '#0F172A',
-    borderRadius: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#22D3EE',
-  },
-  scoreTextSmall: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#FFFFFF',
-  },
-  submitButton: {
-    backgroundColor: '#22D3EE',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  submitButtonDisabled: {
-    opacity: 0.5,
-  },
-  submitButtonText: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#0F172A',
-  },
+  scroll:              { padding: 16, gap: 16, paddingBottom: 48 },
+  section:             { backgroundColor: '#1E293B', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
+  sectionLabel:        { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 1 },
+
+  winnerRow:           { flexDirection: 'row', gap: 10 },
+  winnerBtn:           { flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', backgroundColor: '#0F172A' },
+  winnerBtnActive:     { borderColor: '#22D3EE', backgroundColor: 'rgba(34,211,238,0.12)' },
+  winnerBtnText:       { fontSize: 13, fontWeight: '700', color: '#64748B' },
+  winnerBtnTextActive: { color: '#22D3EE' },
+
+  countdownRow:        { alignItems: 'center' },
+  countdownText:       { fontSize: 12, color: '#F59E0B', fontWeight: '600', backgroundColor: 'rgba(245,158,11,0.1)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)' },
+
+  setsHeader:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
+  setsBtns:            { flexDirection: 'row', gap: 6 },
+  setBtn:              { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(34,211,238,0.3)', backgroundColor: 'rgba(34,211,238,0.06)' },
+  setBtnDisabled:      { opacity: 0.4 },
+  setBtnText:          { fontSize: 11, fontWeight: '700', color: '#22D3EE' },
+
+  setCard:             { backgroundColor: '#0F172A', borderRadius: 12, padding: 14, gap: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  setTitle:            { fontSize: 11, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' },
+  setScoreRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
+  setTeamBlock:        { flex: 1, alignItems: 'center', gap: 6 },
+  setTeamName:         { fontSize: 11, fontWeight: '600', color: '#94A3B8', textAlign: 'center' },
+  setInput:            { width: 56, height: 56, backgroundColor: '#1E293B', borderRadius: 12, borderWidth: 2, borderColor: '#22D3EE', color: '#22D3EE', fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  setSep:              { fontSize: 22, color: '#475569', fontWeight: '300', marginTop: 20 },
+
+  submitBtn:           { backgroundColor: '#22D3EE', borderRadius: 16, paddingVertical: 18, alignItems: 'center' },
+  submitBtnDisabled:   { opacity: 0.35 },
+  submitBtnText:       { fontSize: 16, fontWeight: '900', color: '#0F172A' },
 });
 
 export default TennisPredictionForm;

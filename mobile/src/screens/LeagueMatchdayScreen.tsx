@@ -15,6 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
 import { liveService } from '../services/live.service';
+import { predictionsService } from '../services/predictions.service';
 import type { League, LeagueCompetition } from '../types/league.types';
 import type { EventDetail } from '../types/event.types';
 
@@ -24,7 +25,7 @@ type RootStackParamList = {
   LeagueMatchday: { leagueId: string; leagueName: string };
   LeagueDetail:   { leagueId: string };
   EventDetail:    { eventId: string };
-  PredictionForm: { eventId: string; sportSlug: string; homeTeam: string; awayTeam: string };
+  PredictionForm: { eventId: string; sportSlug: string; homeTeam: string; awayTeam: string; startsAt: string };
 };
 
 interface MatchdayGroup {
@@ -130,9 +131,10 @@ const groupByMatchday = (events: EventDetail[]): MatchdayGroup[] => {
 const EventCard: React.FC<{
   event: EventDetail;
   liveScore?: Record<string, string>;
+  hasProno?: boolean;
   onPress: () => void;
   onPronostic: () => void;
-}> = ({ event, liveScore, onPress, onPronostic }) => {
+}> = ({ event, liveScore, hasProno, onPress, onPronostic }) => {
   const sportSlug = event.sportSlug || 'football';
   const color = sportColors[sportSlug] || '#3B82F6';
   const icon  = sportIcons[sportSlug]  || '🏅';
@@ -190,7 +192,12 @@ const EventCard: React.FC<{
       </View>
 
       {/* Footer: CTA */}
-      {event.status === 'SCHEDULED' && !hasStarted && (
+      {event.status === 'SCHEDULED' && !hasStarted && hasProno && (
+        <View style={styles.pronoDoneBadge}>
+          <Text style={styles.pronoDoneText}>✅ Pronostiqué</Text>
+        </View>
+      )}
+      {event.status === 'SCHEDULED' && !hasStarted && !hasProno && (
         <TouchableOpacity
           style={[styles.pronoButton, { backgroundColor: color }]}
           onPress={onPronostic}
@@ -216,6 +223,7 @@ const LeagueMatchdayScreen: React.FC = () => {
   const [groups, setGroups]             = useState<MatchdayGroup[]>([]);
   const [selectedMatchday, setSelected] = useState<string | null>(null);
   const [liveScores, setLiveScores]     = useState<Map<string, Record<string, string>>>(new Map());
+  const [pronoMap, setPronoMap]         = useState<Record<string, boolean>>({});
   const [loading, setLoading]           = useState(true);
   const [refreshing, setRefreshing]     = useState(false);
   const tabScrollRef = useRef<ScrollView>(null);
@@ -263,6 +271,17 @@ const LeagueMatchdayScreen: React.FC = () => {
       const newGroups = groupByMatchday(leagueEvents);
       setGroups(newGroups);
       setAllEvents(leagueEvents);
+
+      const scheduledIds = leagueEvents.filter((e) => e.status === 'SCHEDULED').map((e) => e.id);
+      if (scheduledIds.length > 0) {
+        predictionsService.getMyPredictionsForEvents(scheduledIds)
+          .then((map) => {
+            const next: Record<string, boolean> = {};
+            for (const id of scheduledIds) next[id] = id in map;
+            setPronoMap(next);
+          })
+          .catch(() => {});
+      }
 
       // Auto-select: LIVE > next > first
       const auto = newGroups.find(g => g.hasLive) ?? newGroups.find(g => g.isNext) ?? newGroups[0];
@@ -363,12 +382,14 @@ const LeagueMatchdayScreen: React.FC = () => {
                 <EventCard
                   event={item}
                   liveScore={liveScores.get(item.id)}
+                  hasProno={pronoMap[item.id] === true}
                   onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
                   onPronostic={() => navigation.navigate('PredictionForm', {
-                    eventId:  item.id,
+                    eventId:   item.id,
                     sportSlug: item.sportSlug,
-                    homeTeam: item.homeCompetitor?.name || '',
-                    awayTeam: item.awayCompetitor?.name || '',
+                    homeTeam:  item.homeCompetitor?.name || '',
+                    awayTeam:  item.awayCompetitor?.name || '',
+                    startsAt:  item.startsAt,
                   })}
                 />
               )}
@@ -483,6 +504,8 @@ const styles = StyleSheet.create({
   },
   pronoButtonText: { fontSize: 14, fontWeight: '800', color: '#FFFFFF' },
   pronoButtonTime: { fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.7)' },
+  pronoDoneBadge:  { marginHorizontal: 14, marginBottom: 12, paddingVertical: 8, borderRadius: 10, alignItems: 'center', backgroundColor: 'rgba(34,197,94,0.1)', borderWidth: 1, borderColor: 'rgba(34,197,94,0.25)' },
+  pronoDoneText:   { fontSize: 13, fontWeight: '700', color: '#22C55E' },
 
   // Empty states
   emptyState: { alignItems: 'center', paddingVertical: 40, gap: 8 },

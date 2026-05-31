@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body, Query } from '@nestjs/common';
+import { Controller, Post, Get, Body, Query, BadRequestException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { PredictionsService } from '../application/predictions.service';
@@ -38,5 +38,19 @@ export class PredictionsController {
     @Query('fixtureId') fixtureId?: string,
   ) {
     return this.predictionsService.getMyPredictions(userId, { fixtureId });
+  }
+
+  @Get('me/events')
+  @ApiOperation({ summary: 'Get my prediction statuses for a list of event IDs' })
+  @ApiQuery({ name: 'eventIds', required: true, description: 'Comma-separated fixture UUIDs' })
+  @ApiResponse({ status: 200 })
+  async getMyPredictionsForEvents(
+    @CurrentUser('sub') userId: string,
+    @Query('eventIds') eventIds: string,
+  ) {
+    if (!eventIds) throw new BadRequestException('eventIds is required');
+    const ids = eventIds.split(',').map((id) => id.trim()).filter(Boolean);
+    if (ids.length > 50) throw new BadRequestException('Max 50 event IDs per request');
+    return this.predictionsService.getMyPredictionsForEvents(userId, ids);
   }
 }

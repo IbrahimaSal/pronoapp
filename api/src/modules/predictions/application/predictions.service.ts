@@ -30,4 +30,13 @@ export class PredictionsService {
     const preds = await this.predictionRepo.findByUser(userId, filters);
     return preds.map((p) => p.toJSON());
   }
+
+  async getMyPredictionsForEvents(userId: string, eventIds: string[]): Promise<Record<string, { prediction: Record<string, any>; submittedAt: Date | null }>> {
+    const preds = await this.predictionRepo.findByUserForFixtures(userId, eventIds);
+    const result: Record<string, { prediction: Record<string, any>; submittedAt: Date | null }> = {};
+    for (const p of preds) {
+      result[p.fixtureId] = { prediction: p.prediction, submittedAt: p.submittedAt };
+    }
+    return result;
+  }
 }

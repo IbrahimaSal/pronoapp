@@ -4,12 +4,23 @@ import FootballPredictionForm from './FootballPredictionForm';
 import BasketballPredictionForm from './BasketballPredictionForm';
 import TennisPredictionForm from './TennisPredictionForm';
 
+export interface ScoringRule {
+  key: string;
+  defaultPoints: number;
+  isEnabled: boolean;
+  category: string;
+}
+
 interface Props {
   sportSlug: string;
   homeTeam: string;
   awayTeam: string;
+  startsAt: string;
+  baseRules: ScoringRule[];
+  buteursEnabled: boolean;
   onSubmit: (prediction: Record<string, any>) => void;
   initialValues?: Record<string, any>;
+  submitting?: boolean;
 }
 
 const PredictionFormFactory: React.FC<Props> = ({ sportSlug, ...props }) => {
@@ -21,17 +32,12 @@ const PredictionFormFactory: React.FC<Props> = ({ sportSlug, ...props }) => {
     case 'tennis':
       return <TennisPredictionForm {...props} />;
     default:
-      return <Text style={styles.unsupportedText}>Sport not supported</Text>;
+      return <Text style={styles.unsupported}>Sport non supporté</Text>;
   }
 };
 
 const styles = StyleSheet.create({
-  unsupportedText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    textAlign: 'center',
-    marginTop: 20,
-  },
+  unsupported: { color: '#FFFFFF', fontSize: 16, textAlign: 'center', marginTop: 20 },
 });
 
 export default PredictionFormFactory;

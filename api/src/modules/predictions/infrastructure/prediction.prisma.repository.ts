@@ -63,6 +63,14 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
     return preds.map(Prediction.fromPersistence);
   }
 
+  async findByUserForFixtures(userId: string, fixtureIds: string[]): Promise<Prediction[]> {
+    if (fixtureIds.length === 0) return [];
+    const preds = await this.prisma.predictions.findMany({
+      where: { user_id: userId, fixture_id: { in: fixtureIds } },
+    });
+    return preds.map(Prediction.fromPersistence);
+  }
+
   async findByFixture(fixtureId: string): Promise<Prediction[]> {
     const preds = await this.prisma.predictions.findMany({
       where: { fixture_id: fixtureId },
