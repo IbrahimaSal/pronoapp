@@ -3,12 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService } from '../services/events.service';
@@ -16,8 +16,12 @@ import { predictionsService } from '../services/predictions.service';
 import { liveService, LiveScore } from '../services/live.service';
 import type { EventDetail, MatchDetails, MatchEvent } from '../types/event.types';
 import type { Prediction } from '../types/prediction.types';
+import { colors } from '../theme/colors';
+import { spacing, radius } from '../theme/spacing';
 
 type Tab = 'TIMELINE' | 'STATS' | 'COMPOS';
+
+const TABS: Tab[] = ['TIMELINE', 'STATS', 'COMPOS'];
 
 const PERIOD_LABELS: Record<string, string> = {
   'Set 1': 'Set 1', 'Set 2': 'Set 2', 'Set 3': 'Set 3',
@@ -61,7 +65,6 @@ const TimelineTab: React.FC<{ events: MatchEvent[]; homeName: string; awayName: 
         const detail = e.detail;
         return (
           <View key={e.id} style={styles.eventRow}>
-            {/* Home side */}
             <View style={styles.eventSideHome}>
               {isHome && (
                 <>
@@ -73,11 +76,9 @@ const TimelineTab: React.FC<{ events: MatchEvent[]; homeName: string; awayName: 
                 </>
               )}
             </View>
-            {/* Center minute */}
             <View style={styles.eventCenter}>
               <Text style={styles.eventMinute}>{minute}</Text>
             </View>
-            {/* Away side */}
             <View style={styles.eventSideAway}>
               {isAway && (
                 <>
@@ -393,7 +394,6 @@ const EventDetailScreen: React.FC = () => {
       unsubRef.current = liveService.subscribeToMatch(event.id, (score) => {
         setLiveScore(score);
       });
-      // Auto-refresh details every minute for LIVE matches
       refreshIntervalRef.current = setInterval(() => loadDetails(), 60 * 1000);
     }
     return () => {
@@ -422,7 +422,7 @@ const EventDetailScreen: React.FC = () => {
   if (loading || !event) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#22D3EE" />
+        <ActivityIndicator size="large" color={colors.cyan} />
       </View>
     );
   }
@@ -430,479 +430,370 @@ const EventDetailScreen: React.FC = () => {
   const freshnessLabel = hasDetailsTabs ? formatFreshness(details?.enrichedAt ?? null) : null;
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />}
-        >
-          {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-              <Text style={styles.backText}>{'←'}</Text>
-            </TouchableOpacity>
-            <View style={styles.headerInfo}>
-              <Text style={styles.competitionName}>{event.competition.name}</Text>
-              {event.season && <Text style={styles.seasonName}>{event.season.name}</Text>}
-            </View>
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.cyan} />}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <Text style={styles.backArrow}>←</Text>
+          </TouchableOpacity>
+          <View style={styles.headerInfo}>
+            <Text style={styles.competitionName}>{event.competition.name}</Text>
+            {event.season && <Text style={styles.seasonName}>{event.season.name}</Text>}
           </View>
+        </View>
 
-          {/* Match Card */}
-          <View style={styles.matchCard}>
-            <Text style={styles.matchDate}>{formatDate(event.startsAt)}</Text>
+        {/* Match Card */}
+        <View style={styles.matchCard}>
+          <Text style={styles.matchDate}>{formatDate(event.startsAt)}</Text>
 
-            <View style={styles.teamsContainer}>
-              <View style={styles.team}>
-                <View style={styles.teamLogo}>
-                  <Text style={styles.teamInitial}>
-                    {event.homeCompetitor.shortName ?? event.homeCompetitor.name.charAt(0)}
-                  </Text>
-                </View>
-                <Text style={styles.teamName}>{event.homeCompetitor.name}</Text>
+          <View style={styles.teamsContainer}>
+            <View style={styles.team}>
+              <View style={styles.teamLogo}>
+                <Text style={styles.teamInitial}>
+                  {event.homeCompetitor.shortName ?? event.homeCompetitor.name.charAt(0)}
+                </Text>
               </View>
-
-              <View style={styles.vsContainer}>
-                {event.status === 'LIVE' ? (
-                  <View style={styles.liveScoreContainer}>
-                    <Text style={styles.scoreText}>
-                      {liveScore
-                        ? `${liveScore.homeScore} - ${liveScore.awayScore}`
-                        : (event.result
-                          ? `${(event.result as any).homeScore ?? '-'} - ${(event.result as any).awayScore ?? '-'}`
-                          : '- -')}
-                    </Text>
-                    <View style={styles.liveBadge}>
-                      <View style={styles.liveDot} />
-                      <Text style={styles.liveBadgeText}>
-                        {liveScore?.minute
-                          ? `LIVE ${liveScore.minute}'`
-                          : liveScore?.period
-                          ? `LIVE · ${liveScore.period}`
-                          : 'LIVE'}
-                      </Text>
-                    </View>
-                    {event.sportSlug === 'tennis' && (liveScore?.sets?.length ?? 0) > 0 && (
-                      <Text style={styles.setsText}>
-                        {liveScore!.sets!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
-                      </Text>
-                    )}
-                  </View>
-                ) : event.result ? (
-                  <View style={styles.liveScoreContainer}>
-                    <Text style={styles.scoreText}>
-                      {(event.result as any).homeScore ?? '-'} - {(event.result as any).awayScore ?? '-'}
-                    </Text>
-                    {event.sportSlug === 'tennis' && (event.scores?.length ?? 0) > 0 && (
-                      <Text style={styles.setsText}>
-                        {event.scores!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
-                      </Text>
-                    )}
-                  </View>
-                ) : (
-                  <Text style={styles.vsText}>VS</Text>
-                )}
-              </View>
-
-              <View style={styles.team}>
-                <View style={styles.teamLogo}>
-                  <Text style={styles.teamInitial}>
-                    {event.awayCompetitor.shortName ?? event.awayCompetitor.name.charAt(0)}
-                  </Text>
-                </View>
-                <Text style={styles.teamName}>{event.awayCompetitor.name}</Text>
-              </View>
+              <Text style={styles.teamName}>{event.homeCompetitor.name}</Text>
             </View>
 
-            <View style={[styles.statusBadge, event.status === 'LIVE' && styles.statusLive]}>
-              <Text style={styles.statusText}>{event.status}</Text>
-            </View>
-          </View>
-
-          {/* Tabs for LIVE/FINISHED */}
-          {hasDetailsTabs && (
-            <View style={styles.tabsSection}>
-              {event.status === 'LIVE' && freshnessLabel && (
-                <Text style={styles.freshnessLabel}>{freshnessLabel}</Text>
+            <View style={styles.vsContainer}>
+              {event.status === 'LIVE' ? (
+                <View style={styles.liveScoreContainer}>
+                  <Text style={styles.scoreText}>
+                    {liveScore
+                      ? `${liveScore.homeScore} - ${liveScore.awayScore}`
+                      : (event.result
+                        ? `${(event.result as any).homeScore ?? '-'} - ${(event.result as any).awayScore ?? '-'}`
+                        : '- -')}
+                  </Text>
+                  <View style={styles.liveBadge}>
+                    <View style={styles.liveDot} />
+                    <Text style={styles.liveBadgeText}>
+                      {liveScore?.minute
+                        ? `LIVE ${liveScore.minute}'`
+                        : liveScore?.period
+                        ? `LIVE · ${liveScore.period}`
+                        : 'LIVE'}
+                    </Text>
+                  </View>
+                  {event.sportSlug === 'tennis' && (liveScore?.sets?.length ?? 0) > 0 && (
+                    <Text style={styles.setsText}>
+                      {liveScore!.sets!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
+                    </Text>
+                  )}
+                </View>
+              ) : event.result ? (
+                <View style={styles.liveScoreContainer}>
+                  <Text style={styles.scoreText}>
+                    {(event.result as any).homeScore ?? '-'} - {(event.result as any).awayScore ?? '-'}
+                  </Text>
+                  {event.sportSlug === 'tennis' && (event.scores?.length ?? 0) > 0 && (
+                    <Text style={styles.setsText}>
+                      {event.scores!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
+                    </Text>
+                  )}
+                </View>
+              ) : (
+                <Text style={styles.vsText}>VS</Text>
               )}
-              <View style={styles.tabBar}>
-                {(['TIMELINE', 'STATS', 'COMPOS'] as Tab[]).map((tab) => (
-                  <TouchableOpacity
-                    key={tab}
-                    style={[styles.tabButton, activeTab === tab && styles.tabButtonActive]}
-                    onPress={() => setActiveTab(tab)}
-                    activeOpacity={0.7}
-                  >
-                    <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
-                      {tab}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              <View style={styles.tabContent}>
-                {activeTab === 'TIMELINE' && (() => {
-                  const sport = event.sportSlug;
-                  if (sport === 'football') {
-                    return details
-                      ? <TimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
-                      : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>;
-                  }
-                  if (sport === 'tennis') {
-                    return details
-                      ? <TennisTimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
-                      : <PeriodScoresTimeline scores={event.scores ?? []} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />;
-                  }
-                  const periodScores = details?.scores?.length ? details.scores : (event.scores ?? []);
-                  return (
-                    <PeriodScoresTimeline
-                      scores={periodScores}
-                      homeName={event.homeCompetitor.name}
-                      awayName={event.awayCompetitor.name}
-                    />
-                  );
-                })()}
-                {activeTab === 'STATS' && (
-                  details
-                    ? <StatsTab stats={details.stats} playerStats={details.playerStats} sportSlug={event.sportSlug} />
-                    : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>
-                )}
-                {activeTab === 'COMPOS' && (
-                  details
-                    ? <ComposTab lineups={details.lineups} playerStats={details.playerStats} sportSlug={event.sportSlug} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
-                    : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>
-                )}
-              </View>
             </View>
-          )}
 
-          {/* Odds */}
-          {event.odds && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Cotes</Text>
-              <View style={styles.oddsRow}>
-                <View style={styles.oddCard}>
-                  <Text style={styles.oddLabel}>{event.homeCompetitor.shortName ?? '1'}</Text>
-                  <Text style={styles.oddValue}>{event.odds.homeWin}</Text>
-                </View>
-                {event.odds.draw != null && (
-                  <View style={styles.oddCard}>
-                    <Text style={styles.oddLabel}>Nul</Text>
-                    <Text style={styles.oddValue}>{event.odds.draw}</Text>
-                  </View>
-                )}
-                <View style={styles.oddCard}>
-                  <Text style={styles.oddLabel}>{event.awayCompetitor.shortName ?? '2'}</Text>
-                  <Text style={styles.oddValue}>{event.odds.awayWin}</Text>
-                </View>
+            <View style={styles.team}>
+              <View style={styles.teamLogo}>
+                <Text style={styles.teamInitial}>
+                  {event.awayCompetitor.shortName ?? event.awayCompetitor.name.charAt(0)}
+                </Text>
               </View>
+              <Text style={styles.teamName}>{event.awayCompetitor.name}</Text>
             </View>
-          )}
+          </View>
 
-          {/* My Prediction */}
-          {myPrediction && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Mon pronostic</Text>
-              <View style={styles.predictionCard}>
-                {myPrediction.prediction.homeScore != null && myPrediction.prediction.awayScore != null ? (
-                  <View style={styles.predictionScoreRow}>
-                    <Text style={styles.predictionTeam} numberOfLines={1}>{event.homeCompetitor.name}</Text>
-                    <View style={styles.predictionScoreBadge}>
-                      <Text style={styles.predictionScoreText}>
-                        {myPrediction.prediction.homeScore} – {myPrediction.prediction.awayScore}
-                      </Text>
-                    </View>
-                    <Text style={[styles.predictionTeam, { textAlign: 'right' }]} numberOfLines={1}>{event.awayCompetitor.name}</Text>
-                  </View>
-                ) : myPrediction.prediction.winner != null ? (
-                  <Text style={styles.predictionData}>
-                    Vainqueur : {myPrediction.prediction.winner === 'home' ? event.homeCompetitor.name : event.awayCompetitor.name}
-                    {myPrediction.prediction.sets ? ` · ${myPrediction.prediction.sets.map((s: any) => `${s.home}-${s.away}`).join(' ')}` : ''}
+          <View style={[styles.statusBadge, event.status === 'LIVE' && styles.statusLive]}>
+            <Text style={styles.statusText}>{event.status}</Text>
+          </View>
+        </View>
+
+        {/* Tabs for LIVE/FINISHED */}
+        {hasDetailsTabs && (
+          <View style={styles.tabsSection}>
+            {event.status === 'LIVE' && freshnessLabel && (
+              <Text style={styles.freshnessLabel}>{freshnessLabel}</Text>
+            )}
+            <View style={styles.tabBar}>
+              {TABS.map((tab) => (
+                <TouchableOpacity
+                  key={tab}
+                  style={[styles.tabButton, activeTab === tab && styles.tabButtonActive]}
+                  onPress={() => setActiveTab(tab)}
+                  activeOpacity={0.7}
+                >
+                  <Text style={[styles.tabText, activeTab === tab && styles.tabTextActive]}>
+                    {tab}
                   </Text>
-                ) : (
-                  <Text style={styles.predictionData}>{JSON.stringify(myPrediction.prediction)}</Text>
-                )}
-                {myPrediction.pointsEarned != null && (
-                  <View style={styles.pointsRow}>
-                    <Text style={styles.pointsLabel}>Points gagnés</Text>
-                    <Text style={styles.pointsValue}>+{myPrediction.pointsEarned}</Text>
-                  </View>
-                )}
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <View style={styles.tabContent}>
+              {activeTab === 'TIMELINE' && (() => {
+                const sport = event.sportSlug;
+                if (sport === 'football') {
+                  return details
+                    ? <TimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                    : <View style={styles.emptyTab}><ActivityIndicator size="small" color={colors.cyan} /></View>;
+                }
+                if (sport === 'tennis') {
+                  return details
+                    ? <TennisTimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                    : <PeriodScoresTimeline scores={event.scores ?? []} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />;
+                }
+                const periodScores = details?.scores?.length ? details.scores : (event.scores ?? []);
+                return (
+                  <PeriodScoresTimeline
+                    scores={periodScores}
+                    homeName={event.homeCompetitor.name}
+                    awayName={event.awayCompetitor.name}
+                  />
+                );
+              })()}
+              {activeTab === 'STATS' && (
+                details
+                  ? <StatsTab stats={details.stats} playerStats={details.playerStats} sportSlug={event.sportSlug} />
+                  : <View style={styles.emptyTab}><ActivityIndicator size="small" color={colors.cyan} /></View>
+              )}
+              {activeTab === 'COMPOS' && (
+                details
+                  ? <ComposTab lineups={details.lineups} playerStats={details.playerStats} sportSlug={event.sportSlug} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                  : <View style={styles.emptyTab}><ActivityIndicator size="small" color={colors.cyan} /></View>
+              )}
+            </View>
+          </View>
+        )}
+
+        {/* Odds */}
+        {event.odds && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Cotes</Text>
+            <View style={styles.oddsRow}>
+              <View style={styles.oddCard}>
+                <Text style={styles.oddLabel}>{event.homeCompetitor.shortName ?? '1'}</Text>
+                <Text style={styles.oddValue}>{event.odds.homeWin}</Text>
+              </View>
+              {event.odds.draw != null && (
+                <View style={styles.oddCard}>
+                  <Text style={styles.oddLabel}>Nul</Text>
+                  <Text style={styles.oddValue}>{event.odds.draw}</Text>
+                </View>
+              )}
+              <View style={styles.oddCard}>
+                <Text style={styles.oddLabel}>{event.awayCompetitor.shortName ?? '2'}</Text>
+                <Text style={styles.oddValue}>{event.odds.awayWin}</Text>
               </View>
             </View>
-          )}
+          </View>
+        )}
 
-          {/* CTA */}
-          {canPredict && (
-            <TouchableOpacity
-              style={styles.ctaButton}
-              onPress={() => navigation.navigate('PredictionForm', {
-                eventId: event.id,
-                sportSlug: event.sportSlug,
-                homeTeam: event.homeCompetitor.name,
-                awayTeam: event.awayCompetitor.name,
-                startsAt: event.startsAt,
-              })}
-            >
-              <Text style={styles.ctaText}>
-                {myPrediction ? 'Modifier mon prono' : 'Faire mon prono'}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+        {/* My Prediction */}
+        {myPrediction && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Mon pronostic</Text>
+            <View style={styles.predictionCard}>
+              {myPrediction.prediction.homeScore != null && myPrediction.prediction.awayScore != null ? (
+                <View style={styles.predictionScoreRow}>
+                  <Text style={styles.predictionTeam} numberOfLines={1}>{event.homeCompetitor.name}</Text>
+                  <View style={styles.predictionScoreBadge}>
+                    <Text style={styles.predictionScoreText}>
+                      {myPrediction.prediction.homeScore} – {myPrediction.prediction.awayScore}
+                    </Text>
+                  </View>
+                  <Text style={[styles.predictionTeam, { textAlign: 'right' }]} numberOfLines={1}>{event.awayCompetitor.name}</Text>
+                </View>
+              ) : myPrediction.prediction.winner != null ? (
+                <Text style={styles.predictionData}>
+                  Vainqueur : {myPrediction.prediction.winner === 'home' ? event.homeCompetitor.name : event.awayCompetitor.name}
+                  {myPrediction.prediction.sets ? ` · ${myPrediction.prediction.sets.map((s: any) => `${s.home}-${s.away}`).join(' ')}` : ''}
+                </Text>
+              ) : (
+                <Text style={styles.predictionData}>{JSON.stringify(myPrediction.prediction)}</Text>
+              )}
+              {myPrediction.pointsEarned != null && (
+                <View style={styles.pointsRow}>
+                  <Text style={styles.pointsLabel}>Points gagnés</Text>
+                  <Text style={styles.pointsValue}>+{myPrediction.pointsEarned}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        )}
+
+        {/* CTA */}
+        {canPredict && (
+          <TouchableOpacity
+            style={styles.ctaButton}
+            onPress={() => navigation.navigate('PredictionForm', {
+              eventId:  event.id,
+              sportSlug: event.sportSlug,
+              homeTeam: event.homeCompetitor.name,
+              awayTeam: event.awayCompetitor.name,
+              startsAt: event.startsAt,
+            })}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.ctaText}>
+              {myPrediction ? 'Modifier mon prono' : 'Faire mon prono'}
+            </Text>
+          </TouchableOpacity>
+        )}
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  safeArea: { flex: 1 },
-  loadingContainer: { flex: 1, backgroundColor: '#0F172A', justifyContent: 'center', alignItems: 'center' },
-  scrollContent: { padding: 16, paddingBottom: 40 },
-  header: { flexDirection: 'row', alignItems: 'center', marginBottom: 24, gap: 12 },
-  backButton: { padding: 8 },
-  backText: { fontSize: 24, color: '#FFFFFF' },
-  headerInfo: { flex: 1 },
-  competitionName: { fontSize: 18, fontWeight: '900', color: '#FFFFFF' },
-  seasonName: { fontSize: 14, color: 'rgba(255,255,255,0.6)' },
-  matchCard: {
-    backgroundColor: 'rgba(30,41,59,0.9)',
-    borderRadius: 24,
-    padding: 24,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    marginBottom: 24,
-  },
-  matchDate: { fontSize: 14, color: 'rgba(255,255,255,0.6)', marginBottom: 20 },
-  teamsContainer: { flexDirection: 'row', alignItems: 'center', gap: 20, marginBottom: 16 },
-  team: { flex: 1, alignItems: 'center', gap: 8 },
-  teamLogo: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  teamInitial: { fontSize: 20, fontWeight: '900', color: '#22D3EE' },
-  teamName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', textAlign: 'center' },
-  vsContainer: { paddingHorizontal: 12, alignItems: 'center' },
-  vsText: { fontSize: 16, fontWeight: '900', color: 'rgba(255,255,255,0.4)' },
-  scoreText: { fontSize: 24, fontWeight: '900', color: '#22D3EE' },
-  setsText: { fontSize: 13, fontWeight: '600', color: 'rgba(34,211,238,0.7)', letterSpacing: 0.5 },
-  liveScoreContainer: { alignItems: 'center', gap: 6 },
-  liveBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(239,68,68,0.15)',
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.4)',
-  },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#EF4444' },
-  liveBadgeText: { fontSize: 10, fontWeight: '900', color: '#EF4444' },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-  },
-  statusLive: { backgroundColor: 'rgba(239,68,68,0.3)' },
-  statusText: { fontSize: 12, fontWeight: '700', color: '#FFFFFF' },
+  safe:             { flex: 1, backgroundColor: colors.bg },
+  loadingContainer: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center' },
+  scrollContent:    { padding: spacing.lg, paddingBottom: spacing.xl * 2 },
+
+  header:          { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xl, gap: spacing.md },
+  backBtn:         { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  backArrow:       { fontSize: 18, color: colors.t1, fontWeight: '700' },
+  headerInfo:      { flex: 1 },
+  competitionName: { fontSize: 17, fontWeight: '900', color: colors.t1 },
+  seasonName:      { fontSize: 13, color: colors.t2 },
+
+  matchCard: { backgroundColor: colors.s3, borderRadius: radius.xl, padding: spacing.xl, alignItems: 'center', borderWidth: 1, borderColor: colors.border, marginBottom: spacing.xl },
+  matchDate: { fontSize: 13, color: colors.t2, marginBottom: spacing.xl },
+
+  teamsContainer: { flexDirection: 'row', alignItems: 'center', gap: 20, marginBottom: spacing.lg },
+  team:           { flex: 1, alignItems: 'center', gap: spacing.sm },
+  teamLogo:       { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
+  teamInitial:    { fontSize: 20, fontWeight: '900', color: colors.cyan },
+  teamName:       { fontSize: 14, fontWeight: '700', color: colors.t1, textAlign: 'center' },
+
+  vsContainer:      { paddingHorizontal: spacing.md, alignItems: 'center' },
+  vsText:           { fontSize: 16, fontWeight: '900', color: colors.t3 },
+  scoreText:        { fontSize: 24, fontWeight: '900', color: colors.cyan },
+  setsText:         { fontSize: 13, fontWeight: '600', color: colors.cyanBorder, letterSpacing: 0.5 },
+  liveScoreContainer: { alignItems: 'center', gap: spacing.sm },
+
+  liveBadge:     { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.redDim, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 3, borderWidth: 1, borderColor: colors.redBorder },
+  liveDot:       { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.red },
+  liveBadgeText: { fontSize: 10, fontWeight: '900', color: colors.red },
+
+  statusBadge: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.border },
+  statusLive:  { backgroundColor: colors.redDim },
+  statusText:  { fontSize: 12, fontWeight: '700', color: colors.t1 },
+
   // Tabs
-  tabsSection: { marginBottom: 24 },
-  freshnessLabel: { fontSize: 11, color: 'rgba(255,255,255,0.4)', textAlign: 'center', marginBottom: 8 },
-  tabBar: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(30,41,59,0.9)',
-    borderRadius: 12,
-    padding: 4,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-  },
-  tabButton: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
-  tabButtonActive: { backgroundColor: '#22D3EE' },
-  tabText: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
-  tabTextActive: { color: '#0F172A' },
-  tabContent: {
-    backgroundColor: 'rgba(30,41,59,0.9)',
-    borderRadius: 16,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
-    minHeight: 80,
-  },
-  emptyTab: { alignItems: 'center', justifyContent: 'center', paddingVertical: 24 },
-  emptyTabText: { fontSize: 14, color: 'rgba(255,255,255,0.4)' },
-  tennisTimeline: { gap: 16 },
-  tennisSet: { backgroundColor: '#1E293B', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
-  tennisSetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: 'rgba(34,211,238,0.1)' },
-  tennisSetTitle: { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 0.5 },
-  tennisSetScore: { fontSize: 14, fontWeight: '900', color: '#22D3EE' },
-  tennisGameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 9, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
-  tennisGameText: { fontSize: 13, color: 'rgba(255,255,255,0.75)', flex: 1 },
-  tennisBreakBadge: { marginLeft: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: 'rgba(249,115,22,0.2)', borderWidth: 1, borderColor: 'rgba(249,115,22,0.4)' },
-  tennisBreakText: { fontSize: 10, fontWeight: '800', color: '#F97316' },
-  // Timeline events — center-line layout
-  eventRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  eventSideHome: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 8,
-    paddingRight: 8,
-  },
-  eventCenter: {
-    width: 40,
-    alignItems: 'center',
-  },
-  eventSideAway: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    gap: 8,
-    paddingLeft: 8,
-  },
-  eventMinute: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: 'rgba(255,255,255,0.6)',
-    textAlign: 'center',
-  },
-  eventIcon: { fontSize: 18 },
-  eventInfo: { flexShrink: 1 },
-  eventPlayer: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  eventPlayerHome: { textAlign: 'right' },
-  eventPlayerAway: { textAlign: 'left' },
-  eventDetail: { fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
-  eventDetailHome: { textAlign: 'right' },
-  eventDetailAway: { textAlign: 'left' },
+  tabsSection:    { marginBottom: spacing.xl },
+  freshnessLabel: { fontSize: 11, color: colors.t3, textAlign: 'center', marginBottom: spacing.sm },
+  tabBar:         { flexDirection: 'row', backgroundColor: colors.s3, borderRadius: radius.md, padding: spacing.xs, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.border },
+  tabButton:      { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.sm, alignItems: 'center' },
+  tabButtonActive:{ backgroundColor: colors.cyan },
+  tabText:        { fontSize: 12, fontWeight: '700', color: colors.t2 },
+  tabTextActive:  { color: colors.bg },
+  tabContent:     { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border, minHeight: 80 },
+
+  emptyTab:     { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xl },
+  emptyTabText: { fontSize: 14, color: colors.t2 },
+
+  // Tennis timeline
+  tennisTimeline: { gap: spacing.lg },
+  tennisSet:      { backgroundColor: colors.s2, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
+  tennisSetHeader:{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: spacing.md, backgroundColor: colors.cyanDim },
+  tennisSetTitle: { fontSize: 13, fontWeight: '800', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 0.5 },
+  tennisSetScore: { fontSize: 14, fontWeight: '900', color: colors.cyan },
+  tennisGameRow:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.border },
+  tennisGameText: { fontSize: 13, color: colors.t2, flex: 1 },
+  tennisBreakBadge:{ marginLeft: spacing.sm, paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.orangeDim, borderWidth: 1, borderColor: colors.orangeBorder },
+  tennisBreakText: { fontSize: 10, fontWeight: '800', color: colors.orange },
+
+  // Football timeline — center-line layout
+  eventRow:      { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  eventSideHome: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm, paddingRight: spacing.sm },
+  eventCenter:   { width: 40, alignItems: 'center' },
+  eventSideAway: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: spacing.sm, paddingLeft: spacing.sm },
+  eventMinute:   { fontSize: 13, fontWeight: '800', color: colors.t2, textAlign: 'center' },
+  eventIcon:     { fontSize: 18 },
+  eventInfo:     { flexShrink: 1 },
+  eventPlayer:       { fontSize: 14, fontWeight: '700', color: colors.t1 },
+  eventPlayerHome:   { textAlign: 'right' },
+  eventPlayerAway:   { textAlign: 'left' },
+  eventDetail:       { fontSize: 12, color: colors.t2, marginTop: 2 },
+  eventDetailHome:   { textAlign: 'right' },
+  eventDetailAway:   { textAlign: 'left' },
+
   // Period scores (tennis sets / basketball quarters)
-  periodHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
-    marginBottom: 4,
-  },
-  periodHeaderTeam: { flex: 1, fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
-  periodHeaderCenter: { width: 120 },
-  periodRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  periodScore: {
-    flex: 1,
-    fontSize: 22,
-    fontWeight: '900',
-    color: 'rgba(255,255,255,0.4)',
-    textAlign: 'right',
-    paddingRight: 16,
-  },
-  periodScoreRight: { textAlign: 'left', paddingRight: 0, paddingLeft: 16 },
-  periodScoreWinner: { color: '#22D3EE' },
-  periodLabelBox: {
-    width: 120,
-    alignItems: 'center',
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-  },
-  periodLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.6)', textAlign: 'center' },
+  periodHeader:      { flexDirection: 'row', alignItems: 'center', paddingBottom: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: spacing.xs },
+  periodHeaderTeam:  { flex: 1, fontSize: 12, fontWeight: '700', color: colors.t2 },
+  periodHeaderCenter:{ width: 120 },
+  periodRow:         { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  periodScore:       { flex: 1, fontSize: 22, fontWeight: '900', color: colors.t3, textAlign: 'right', paddingRight: spacing.lg },
+  periodScoreRight:  { textAlign: 'left', paddingRight: 0, paddingLeft: spacing.lg },
+  periodScoreWinner: { color: colors.cyan },
+  periodLabelBox:    { width: 120, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.border },
+  periodLabel:       { fontSize: 12, fontWeight: '700', color: colors.t2, textAlign: 'center' },
+
   // Stats
-  statRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-  },
-  statValue: { fontSize: 13, fontWeight: '700', color: '#FFFFFF', width: 40, textAlign: 'left' },
-  statValueRight: { textAlign: 'right' },
-  statBarContainer: { flex: 1, alignItems: 'center', gap: 4 },
-  statKey: { fontSize: 11, color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
-  statBar: { flexDirection: 'row', height: 6, width: '100%', borderRadius: 3, overflow: 'hidden' },
-  statBarHome: { backgroundColor: '#22D3EE' },
-  statBarAway: { backgroundColor: '#6366F1' },
+  statRow:          { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  statValue:        { fontSize: 13, fontWeight: '700', color: colors.t1, width: 40, textAlign: 'left' },
+  statValueRight:   { textAlign: 'right' },
+  statBarContainer: { flex: 1, alignItems: 'center', gap: spacing.xs },
+  statKey:          { fontSize: 11, color: colors.t2, textAlign: 'center' },
+  statBar:          { flexDirection: 'row', height: 6, width: '100%', borderRadius: 3, overflow: 'hidden' },
+  statBarHome:      { backgroundColor: colors.cyan },
+  statBarAway:      { backgroundColor: colors.purple },
+
   // Compositions
-  composHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  composTeamTitle: { flex: 1, fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.6)', textAlign: 'center' },
-  composSection: { fontSize: 10, fontWeight: '800', color: 'rgba(255,255,255,0.3)', letterSpacing: 1, textAlign: 'center', marginVertical: 8 },
-  composRow: { flexDirection: 'row' },
-  composSide: { flex: 1 },
-  composDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 4 },
-  playerRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, gap: 6 },
-  playerRowAway: { justifyContent: 'flex-end' },
-  playerNumber: { width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(34,211,238,0.15)', alignItems: 'center', justifyContent: 'center' },
-  playerNumberText: { fontSize: 10, fontWeight: '700', color: '#22D3EE' },
-  playerName: { flex: 1, fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
-  playerPos: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.4)', width: 28 },
-  coachRow: { flexDirection: 'row', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', gap: 8 },
-  coachText: { flex: 1, fontSize: 12, fontWeight: '600', color: 'rgba(255,255,255,0.5)' },
-  coachLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.3)', letterSpacing: 0.5 },
-  playerStatsSection: { marginTop: 16 },
-  playerStatsTable: { marginBottom: 16 },
-  playerStatsHome: {},
-  playerStatsAway: {},
-  playerStatsHeader: { flexDirection: 'row', paddingVertical: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.1)', marginBottom: 2 },
-  playerStatsRow: { flexDirection: 'row', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.04)' },
-  playerStatsCell: { flex: 1, fontSize: 11, fontWeight: '600', color: 'rgba(255,255,255,0.7)', textAlign: 'center' },
-  playerStatsCellName: { flex: 3, textAlign: 'left' },
-  // Other sections
-  section: { marginBottom: 24 },
-  sectionTitle: { fontSize: 18, fontWeight: '900', color: '#FFFFFF', marginBottom: 12 },
-  oddsRow: { flexDirection: 'row', gap: 12 },
-  oddCard: {
-    flex: 1,
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: 'rgba(30,41,59,0.9)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-  },
-  oddLabel: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.5)', marginBottom: 4 },
-  oddValue: { fontSize: 20, fontWeight: '900', color: '#22D3EE' },
-  predictionCard: {
-    padding: 16,
-    borderRadius: 16,
-    backgroundColor: 'rgba(34,211,238,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(34,211,238,0.3)',
-  },
-  predictionData: { fontSize: 14, color: '#FFFFFF', marginBottom: 8 },
-  predictionScoreRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  predictionTeam: { flex: 1, fontSize: 13, fontWeight: '700', color: '#E2E8F0' },
-  predictionScoreBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(34,211,238,0.15)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.4)' },
-  predictionScoreText: { fontSize: 18, fontWeight: '900', color: '#22D3EE' },
-  pointsRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  pointsLabel: { fontSize: 14, color: 'rgba(255,255,255,0.6)' },
-  pointsValue: { fontSize: 20, fontWeight: '900', color: '#10B981' },
-  ctaButton: {
-    backgroundColor: '#22D3EE',
-    paddingVertical: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  ctaText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
+  composHeader:    { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+  composTeamTitle: { flex: 1, fontSize: 12, fontWeight: '700', color: colors.t2, textAlign: 'center' },
+  composSection:   { fontSize: 10, fontWeight: '800', color: colors.t3, letterSpacing: 1, textAlign: 'center', marginVertical: spacing.sm },
+  composRow:       { flexDirection: 'row' },
+  composSide:      { flex: 1 },
+  composDivider:   { width: 1, backgroundColor: colors.border, marginHorizontal: spacing.xs },
+  playerRow:         { flexDirection: 'row', alignItems: 'center', paddingVertical: 5, gap: spacing.sm },
+  playerRowAway:     { justifyContent: 'flex-end' },
+  playerNumber:      { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.cyanDim, alignItems: 'center', justifyContent: 'center' },
+  playerNumberText:  { fontSize: 10, fontWeight: '700', color: colors.cyan },
+  playerName:        { flex: 1, fontSize: 12, fontWeight: '600', color: colors.t1 },
+  playerPos:         { fontSize: 10, fontWeight: '700', color: colors.t3, width: 28 },
+  coachRow:          { flexDirection: 'row', alignItems: 'center', marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border, gap: spacing.sm },
+  coachText:         { flex: 1, fontSize: 12, fontWeight: '600', color: colors.t2 },
+  coachLabel:        { fontSize: 10, fontWeight: '700', color: colors.t3, letterSpacing: 0.5 },
+  playerStatsSection:{ marginTop: spacing.lg },
+  playerStatsTable:  { marginBottom: spacing.lg },
+  playerStatsHome:   {},
+  playerStatsAway:   {},
+  playerStatsHeader: { flexDirection: 'row', paddingVertical: spacing.xs, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 2 },
+  playerStatsRow:    { flexDirection: 'row', paddingVertical: 5, borderBottomWidth: 1, borderBottomColor: colors.border },
+  playerStatsCell:   { flex: 1, fontSize: 11, fontWeight: '600', color: colors.t2, textAlign: 'center' },
+  playerStatsCellName:{ flex: 3, textAlign: 'left' },
+
+  // Sections
+  section:      { marginBottom: spacing.xl },
+  sectionTitle: { fontSize: 18, fontWeight: '900', color: colors.t1, marginBottom: spacing.md },
+
+  oddsRow: { flexDirection: 'row', gap: spacing.md },
+  oddCard: { flex: 1, alignItems: 'center', padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.border },
+  oddLabel:{ fontSize: 12, fontWeight: '700', color: colors.t2, marginBottom: spacing.xs },
+  oddValue:{ fontSize: 20, fontWeight: '900', color: colors.cyan },
+
+  predictionCard:       { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  predictionData:       { fontSize: 14, color: colors.t1, marginBottom: spacing.sm },
+  predictionScoreRow:   { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  predictionTeam:       { flex: 1, fontSize: 13, fontWeight: '700', color: colors.t1 },
+  predictionScoreBadge: { paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  predictionScoreText:  { fontSize: 18, fontWeight: '900', color: colors.cyan },
+  pointsRow:            { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  pointsLabel:          { fontSize: 14, color: colors.t2 },
+  pointsValue:          { fontSize: 20, fontWeight: '900', color: colors.green },
+
+  ctaButton: { backgroundColor: colors.cyan, paddingVertical: spacing.lg, borderRadius: radius.lg, alignItems: 'center' },
+  ctaText:   { fontSize: 16, fontWeight: '900', color: colors.bg },
 });
 
 export default EventDetailScreen;

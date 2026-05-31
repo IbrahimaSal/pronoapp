@@ -3,22 +3,26 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
 import type { EventDetail } from '../types/event.types';
+import { colors } from '../theme/colors';
+import { spacing, radius } from '../theme/spacing';
+
+const SAFE_EDGES = ['top'] as const;
 
 const STATUS_LABELS: Record<string, string> = {
   SCHEDULED: 'À venir',
-  LIVE: 'LIVE',
-  FINISHED: 'Terminé',
+  LIVE:      'LIVE',
+  FINISHED:  'Terminé',
   CANCELLED: 'Annulé',
   POSTPONED: 'Reporté',
 };
@@ -126,205 +130,207 @@ const SportEventsScreen: React.FC = () => {
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#22D3EE" />
+        <ActivityIndicator size="large" color={colors.cyan} />
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Text style={styles.backText}>{'←'}</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerIcon}>{sportIcon}</Text>
-          <Text style={styles.headerTitle}>{sportName}</Text>
+    <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
+          <Text style={styles.backArrow}>←</Text>
+        </TouchableOpacity>
+        <Text style={styles.headerIcon}>{sportIcon}</Text>
+        <Text style={styles.headerTitle}>{sportName}</Text>
+      </View>
+
+      {competitions.length === 0 ? (
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyIcon}>📅</Text>
+          <Text style={styles.emptyTitle}>Aucune compétition active</Text>
+          <Text style={styles.emptySubtitle}>
+            Aucune compétition {sportName} n'est suivie pour le moment
+          </Text>
         </View>
-
-        {competitions.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyIcon}>📅</Text>
-            <Text style={styles.emptyTitle}>Aucune compétition active</Text>
-            <Text style={styles.emptySubtitle}>
-              Aucune compétition {sportName} n'est suivie pour le moment
-            </Text>
-          </View>
-        ) : (
-          <>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.tabsContainer}
-              contentContainerStyle={styles.tabsContent}
-            >
-              {competitions.map((comp) => (
-                <TouchableOpacity
-                  key={comp.id}
-                  style={[
-                    styles.tab,
-                    selectedCompetition?.id === comp.id && styles.tabActive,
-                  ]}
-                  onPress={() => handleSelectCompetition(comp)}
-                  activeOpacity={0.7}
-                >
-                  <Text
-                    style={[
-                      styles.tabText,
-                      selectedCompetition?.id === comp.id && styles.tabTextActive,
-                    ]}
-                  >
-                    {comp.name}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            {loadingEvents ? (
-              <View style={styles.centered}>
-                <ActivityIndicator size="large" color="#22D3EE" />
-              </View>
-            ) : (
-              <ScrollView
-                style={styles.scrollView}
-                contentContainerStyle={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-                refreshControl={
-                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />
-                }
+      ) : (
+        <>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.tabsContainer}
+            contentContainerStyle={styles.tabsContent}
+          >
+            {competitions.map((comp) => (
+              <TouchableOpacity
+                key={comp.id}
+                style={[styles.tab, selectedCompetition?.id === comp.id && styles.tabActive]}
+                onPress={() => handleSelectCompetition(comp)}
+                activeOpacity={0.7}
               >
-                {events.length === 0 ? (
-                  <View style={styles.emptyState}>
-                    <Text style={styles.emptyIcon}>📅</Text>
-                    <Text style={styles.emptyTitle}>Aucun match</Text>
-                    <Text style={styles.emptySubtitle}>
-                      Aucun match disponible pour cette compétition
-                    </Text>
-                  </View>
-                ) : (
-                  events.map((event) => {
-                    const hasProno = pronoMap[event.id] === true;
-                    const canPredict = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
-                    return (
-                      <TouchableOpacity
-                        key={event.id}
-                        style={styles.eventCard}
-                        onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
-                        activeOpacity={0.7}
-                      >
-                        <View style={styles.eventHeader}>
-                          <Text style={styles.eventRound}>
-                            {event.matchday ? `J${event.matchday}` : (event.round ?? '')}
+                <Text style={[styles.tabText, selectedCompetition?.id === comp.id && styles.tabTextActive]}>
+                  {comp.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+
+          {loadingEvents ? (
+            <View style={styles.centered}>
+              <ActivityIndicator size="large" color={colors.cyan} />
+            </View>
+          ) : (
+            <ScrollView
+              style={styles.flex}
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.cyan} />
+              }
+            >
+              {events.length === 0 ? (
+                <View style={styles.emptyState}>
+                  <Text style={styles.emptyIcon}>📅</Text>
+                  <Text style={styles.emptyTitle}>Aucun match</Text>
+                  <Text style={styles.emptySubtitle}>
+                    Aucun match disponible pour cette compétition
+                  </Text>
+                </View>
+              ) : (
+                events.map((event) => {
+                  const hasProno = pronoMap[event.id] === true;
+                  const canPredict = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
+                  return (
+                    <TouchableOpacity
+                      key={event.id}
+                      style={styles.eventCard}
+                      onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
+                      activeOpacity={0.7}
+                    >
+                      <View style={styles.eventHeader}>
+                        <Text style={styles.eventRound}>
+                          {event.matchday ? `J${event.matchday}` : (event.round ?? '')}
+                        </Text>
+                        <Text style={styles.eventTime}>{formatDate(event.startsAt)}</Text>
+                        <View style={[
+                          styles.statusBadge,
+                          event.status === 'FINISHED' && styles.statusFinished,
+                          event.status === 'LIVE' && styles.statusLive,
+                        ]}>
+                          <Text style={[
+                            styles.statusText,
+                            event.status === 'LIVE' && styles.statusTextLive,
+                            event.status === 'FINISHED' && styles.statusTextFinished,
+                          ]}>
+                            {STATUS_LABELS[event.status] ?? event.status}
                           </Text>
-                          <Text style={styles.eventTime}>{formatDate(event.startsAt)}</Text>
-                          <View
-                            style={[
-                              styles.statusBadge,
-                              event.status === 'FINISHED' && styles.statusFinished,
-                              event.status === 'LIVE' && styles.statusLive,
-                            ]}
-                          >
-                            <Text style={styles.statusText}>
-                              {STATUS_LABELS[event.status] ?? event.status}
+                        </View>
+                        {hasProno && (
+                          <View style={styles.pronoBadge}>
+                            <Text style={styles.pronoBadgeText}>✅ Pronostiqué</Text>
+                          </View>
+                        )}
+                        {(event.status === 'LIVE' || event.status === 'FINISHED') && (
+                          <Text style={styles.detailIcon}>ℹ️</Text>
+                        )}
+                      </View>
+
+                      <View style={styles.teamsRow}>
+                        <Text style={styles.teamName} numberOfLines={1}>
+                          {event.homeCompetitor.name}
+                        </Text>
+                        {event.homeScore != null && event.awayScore != null ? (
+                          <View style={styles.scoreBadge}>
+                            <Text style={styles.scoreText}>
+                              {event.homeScore} – {event.awayScore}
                             </Text>
                           </View>
-                          {hasProno && (
-                            <View style={styles.pronoBadge}>
-                              <Text style={styles.pronoBadgeText}>✅ Pronostiqué</Text>
-                            </View>
-                          )}
-                          {(event.status === 'LIVE' || event.status === 'FINISHED') && (
-                            <Text style={styles.detailIcon}>ℹ️</Text>
-                          )}
-                        </View>
-
-                        <View style={styles.teamsRow}>
-                          <Text style={styles.teamName} numberOfLines={1}>
-                            {event.homeCompetitor.name}
-                          </Text>
-                          {event.homeScore != null && event.awayScore != null ? (
-                            <View style={styles.scoreBadge}>
-                              <Text style={styles.scoreText}>
-                                {event.homeScore} – {event.awayScore}
-                              </Text>
-                            </View>
-                          ) : (
-                            <Text style={styles.vsText}>VS</Text>
-                          )}
-                          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
-                            {event.awayCompetitor.name}
-                          </Text>
-                        </View>
-
-                        {canPredict && !hasProno && (
-                          <TouchableOpacity
-                            style={styles.pronoBtn}
-                            onPress={() => navigation.navigate('PredictionForm', {
-                              eventId: event.id,
-                              sportSlug: event.sportSlug,
-                              homeTeam: event.homeCompetitor.name,
-                              awayTeam: event.awayCompetitor.name,
-                              startsAt: event.startsAt,
-                            })}
-                            activeOpacity={0.7}
-                          >
-                            <Text style={styles.pronoBtnText}>🎯 Pronostiquer</Text>
-                          </TouchableOpacity>
+                        ) : (
+                          <Text style={styles.vsText}>VS</Text>
                         )}
-                      </TouchableOpacity>
-                    );
-                  })
-                )}
-              </ScrollView>
-            )}
-          </>
-        )}
-      </SafeAreaView>
-    </View>
+                        <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+                          {event.awayCompetitor.name}
+                        </Text>
+                      </View>
+
+                      {canPredict && !hasProno && (
+                        <TouchableOpacity
+                          style={styles.pronoBtn}
+                          onPress={() => navigation.navigate('PredictionForm', {
+                            eventId:  event.id,
+                            sportSlug: event.sportSlug,
+                            homeTeam: event.homeCompetitor.name,
+                            awayTeam: event.awayCompetitor.name,
+                            startsAt: event.startsAt,
+                          })}
+                          activeOpacity={0.7}
+                        >
+                          <Text style={styles.pronoBtnText}>🎯 Pronostiquer</Text>
+                        </TouchableOpacity>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })
+              )}
+            </ScrollView>
+          )}
+        </>
+      )}
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container:        { flex: 1, backgroundColor: '#0F172A' },
-  safeArea:         { flex: 1 },
-  loadingContainer: { flex: 1, backgroundColor: '#0F172A', justifyContent: 'center', alignItems: 'center' },
+  safe:             { flex: 1, backgroundColor: colors.bg },
+  flex:             { flex: 1 },
+  loadingContainer: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center' },
   centered:         { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
-  header:           { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  backButton:       { padding: 8 },
-  backText:         { fontSize: 24, color: '#FFFFFF' },
-  headerIcon:       { fontSize: 28 },
-  headerTitle:      { fontSize: 24, fontWeight: '900', color: '#FFFFFF' },
-  tabsContainer:    { maxHeight: 48 },
-  tabsContent:      { paddingHorizontal: 16, gap: 8, alignItems: 'center' },
-  tab:              { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.1)' },
-  tabActive:        { backgroundColor: '#22D3EE' },
-  tabText:          { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
-  tabTextActive:    { color: '#FFFFFF' },
-  scrollView:       { flex: 1 },
-  scrollContent:    { padding: 16, gap: 12 },
-  emptyState:       { alignItems: 'center', paddingTop: 60, paddingHorizontal: 32 },
-  emptyIcon:        { fontSize: 48, marginBottom: 12 },
-  emptyTitle:       { fontSize: 18, fontWeight: '700', color: '#FFFFFF', marginBottom: 6 },
-  emptySubtitle:    { fontSize: 14, color: 'rgba(255,255,255,0.5)', textAlign: 'center' },
-  eventCard:        { backgroundColor: 'rgba(30,41,59,0.9)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', gap: 10 },
-  eventHeader:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
-  detailIcon:       { fontSize: 14 },
-  eventRound:       { fontSize: 12, fontWeight: '700', color: '#22D3EE' },
-  eventTime:        { fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  statusBadge:      { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.1)' },
-  statusFinished:   { backgroundColor: 'rgba(16,185,129,0.2)' },
-  statusLive:       { backgroundColor: 'rgba(239,68,68,0.2)' },
-  statusText:       { fontSize: 10, fontWeight: '700', color: '#FFFFFF' },
-  pronoBadge:       { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 8, backgroundColor: 'rgba(34,197,94,0.15)', borderWidth: 1, borderColor: 'rgba(34,197,94,0.3)' },
-  pronoBadgeText:   { fontSize: 10, fontWeight: '700', color: '#22C55E' },
-  teamsRow:         { flexDirection: 'row', alignItems: 'center' },
-  teamName:         { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  teamNameRight:    { textAlign: 'right' },
-  vsText:           { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.4)', marginHorizontal: 12 },
-  scoreBadge:       { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8, backgroundColor: '#22D3EE', marginHorizontal: 10 },
-  scoreText:        { fontSize: 15, fontWeight: '900', color: '#FFFFFF' },
-  pronoBtn:         { borderRadius: 10, paddingVertical: 8, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  pronoBtnText:     { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.7)' },
+
+  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
+  headerIcon:  { fontSize: 24 },
+  headerTitle: { fontSize: 22, fontWeight: '900', color: colors.t1 },
+
+  tabsContainer: { maxHeight: 48, borderBottomWidth: 1, borderBottomColor: colors.border },
+  tabsContent:   { paddingHorizontal: spacing.lg, gap: spacing.sm, alignItems: 'center' },
+  tab:           { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.full, backgroundColor: colors.border },
+  tabActive:     { backgroundColor: colors.cyan },
+  tabText:       { fontSize: 13, fontWeight: '700', color: colors.t2 },
+  tabTextActive: { color: colors.bg },
+
+  scrollContent: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xl },
+
+  emptyState:    { alignItems: 'center', paddingTop: 60, paddingHorizontal: 32 },
+  emptyIcon:     { fontSize: 48, marginBottom: spacing.md },
+  emptyTitle:    { fontSize: 18, fontWeight: '700', color: colors.t1, marginBottom: spacing.sm },
+  emptySubtitle: { fontSize: 14, color: colors.t2, textAlign: 'center' },
+
+  eventCard:   { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
+  eventHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
+  detailIcon:  { fontSize: 14 },
+  eventRound:  { fontSize: 12, fontWeight: '700', color: colors.cyan },
+  eventTime:   { fontSize: 12, color: colors.t2 },
+
+  statusBadge:       { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.border },
+  statusFinished:    { backgroundColor: colors.greenDim },
+  statusLive:        { backgroundColor: colors.redDim },
+  statusText:        { fontSize: 10, fontWeight: '700', color: colors.t2 },
+  statusTextLive:    { color: colors.red },
+  statusTextFinished:{ color: colors.green },
+
+  pronoBadge:     { paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.greenDim, borderWidth: 1, borderColor: colors.greenBorder },
+  pronoBadgeText: { fontSize: 10, fontWeight: '700', color: colors.green },
+
+  teamsRow:      { flexDirection: 'row', alignItems: 'center' },
+  teamName:      { flex: 1, fontSize: 15, fontWeight: '700', color: colors.t1 },
+  teamNameRight: { textAlign: 'right' },
+  vsText:        { fontSize: 12, fontWeight: '900', color: colors.t3, marginHorizontal: spacing.md },
+  scoreBadge:    { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder, marginHorizontal: spacing.md },
+  scoreText:     { fontSize: 15, fontWeight: '900', color: colors.cyan },
+
+  pronoBtn:     { borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  pronoBtnText: { fontSize: 13, fontWeight: '700', color: colors.cyan },
 });
 
 export default SportEventsScreen;

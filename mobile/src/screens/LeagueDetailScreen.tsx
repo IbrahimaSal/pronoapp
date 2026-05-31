@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
@@ -11,14 +10,26 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { tokenStorage } from '../utils/tokenStorage';
 import type { League, LeagueMember, AvailableCompetition } from '../types/league.types';
+import { colors } from '../theme/colors';
+import { spacing, radius } from '../theme/spacing';
 
-const sportIcons: Record<string, string> = {
+const SPORT_ICONS: Record<string, string> = {
   football: '⚽', basketball: '🏀', tennis: '🎾',
+};
+
+const SAFE_EDGES = ['top'] as const;
+
+const getRankColor = (rank: number | null): string => {
+  if (rank === 1) return colors.gold;
+  if (rank === 2) return colors.t2;
+  if (rank === 3) return colors.orange;
+  return colors.t1;
 };
 
 const LeagueDetailScreen: React.FC = () => {
@@ -118,67 +129,60 @@ const LeagueDetailScreen: React.FC = () => {
     ]);
   };
 
-  const getRankColor = (rank: number | null) => {
-    if (rank === 1) return '#FFD700';
-    if (rank === 2) return '#C0C0C0';
-    if (rank === 3) return '#CD7F32';
-    return '#FFFFFF';
-  };
-
   const isCreator = league && currentUserId && league.creatorId === currentUserId;
   const currentMember = members.find((m) => m.userId === currentUserId);
   const isAdmin = currentMember?.role === 'ADMIN';
   const linkedComps = league?.competitions ?? [];
-  const sports = [...new Set(availableComps.map((c) => c.sportSlug))];
-  const compsBySport = sports.reduce<Record<string, AvailableCompetition[]>>((acc, s) => {
-    acc[s] = availableComps.filter((c) => c.sportSlug === s);
-    return acc;
-  }, {});
+  const compsBySport = useMemo(() => {
+    const sports = [...new Set(availableComps.map((c) => c.sportSlug))];
+    return sports.reduce<Record<string, AvailableCompetition[]>>((acc, s) => {
+      acc[s] = availableComps.filter((c) => c.sportSlug === s);
+      return acc;
+    }, {});
+  }, [availableComps]);
 
   if (loading || !league) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#22D3EE" />
+        <ActivityIndicator size="large" color={colors.cyan} />
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+    <>
+      <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Text style={styles.backText}>{'←'}</Text>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
+            <Text style={styles.backArrow}>←</Text>
           </TouchableOpacity>
           <Text style={styles.headerTitle} numberOfLines={1}>{league.name}</Text>
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Badges info */}
           <View style={styles.infoCard}>
-            {league.description && <Text style={styles.description}>{league.description}</Text>}
-            <View style={styles.infoRow}>
-              <View style={styles.infoItem}>
-                <Text style={styles.infoLabel}>Type</Text>
-                <Text style={styles.infoValue}>{league.type}</Text>
+            <View style={styles.badgeRow}>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>🔒 {league.type}</Text>
               </View>
-              <View style={styles.infoItem}>
-                <Text style={styles.infoLabel}>Membres</Text>
-                <Text style={styles.infoValue}>{members.length}{league.maxMembers ? `/${league.maxMembers}` : ''}</Text>
+              <View style={[styles.badge, styles.badgeBlue]}>
+                <Text style={[styles.badgeText, styles.badgeTextBlue]}>👥 {members.length} membres</Text>
               </View>
               {league.inviteCode && (
-                <View style={styles.infoItem}>
-                  <Text style={styles.infoLabel}>Code</Text>
-                  <Text style={styles.codeValue}>{league.inviteCode}</Text>
+                <View style={styles.codeChip}>
+                  <Text style={styles.codeChipText}>{league.inviteCode}</Text>
                 </View>
               )}
             </View>
           </View>
 
+          {/* Competitions */}
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Compétitions suivies</Text>
+            <Text style={styles.sectionLabel}>COMPÉTITIONS</Text>
             {isCreator && (
-              <TouchableOpacity style={styles.editButton} onPress={openEditCompetitions} activeOpacity={0.7}>
-                <Text style={styles.editButtonText}>✏️ Modifier</Text>
+              <TouchableOpacity style={styles.editBtn} onPress={openEditCompetitions} activeOpacity={0.7}>
+                <Text style={styles.editBtnText}>+ Modifier</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -187,67 +191,70 @@ const LeagueDetailScreen: React.FC = () => {
             <View style={styles.emptyComps}>
               <Text style={styles.emptyCompsText}>Aucune compétition configurée</Text>
               {isCreator && (
-                <TouchableOpacity style={styles.configureButton} onPress={openEditCompetitions} activeOpacity={0.7}>
-                  <Text style={styles.configureButtonText}>+ Configurer</Text>
+                <TouchableOpacity style={styles.configureBtn} onPress={openEditCompetitions} activeOpacity={0.7}>
+                  <Text style={styles.configureBtnText}>+ Configurer</Text>
                 </TouchableOpacity>
               )}
             </View>
           ) : (
-            linkedComps.map((lc) => (
-              <View key={lc.id} style={styles.competitionRow}>
-                <Text style={styles.competitionIcon}>
-                  {sportIcons[lc.competition.sport.slug] ?? '🏅'}
-                </Text>
-                <View style={styles.competitionInfo}>
-                  <Text style={styles.competitionName}>{lc.competition.name}</Text>
-                  {lc.competition.country && (
-                    <Text style={styles.competitionCountry}>{lc.competition.country}</Text>
-                  )}
+            <View style={styles.compTags}>
+              {linkedComps.map((lc) => (
+                <View key={lc.id} style={styles.compTag}>
+                  <Text style={styles.compTagText}>
+                    {SPORT_ICONS[lc.competition.sport.slug] ?? '🏅'} {lc.competition.name}
+                  </Text>
                 </View>
-              </View>
-            ))
+              ))}
+            </View>
           )}
 
-          <Text style={styles.sectionTitle}>Classement</Text>
+          {/* Action buttons */}
+          <TouchableOpacity
+            style={styles.matchdayBtn}
+            onPress={() => navigation.navigate('LeagueMatchday', { leagueId, leagueName: league.name })}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.matchdayBtnText}>📅 Voir les matchs</Text>
+          </TouchableOpacity>
+
+          {/* Leaderboard */}
+          <Text style={styles.sectionLabel}>CLASSEMENT</Text>
           {members.map((member, index) => (
-            <View key={member.id} style={styles.memberRow}>
-              <Text style={[styles.rank, { color: getRankColor(member.rank ?? index + 1) }]}>
-                #{member.rank ?? index + 1}
+            <View key={member.id} style={styles.lbRow}>
+              <Text style={[styles.lbRank, { color: getRankColor(member.rank ?? index + 1) }]}>
+                {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${member.rank ?? index + 1}`}
               </Text>
-              <View style={styles.memberAvatar}>
-                <Text style={styles.memberInitial}>{member.user.username.charAt(0).toUpperCase()}</Text>
+              <View style={styles.lbAvatar}>
+                <Text style={styles.lbAvatarText}>{member.user.username.charAt(0).toUpperCase()}</Text>
               </View>
-              <View style={styles.memberInfo}>
-                <Text style={styles.memberName}>{member.user.username}</Text>
-                <Text style={styles.memberRole}>{member.role}</Text>
-              </View>
-              <Text style={styles.memberPoints}>{member.totalPoints} pts</Text>
+              <Text style={styles.lbName}>{member.user.username}</Text>
+              <Text style={styles.lbPts}>{member.totalPoints}</Text>
             </View>
           ))}
 
-          <View style={styles.actionsSection}>
-            <TouchableOpacity
-              style={styles.rulesButton}
-              onPress={() => navigation.navigate('LeagueRules', {
-                leagueId,
-                leagueName: league.name,
-                isAdmin: !!isAdmin,
-                scoringPreset: league.settings?.scoringPreset,
-              })}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.rulesButtonText}>📋 Règles de scoring</Text>
+          {/* Scoring rules */}
+          <TouchableOpacity
+            style={styles.rulesBtn}
+            onPress={() => navigation.navigate('LeagueRules', {
+              leagueId,
+              leagueName: league.name,
+              isAdmin: !!isAdmin,
+              scoringPreset: league.settings?.scoringPreset,
+            })}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.rulesBtnText}>📋 Règles de scoring</Text>
+          </TouchableOpacity>
+
+          {isCreator ? (
+            <TouchableOpacity style={styles.deleteBtn} onPress={handleDeleteLeague} activeOpacity={0.7}>
+              <Text style={styles.deleteBtnText}>Supprimer la league</Text>
             </TouchableOpacity>
-            {isCreator ? (
-              <TouchableOpacity style={styles.deleteButton} onPress={handleDeleteLeague}>
-                <Text style={styles.deleteButtonText}>Supprimer la league</Text>
-              </TouchableOpacity>
-            ) : (
-              <TouchableOpacity style={styles.leaveButton} onPress={handleLeaveLeague}>
-                <Text style={styles.leaveButtonText}>Quitter la league</Text>
-              </TouchableOpacity>
-            )}
-          </View>
+          ) : (
+            <TouchableOpacity style={styles.leaveBtn} onPress={handleLeaveLeague} activeOpacity={0.7}>
+              <Text style={styles.leaveBtnText}>Quitter la ligue</Text>
+            </TouchableOpacity>
+          )}
         </ScrollView>
       </SafeAreaView>
 
@@ -262,13 +269,13 @@ const LeagueDetailScreen: React.FC = () => {
             </View>
 
             {loadingComps ? (
-              <ActivityIndicator color="#22D3EE" style={{ marginVertical: 40 }} />
+              <ActivityIndicator color={colors.cyan} style={styles.modalLoader} />
             ) : (
               <ScrollView style={styles.modalScroll} showsVerticalScrollIndicator={false}>
                 {Object.entries(compsBySport).map(([sport, comps]) => (
                   <View key={sport}>
                     <Text style={styles.sportGroupLabel}>
-                      {sportIcons[sport] ?? '🏅'} {sport.charAt(0).toUpperCase() + sport.slice(1)}
+                      {SPORT_ICONS[sport] ?? '🏅'} {sport.charAt(0).toUpperCase() + sport.slice(1)}
                     </Text>
                     {comps.map((c) => {
                       const selected = selectedIds.has(c.id);
@@ -277,7 +284,7 @@ const LeagueDetailScreen: React.FC = () => {
                           <View style={[styles.checkbox, selected && styles.checkboxActive]}>
                             {selected && <Text style={styles.checkmark}>✓</Text>}
                           </View>
-                          <View style={{ flex: 1 }}>
+                          <View style={styles.compItemInfo}>
                             <Text style={styles.compItemName}>{c.name}</Text>
                             {c.country && <Text style={styles.compItemCountry}>{c.country}</Text>}
                           </View>
@@ -290,83 +297,93 @@ const LeagueDetailScreen: React.FC = () => {
             )}
 
             <TouchableOpacity
-              style={[styles.saveButton, saving && { opacity: 0.5 }]}
+              style={[styles.saveBtn, saving && { opacity: 0.5 }]}
               onPress={saveCompetitions}
               disabled={saving}
               activeOpacity={0.8}
             >
               {saving
-                ? <ActivityIndicator color="#FFFFFF" />
-                : <Text style={styles.saveButtonText}>Enregistrer ({selectedIds.size} sélectionnée{selectedIds.size > 1 ? 's' : ''})</Text>
+                ? <ActivityIndicator color={colors.bg} />
+                : <Text style={styles.saveBtnText}>Enregistrer ({selectedIds.size} sélectionnée{selectedIds.size > 1 ? 's' : ''})</Text>
               }
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
-    </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  safeArea: { flex: 1 },
-  loadingContainer: { flex: 1, backgroundColor: '#0F172A', justifyContent: 'center', alignItems: 'center' },
-  header: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  backButton: { padding: 8 },
-  backText: { fontSize: 24, color: '#FFFFFF' },
-  headerTitle: { fontSize: 24, fontWeight: '900', color: '#FFFFFF', flex: 1 },
-  scrollContent: { padding: 16, gap: 16, paddingBottom: 40 },
-  infoCard: { backgroundColor: 'rgba(30,41,59,0.9)', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', gap: 12 },
-  description: { fontSize: 14, color: 'rgba(255,255,255,0.7)' },
-  infoRow: { flexDirection: 'row', gap: 16 },
-  infoItem: { flex: 1 },
-  infoLabel: { fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase' },
-  infoValue: { fontSize: 16, fontWeight: '700', color: '#FFFFFF', marginTop: 4 },
-  codeValue: { fontSize: 16, fontWeight: '900', color: '#22D3EE', marginTop: 4, letterSpacing: 2 },
+  safe:             { flex: 1, backgroundColor: colors.bg },
+  loadingContainer: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center' },
+
+  header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.md },
+  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
+  headerTitle: { fontSize: 22, fontWeight: '900', color: colors.t1, flex: 1 },
+
+  scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.lg },
+
+  infoCard:  { backgroundColor: colors.s2, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
+  badgeRow:  { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap', alignItems: 'center' },
+  badge:     { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.full, backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.borderL },
+  badgeText: { fontSize: 10, fontWeight: '700', color: colors.t2 },
+  badgeBlue: { backgroundColor: colors.blueDim, borderColor: colors.blueBorder },
+  badgeTextBlue: { color: colors.blue },
+  codeChip:  { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  codeChipText: { fontSize: 10, fontWeight: '700', color: colors.cyan, letterSpacing: 1 },
+
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
-  editButton: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: 'rgba(34,211,238,0.15)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.3)' },
-  editButtonText: { fontSize: 12, fontWeight: '700', color: '#22D3EE' },
-  emptyComps: { alignItems: 'center', padding: 24, gap: 12, backgroundColor: 'rgba(30,41,59,0.5)', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
-  emptyCompsText: { fontSize: 14, color: 'rgba(255,255,255,0.4)' },
-  configureButton: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 8, backgroundColor: '#22D3EE' },
-  configureButtonText: { fontSize: 13, fontWeight: '800', color: '#0F172A' },
-  competitionRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(30,41,59,0.9)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  competitionIcon: { fontSize: 24 },
-  competitionInfo: { flex: 1 },
-  competitionName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  competitionCountry: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2 },
-  memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(30,41,59,0.9)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
-  rank: { fontSize: 16, fontWeight: '900', width: 36, textAlign: 'center' },
-  memberAvatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(34,211,238,0.2)', justifyContent: 'center', alignItems: 'center' },
-  memberInitial: { fontSize: 16, fontWeight: '900', color: '#22D3EE' },
-  memberInfo: { flex: 1 },
-  memberName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  memberRole: { fontSize: 10, color: 'rgba(255,255,255,0.4)' },
-  memberPoints: { fontSize: 16, fontWeight: '900', color: '#22D3EE' },
-  actionsSection: { marginTop: 8, gap: 10 },
-  rulesButton: { borderWidth: 1, borderColor: 'rgba(34,211,238,0.4)', borderRadius: 12, paddingVertical: 12, alignItems: 'center', backgroundColor: 'rgba(34,211,238,0.05)' },
-  rulesButtonText: { fontSize: 13, fontWeight: '700', color: '#22D3EE' },
-  leaveButton: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#F97316', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  leaveButtonText: { fontSize: 14, fontWeight: '700', color: '#F97316' },
-  deleteButton: { backgroundColor: 'rgba(239,68,68,0.15)', borderWidth: 1, borderColor: '#EF4444', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  deleteButtonText: { fontSize: 14, fontWeight: '700', color: '#EF4444' },
+  sectionLabel:  { fontSize: 10, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: colors.t3 },
+  editBtn:       { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  editBtnText:   { fontSize: 11, fontWeight: '700', color: colors.cyan },
+
+  compTags:   { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
+  compTag:    { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.full, backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.borderL },
+  compTagText:{ fontSize: 11, fontWeight: '600', color: colors.t2 },
+
+  emptyComps:    { alignItems: 'center', padding: spacing.xl, gap: spacing.md, backgroundColor: colors.s2, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
+  emptyCompsText:{ fontSize: 14, color: colors.t3 },
+  configureBtn:  { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.md, backgroundColor: colors.cyan },
+  configureBtnText: { fontSize: 13, fontWeight: '800', color: colors.bg },
+
+  matchdayBtn:     { alignItems: 'center', paddingVertical: spacing.md, borderRadius: radius.full, backgroundColor: colors.cyan },
+  matchdayBtnText: { fontSize: 13, fontWeight: '800', color: colors.bg },
+
+  lbRow:       { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
+  lbRank:      { width: 28, fontSize: 14, fontWeight: '900', textAlign: 'center' },
+  lbAvatar:    { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
+  lbAvatarText:{ fontSize: 12, fontWeight: '800', color: colors.cyan },
+  lbName:      { flex: 1, fontSize: 13, fontWeight: '600', color: colors.t1 },
+  lbPts:       { fontSize: 14, fontWeight: '800', color: colors.cyan },
+
+  rulesBtn:     { borderWidth: 1, borderColor: colors.cyanBorder, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center', backgroundColor: colors.cyanDim },
+  rulesBtnText: { fontSize: 13, fontWeight: '700', color: colors.cyan },
+  leaveBtn:     { borderWidth: 1, borderColor: colors.redBorder, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', backgroundColor: colors.redDim },
+  leaveBtnText: { fontSize: 14, fontWeight: '700', color: colors.red },
+  deleteBtn:    { borderWidth: 1, borderColor: colors.redBorder, borderRadius: radius.md, paddingVertical: spacing.lg, alignItems: 'center', backgroundColor: colors.redDim },
+  deleteBtnText:{ fontSize: 14, fontWeight: '700', color: colors.red },
+
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
-  modalSheet: { backgroundColor: '#1E293B', borderTopLeftRadius: 20, borderTopRightRadius: 20, paddingBottom: 32, maxHeight: '80%' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.08)' },
-  modalTitle: { fontSize: 18, fontWeight: '900', color: '#FFFFFF' },
-  modalClose: { fontSize: 18, color: 'rgba(255,255,255,0.5)', padding: 4 },
-  modalScroll: { paddingHorizontal: 16, paddingTop: 8 },
-  sportGroupLabel: { fontSize: 13, fontWeight: '800', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', marginTop: 16, marginBottom: 6 },
-  compItem: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, marginBottom: 4, backgroundColor: 'rgba(255,255,255,0.04)' },
-  compItemSelected: { backgroundColor: 'rgba(34,211,238,0.1)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.3)' },
-  compItemName: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-  compItemCountry: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 1 },
-  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: 'rgba(255,255,255,0.3)', justifyContent: 'center', alignItems: 'center' },
-  checkboxActive: { borderColor: '#22D3EE', backgroundColor: '#22D3EE' },
-  checkmark: { fontSize: 12, fontWeight: '900', color: '#FFFFFF' },
-  saveButton: { marginHorizontal: 16, marginTop: 16, backgroundColor: '#22D3EE', borderRadius: 14, paddingVertical: 14, alignItems: 'center' },
-  saveButtonText: { fontSize: 15, fontWeight: '900', color: '#0F172A' },
+  modalSheet:   { backgroundColor: colors.s2, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingBottom: 32, maxHeight: '80%' },
+  modalHeader:  { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.xl, borderBottomWidth: 1, borderBottomColor: colors.border },
+  modalTitle:   { fontSize: 18, fontWeight: '900', color: colors.t1 },
+  modalClose:   { fontSize: 18, color: colors.t3, padding: spacing.xs },
+  modalLoader:  { marginVertical: 40 },
+  modalScroll:  { paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
+
+  sportGroupLabel: { fontSize: 12, fontWeight: '800', color: colors.t3, textTransform: 'uppercase', marginTop: spacing.lg, marginBottom: spacing.sm },
+  compItem:        { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, marginBottom: spacing.xs, backgroundColor: colors.s3 },
+  compItemSelected:{ backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  compItemInfo:    { flex: 1 },
+  compItemName:    { fontSize: 14, fontWeight: '700', color: colors.t1 },
+  compItemCountry: { fontSize: 11, color: colors.t3, marginTop: 1 },
+  checkbox:        { width: 22, height: 22, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.borderL, justifyContent: 'center', alignItems: 'center' },
+  checkboxActive:  { borderColor: colors.cyan, backgroundColor: colors.cyan },
+  checkmark:       { fontSize: 12, fontWeight: '900', color: colors.bg },
+  saveBtn:         { marginHorizontal: spacing.lg, marginTop: spacing.lg, backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: spacing.lg, alignItems: 'center' },
+  saveBtnText:     { fontSize: 15, fontWeight: '900', color: colors.bg },
 });
 
 export default LeagueDetailScreen;
