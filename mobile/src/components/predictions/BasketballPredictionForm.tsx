@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 import { useCountdown } from '../../hooks/useCountdown';
 import RecapCard from './RecapCard';
+import { colors } from '../../theme/colors';
+import { spacing, radius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 import type { ScoringRule } from './PredictionFormFactory';
 
 interface Props {
@@ -55,7 +58,6 @@ const BasketballPredictionForm: React.FC<Props> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
 
-      {/* ── Section 1 : SCORE ── */}
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>🏀 Score final</Text>
 
@@ -68,7 +70,7 @@ const BasketballPredictionForm: React.FC<Props> = ({
               onChangeText={(v) => { if (/^\d{0,3}$/.test(v)) setHomeScore(v); }}
               keyboardType="numeric"
               placeholder="—"
-              placeholderTextColor="#334155"
+              placeholderTextColor={colors.borderL}
               selectTextOnFocus
               maxLength={3}
             />
@@ -84,7 +86,7 @@ const BasketballPredictionForm: React.FC<Props> = ({
               onChangeText={(v) => { if (/^\d{0,3}$/.test(v)) setAwayScore(v); }}
               keyboardType="numeric"
               placeholder="—"
-              placeholderTextColor="#334155"
+              placeholderTextColor={colors.borderL}
               selectTextOnFocus
               maxLength={3}
             />
@@ -104,7 +106,6 @@ const BasketballPredictionForm: React.FC<Props> = ({
         )}
       </View>
 
-      {/* ── Section 3 : RÉCAP ── */}
       {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
 
       <TouchableOpacity
@@ -123,21 +124,25 @@ const BasketballPredictionForm: React.FC<Props> = ({
 };
 
 const styles = StyleSheet.create({
-  scroll:             { padding: 16, gap: 16, paddingBottom: 48 },
-  section:            { backgroundColor: '#1E293B', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
-  sectionLabel:       { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 1 },
-  scoreRow:           { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
-  teamBlock:          { flex: 1, alignItems: 'center', gap: 8 },
-  teamName:           { fontSize: 13, fontWeight: '700', color: '#E2E8F0', textAlign: 'center' },
-  scoreInput:         { width: 80, height: 72, backgroundColor: '#0F172A', borderRadius: 14, borderWidth: 2, borderColor: '#22D3EE', color: '#22D3EE', fontSize: 26, fontWeight: '900', textAlign: 'center' },
-  scoreSep:           { fontSize: 28, color: '#475569', fontWeight: '300', marginTop: 24 },
-  potentialRow:       { backgroundColor: 'rgba(34,211,238,0.07)', borderRadius: 10, padding: 8, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(34,211,238,0.2)' },
-  potentialText:      { fontSize: 13, fontWeight: '700', color: '#22D3EE' },
-  countdownRow:       { alignItems: 'center' },
-  countdownText:      { fontSize: 12, color: '#F59E0B', fontWeight: '600', backgroundColor: 'rgba(245,158,11,0.1)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)' },
-  submitBtn:          { backgroundColor: '#22D3EE', borderRadius: 16, paddingVertical: 18, alignItems: 'center' },
-  submitBtnDisabled:  { opacity: 0.35 },
-  submitBtnText:      { fontSize: 16, fontWeight: '900', color: '#0F172A' },
+  scroll:           { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
+  section:          { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md, borderWidth: 1, borderColor: colors.border },
+  sectionLabel:     { ...typography.label, color: colors.cyan, textTransform: 'uppercase', letterSpacing: 1, fontSize: 13, fontWeight: '800' },
+
+  scoreRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+  teamBlock:        { flex: 1, alignItems: 'center', gap: spacing.sm },
+  teamName:         { ...typography.h3, color: colors.t1, textAlign: 'center' },
+  scoreInput:       { width: 80, height: 72, backgroundColor: colors.s1, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.cyan, color: colors.cyan, fontSize: 26, fontWeight: '900', textAlign: 'center' },
+  scoreSep:         { fontSize: 28, color: colors.t3, fontWeight: '300', marginTop: spacing.xl },
+
+  potentialRow:     { backgroundColor: colors.cyanDim, borderRadius: radius.md, padding: spacing.sm, alignItems: 'center', borderWidth: 1, borderColor: colors.cyanBorder },
+  potentialText:    { ...typography.h3, color: colors.cyan },
+
+  countdownRow:     { alignItems: 'center' },
+  countdownText:    { ...typography.caption, color: colors.orange, fontWeight: '600', backgroundColor: colors.orangeDim, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.orangeBorder },
+
+  submitBtn:        { backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: 18, alignItems: 'center' },
+  submitBtnDisabled:{ opacity: 0.35 },
+  submitBtnText:    { fontSize: 16, fontWeight: '900', color: colors.bg },
 });
 
 export default BasketballPredictionForm;

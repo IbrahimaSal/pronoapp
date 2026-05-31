@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import { useCountdown } from '../../hooks/useCountdown';
 import RecapCard from './RecapCard';
+import { colors } from '../../theme/colors';
+import { spacing, radius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 import type { ScoringRule } from './PredictionFormFactory';
 
 interface BonusPredictions {
@@ -98,7 +101,6 @@ const FootballPredictionForm: React.FC<Props> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
 
-      {/* ── Section 1 : SCORE ── */}
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>⚽ Score final</Text>
 
@@ -111,7 +113,7 @@ const FootballPredictionForm: React.FC<Props> = ({
               onChangeText={(v) => { if (/^\d{0,2}$/.test(v)) setHomeScore(v); }}
               keyboardType="numeric"
               placeholder="—"
-              placeholderTextColor="#334155"
+              placeholderTextColor={colors.borderL}
               selectTextOnFocus
               maxLength={2}
             />
@@ -127,7 +129,7 @@ const FootballPredictionForm: React.FC<Props> = ({
               onChangeText={(v) => { if (/^\d{0,2}$/.test(v)) setAwayScore(v); }}
               keyboardType="numeric"
               placeholder="—"
-              placeholderTextColor="#334155"
+              placeholderTextColor={colors.borderL}
               selectTextOnFocus
               maxLength={2}
             />
@@ -147,7 +149,6 @@ const FootballPredictionForm: React.FC<Props> = ({
         )}
       </View>
 
-      {/* ── Section 2 : BONUS (football, si buteurs activés) ── */}
       {buteursEnabled && (
         <View style={styles.section}>
           <TouchableOpacity
@@ -165,7 +166,6 @@ const FootballPredictionForm: React.FC<Props> = ({
           {bonusVisible && (
             <View style={styles.bonusBody}>
 
-              {/* Premier buteur */}
               <Text style={styles.bonusGroupLabel}>Premier buteur</Text>
               <View style={styles.teamToggleRow}>
                 {(['home', 'away'] as const).map((side) => (
@@ -186,10 +186,9 @@ const FootballPredictionForm: React.FC<Props> = ({
                 value={bonus.firstScorer.name}
                 onChangeText={(v) => setBonus((p) => ({ ...p, firstScorer: { ...p.firstScorer, name: v } }))}
                 placeholder="Nom du joueur (optionnel)"
-                placeholderTextColor="#334155"
+                placeholderTextColor={colors.borderL}
               />
 
-              {/* Buteurs anytime */}
               <Text style={styles.bonusGroupLabel}>Buteurs (anytime)</Text>
               {bonus.anytimeScorers.map((s, i) => (
                 <View key={i} style={styles.anytimeRow}>
@@ -212,7 +211,7 @@ const FootballPredictionForm: React.FC<Props> = ({
                     value={s.name}
                     onChangeText={(v) => setAnytimeScorer(i, 'name', v)}
                     placeholder={`Joueur ${i + 1} (optionnel)`}
-                    placeholderTextColor="#334155"
+                    placeholderTextColor={colors.borderL}
                   />
                 </View>
               ))}
@@ -222,7 +221,6 @@ const FootballPredictionForm: React.FC<Props> = ({
                 </TouchableOpacity>
               )}
 
-              {/* Tranche horaire premier but */}
               <Text style={styles.bonusGroupLabel}>Tranche horaire — 1er but</Text>
               <View style={styles.windowsRow}>
                 {GOAL_WINDOWS.map((w) => (
@@ -237,7 +235,6 @@ const FootballPredictionForm: React.FC<Props> = ({
                 ))}
               </View>
 
-              {/* Carton rouge */}
               <View style={styles.toggleRow}>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.bonusGroupLabel}>🟥 Carton rouge</Text>
@@ -261,30 +258,28 @@ const FootballPredictionForm: React.FC<Props> = ({
                 <Switch
                   value={bonus.redCard.enabled}
                   onValueChange={(v) => setBonus((p) => ({ ...p, redCard: { ...p.redCard, enabled: v } }))}
-                  trackColor={{ false: '#334155', true: 'rgba(34,211,238,0.3)' }}
-                  thumbColor={bonus.redCard.enabled ? '#22D3EE' : '#64748B'}
+                  trackColor={{ false: colors.borderL, true: colors.cyanDim }}
+                  thumbColor={bonus.redCard.enabled ? colors.cyan : colors.t3}
                 />
               </View>
 
-              {/* Penalty */}
               <View style={styles.toggleRow}>
                 <Text style={styles.bonusGroupLabel}>Penalty dans le match</Text>
                 <Switch
                   value={bonus.penalty}
                   onValueChange={(v) => setBonus((p) => ({ ...p, penalty: v }))}
-                  trackColor={{ false: '#334155', true: 'rgba(34,211,238,0.3)' }}
-                  thumbColor={bonus.penalty ? '#22D3EE' : '#64748B'}
+                  trackColor={{ false: colors.borderL, true: colors.cyanDim }}
+                  thumbColor={bonus.penalty ? colors.cyan : colors.t3}
                 />
               </View>
 
-              {/* CSC */}
               <View style={styles.toggleRow}>
                 <Text style={styles.bonusGroupLabel}>CSC (contre son camp)</Text>
                 <Switch
                   value={bonus.ownGoal}
                   onValueChange={(v) => setBonus((p) => ({ ...p, ownGoal: v }))}
-                  trackColor={{ false: '#334155', true: 'rgba(34,211,238,0.3)' }}
-                  thumbColor={bonus.ownGoal ? '#22D3EE' : '#64748B'}
+                  trackColor={{ false: colors.borderL, true: colors.cyanDim }}
+                  thumbColor={bonus.ownGoal ? colors.cyan : colors.t3}
                 />
               </View>
             </View>
@@ -292,10 +287,8 @@ const FootballPredictionForm: React.FC<Props> = ({
         </View>
       )}
 
-      {/* ── Section 3 : RÉCAP ── */}
       {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
 
-      {/* ── Submit ── */}
       <TouchableOpacity
         style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
         onPress={handleSubmit}
@@ -312,52 +305,52 @@ const FootballPredictionForm: React.FC<Props> = ({
 };
 
 const styles = StyleSheet.create({
-  scroll:             { padding: 16, gap: 16, paddingBottom: 48 },
-  section:            { backgroundColor: '#1E293B', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
-  sectionLabel:       { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 1 },
+  scroll:              { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
+  section:             { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md, borderWidth: 1, borderColor: colors.border },
+  sectionLabel:        { ...typography.label, color: colors.cyan, textTransform: 'uppercase', letterSpacing: 1, fontSize: 13, fontWeight: '800' },
 
-  scoreRow:           { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
-  teamBlock:          { flex: 1, alignItems: 'center', gap: 8 },
-  teamName:           { fontSize: 13, fontWeight: '700', color: '#E2E8F0', textAlign: 'center' },
-  scoreInput:         { width: 72, height: 72, backgroundColor: '#0F172A', borderRadius: 14, borderWidth: 2, borderColor: '#22D3EE', color: '#22D3EE', fontSize: 28, fontWeight: '900', textAlign: 'center' },
-  scoreSep:           { fontSize: 28, color: '#475569', fontWeight: '300', marginTop: 24 },
+  scoreRow:            { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+  teamBlock:           { flex: 1, alignItems: 'center', gap: spacing.sm },
+  teamName:            { ...typography.h3, color: colors.t1, textAlign: 'center' },
+  scoreInput:          { width: 72, height: 72, backgroundColor: colors.s1, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.cyan, color: colors.cyan, fontSize: 28, fontWeight: '900', textAlign: 'center' },
+  scoreSep:            { fontSize: 28, color: colors.t3, fontWeight: '300', marginTop: spacing.xl },
 
-  potentialRow:       { backgroundColor: 'rgba(34,211,238,0.07)', borderRadius: 10, padding: 8, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(34,211,238,0.2)' },
-  potentialText:      { fontSize: 13, fontWeight: '700', color: '#22D3EE' },
+  potentialRow:        { backgroundColor: colors.cyanDim, borderRadius: radius.md, padding: spacing.sm, alignItems: 'center', borderWidth: 1, borderColor: colors.cyanBorder },
+  potentialText:       { ...typography.h3, color: colors.cyan },
 
-  countdownRow:       { alignItems: 'center' },
-  countdownText:      { fontSize: 12, color: '#F59E0B', fontWeight: '600', backgroundColor: 'rgba(245,158,11,0.1)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)' },
+  countdownRow:        { alignItems: 'center' },
+  countdownText:       { ...typography.caption, color: colors.orange, fontWeight: '600', backgroundColor: colors.orangeDim, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.orangeBorder },
 
-  collapseHeader:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  collapseChevron:    { fontSize: 11, color: '#22D3EE' },
-  collapsedHint:      { fontSize: 11, color: '#475569' },
+  collapseHeader:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  collapseChevron:     { ...typography.caption, color: colors.cyan },
+  collapsedHint:       { ...typography.caption, color: colors.t3 },
 
-  bonusBody:          { gap: 14 },
-  bonusGroupLabel:    { fontSize: 12, fontWeight: '700', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  bonusBody:           { gap: 14 },
+  bonusGroupLabel:     { ...typography.caption, color: colors.t2, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: spacing.xs },
 
-  teamToggleRow:      { flexDirection: 'row', gap: 8, marginBottom: 6 },
-  teamToggleBtn:      { flex: 1, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', backgroundColor: '#0F172A' },
-  teamToggleBtnActive:{ borderColor: '#22D3EE', backgroundColor: 'rgba(34,211,238,0.12)' },
-  teamToggleTxt:      { fontSize: 11, fontWeight: '700', color: '#64748B' },
-  teamToggleTxtActive:{ color: '#22D3EE' },
+  teamToggleRow:       { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.xs },
+  teamToggleBtn:       { flex: 1, paddingVertical: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderL, alignItems: 'center', backgroundColor: colors.s1 },
+  teamToggleBtnActive: { borderColor: colors.cyan, backgroundColor: colors.cyanDim },
+  teamToggleTxt:       { ...typography.caption, fontWeight: '700', color: colors.t3 },
+  teamToggleTxtActive: { color: colors.cyan },
 
-  nameInput:          { backgroundColor: '#0F172A', borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', color: '#E2E8F0', fontSize: 13, paddingHorizontal: 12, paddingVertical: 10 },
+  nameInput:           { backgroundColor: colors.s1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderL, color: colors.t1, fontSize: 13, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
 
-  anytimeRow:         { gap: 6 },
-  addBtn:             { alignItems: 'center', paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(34,211,238,0.2)', backgroundColor: 'rgba(34,211,238,0.05)' },
-  addBtnText:         { fontSize: 12, fontWeight: '700', color: '#22D3EE' },
+  anytimeRow:          { gap: spacing.xs },
+  addBtn:              { alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.cyanBorder, backgroundColor: colors.cyanDim },
+  addBtnText:          { ...typography.caption, fontWeight: '700', color: colors.cyan },
 
-  windowsRow:         { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  windowBtn:          { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', backgroundColor: '#0F172A' },
-  windowBtnActive:    { borderColor: '#22D3EE', backgroundColor: 'rgba(34,211,238,0.12)' },
-  windowBtnTxt:       { fontSize: 11, fontWeight: '700', color: '#64748B' },
-  windowBtnTxtActive: { color: '#22D3EE' },
+  windowsRow:          { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  windowBtn:           { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderL, backgroundColor: colors.s1 },
+  windowBtnActive:     { borderColor: colors.cyan, backgroundColor: colors.cyanDim },
+  windowBtnTxt:        { ...typography.caption, fontWeight: '700', color: colors.t3 },
+  windowBtnTxtActive:  { color: colors.cyan },
 
-  toggleRow:          { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  toggleRow:           { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 
-  submitBtn:          { backgroundColor: '#22D3EE', borderRadius: 16, paddingVertical: 18, alignItems: 'center' },
-  submitBtnDisabled:  { opacity: 0.35 },
-  submitBtnText:      { fontSize: 16, fontWeight: '900', color: '#0F172A' },
+  submitBtn:           { backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: 18, alignItems: 'center' },
+  submitBtnDisabled:   { opacity: 0.35 },
+  submitBtnText:       { fontSize: 16, fontWeight: '900', color: colors.bg },
 });
 
 export default FootballPredictionForm;

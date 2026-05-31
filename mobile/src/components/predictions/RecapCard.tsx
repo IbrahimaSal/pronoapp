@@ -1,37 +1,40 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { colors } from '../../theme/colors';
+import { spacing, radius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 
 interface Props {
   maxBasePoints: number;
 }
 
 const RecapCard: React.FC<Props> = ({ maxBasePoints }) => (
-  <View style={styles.recapCard}>
-    <Text style={styles.recapTitle}>📊 Récapitulatif</Text>
-    <View style={styles.recapRow}>
-      <Text style={styles.recapLabel}>Points de base max</Text>
-      <Text style={styles.recapValue}>~{maxBasePoints} pts</Text>
+  <View style={styles.card}>
+    <Text style={styles.title}>📊 Récapitulatif</Text>
+    <View style={styles.row}>
+      <Text style={styles.label}>Points de base max</Text>
+      <Text style={styles.value}>~{maxBasePoints} pts</Text>
     </View>
-    <View style={styles.recapRow}>
-      <Text style={styles.recapLabel}>×Multiplicateur (cote)</Text>
-      <Text style={styles.recapValue}>×1.0</Text>
+    <View style={styles.row}>
+      <Text style={styles.label}>×Multiplicateur (cote)</Text>
+      <Text style={styles.value}>×1.0</Text>
     </View>
-    <View style={[styles.recapRow, styles.recapTotal]}>
-      <Text style={styles.recapTotalLabel}>Total max estimé</Text>
-      <Text style={styles.recapTotalValue}>~{maxBasePoints} pts</Text>
+    <View style={[styles.row, styles.totalRow]}>
+      <Text style={styles.totalLabel}>Total max estimé</Text>
+      <Text style={styles.totalValue}>~{maxBasePoints} pts</Text>
     </View>
   </View>
 );
 
 const styles = StyleSheet.create({
-  recapCard:       { backgroundColor: '#1E293B', borderRadius: 16, padding: 16, gap: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
-  recapTitle:      { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 4 },
-  recapRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  recapLabel:      { fontSize: 13, color: '#64748B' },
-  recapValue:      { fontSize: 13, fontWeight: '700', color: '#E2E8F0' },
-  recapTotal:      { borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.07)', paddingTop: 10, marginTop: 4 },
-  recapTotalLabel: { fontSize: 14, fontWeight: '800', color: '#E2E8F0' },
-  recapTotalValue: { fontSize: 18, fontWeight: '900', color: '#22D3EE' },
+  card:       { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, borderWidth: 1, borderColor: colors.border },
+  title:      { ...typography.label, color: colors.cyan, textTransform: 'uppercase', letterSpacing: 1, marginBottom: spacing.xs, fontSize: 13, fontWeight: '800' },
+  row:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  label:      { ...typography.h3, color: colors.t3 },
+  value:      { ...typography.h3, color: colors.t1, fontWeight: '700' },
+  totalRow:   { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: spacing.sm, marginTop: spacing.xs },
+  totalLabel: { ...typography.body, color: colors.t1, fontWeight: '800' },
+  totalValue: { fontSize: 18, fontWeight: '900', color: colors.cyan },
 });
 
 export default RecapCard;

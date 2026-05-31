@@ -1,17 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { apiService } from '../services/api.service';
 import { predictionsService } from '../services/predictions.service';
+import { ScreenShell } from '../components/organisms/ScreenShell';
 import PredictionFormFactory, { ScoringRule } from '../components/predictions/PredictionFormFactory';
 
 const PredictionFormScreen: React.FC = () => {
@@ -77,44 +70,26 @@ const PredictionFormScreen: React.FC = () => {
   };
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={{ flex: 1 }}>
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
-          <Text style={styles.title}>
-            {isUpdate ? 'Modifier mon prono' : 'Mon pronostic'}
-          </Text>
-          <View style={{ width: 36 }} />
-        </View>
-
-        {loading ? (
-          <ActivityIndicator color="#22D3EE" style={{ marginTop: 48 }} />
-        ) : (
-          <PredictionFormFactory
-            sportSlug={sportSlug}
-            homeTeam={homeTeam}
-            awayTeam={awayTeam}
-            startsAt={startsAt}
-            baseRules={baseRules}
-            buteursEnabled={buteursEnabled}
-            onSubmit={handleSubmit}
-            initialValues={initialValues}
-            submitting={submitting}
-          />
-        )}
-      </SafeAreaView>
-    </View>
+    <ScreenShell
+      title={isUpdate ? 'Modifier mon prono' : 'Mon pronostic'}
+      onBack={() => navigation.goBack()}
+      scrollable={false}
+      noPadding
+      loading={loading}
+    >
+      <PredictionFormFactory
+        sportSlug={sportSlug}
+        homeTeam={homeTeam}
+        awayTeam={awayTeam}
+        startsAt={startsAt}
+        baseRules={baseRules}
+        buteursEnabled={buteursEnabled}
+        onSubmit={handleSubmit}
+        initialValues={initialValues}
+        submitting={submitting}
+      />
+    </ScreenShell>
   );
 };
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  header:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
-  backBtn:   { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  backArrow: { color: '#E2E8F0', fontSize: 28, fontWeight: '300' },
-  title:     { color: '#E2E8F0', fontSize: 18, fontWeight: '700' },
-});
 
 export default PredictionFormScreen;

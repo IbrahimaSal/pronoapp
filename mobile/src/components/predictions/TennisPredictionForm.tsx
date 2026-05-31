@@ -9,6 +9,9 @@ import {
 } from 'react-native';
 import { useCountdown } from '../../hooks/useCountdown';
 import RecapCard from './RecapCard';
+import { colors } from '../../theme/colors';
+import { spacing, radius } from '../../theme/spacing';
+import { typography } from '../../theme/typography';
 import type { ScoringRule } from './PredictionFormFactory';
 
 interface Props {
@@ -76,7 +79,6 @@ const TennisPredictionForm: React.FC<Props> = ({
   return (
     <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
 
-      {/* ── Vainqueur ── */}
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>🎾 Vainqueur</Text>
         <View style={styles.winnerRow}>
@@ -101,7 +103,6 @@ const TennisPredictionForm: React.FC<Props> = ({
         )}
       </View>
 
-      {/* ── Sets ── */}
       <View style={styles.section}>
         <View style={styles.setsHeader}>
           <Text style={styles.sectionLabel}>Sets ({sets.length})</Text>
@@ -112,7 +113,7 @@ const TennisPredictionForm: React.FC<Props> = ({
               disabled={sets.length >= 5}
               activeOpacity={0.7}
             >
-              <Text style={styles.setBtnText}>+ Ajouter un set</Text>
+              <Text style={styles.setBtnText}>+ Ajouter</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.setBtn, sets.length <= 1 && styles.setBtnDisabled]}
@@ -137,7 +138,7 @@ const TennisPredictionForm: React.FC<Props> = ({
                   onChangeText={(v) => updateSet(idx, 'home', v)}
                   keyboardType="numeric"
                   placeholder="—"
-                  placeholderTextColor="#334155"
+                  placeholderTextColor={colors.borderL}
                   selectTextOnFocus
                   maxLength={1}
                 />
@@ -151,7 +152,7 @@ const TennisPredictionForm: React.FC<Props> = ({
                   onChangeText={(v) => updateSet(idx, 'away', v)}
                   keyboardType="numeric"
                   placeholder="—"
-                  placeholderTextColor="#334155"
+                  placeholderTextColor={colors.borderL}
                   selectTextOnFocus
                   maxLength={1}
                 />
@@ -161,7 +162,6 @@ const TennisPredictionForm: React.FC<Props> = ({
         ))}
       </View>
 
-      {/* ── RÉCAP ── */}
       {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
 
       <TouchableOpacity
@@ -180,36 +180,36 @@ const TennisPredictionForm: React.FC<Props> = ({
 };
 
 const styles = StyleSheet.create({
-  scroll:              { padding: 16, gap: 16, paddingBottom: 48 },
-  section:             { backgroundColor: '#1E293B', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)' },
-  sectionLabel:        { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 1 },
+  scroll:              { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl * 2 },
+  section:             { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.md, borderWidth: 1, borderColor: colors.border },
+  sectionLabel:        { ...typography.label, color: colors.cyan, textTransform: 'uppercase', letterSpacing: 1, fontSize: 13, fontWeight: '800' },
 
-  winnerRow:           { flexDirection: 'row', gap: 10 },
-  winnerBtn:           { flex: 1, paddingVertical: 14, borderRadius: 12, borderWidth: 2, borderColor: 'rgba(255,255,255,0.1)', alignItems: 'center', backgroundColor: '#0F172A' },
-  winnerBtnActive:     { borderColor: '#22D3EE', backgroundColor: 'rgba(34,211,238,0.12)' },
-  winnerBtnText:       { fontSize: 13, fontWeight: '700', color: '#64748B' },
-  winnerBtnTextActive: { color: '#22D3EE' },
+  winnerRow:           { flexDirection: 'row', gap: spacing.sm },
+  winnerBtn:           { flex: 1, paddingVertical: 14, borderRadius: radius.md, borderWidth: 2, borderColor: colors.borderL, alignItems: 'center', backgroundColor: colors.s1 },
+  winnerBtnActive:     { borderColor: colors.cyan, backgroundColor: colors.cyanDim },
+  winnerBtnText:       { ...typography.h3, color: colors.t3 },
+  winnerBtnTextActive: { color: colors.cyan },
 
   countdownRow:        { alignItems: 'center' },
-  countdownText:       { fontSize: 12, color: '#F59E0B', fontWeight: '600', backgroundColor: 'rgba(245,158,11,0.1)', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(245,158,11,0.25)' },
+  countdownText:       { ...typography.caption, color: colors.orange, fontWeight: '600', backgroundColor: colors.orangeDim, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.orangeBorder },
 
-  setsHeader:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
-  setsBtns:            { flexDirection: 'row', gap: 6 },
-  setBtn:              { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(34,211,238,0.3)', backgroundColor: 'rgba(34,211,238,0.06)' },
+  setsHeader:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm },
+  setsBtns:            { flexDirection: 'row', gap: spacing.xs },
+  setBtn:              { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.cyanBorder, backgroundColor: colors.cyanDim },
   setBtnDisabled:      { opacity: 0.4 },
-  setBtnText:          { fontSize: 11, fontWeight: '700', color: '#22D3EE' },
+  setBtnText:          { ...typography.caption, fontWeight: '700', color: colors.cyan },
 
-  setCard:             { backgroundColor: '#0F172A', borderRadius: 12, padding: 14, gap: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
-  setTitle:            { fontSize: 11, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' },
-  setScoreRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 16 },
-  setTeamBlock:        { flex: 1, alignItems: 'center', gap: 6 },
-  setTeamName:         { fontSize: 11, fontWeight: '600', color: '#94A3B8', textAlign: 'center' },
-  setInput:            { width: 56, height: 56, backgroundColor: '#1E293B', borderRadius: 12, borderWidth: 2, borderColor: '#22D3EE', color: '#22D3EE', fontSize: 24, fontWeight: '900', textAlign: 'center' },
-  setSep:              { fontSize: 22, color: '#475569', fontWeight: '300', marginTop: 20 },
+  setCard:             { backgroundColor: colors.s1, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, borderWidth: 1, borderColor: colors.border },
+  setTitle:            { ...typography.label, color: colors.cyan, textTransform: 'uppercase', letterSpacing: 0.5, textAlign: 'center' },
+  setScoreRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
+  setTeamBlock:        { flex: 1, alignItems: 'center', gap: spacing.xs },
+  setTeamName:         { ...typography.caption, color: colors.t2, textAlign: 'center' },
+  setInput:            { width: 56, height: 56, backgroundColor: colors.s3, borderRadius: radius.md, borderWidth: 2, borderColor: colors.cyan, color: colors.cyan, fontSize: 24, fontWeight: '900', textAlign: 'center' },
+  setSep:              { fontSize: 22, color: colors.t3, fontWeight: '300', marginTop: spacing.xl },
 
-  submitBtn:           { backgroundColor: '#22D3EE', borderRadius: 16, paddingVertical: 18, alignItems: 'center' },
+  submitBtn:           { backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: 18, alignItems: 'center' },
   submitBtnDisabled:   { opacity: 0.35 },
-  submitBtnText:       { fontSize: 16, fontWeight: '900', color: '#0F172A' },
+  submitBtnText:       { fontSize: 16, fontWeight: '900', color: colors.bg },
 });
 
 export default TennisPredictionForm;
