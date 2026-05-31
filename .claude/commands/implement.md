@@ -121,6 +121,15 @@ Dans `docs/us/backlog.md` :
 
 > Lire uniquement si le ticket touche ces zones. Ne pas lire par défaut.
 
+**Endpoints bulk (liste d'IDs) — batching obligatoire côté mobile**
+Tout endpoint `?ids=a,b,c,...` doit être consommé avec un batching côté mobile. Une compétition type Coupe du monde contient 72+ matchs SCHEDULED — dépasser le plafond de l'API renvoie une 400 qui est silencieusement avalée par `.catch(() => {})`, rendant la feature inactive sans crash visible. Règles :
+- Côté API : fixer le plafond à 100 (pas 50)
+- Côté mobile : toujours chunker les IDs par tranches de 50, faire les appels en `Promise.all`, merger les résultats avec `Object.assign({}, ...results)`
+- Ne jamais utiliser `.catch(() => {})` nu — au minimum `.catch(() => ({} as ReturnType))` pour que les autres chunks continuent
+
+**Permissions Android — `Vibration`, caméra, notifications**
+`Vibration.vibrate()` requiert `<uses-permission android:name="android.permission.VIBRATE" />` dans `AndroidManifest.xml`. Tout appel à une API Android sans permission déclarée crashe au runtime (pas à la compilation). Vérifier le manifest avant d'utiliser une API native. Modifier le manifest nécessite un rebuild complet de l'APK — un simple reload Metro ne suffit pas.
+
 **`$queryRaw` Prisma — snake_case obligatoire**
 Prisma ne fait aucune conversion sur les résultats de `$queryRaw`. Les colonnes arrivent avec le nom exact de la DB (`logo_url`, `season_start`…). Toujours utiliser des alias SQL camelCase explicites avec guillemets doubles : `c.logo_url AS "logoUrl"`. Toute interface TypeScript doit correspondre exactement aux alias SQL.
 
