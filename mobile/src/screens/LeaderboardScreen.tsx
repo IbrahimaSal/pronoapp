@@ -5,6 +5,7 @@ import { gamificationService } from '../services/gamification.service';
 import type { LeaderboardEntry, RankingScope } from '../types/gamification.types';
 import { ScreenShell } from '../components/organisms/ScreenShell';
 import { LeaderboardTable } from '../components/organisms/LeaderboardTable';
+import { BottomNav } from '../components/organisms/BottomNav';
 import { TabBar } from '../components/molecules/TabBar';
 
 type Tab = 'GLOBAL' | 'SPORT' | 'COMPETITION';
@@ -45,7 +46,16 @@ const LeaderboardScreen: React.FC = () => {
   }));
 
   return (
-    <ScreenShell title="Classements" onBack={() => navigation.goBack()} scrollable={false}>
+    <ScreenShell
+      title="Classements"
+      scrollable={false}
+      bottomNav={
+        <BottomNav
+          activeRoute="Leaderboard"
+          onNavigate={route => navigation.navigate(route as never)}
+        />
+      }
+    >
       <TabBar tabs={TABS} activeTab={activeTab} onTabChange={tab => setActiveTab(tab as Tab)} />
       <LeaderboardTable entries={tableEntries} loading={loading} />
     </ScreenShell>

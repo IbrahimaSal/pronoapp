@@ -22,11 +22,12 @@ interface ScreenShellProps {
   scrollable?:   boolean;
   noPadding?:    boolean;
   loading?:      boolean;
+  bottomNav?:    React.ReactNode;
 }
 
 export const ScreenShell: React.FC<ScreenShellProps> = ({
   children, title, onBack, rightAction,
-  scrollable = true, noPadding = false, loading = false,
+  scrollable = true, noPadding = false, loading = false, bottomNav,
 }) => {
   const hasHeader = title != null || onBack != null || rightAction != null;
   const scrollContent = noPadding ? styles.scrollContentNoPad : styles.scrollContent;
@@ -56,8 +57,10 @@ export const ScreenShell: React.FC<ScreenShellProps> = ({
     </View>
   );
 
+  const edges = bottomNav ? EDGES_WITH_NAV : EDGES_FULL;
+
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={edges}>
       {hasHeader && (
         <View style={styles.header}>
           {onBack ? (
@@ -76,9 +79,13 @@ export const ScreenShell: React.FC<ScreenShellProps> = ({
         </View>
       )}
       {content}
+      {bottomNav}
     </SafeAreaView>
   );
 };
+
+const EDGES_FULL     = ['top', 'bottom'] as const;
+const EDGES_WITH_NAV = ['top', 'left', 'right'] as const;
 
 const styles = StyleSheet.create({
   safe:              { flex: 1, backgroundColor: colors.bg },

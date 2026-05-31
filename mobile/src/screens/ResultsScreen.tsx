@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
@@ -11,9 +10,14 @@ import {
   FlatList,
   SectionList,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
+import { BottomNav } from '../components/organisms/BottomNav';
+import { colors } from '../theme/colors';
+import { spacing, radius } from '../theme/spacing';
+import { formatShortDate } from '../utils/dateFormat';
 import type { EventDetail } from '../types/event.types';
 
 interface Sport { id: string; name: string; slug: string; }
@@ -34,14 +38,10 @@ const sportIcons: Record<string, string> = {
   football: '⚽', basketball: '🏀', tennis: '🎾',
 };
 const sportColors: Record<string, string> = {
-  football: '#3B82F6', basketball: '#F97316', tennis: '#10B981',
+  football: colors.blue, basketball: colors.orange, tennis: colors.green,
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function formatShortDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
 
 function formatUpcomingDate(dateStr: string): string {
   const date = new Date(dateStr);
@@ -203,7 +203,7 @@ const CompetitionView: React.FC<{
   onRefresh: () => void;
   onLoadMore: () => void;
 }> = ({ competitionName, sections, tab, sportSlug, loading, loadingMore, refreshing, hasMore, onBack, onMatchPress, onRefresh, onLoadMore }) => {
-  const accentColor = sportColors[sportSlug] || '#3B82F6';
+  const accentColor = sportColors[sportSlug] || colors.blue;
 
   return (
     <View style={{ flex: 1 }}>
@@ -241,9 +241,9 @@ const CompetitionView: React.FC<{
           stickySectionHeadersEnabled={false}
           onEndReached={hasMore ? onLoadMore : undefined}
           onEndReachedThreshold={0.3}
-          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={sportColors[sportSlug] || '#22D3EE'} /> : null}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={sportColors[sportSlug] || colors.cyan} /> : null}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#22D3EE" />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.cyan} />
           }
           renderSectionHeader={({ section }) => (
             <View style={[styles.sectionHeader, { borderLeftColor: accentColor }]}>
@@ -353,11 +353,10 @@ const ResultsScreen: React.FC = () => {
     loadCompetitionMatches(comp, 0);
   };
 
-  const accentColor = sportColors[selectedSport] || '#3B82F6';
+  const accentColor = sportColors[selectedSport] || colors.blue;
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
 
         {/* Header */}
         <View style={styles.header}>
@@ -384,7 +383,7 @@ const ResultsScreen: React.FC = () => {
             >
               {sports.map((sport) => {
                 const isActive = selectedSport === sport.slug;
-                const color = sportColors[sport.slug] || '#3B82F6';
+                const color = sportColors[sport.slug] || colors.blue;
                 return (
                   <TouchableOpacity
                     key={sport.id}
@@ -441,7 +440,7 @@ const ResultsScreen: React.FC = () => {
           />
         ) : loadingList ? (
           <View style={styles.centered}>
-            <ActivityIndicator size="large" color="#22D3EE" />
+            <ActivityIndicator size="large" color={colors.cyan} />
           </View>
         ) : competitionGroups.length === 0 ? (
           <View style={styles.centered}>
@@ -463,7 +462,7 @@ const ResultsScreen: React.FC = () => {
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             refreshControl={
-              <RefreshControl refreshing={refreshingList} onRefresh={() => { setRefreshingList(true); loadCompetitionList(); }} tintColor="#22D3EE" />
+              <RefreshControl refreshing={refreshingList} onRefresh={() => { setRefreshingList(true); loadCompetitionList(); }} tintColor={colors.cyan} />
             }
             renderItem={({ item: group }) => (
               <TouchableOpacity
@@ -491,124 +490,76 @@ const ResultsScreen: React.FC = () => {
           />
         )}
 
-      </SafeAreaView>
-    </View>
+      <BottomNav
+        activeRoute="Results"
+        onNavigate={route => navigation.navigate(route as never)}
+      />
+    </SafeAreaView>
   );
 };
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0F172A' },
-  safeArea: { flex: 1 },
+  safe: { flex: 1, backgroundColor: colors.bg },
 
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-  },
+  header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
   headerBackBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
-  backIcon: { fontSize: 24, color: '#FFFFFF' },
-  headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
+  backIcon:      { fontSize: 24, color: colors.t1 },
+  headerTitle:   { fontSize: 20, fontWeight: '900', color: colors.t1 },
 
-  sportTabs: { maxHeight: 50 },
-  sportTabsContent: { paddingHorizontal: 20, gap: 8, alignItems: 'center' },
-  sportTab: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 14, paddingVertical: 8,
-    borderRadius: 20, borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)', gap: 6,
-  },
-  sportTabIcon: { fontSize: 16 },
-  sportTabLabel: { fontSize: 13, fontWeight: '700', color: 'rgba(255,255,255,0.6)' },
-  sportTabLabelActive: { color: '#FFFFFF' },
+  sportTabs:        { maxHeight: 50 },
+  sportTabsContent: { paddingHorizontal: spacing.lg, gap: spacing.sm, alignItems: 'center' },
+  sportTab:         { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.full, borderWidth: 1, borderColor: colors.borderL, gap: 6 },
+  sportTabIcon:     { fontSize: 16 },
+  sportTabLabel:    { fontSize: 13, fontWeight: '700', color: colors.t2 },
+  sportTabLabelActive: { color: colors.t1 },
 
-  toggleContainer: {
-    flexDirection: 'row',
-    marginHorizontal: 20, marginTop: 14, marginBottom: 10,
-    backgroundColor: '#1E293B', borderRadius: 12, padding: 4,
-  },
-  toggleButton: { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
-  toggleActive: { backgroundColor: '#22D3EE' },
-  toggleText: { fontSize: 14, fontWeight: '700', color: 'rgba(255,255,255,0.5)' },
-  toggleTextActive: { color: '#FFFFFF' },
+  toggleContainer: { flexDirection: 'row', marginHorizontal: spacing.lg, marginTop: 14, marginBottom: 10, backgroundColor: colors.s3, borderRadius: radius.md, padding: 4 },
+  toggleButton:    { flex: 1, paddingVertical: 10, borderRadius: 10, alignItems: 'center' },
+  toggleActive:    { backgroundColor: colors.cyan },
+  toggleText:      { fontSize: 14, fontWeight: '700', color: colors.t2 },
+  toggleTextActive:{ color: colors.t1 },
 
-  listContent: { paddingHorizontal: 16, paddingBottom: 32, gap: 10 },
+  listContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: 10 },
 
-  // Carte compétition
-  competitionCard: {
-    backgroundColor: '#1E293B', borderRadius: 16, overflow: 'hidden',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-  },
-  competitionCardInner: {
-    flexDirection: 'row', alignItems: 'center',
-    padding: 16, paddingLeft: 22, gap: 14,
-  },
-  sportBadge: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  competitionCardName: { fontSize: 15, fontWeight: '700', color: '#FFFFFF', marginBottom: 3 },
+  competitionCard:      { backgroundColor: colors.s3, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
+  competitionCardInner: { flexDirection: 'row', alignItems: 'center', padding: spacing.lg, paddingLeft: 22, gap: 14 },
+  sportBadge:           { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  competitionCardName:  { fontSize: 15, fontWeight: '700', color: colors.t1, marginBottom: 3 },
   competitionCardCount: { fontSize: 12, fontWeight: '600' },
-  chevron: { fontSize: 22, color: 'rgba(255,255,255,0.3)', fontWeight: '300' },
+  chevron:              { fontSize: 22, color: colors.t3, fontWeight: '300' },
 
-  // Header compétition
-  compHeader: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingTop: 4, paddingBottom: 16, gap: 12,
-  },
-  backBtn: {
-    width: 40, height: 40, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontSize: 20, color: '#FFFFFF', fontWeight: '700' },
-  compHeaderName: { fontSize: 17, fontWeight: '800', color: '#FFFFFF' },
-  compHeaderSub: { fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
-  compSportBadge: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  compHeader:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: 4, paddingBottom: spacing.lg, gap: spacing.md },
+  backBtn:        { width: 40, height: 40, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  backArrow:      { fontSize: 20, color: colors.t1, fontWeight: '700' },
+  compHeaderName: { fontSize: 17, fontWeight: '800', color: colors.t1 },
+  compHeaderSub:  { fontSize: 12, color: colors.t3, marginTop: 2 },
+  compSportBadge: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
 
-  // Section journée
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 16,
-    marginBottom: 8,
-    paddingLeft: 10,
-    borderLeftWidth: 3,
-  },
-  sectionTitle: { fontSize: 14, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
-  sectionCount: { fontSize: 12, color: 'rgba(255,255,255,0.4)', fontWeight: '600' },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 16, marginBottom: 8, paddingLeft: 10, borderLeftWidth: 3 },
+  sectionTitle:  { fontSize: 14, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },
+  sectionCount:  { fontSize: 12, color: colors.t3, fontWeight: '600' },
 
-  // Carte match
-  matchCard: {
-    backgroundColor: '#1E293B', borderRadius: 16, overflow: 'hidden',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)',
-    marginBottom: 8,
-  },
+  matchCard:      { backgroundColor: colors.s3, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, marginBottom: 8 },
   matchCardInner: { padding: 14, paddingLeft: 22 },
-  cardAccentLeft: {
-    position: 'absolute', top: 0, left: 0, bottom: 0, width: 4,
-    borderTopLeftRadius: 16, borderBottomLeftRadius: 16,
-  },
-  matchTime: { fontSize: 11, fontWeight: '700', marginBottom: 6 },
-  matchRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  teamName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-  detailIcon: { fontSize: 14, marginLeft: 4 },
-  teamNameRight: { textAlign: 'right' },
-  scoreBadge: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 8, marginHorizontal: 10 },
-  scoreText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
-  vsBadge: {
-    paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: 10,
-  },
-  vsText: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.4)' },
-  matchDateSmall: { fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 6 },
-  setsText: { fontSize: 11, fontWeight: '600', marginTop: 4, textAlign: 'center' },
+  cardAccentLeft: { position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, borderTopLeftRadius: radius.lg, borderBottomLeftRadius: radius.lg },
+  matchTime:      { fontSize: 11, fontWeight: '700', marginBottom: 6 },
+  matchRow:       { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  teamName:       { flex: 1, fontSize: 15, fontWeight: '700', color: colors.t1 },
+  detailIcon:     { fontSize: 14, marginLeft: 4 },
+  teamNameRight:  { textAlign: 'right' },
+  scoreBadge:     { paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.sm, marginHorizontal: 10 },
+  scoreText:      { fontSize: 16, fontWeight: '900', color: colors.t1 },
+  vsBadge:        { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: colors.border, marginHorizontal: 10 },
+  vsText:         { fontSize: 12, fontWeight: '900', color: colors.t3 },
+  matchDateSmall: { fontSize: 11, color: colors.t3, marginTop: 6 },
+  setsText:       { fontSize: 11, fontWeight: '600', marginTop: 4, textAlign: 'center' },
 
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
-  emptyIcon: { fontSize: 48, marginBottom: 12 },
-  emptyTitle: { fontSize: 18, fontWeight: '700', color: '#FFFFFF', marginBottom: 6 },
-  emptySubtitle: { fontSize: 14, color: 'rgba(255,255,255,0.5)', textAlign: 'center', paddingHorizontal: 40 },
+  centered:      { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
+  emptyIcon:     { fontSize: 48, marginBottom: 12 },
+  emptyTitle:    { fontSize: 18, fontWeight: '700', color: colors.t1, marginBottom: 6 },
+  emptySubtitle: { fontSize: 14, color: colors.t2, textAlign: 'center', paddingHorizontal: 40 },
 });
 
 export default ResultsScreen;

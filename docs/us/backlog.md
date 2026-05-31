@@ -72,7 +72,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 10 | ✅ Terminé (2026-05-31) |
 | [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | ✅ Terminé (2026-05-31) |
 | [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | ✅ Terminé (2026-05-31) |
-| [US-042](./US-042.md) | UI Polish : Auth & Navigation principale | 8 | 🔵 À faire (bloqué → US-021) |
+| [US-042](./US-042.md) | UI Polish : Auth & Navigation principale | 8 | ✅ Terminé (2026-05-31) |
 | [US-043](./US-043.md) | UI Polish : Ligues & Matchs | 8 | 🔵 À faire (bloqué → US-021) |
 | [US-044](./US-044.md) | UI Polish : Pronostics & Scoring | 8 | 🔵 À faire (bloqué → US-021) |
 | [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet | 5 | 🔵 À faire (bloqué → US-044) |
