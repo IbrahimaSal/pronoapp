@@ -23,8 +23,16 @@ class PredictionsService {
 
   async getMyPredictionsForEvents(eventIds: string[]): Promise<Record<string, EventPredictionStatus>> {
     if (eventIds.length === 0) return {};
-    const ids = eventIds.join(',');
-    return apiService.get<Record<string, EventPredictionStatus>>(`/api/predictions/me/events?eventIds=${ids}`);
+    const chunks: string[][] = [];
+    for (let i = 0; i < eventIds.length; i += 50) chunks.push(eventIds.slice(i, i + 50));
+    const results = await Promise.all(
+      chunks.map((chunk) =>
+        apiService.get<Record<string, EventPredictionStatus>>(
+          `/api/predictions/me/events?eventIds=${chunk.join(',')}`,
+        ).catch(() => ({} as Record<string, EventPredictionStatus>)),
+      ),
+    );
+    return Object.assign({}, ...results);
   }
 }
 
