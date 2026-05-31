@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
@@ -80,6 +80,12 @@ const SportEventsScreen: React.FC = () => {
   useEffect(() => {
     loadCompetitions();
   }, [loadCompetitions]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (events.length > 0) fetchPronoStatuses(events);
+    }, [events, fetchPronoStatuses]),
+  );
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);

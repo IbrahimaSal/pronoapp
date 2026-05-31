@@ -10,7 +10,7 @@ import {
   FlatList,
   RefreshControl,
 } from 'react-native';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
@@ -295,6 +295,20 @@ const LeagueMatchdayScreen: React.FC = () => {
   }, [leagueId]);
 
   useEffect(() => { loadData(); }, [loadData]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const scheduledIds = allEvents.filter((e) => e.status === 'SCHEDULED').map((e) => e.id);
+      if (scheduledIds.length === 0) return;
+      predictionsService.getMyPredictionsForEvents(scheduledIds)
+        .then((map) => {
+          const next: Record<string, boolean> = {};
+          for (const id of scheduledIds) next[id] = id in map;
+          setPronoMap(next);
+        })
+        .catch(() => {});
+    }, [allEvents]),
+  );
 
   const onRefresh = () => { setRefreshing(true); loadData(); };
 
