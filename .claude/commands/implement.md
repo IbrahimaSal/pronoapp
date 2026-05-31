@@ -66,8 +66,9 @@ Et mets à jour le tableau correspondant dans `docs/us/backlog.md`.
 | `data-service/allsportsapi/`, `admin-competitions`, ingestion fixtures | `/sport-data` |
 | `data-service/` scripts | `/data-scripts` |
 | `data-service/` sync, consumer | *(P2 — voir mémo)* |
-| `mobile/` composants atomic | *(P2 — voir mémo)* |
-| `mobile/` écrans | *(P2 — voir mémo)* |
+| `mobile/` composants atomic (atoms, molecules, organisms) | `/mobile-ui` |
+| `mobile/` écrans avec refonte visuelle ou layout | `/mobile-ui` |
+| `mobile/` écrans wiring API sans changement UI | *(implémenter directement)* |
 | Ticket mixte (api + mobile) | Invoquer les skills domaine dans l'ordre : backend d'abord, mobile ensuite |
 
 Si le skill domaine n'existe pas encore (P2), implémente directement en suivant les conventions du projet visibles dans le code existant.

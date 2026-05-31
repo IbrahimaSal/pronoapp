@@ -71,7 +71,12 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | ✅ Terminé |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 10 | ✅ Terminé (2026-05-31) |
 | [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | ✅ Terminé (2026-05-31) |
-| [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | 🔵 À faire |
+| [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | ✅ Terminé (2026-05-31) |
+| [US-042](./US-042.md) | UI Polish : Auth & Navigation principale | 8 | 🔵 À faire (bloqué → US-021) |
+| [US-043](./US-043.md) | UI Polish : Ligues & Matchs | 8 | 🔵 À faire (bloqué → US-021) |
+| [US-044](./US-044.md) | UI Polish : Pronostics & Scoring | 8 | 🔵 À faire (bloqué → US-021) |
+| [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet | 5 | 🔵 À faire (bloqué → US-044) |
+| [US-046](./US-046.md) | Prono Approfondi : formulaire enrichi multi-sport | 8 | 🔵 À faire (bloqué → US-044) |
 | [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur | 5 | ✅ Terminé (2026-05-29) |
 
 ---
@@ -82,6 +87,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 |---|---|---|---|
 | [US-031](./US-031.md) | Test intégration CatchUpService (TestContainers) | 2 | ✅ Terminé |
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
+| [US-041](./US-041.md) | Tennis TIMELINE : temps forts point par point (KEY_POINT) | 3 | 🔵 À faire |
 | [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
 | [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires) | ? | 🔵 À cadrer |
 | [US-033](./US-033.md) | MatchDetail Football : compositions et temps forts | 5 | ✅ Terminé |
@@ -149,7 +155,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-038**
+- Dernier US : **US-046**
 - Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

@@ -1,43 +1,60 @@
-/**
- * Palette de couleurs de l'application - Thème Pure Arena
- * Style clair, aéré et professionnel
- */
-
 export const colors = {
-  // Couleurs primaires
-  primary: '#003366',        // Bleu Marine profond - titres et texte principal
-  secondary: '#00AEEF',      // Bleu ciel - accentuation et éléments actifs
-  tertiary: '#00AEEF',       // Bleu ciel - bouton connexion
-
-  // Arrière-plans
-  background: '#F2F4F7',     // Gris très clair - arrière-plan principal
-  surface: '#FFFFFF',        // Blanc - surfaces
-  card: '#FFFFFF',           // Blanc - cartes et conteneurs
-  input: '#FFFFFF',          // Blanc - inputs
+  // Fonds
+  bg:      '#080c12',
+  s1:      '#0f1520',
+  s2:      '#161e2e',
+  s3:      '#1e293b',
+  border:  '#1e293b',
+  borderL: '#2d3f57',
 
   // Texte
-  text: '#003366',           // Bleu Marine - texte principal
-  textSecondary: '#666666',  // Gris medium - texte secondaire
-  textTertiary: '#999999',   // Gris plus clair
+  t1: '#f1f5f9',
+  t2: '#94a3b8',
+  t3: '#4b5e78',
 
-  // Bordures
-  border: '#E0E0E0',         // Gris clair pour bordures
-  inputBorder: '#CCCCCC',
+  // Accents
+  cyan:   '#00e5ff',
+  blue:   '#3b82f6',
+  green:  '#22c55e',
+  orange: '#f59e0b',
+  red:    '#ef4444',
+  purple: '#a78bfa',
+  gold:   '#fbbf24',
 
-  // Couleurs de statut par sport
-  football: '#00CCFF',       // Cyan
-  basketball: '#FF9900',     // Orange
-  tennis: '#00FF00',         // Vert pur
+  // Surfaces tintées
+  cyanDim:   'rgba(0,229,255,0.12)',
+  blueDim:   'rgba(59,130,246,0.12)',
+  greenDim:  'rgba(34,197,94,0.12)',
+  orangeDim: 'rgba(245,158,11,0.12)',
+  redDim:    'rgba(239,68,68,0.12)',
+  purpleDim: 'rgba(167,139,250,0.12)',
 
-  // États
-  success: '#4CAF50',
-  warning: '#FF9800',
-  error: '#F44336',
-  info: '#2196F3',
+  // Bordures tintées
+  cyanBorder:   'rgba(0,229,255,0.25)',
+  blueBorder:   'rgba(59,130,246,0.3)',
+  greenBorder:  'rgba(34,197,94,0.3)',
+  orangeBorder: 'rgba(245,158,11,0.25)',
+  redBorder:    'rgba(239,68,68,0.3)',
+  purpleBorder: 'rgba(167,139,250,0.25)',
 
-  // Transparence
+  // Utilitaires
   transparent: 'transparent',
-  overlay: 'rgba(0, 0, 0, 0.3)',
+
+  // Aliases rétrocompatibilité (pour les screens non encore migrés)
+  primary:       '#00e5ff',
+  secondary:     '#3b82f6',
+  background:    '#080c12',
+  surface:       '#161e2e',
+  card:          '#161e2e',
+  text:          '#f1f5f9',
+  textSecondary: '#94a3b8',
+  input:         '#1e293b',
+  success:       '#22c55e',
+  warning:       '#f59e0b',
+  error:         '#ef4444',
+  football:      '#3b82f6',
+  basketball:    '#f59e0b',
+  tennis:        '#22c55e',
 } as const;
 
 export type Colors = typeof colors;
