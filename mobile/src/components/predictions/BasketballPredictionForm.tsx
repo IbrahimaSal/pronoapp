@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Vibration,
 } from 'react-native';
 import { useCountdown } from '../../hooks/useCountdown';
 import RecapCard from './RecapCard';
@@ -47,7 +46,6 @@ const BasketballPredictionForm: React.FC<Props> = ({
 
   const handleSubmit = () => {
     if (!canSubmit) return;
-    Vibration.vibrate(50);
     onSubmit({
       homeScore: parseInt(homeScore, 10),
       awayScore: parseInt(awayScore, 10),

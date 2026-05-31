@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Vibration,
 } from 'react-native';
 import { useCountdown } from '../../hooks/useCountdown';
 import RecapCard from './RecapCard';
@@ -52,7 +51,6 @@ const TennisPredictionForm: React.FC<Props> = ({
 
   const handleSubmit = () => {
     if (!canSubmit) return;
-    Vibration.vibrate(50);
     onSubmit({
       winner,
       sets: sets.map((s) => ({
