@@ -1,44 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
-export const useCountdown = (targetDate: Date) => {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate));
+export function useCountdown(startsAt: string): string {
+  const [text, setText] = useState('');
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft(targetDate));
-    }, 1000);
+    const tick = () => {
+      const diff = new Date(startsAt).getTime() - Date.now();
+      if (diff <= 0) { setText(''); return; }
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      setText(`${h}h ${m}min`);
+    };
+    tick();
+    timerRef.current = setInterval(tick, 30000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [startsAt]);
 
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
-  return timeLeft;
-};
-
-function calculateTimeLeft(targetDate: Date) {
-  const difference = targetDate.getTime() - Date.now();
-
-  if (difference <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, formatted: 'En cours' };
-  }
-
-  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((difference / 1000 / 60) % 60);
-  const seconds = Math.floor((difference / 1000) % 60);
-
-  let formatted = '';
-
-  if (days > 0) {
-    if (days === 1) {
-      formatted = `Demain à ${hours.toString().padStart(2, '0')}h`;
-    } else {
-      formatted = `Dans ${days}j ${hours}h`;
-    }
-  } else if (hours > 0) {
-    formatted = `Dans ${hours}h ${minutes.toString().padStart(2, '0')}min`;
-  } else {
-    formatted = `Dans ${minutes} min ${seconds.toString().padStart(2, '0')} s`;
-  }
-
-  return { days, hours, minutes, seconds, formatted };
+  return text;
 }
