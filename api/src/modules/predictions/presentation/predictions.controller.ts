@@ -30,19 +30,34 @@ export class PredictionsController {
   }
 
   @Get('me')
-  @ApiOperation({ summary: 'Get my predictions' })
+  @ApiOperation({ summary: 'Get my predictions (paginated with fixture data when page is provided)' })
   @ApiQuery({ name: 'fixtureId', required: false })
+  @ApiQuery({ name: 'sport', required: false, description: 'football | basketball | tennis' })
+  @ApiQuery({ name: 'status', required: false, description: 'pending | scored | skipped' })
+  @ApiQuery({ name: 'page', required: false, description: 'Page number (1-based). When provided, returns paginated response with fixture data.' })
   @ApiResponse({ status: 200 })
   async getMyPredictions(
     @CurrentUser('sub') userId: string,
     @Query('fixtureId') fixtureId?: string,
+    @Query('sport') sport?: string,
+    @Query('status') status?: string,
+    @Query('page') page?: string,
   ) {
+    if (page !== undefined) {
+      const pageNum = parseInt(page, 10);
+      if (isNaN(pageNum) || pageNum < 1) throw new BadRequestException('page must be a positive integer');
+      return this.predictionsService.getMyPredictionsPaginated(
+        userId,
+        { sport, scoringStatus: status },
+        pageNum,
+      );
+    }
     return this.predictionsService.getMyPredictions(userId, { fixtureId });
   }
 
   @Get('me/events')
   @ApiOperation({ summary: 'Get my prediction statuses for a list of event IDs' })
-  @ApiQuery({ name: 'eventIds', required: true, description: 'Comma-separated fixture UUIDs' })
+  @ApiQuery({ name: 'eventIds', required: true, description: 'Comma-separated fixture UUIDs (max 50)' })
   @ApiResponse({ status: 200 })
   async getMyPredictionsForEvents(
     @CurrentUser('sub') userId: string,

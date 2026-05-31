@@ -22,6 +22,7 @@ type RootStackParamList = {
   Dashboard: undefined;
   Leaderboard: undefined;
   MyLeagues: undefined;
+  MyPredictions: undefined;
   Results: undefined;
   Live: undefined;
   AdminDashboard: undefined;
@@ -178,6 +179,26 @@ const ProfileScreen: React.FC = () => {
             ) : (
               <ActivityIndicator color="#22D3EE" size="large" />
             )}
+          </View>
+
+          {/* ── Activité ───────────────────────────────────────────────── */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Mon activité</Text>
+            <View style={styles.menuCard}>
+              <MenuRow
+                icon="🎯"
+                label="Mes Pronos"
+                sublabel="Historique et détail des points"
+                onPress={() => navigation.navigate('MyPredictions')}
+              />
+              <View style={styles.menuDivider} />
+              <MenuRow
+                icon="🏆"
+                label="Mes Ligues"
+                sublabel="Ligues et classements"
+                onPress={() => navigation.navigate('MyLeagues')}
+              />
+            </View>
           </View>
 
           {/* ── Paramètres ─────────────────────────────────────────────── */}

@@ -70,7 +70,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | ✅ Terminé (2026-05-29) |
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | ✅ Terminé |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 10 | ✅ Terminé (2026-05-31) |
-| [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | 🔵 À faire |
+| [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | 🟡 En cours |
 | [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | 🔵 À faire |
 | [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur | 5 | ✅ Terminé (2026-05-29) |
 

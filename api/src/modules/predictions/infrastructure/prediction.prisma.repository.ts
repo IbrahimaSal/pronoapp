@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { PredictionRepositoryContract } from '../domain/contracts/prediction.repository.contract';
+import { Prisma } from '@prisma/client';
+import {
+  PredictionRepositoryContract,
+  PredictionListItem,
+  PaginatedPredictions,
+} from '../domain/contracts/prediction.repository.contract';
 import { Prediction } from '../domain/entities/prediction.entity';
 import { PrismaService } from '../../../prisma/prisma.service';
 
@@ -76,6 +81,65 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
       where: { fixture_id: fixtureId },
     });
     return preds.map(Prediction.fromPersistence);
+  }
+
+  async findByUserPaginated(
+    userId: string,
+    filters: { sport?: string; scoringStatus?: string },
+    page: number,
+    pageSize: number,
+  ): Promise<PaginatedPredictions> {
+    const where: Prisma.predictionsWhereInput = { user_id: userId };
+
+    if (filters.sport) {
+      where.fixture = { competition: { sport: { slug: filters.sport.toUpperCase() as any } } };
+    }
+    if (filters.scoringStatus) {
+      where.scoring_status = filters.scoringStatus.toUpperCase() as any;
+    }
+
+    const [preds, total] = await Promise.all([
+      this.prisma.predictions.findMany({
+        where,
+        include: {
+          fixture: {
+            include: {
+              competition: { include: { sport: true } },
+            },
+          },
+        },
+        orderBy: { submitted_at: 'desc' },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.predictions.count({ where }),
+    ]);
+
+    const items: PredictionListItem[] = preds.map((p) => ({
+      id: p.id,
+      predictionData: p.prediction as Record<string, any>,
+      pointsEarned: p.points_earned,
+      pointsBase: p.points_base,
+      pointsBonusMatch: p.points_bonus_match,
+      pointsMultiplier: Number(p.points_multiplier),
+      pointsPenalty: p.points_penalty,
+      scoringStatus: p.scoring_status,
+      breakdown: p.breakdown as any[] | null,
+      submittedAt: p.submitted_at,
+      fixture: {
+        id: p.fixture.id,
+        homeTeam: p.fixture.home_name,
+        awayTeam: p.fixture.away_name,
+        scheduledAt: p.fixture.scheduled_at,
+        status: p.fixture.status,
+        homeScore: p.fixture.home_score,
+        awayScore: p.fixture.away_score,
+        competitionName: p.fixture.competition.name,
+        sportSlug: p.fixture.competition.sport.slug.toLowerCase(),
+      },
+    }));
+
+    return { items, total, page, pageSize };
   }
 
   async countByLeague(leagueId: string): Promise<number> {

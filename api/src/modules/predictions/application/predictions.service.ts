@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   PREDICTION_REPOSITORY,
   PredictionRepositoryContract,
+  PaginatedPredictions,
 } from '../domain/contracts/prediction.repository.contract';
 import { CreatePredictionUseCase } from './use-cases/create-prediction.use-case';
 
@@ -29,6 +30,15 @@ export class PredictionsService {
   async getMyPredictions(userId: string, filters?: { fixtureId?: string }) {
     const preds = await this.predictionRepo.findByUser(userId, filters);
     return preds.map((p) => p.toJSON());
+  }
+
+  async getMyPredictionsPaginated(
+    userId: string,
+    filters: { sport?: string; scoringStatus?: string },
+    page: number,
+    pageSize = 20,
+  ): Promise<PaginatedPredictions> {
+    return this.predictionRepo.findByUserPaginated(userId, filters, page, pageSize);
   }
 
   async getMyPredictionsForEvents(userId: string, eventIds: string[]): Promise<Record<string, { prediction: Record<string, any>; submittedAt: Date | null }>> {

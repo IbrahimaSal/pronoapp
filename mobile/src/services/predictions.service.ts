@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { Prediction, PredictionInput } from '../types/prediction.types';
+import type { Prediction, PredictionInput, PredictionListItem } from '../types/prediction.types';
 
 export interface EventPredictionStatus {
   prediction: Record<string, any>;
@@ -12,6 +12,18 @@ class PredictionsService {
       fixtureId: eventId,
       prediction,
     });
+  }
+
+  async getMyPredictionsList(filters: {
+    sport?: string;
+    status?: string;
+    page?: number;
+  } = {}): Promise<{ items: PredictionListItem[]; total: number; page: number; pageSize: number }> {
+    const params = new URLSearchParams();
+    params.append('page', String(filters.page ?? 1));
+    if (filters.sport) params.append('sport', filters.sport);
+    if (filters.status) params.append('status', filters.status);
+    return apiService.get(`/api/predictions/me?${params.toString()}`);
   }
 
   async getMyPredictions(filters?: { eventId?: string }): Promise<Prediction[]> {
