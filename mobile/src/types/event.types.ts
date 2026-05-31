@@ -77,6 +77,12 @@ export interface MatchEvent {
   player: string | null;
   teamSide: 'home' | 'away' | null;
   detail: string | null;
+  // Tennis GAME_WON fields
+  setNumber?: number | null;
+  gameNumber?: number | null;
+  winnerSide?: 'home' | 'away' | null;
+  isBreak?: boolean;
+  setScore?: string | null;
 }
 
 export interface MatchStat {

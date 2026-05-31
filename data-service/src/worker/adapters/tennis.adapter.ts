@@ -80,8 +80,31 @@ export class TennisAdapter implements ISportAdapter {
     return events;
   }
 
-  toEventsJson(_raw: RawFixture): null {
-    return null;
+  toEventsJson(raw: RawFixture): Record<string, unknown> | null {
+    const pbp = raw.pointbypoint;
+    if (!Array.isArray(pbp) || pbp.length === 0) return null;
+
+    const homePlayer = raw.event_first_player as string | undefined ?? raw.event_home_team;
+    const awayPlayer = raw.event_second_player as string | undefined ?? raw.event_away_team;
+    const sideOf = (name: string | null): 'home' | 'away' | null => {
+      if (!name) return null;
+      if (name === homePlayer) return 'home';
+      if (name === awayPlayer) return 'away';
+      return null;
+    };
+
+    const events = pbp
+      .filter((game) => game.serve_winner !== null)
+      .map((game) => ({
+        type: 'GAME_WON',
+        setNumber: parseInt(game.set_number.replace(/\D/g, ''), 10) || 1,
+        gameNumber: parseInt(game.number_game, 10) || 1,
+        winnerSide: sideOf(game.serve_winner),
+        isBreak: game.serve_lost !== null,
+        setScore: (game.score ?? '').replace(' - ', '-'),
+      }));
+
+    return { events };
   }
 
   toStatsJson(raw: RawFixture): Record<string, unknown> | null {

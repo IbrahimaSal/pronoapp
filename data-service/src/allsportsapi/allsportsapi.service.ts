@@ -37,6 +37,21 @@ export interface RawFixture {
   event_sets?: TennisSet[];
   event_first_player_logo?: string;
   event_second_player_logo?: string;
+  pointbypoint?: Array<{
+    set_number: string;
+    number_game: string;
+    player_served: string | null;
+    serve_winner: string | null;
+    serve_lost: string | null;
+    score: string;
+    points: Array<{
+      number_point: string;
+      score: string;
+      break_point: string | null;
+      set_point: string | null;
+      match_point: string | null;
+    }>;
+  }>;
   [key: string]: unknown;
 }
 

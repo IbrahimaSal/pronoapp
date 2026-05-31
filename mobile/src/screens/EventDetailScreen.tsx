@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -125,6 +125,66 @@ const PeriodScoresTimeline: React.FC<{
               <Text style={styles.periodLabel}>{PERIOD_LABELS[s.period] ?? s.period}</Text>
             </View>
             <Text style={[styles.periodScore, styles.periodScoreRight, awayWins && styles.periodScoreWinner]}>{s.awayScore}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const TennisTimelineTab: React.FC<{
+  events: MatchEvent[];
+  homeName: string;
+  awayName: string;
+}> = ({ events, homeName, awayName }) => {
+  const bySet = useMemo(() => {
+    const gameWonEvents = events.filter((e) => e.type === 'GAME_WON' && e.setNumber != null);
+    return gameWonEvents.reduce<Record<number, MatchEvent[]>>((acc, e) => {
+      const s = e.setNumber!;
+      if (!acc[s]) acc[s] = [];
+      acc[s].push(e);
+      return acc;
+    }, {});
+  }, [events]);
+
+  const sortedSets = Object.entries(bySet).sort(([a], [b]) => Number(a) - Number(b));
+
+  if (sortedSets.length === 0) {
+    return (
+      <View style={styles.emptyTab}>
+        <Text style={styles.emptyTabText}>Match en cours — données à venir</Text>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.tennisTimeline}>
+      {sortedSets.map(([setKey, games]) => {
+        const setNum = Number(setKey);
+        const lastGame = games[games.length - 1];
+        return (
+          <View key={setKey} style={styles.tennisSet}>
+            <View style={styles.tennisSetHeader}>
+              <Text style={styles.tennisSetTitle}>Set {setNum}</Text>
+              {lastGame.setScore ? (
+                <Text style={styles.tennisSetScore}>{lastGame.setScore}</Text>
+              ) : null}
+            </View>
+            {games.map((game) => {
+              const winner = game.winnerSide === 'home' ? homeName : game.winnerSide === 'away' ? awayName : '—';
+              return (
+                <View key={game.id} style={styles.tennisGameRow}>
+                  <Text style={styles.tennisGameText}>
+                    {`Jeu ${game.gameNumber} · ${game.setScore ?? '—'} — ${winner}`}
+                  </Text>
+                  {game.isBreak && (
+                    <View style={styles.tennisBreakBadge}>
+                      <Text style={styles.tennisBreakText}>Break</Text>
+                    </View>
+                  )}
+                </View>
+              );
+            })}
           </View>
         );
       })}
@@ -487,6 +547,11 @@ const EventDetailScreen: React.FC = () => {
                       ? <TimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
                       : <View style={styles.emptyTab}><ActivityIndicator size="small" color="#22D3EE" /></View>;
                   }
+                  if (sport === 'tennis') {
+                    return details
+                      ? <TennisTimelineTab events={details.events} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />
+                      : <PeriodScoresTimeline scores={event.scores ?? []} homeName={event.homeCompetitor.name} awayName={event.awayCompetitor.name} />;
+                  }
                   const periodScores = details?.scores?.length ? details.scores : (event.scores ?? []);
                   return (
                     <PeriodScoresTimeline
@@ -674,6 +739,15 @@ const styles = StyleSheet.create({
   },
   emptyTab: { alignItems: 'center', justifyContent: 'center', paddingVertical: 24 },
   emptyTabText: { fontSize: 14, color: 'rgba(255,255,255,0.4)' },
+  tennisTimeline: { gap: 16 },
+  tennisSet: { backgroundColor: '#1E293B', borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  tennisSetHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 10, backgroundColor: 'rgba(34,211,238,0.1)' },
+  tennisSetTitle: { fontSize: 13, fontWeight: '800', color: '#22D3EE', textTransform: 'uppercase', letterSpacing: 0.5 },
+  tennisSetScore: { fontSize: 14, fontWeight: '900', color: '#22D3EE' },
+  tennisGameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 9, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.05)' },
+  tennisGameText: { fontSize: 13, color: 'rgba(255,255,255,0.75)', flex: 1 },
+  tennisBreakBadge: { marginLeft: 8, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: 'rgba(249,115,22,0.2)', borderWidth: 1, borderColor: 'rgba(249,115,22,0.4)' },
+  tennisBreakText: { fontSize: 10, fontWeight: '800', color: '#F97316' },
   // Timeline events — center-line layout
   eventRow: {
     flexDirection: 'row',
