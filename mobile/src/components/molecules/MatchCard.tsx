@@ -5,18 +5,21 @@ import { radius, spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { Badge } from '../atoms/Badge';
 import { LiveDot } from '../atoms/LiveDot';
+import { TeamLogo } from '../atoms/TeamLogo';
 
 export type MatchStatus = 'LIVE' | 'FINISHED' | 'SCHEDULED';
 
 interface MatchCardProps {
-  homeTeam:    string;
-  awayTeam:    string;
-  homeScore?:  number | null;
-  awayScore?:  number | null;
-  status:      MatchStatus;
-  period?:     string | null;
-  competition?: string;
-  onPress?:    () => void;
+  homeTeam:      string;
+  awayTeam:      string;
+  homeLogoUrl?:  string | null;
+  awayLogoUrl?:  string | null;
+  homeScore?:    number | null;
+  awayScore?:    number | null;
+  status:        MatchStatus;
+  period?:       string | null;
+  competition?:  string;
+  onPress?:      () => void;
 }
 
 const ACCENT: Record<MatchStatus, string> = {
@@ -38,8 +41,8 @@ const STATUS_VARIANT = {
 } as const;
 
 export const MatchCard: React.FC<MatchCardProps> = ({
-  homeTeam, awayTeam, homeScore, awayScore,
-  status, period, competition, onPress,
+  homeTeam, awayTeam, homeLogoUrl, awayLogoUrl,
+  homeScore, awayScore, status, period, competition, onPress,
 }) => (
   <TouchableOpacity
     style={[styles.card, { borderLeftColor: ACCENT[status] }]}
@@ -50,14 +53,20 @@ export const MatchCard: React.FC<MatchCardProps> = ({
     {competition && <Text style={styles.competition}>{competition}</Text>}
 
     <View style={styles.row}>
-      <Text style={styles.team} numberOfLines={1}>{homeTeam}</Text>
+      <View style={styles.teamCell}>
+        <TeamLogo logoUrl={homeLogoUrl} name={homeTeam} size={28} />
+        <Text style={styles.team} numberOfLines={1}>{homeTeam}</Text>
+      </View>
       <View style={styles.scoreBox}>
         {homeScore != null && awayScore != null
           ? <Text style={styles.score}>{homeScore} – {awayScore}</Text>
           : <Text style={styles.vs}>VS</Text>
         }
       </View>
-      <Text style={[styles.team, styles.teamAway]} numberOfLines={1}>{awayTeam}</Text>
+      <View style={[styles.teamCell, styles.teamCellRight]}>
+        <Text style={[styles.team, styles.teamRight]} numberOfLines={1}>{awayTeam}</Text>
+        <TeamLogo logoUrl={awayLogoUrl} name={awayTeam} size={28} />
+      </View>
     </View>
 
     <View style={styles.meta}>
@@ -75,8 +84,10 @@ const styles = StyleSheet.create({
   },
   competition: { ...typography.caption, color: colors.t3, marginBottom: spacing.xs },
   row:         { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  teamCell:    { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  teamCellRight: { justifyContent: 'flex-end' },
   team:        { ...typography.body, fontWeight: '700', color: colors.t1, flex: 1 },
-  teamAway:    { textAlign: 'right' },
+  teamRight:   { textAlign: 'right' },
   scoreBox: {
     backgroundColor: colors.s3, borderRadius: radius.sm,
     paddingVertical: 3, paddingHorizontal: spacing.sm,

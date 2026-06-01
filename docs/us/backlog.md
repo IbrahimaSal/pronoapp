@@ -75,6 +75,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-042](./US-042.md) | UI Polish : Auth & Navigation principale | 8 | ✅ Terminé (2026-05-31) |
 | [US-043](./US-043.md) | UI Polish : Ligues & Matchs | 8 | ✅ Terminé (2026-05-31) |
 | [US-044](./US-044.md) | UI Polish : Pronostics & Scoring | 8 | ✅ Terminé (2026-05-31) |
+| [US-047](./US-047.md) | Logos et drapeaux équipes dans tous les écrans | 4 | ✅ Terminé (2026-06-01) |
 | [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet | 5 | 🔵 À faire (bloqué → US-044) |
 | [US-046](./US-046.md) | Prono Approfondi : formulaire enrichi multi-sport | 8 | 🔵 À faire (bloqué → US-044) |
 | [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur | 5 | ✅ Terminé (2026-05-29) |
@@ -102,7 +103,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-019](./US-019.md) | LeagueLeaderboard : classement dédié par ligue | 3 | 🔵 À faire |
 | [US-020](./US-020.md) | Notifications push : séquence complète | 8 | 🔵 À faire |
 | [US-022](./US-022.md) | CompetitionDetail : page dédiée d'une compétition | 3 | 🔵 À faire |
-| [US-024](./US-024.md) | Logos compétitions et équipes (AllSportsAPI) | 3 | 🔵 À faire |
+| [US-024](./US-024.md) | Logos compétitions et équipes (AllSportsAPI) | 3 | ⛔ Absorbé → US-047 |
 | [US-034](./US-034.md) | MatchDetail : affichage vainqueur + circonstances exceptionnelles | ? | 🔵 À cadrer |
 | [US-035](./US-035.md) | MatchDetail : composition tactique avec schéma de terrain/parquet | ? | 🔵 À cadrer |
 | [US-036](./US-036.md) | MatchDetail Basket : statistiques individuelles des joueurs | ? | 🔵 À cadrer |
@@ -155,7 +156,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-046**
+- Dernier US : **US-047**
 - Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

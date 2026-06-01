@@ -15,6 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
 import { BottomNav } from '../components/organisms/BottomNav';
+import { TeamLogo } from '../components/atoms/TeamLogo';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { formatShortDate } from '../utils/dateFormat';
@@ -149,9 +150,12 @@ const MatchCard: React.FC<{
           </Text>
         )}
         <View style={styles.matchRow}>
-          <Text style={styles.teamName} numberOfLines={1}>
-            {event.homeCompetitor?.name ?? 'Domicile'}
-          </Text>
+          <View style={styles.teamCell}>
+            <TeamLogo logoUrl={event.homeCompetitor?.logoUrl} name={event.homeCompetitor?.name ?? 'D'} size={24} />
+            <Text style={styles.teamName} numberOfLines={1}>
+              {event.homeCompetitor?.name ?? 'Domicile'}
+            </Text>
+          </View>
           {tab === 'finished' && homeScore != null && awayScore != null ? (
             <View style={[styles.scoreBadge, { backgroundColor: accentColor }]}>
               <Text style={styles.scoreText}>
@@ -167,9 +171,12 @@ const MatchCard: React.FC<{
               <Text style={styles.vsText}>VS</Text>
             </View>
           )}
-          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
-            {event.awayCompetitor?.name ?? 'Extérieur'}
-          </Text>
+          <View style={[styles.teamCell, styles.teamCellRight]}>
+            <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+              {event.awayCompetitor?.name ?? 'Extérieur'}
+            </Text>
+            <TeamLogo logoUrl={event.awayCompetitor?.logoUrl} name={event.awayCompetitor?.name ?? 'E'} size={24} />
+          </View>
           {tab === 'finished' && (
             <Text style={styles.detailIcon}>ℹ️</Text>
           )}
@@ -546,6 +553,8 @@ const styles = StyleSheet.create({
   cardAccentLeft: { position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, borderTopLeftRadius: radius.lg, borderBottomLeftRadius: radius.lg },
   matchTime:      { fontSize: 11, fontWeight: '700', marginBottom: 6 },
   matchRow:       { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  teamCell:       { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  teamCellRight:  { justifyContent: 'flex-end' },
   teamName:       { flex: 1, fontSize: 15, fontWeight: '700', color: colors.t1 },
   detailIcon:     { fontSize: 14, marginLeft: 4 },
   teamNameRight:  { textAlign: 'right' },

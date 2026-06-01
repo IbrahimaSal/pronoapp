@@ -16,6 +16,7 @@ import { predictionsService } from '../services/predictions.service';
 import type { EventDetail } from '../types/event.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
+import { TeamLogo } from '../components/atoms/TeamLogo';
 
 const SAFE_EDGES = ['top'] as const;
 
@@ -236,9 +237,10 @@ const SportEventsScreen: React.FC = () => {
                       </View>
 
                       <View style={styles.teamsRow}>
-                        <Text style={styles.teamName} numberOfLines={1}>
-                          {event.homeCompetitor.name}
-                        </Text>
+                        <View style={styles.teamCell}>
+                          <TeamLogo logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} size={28} />
+                          <Text style={styles.teamName} numberOfLines={1}>{event.homeCompetitor.name}</Text>
+                        </View>
                         {event.homeScore != null && event.awayScore != null ? (
                           <View style={styles.scoreBadge}>
                             <Text style={styles.scoreText}>
@@ -248,9 +250,12 @@ const SportEventsScreen: React.FC = () => {
                         ) : (
                           <Text style={styles.vsText}>VS</Text>
                         )}
-                        <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
-                          {event.awayCompetitor.name}
-                        </Text>
+                        <View style={[styles.teamCell, styles.teamCellRight]}>
+                          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+                            {event.awayCompetitor.name}
+                          </Text>
+                          <TeamLogo logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} size={28} />
+                        </View>
                       </View>
 
                       {canPredict && !hasProno && (
@@ -323,6 +328,8 @@ const styles = StyleSheet.create({
   pronoBadgeText: { fontSize: 10, fontWeight: '700', color: colors.green },
 
   teamsRow:      { flexDirection: 'row', alignItems: 'center' },
+  teamCell:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  teamCellRight: { justifyContent: 'flex-end' },
   teamName:      { flex: 1, fontSize: 15, fontWeight: '700', color: colors.t1 },
   teamNameRight: { textAlign: 'right' },
   vsText:        { fontSize: 12, fontWeight: '900', color: colors.t3, marginHorizontal: spacing.md },

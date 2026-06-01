@@ -18,6 +18,7 @@ import type { EventDetail, MatchDetails, MatchEvent } from '../types/event.types
 import type { Prediction } from '../types/prediction.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
+import { TeamLogo } from '../components/atoms/TeamLogo';
 
 type Tab = 'TIMELINE' | 'STATS' | 'COMPOS';
 
@@ -452,11 +453,7 @@ const EventDetailScreen: React.FC = () => {
 
           <View style={styles.teamsContainer}>
             <View style={styles.team}>
-              <View style={styles.teamLogo}>
-                <Text style={styles.teamInitial}>
-                  {event.homeCompetitor.shortName ?? event.homeCompetitor.name.charAt(0)}
-                </Text>
-              </View>
+              <TeamLogo logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} size={64} />
               <Text style={styles.teamName}>{event.homeCompetitor.name}</Text>
             </View>
 
@@ -503,11 +500,7 @@ const EventDetailScreen: React.FC = () => {
             </View>
 
             <View style={styles.team}>
-              <View style={styles.teamLogo}>
-                <Text style={styles.teamInitial}>
-                  {event.awayCompetitor.shortName ?? event.awayCompetitor.name.charAt(0)}
-                </Text>
-              </View>
+              <TeamLogo logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} size={64} />
               <Text style={styles.teamName}>{event.awayCompetitor.name}</Text>
             </View>
           </View>
@@ -670,8 +663,6 @@ const styles = StyleSheet.create({
 
   teamsContainer: { flexDirection: 'row', alignItems: 'center', gap: 20, marginBottom: spacing.lg },
   team:           { flex: 1, alignItems: 'center', gap: spacing.sm },
-  teamLogo:       { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
-  teamInitial:    { fontSize: 20, fontWeight: '900', color: colors.cyan },
   teamName:       { fontSize: 14, fontWeight: '700', color: colors.t1, textAlign: 'center' },
 
   vsContainer:      { paddingHorizontal: spacing.md, alignItems: 'center' },

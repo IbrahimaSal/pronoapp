@@ -20,6 +20,7 @@ import type { League, LeagueCompetition } from '../types/league.types';
 import type { EventDetail } from '../types/event.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
+import { TeamLogo } from '../components/atoms/TeamLogo';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -168,7 +169,10 @@ const EventCard: React.FC<{
       </View>
 
       <View style={styles.teamsRow}>
-        <Text style={styles.teamName} numberOfLines={2}>{event.homeCompetitor?.name || 'Équipe A'}</Text>
+        <View style={styles.teamCell}>
+          <TeamLogo logoUrl={event.homeCompetitor?.logoUrl} name={event.homeCompetitor?.name || 'A'} size={28} />
+          <Text style={styles.teamName} numberOfLines={1}>{event.homeCompetitor?.name || 'Équipe A'}</Text>
+        </View>
 
         <View style={[
           styles.scoreBox,
@@ -185,9 +189,12 @@ const EventCard: React.FC<{
           )}
         </View>
 
-        <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={2}>
-          {event.awayCompetitor?.name || 'Équipe B'}
-        </Text>
+        <View style={[styles.teamCell, styles.teamCellRight]}>
+          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
+            {event.awayCompetitor?.name || 'Équipe B'}
+          </Text>
+          <TeamLogo logoUrl={event.awayCompetitor?.logoUrl} name={event.awayCompetitor?.name || 'B'} size={28} />
+        </View>
       </View>
 
       {event.status === 'SCHEDULED' && !hasStarted && hasProno && (
@@ -457,6 +464,8 @@ const styles = StyleSheet.create({
   roundLabel:     { fontSize: 10, color: colors.t3, maxWidth: 80 },
 
   teamsRow:        { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 14, gap: spacing.sm },
+  teamCell:        { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  teamCellRight:   { justifyContent: 'flex-end' },
   teamName:        { flex: 1, fontSize: 15, fontWeight: '800', color: colors.t1 },
   teamNameRight:   { textAlign: 'right' },
   scoreBox:        { minWidth: 52, height: 34, borderRadius: radius.md, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.border, paddingHorizontal: spacing.sm },
