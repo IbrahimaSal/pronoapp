@@ -45,13 +45,17 @@ const BasketballPredictionForm: React.FC<Props> = ({
     .filter((r) => r.isEnabled && r.category === 'BASE')
     .reduce((sum, r) => sum + r.defaultPoints, 0);
 
-  const canSubmit = homeScore !== '' && awayScore !== '' && !submitting;
+  const parsedHome = homeScore !== '' ? parseInt(homeScore, 10) : null;
+  const parsedAway = awayScore !== '' ? parseInt(awayScore, 10) : null;
+  const isDraw = parsedHome !== null && parsedAway !== null && parsedHome === parsedAway;
+
+  const canSubmit = homeScore !== '' && awayScore !== '' && !isDraw && !submitting;
 
   const handleSubmit = () => {
     if (!canSubmit) return;
     onSubmit({
-      homeScore: parseInt(homeScore, 10),
-      awayScore: parseInt(awayScore, 10),
+      homeScore: parsedHome!,
+      awayScore: parsedAway!,
     });
   };
 
@@ -108,6 +112,12 @@ const BasketballPredictionForm: React.FC<Props> = ({
 
       {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
 
+      {isDraw && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>Le basket ne peut pas se terminer à égalité</Text>
+        </View>
+      )}
+
       <TouchableOpacity
         style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
         onPress={handleSubmit}
@@ -139,6 +149,9 @@ const styles = StyleSheet.create({
 
   countdownRow:     { alignItems: 'center' },
   countdownText:    { ...typography.caption, color: colors.orange, fontWeight: '600', backgroundColor: colors.orangeDim, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.orangeBorder },
+
+  errorBanner:      { backgroundColor: colors.redDim, borderRadius: radius.md, padding: spacing.sm, borderWidth: 1, borderColor: colors.redBorder, alignItems: 'center' },
+  errorText:        { ...typography.caption, color: colors.red, fontWeight: '700', textAlign: 'center' },
 
   submitBtn:        { backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: 18, alignItems: 'center' },
   submitBtnDisabled:{ opacity: 0.35 },

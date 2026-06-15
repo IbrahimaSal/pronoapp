@@ -24,6 +24,13 @@ interface Props {
   submitting?: boolean;
 }
 
+const VALID_SET_SCORES = new Set([
+  '6-0', '6-1', '6-2', '6-3', '6-4',
+  '0-6', '1-6', '2-6', '3-6', '4-6',
+  '7-5', '5-7',
+  '7-6', '6-7',
+]);
+
 interface SetScore {
   home: string;
   away: string;
@@ -40,31 +47,54 @@ const TennisPredictionForm: React.FC<Props> = ({
 }) => {
   const initSets: SetScore[] = initialValues?.sets
     ? initialValues.sets.map((s: any) => ({ home: String(s.home), away: String(s.away) }))
-    : [{ home: '', away: '' }];
+    : [{ home: '', away: '' }, { home: '', away: '' }];
 
   const [winner, setWinner] = useState<'home' | 'away' | null>(initialValues?.winner ?? null);
   const [sets, setSets] = useState<SetScore[]>(initSets);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const countdown = useCountdown(startsAt);
 
   const maxBasePoints = baseRules
     .filter((r) => r.isEnabled && r.category === 'BASE')
     .reduce((sum, r) => sum + r.defaultPoints, 0);
 
-  const canSubmit = winner !== null && !submitting;
+  const allSetsFilled = sets.every((s) => s.home !== '' && s.away !== '');
+  const canSubmit = winner !== null && allSetsFilled && !submitting;
 
-  const handleSubmit = () => {
+  const validateAndSubmit = () => {
     if (!canSubmit) return;
-    onSubmit({
-      winner,
-      sets: sets.map((s) => ({
-        home: s.home !== '' ? parseInt(s.home, 10) : 0,
-        away: s.away !== '' ? parseInt(s.away, 10) : 0,
-      })),
-    });
+
+    const parsedSets = sets.map((s) => ({
+      home: parseInt(s.home, 10),
+      away: parseInt(s.away, 10),
+    }));
+
+    for (let i = 0; i < parsedSets.length; i++) {
+      const { home, away } = parsedSets[i];
+      if (!VALID_SET_SCORES.has(`${home}-${away}`)) {
+        setSubmitError(`Set ${i + 1} : le score ${home}-${away} n'est pas un score de set valide au tennis`);
+        return;
+      }
+    }
+
+    const homeSetsWon = parsedSets.filter((s) => s.home > s.away).length;
+    const awaySetsWon = parsedSets.filter((s) => s.away > s.home).length;
+    if (winner === 'home' && homeSetsWon <= awaySetsWon) {
+      setSubmitError('Le vainqueur sélectionné ne remporte pas la majorité des sets');
+      return;
+    }
+    if (winner === 'away' && awaySetsWon <= homeSetsWon) {
+      setSubmitError('Le vainqueur sélectionné ne remporte pas la majorité des sets');
+      return;
+    }
+
+    setSubmitError(null);
+    onSubmit({ winner, sets: parsedSets });
   };
 
   const updateSet = (index: number, side: 'home' | 'away', value: string) => {
     if (!/^\d{0,1}$/.test(value)) return;
+    setSubmitError(null);
     setSets((prev) => prev.map((s, i) => i === index ? { ...s, [side]: value } : s));
   };
 
@@ -73,7 +103,7 @@ const TennisPredictionForm: React.FC<Props> = ({
   };
 
   const removeSet = () => {
-    if (sets.length > 1) setSets((prev) => prev.slice(0, -1));
+    if (sets.length > 2) setSets((prev) => prev.slice(0, -1));
   };
 
   return (
@@ -116,9 +146,9 @@ const TennisPredictionForm: React.FC<Props> = ({
               <Text style={styles.setBtnText}>+ Ajouter</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.setBtn, sets.length <= 1 && styles.setBtnDisabled]}
+              style={[styles.setBtn, sets.length <= 2 && styles.setBtnDisabled]}
               onPress={removeSet}
-              disabled={sets.length <= 1}
+              disabled={sets.length <= 2}
               activeOpacity={0.7}
             >
               <Text style={styles.setBtnText}>− Supprimer</Text>
@@ -162,11 +192,17 @@ const TennisPredictionForm: React.FC<Props> = ({
         ))}
       </View>
 
+      {submitError !== null && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{submitError}</Text>
+        </View>
+      )}
+
       {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
 
       <TouchableOpacity
         style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
-        onPress={handleSubmit}
+        onPress={validateAndSubmit}
         disabled={!canSubmit}
         activeOpacity={0.8}
       >
@@ -206,6 +242,9 @@ const styles = StyleSheet.create({
   setTeamName:         { ...typography.caption, color: colors.t2, textAlign: 'center' },
   setInput:            { width: 56, height: 56, backgroundColor: colors.s3, borderRadius: radius.md, borderWidth: 2, borderColor: colors.cyan, color: colors.cyan, fontSize: 24, fontWeight: '900', textAlign: 'center' },
   setSep:              { fontSize: 22, color: colors.t3, fontWeight: '300', marginTop: spacing.xl },
+
+  errorBanner:         { backgroundColor: colors.redDim, borderRadius: radius.md, padding: spacing.sm, borderWidth: 1, borderColor: colors.redBorder, alignItems: 'center' },
+  errorText:           { ...typography.caption, color: colors.red, fontWeight: '700', textAlign: 'center' },
 
   submitBtn:           { backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: 18, alignItems: 'center' },
   submitBtnDisabled:   { opacity: 0.35 },

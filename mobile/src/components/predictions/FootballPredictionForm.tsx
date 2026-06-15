@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -63,8 +63,26 @@ const FootballPredictionForm: React.FC<Props> = ({
     penalty: false,
     ownGoal: false,
   });
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const countdown = useCountdown(startsAt);
+
+  const parsedHome = homeScore !== '' ? parseInt(homeScore, 10) : null;
+  const parsedAway = awayScore !== '' ? parseInt(awayScore, 10) : null;
+  const isScoreless = parsedHome === 0 && parsedAway === 0;
+
+  useEffect(() => {
+    if (isScoreless) {
+      setBonus((prev) => ({
+        ...prev,
+        firstScorer: { team: null, name: '' },
+        anytimeScorers: prev.anytimeScorers.map(() => ({ team: null, name: '' })),
+        firstGoalWindow: null,
+      }));
+      setBonusVisible(false);
+      setSubmitError(null);
+    }
+  }, [isScoreless]);
 
   const maxBasePoints = baseRules
     .filter((r) => r.isEnabled && r.category === 'BASE')
@@ -72,11 +90,28 @@ const FootballPredictionForm: React.FC<Props> = ({
 
   const canSubmit = homeScore !== '' && awayScore !== '' && !submitting;
 
-  const handleSubmit = () => {
+  const validateAndSubmit = () => {
     if (!canSubmit) return;
+
+    if (buteursEnabled && bonusVisible) {
+      if (bonus.firstScorer.name && !bonus.firstScorer.team) {
+        setSubmitError('Sélectionne une équipe pour le premier buteur');
+        return;
+      }
+      if (bonus.redCard.enabled && !bonus.redCard.team) {
+        setSubmitError('Sélectionne une équipe pour le carton rouge');
+        return;
+      }
+      if (bonus.firstGoalWindow !== null && parsedHome !== null && parsedAway !== null && parsedHome + parsedAway === 0) {
+        setSubmitError('La tranche horaire du 1er but nécessite au moins un but prédit');
+        return;
+      }
+    }
+
+    setSubmitError(null);
     const payload: Record<string, any> = {
-      homeScore: parseInt(homeScore, 10),
-      awayScore: parseInt(awayScore, 10),
+      homeScore: parsedHome!,
+      awayScore: parsedAway!,
     };
     if (buteursEnabled && bonusVisible) {
       payload.bonus_predictions = bonus;
@@ -150,20 +185,23 @@ const FootballPredictionForm: React.FC<Props> = ({
       </View>
 
       {buteursEnabled && (
-        <View style={styles.section}>
+        <View style={[styles.section, isScoreless && styles.sectionDisabled]}>
           <TouchableOpacity
             style={styles.collapseHeader}
-            onPress={() => setBonusVisible((v) => !v)}
-            activeOpacity={0.7}
+            onPress={() => !isScoreless && setBonusVisible((v) => !v)}
+            activeOpacity={isScoreless ? 1 : 0.7}
           >
             <Text style={styles.sectionLabel}>🎯 Prédictions bonus</Text>
-            <Text style={styles.collapseChevron}>{bonusVisible ? '▲' : '▼'}</Text>
+            {!isScoreless && <Text style={styles.collapseChevron}>{bonusVisible ? '▲' : '▼'}</Text>}
           </TouchableOpacity>
-          {!bonusVisible && (
+          {isScoreless && (
+            <Text style={styles.collapsedHint}>Non disponible pour un score 0-0</Text>
+          )}
+          {!isScoreless && !bonusVisible && (
             <Text style={styles.collapsedHint}>Réduit — appuyez pour développer</Text>
           )}
 
-          {bonusVisible && (
+          {!isScoreless && bonusVisible && (
             <View style={styles.bonusBody}>
 
               <Text style={styles.bonusGroupLabel}>Premier buteur</Text>
@@ -287,11 +325,17 @@ const FootballPredictionForm: React.FC<Props> = ({
         </View>
       )}
 
+      {submitError !== null && (
+        <View style={styles.errorBanner}>
+          <Text style={styles.errorText}>{submitError}</Text>
+        </View>
+      )}
+
       {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
 
       <TouchableOpacity
         style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
-        onPress={handleSubmit}
+        onPress={validateAndSubmit}
         disabled={!canSubmit}
         activeOpacity={0.8}
       >
@@ -347,6 +391,11 @@ const styles = StyleSheet.create({
   windowBtnTxtActive:  { color: colors.cyan },
 
   toggleRow:           { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+
+  sectionDisabled:     { opacity: 0.45 },
+
+  errorBanner:         { backgroundColor: colors.redDim, borderRadius: radius.md, padding: spacing.sm, borderWidth: 1, borderColor: colors.redBorder, alignItems: 'center' },
+  errorText:           { ...typography.caption, color: colors.red, fontWeight: '700', textAlign: 'center' },
 
   submitBtn:           { backgroundColor: colors.cyan, borderRadius: radius.lg, paddingVertical: 18, alignItems: 'center' },
   submitBtnDisabled:   { opacity: 0.35 },

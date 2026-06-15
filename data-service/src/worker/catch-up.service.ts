@@ -112,11 +112,15 @@ export class CatchUpService {
         const dbComp = compByExtId.get(extLeagueId);
         if (!dbComp) continue;
 
-        if (!isCurrentSeason(sport, raw.league_season)) continue; // Mauvaise saison
-
-        // Skip fixtures past the competition's season end
         const scheduledAt = adapter.toScheduledAt(raw);
-        if (dbComp.season_end && scheduledAt > dbComp.season_end) continue;
+        if (!isCurrentSeason(sport, raw.league_season, scheduledAt)) continue; // Mauvaise saison
+
+        // Auto-extend season_end when a valid fixture is scheduled beyond the stored value.
+        if (dbComp.season_end && scheduledAt > dbComp.season_end) {
+          this.logger.log(`Extending season_end for "${dbComp.name}": ${dbComp.season_end.toISOString().slice(0, 10)} → ${scheduledAt.toISOString().slice(0, 10)}`);
+          await this.repo.extendSeasonEnd(dbComp.id, scheduledAt);
+          dbComp.season_end = scheduledAt;
+        }
 
         const externalId   = String(raw.event_key);
         const newStatus    = adapter.toFixtureStatus(raw) as FixtureStatus;

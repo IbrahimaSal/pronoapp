@@ -76,6 +76,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-043](./US-043.md) | UI Polish : Ligues & Matchs | 8 | ✅ Terminé (2026-05-31) |
 | [US-044](./US-044.md) | UI Polish : Pronostics & Scoring | 8 | ✅ Terminé (2026-05-31) |
 | [US-047](./US-047.md) | Logos et drapeaux équipes dans tous les écrans | 4 | ✅ Terminé (2026-06-01) |
+| [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs | 8 | 🟡 En cours |
 | [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet | 5 | 🔵 À faire (bloqué → US-044) |
 | [US-046](./US-046.md) | Prono Approfondi : formulaire enrichi multi-sport | 8 | 🔵 À faire (bloqué → US-044) |
 | [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur | 5 | ✅ Terminé (2026-05-29) |

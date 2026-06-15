@@ -85,6 +85,13 @@ export class FixtureRepository {
     });
   }
 
+  extendSeasonEnd(competitionId: string, newEnd: Date): Promise<DsCompetition> {
+    return this.prisma.dsCompetition.update({
+      where: { id: competitionId },
+      data: { season_end: newEnd },
+    });
+  }
+
   // ─── Fixture ─────────────────────────────────────────────────────────────────
 
   findFixtureByExternalId(

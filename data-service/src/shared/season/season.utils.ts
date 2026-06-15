@@ -34,14 +34,20 @@ export function normalizeSeason(s: string): string {
 /**
  * Retourne true si le fixture appartient à la saison courante,
  * ou si AllSports ne fournit pas le champ (fail-open).
- * Pour le tennis, AllSports peut retourner "2026" ou "2025/2026" selon l'endpoint —
- * on accepte les deux en vérifiant que l'année courante est présente dans le label.
+ * Pour le tennis, AllSports tagge de façon incohérente les Grand Slams de mi-année :
+ * des matchs de juin 2026 peuvent avoir league_season "2025" ou "2026".
+ * Quand la date du match est disponible, on l'utilise comme filtre primaire pour le tennis.
  */
-export function isCurrentSeason(sport: SportType, leagueSeason?: string): boolean {
+export function isCurrentSeason(sport: SportType, leagueSeason?: string, scheduledAt?: Date): boolean {
   if (!leagueSeason) return true;
+  const year = new Date().getFullYear();
+  if (sport === 'TENNIS' && scheduledAt) {
+    const seasonStart = new Date(`${year}-01-01T00:00:00Z`);
+    const nextSeasonStart = new Date(`${year}-12-01T00:00:00Z`); // 11 mois — couvre ATP Finals (mi-nov) sans risque bord fin déc
+    return scheduledAt >= seasonStart && scheduledAt < nextSeasonStart;
+  }
   const normalized = normalizeSeason(leagueSeason);
   if (normalized === currentSeason(sport)) return true;
-  const year = new Date().getFullYear();
   switch (sport) {
     case 'TENNIS':
       return normalized.includes(String(year));

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { FixtureStatus, SportType } from '@prisma/client-ds';
 import { AllSportsApiService, RawFixture } from '../allsportsapi/allsportsapi.service';
 import { AdapterRegistry } from './adapters/adapter.registry';
@@ -14,6 +14,8 @@ function parseScore(s: string | undefined): number | null {
 
 @Injectable()
 export class FixtureUpsertService {
+  private readonly logger = new Logger(FixtureUpsertService.name);
+
   constructor(
     private readonly repo: FixtureRepository,
     private readonly adapters: AdapterRegistry,
@@ -29,17 +31,19 @@ export class FixtureUpsertService {
       adapter.toCompetitionExternalId(raw),
     );
     if (!dbComp) return 'skipped'; // Ignore fixtures from competitions not seeded via competitions.json
-    if (!isCurrentSeason(sport, raw.league_season)) return 'skipped'; // Mauvaise saison
+    const scheduledAt  = adapter.toScheduledAt(raw);
+    if (!isCurrentSeason(sport, raw.league_season, scheduledAt)) return 'skipped'; // Mauvaise saison
+
+    // Auto-extend season_end if a valid fixture is scheduled beyond the stored value.
+    // Tournaments publish rounds progressively — season_end set at add-time can be too early.
+    if (dbComp.season_end && scheduledAt > dbComp.season_end) {
+      this.logger.log(`Extending season_end for "${dbComp.name}" (${dbComp.external_id}): ${dbComp.season_end.toISOString().slice(0, 10)} → ${scheduledAt.toISOString().slice(0, 10)}`);
+      await this.repo.extendSeasonEnd(dbComp.id, scheduledAt);
+      dbComp.season_end = scheduledAt;
+    }
+
     const participants = adapter.toParticipants(raw);
     const newStatus    = adapter.toFixtureStatus(raw) as FixtureStatus;
-    const scheduledAt  = adapter.toScheduledAt(raw);
-
-    // Skip fixtures past the competition's season end (compare dates only — time component ignored)
-    if (dbComp.season_end) {
-      const endDate = dbComp.season_end.toISOString().split('T')[0];
-      const scheduledDate = scheduledAt.toISOString().split('T')[0];
-      if (scheduledDate > endDate) return 'skipped';
-    }
     const externalId   = String(raw.event_key);
 
     const existing = await this.repo.findFixtureByExternalId(dbSport.id, externalId);
