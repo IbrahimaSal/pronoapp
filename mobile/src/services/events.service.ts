@@ -1,6 +1,13 @@
 import { apiService } from './api.service';
 import type { EventDetail, MatchDetails } from '../types/event.types';
 
+export interface CompetitionPlayer {
+  name: string;
+  teamName: string;
+  number: string | null;
+  position: string | null;
+}
+
 export interface CompetitionSummary {
   id: string;
   name: string;
@@ -54,6 +61,10 @@ class EventsService {
 
   async getEventDetails(eventId: string): Promise<MatchDetails> {
     return apiService.get<MatchDetails>(`/api/events/${eventId}/details`);
+  }
+
+  async getCompetitionPlayers(competitionId: string): Promise<CompetitionPlayer[]> {
+    return apiService.get<CompetitionPlayer[]>(`/api/events/competitions/${competitionId}/players`).catch(() => []);
   }
 }
 

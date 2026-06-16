@@ -283,11 +283,12 @@ const SportEventsScreen: React.FC = () => {
                           existing={existing}
                           onSubmit={handleQuickSubmit}
                           onFullForm={() => navigation.navigate('PredictionForm', {
-                            eventId:   event.id,
-                            sportSlug: event.sportSlug,
-                            homeTeam:  event.homeCompetitor.name,
-                            awayTeam:  event.awayCompetitor.name,
-                            startsAt:  event.startsAt,
+                            eventId:       event.id,
+                            sportSlug:     event.sportSlug,
+                            homeTeam:      event.homeCompetitor.name,
+                            awayTeam:      event.awayCompetitor.name,
+                            startsAt:      event.startsAt,
+                            competitionId: event.competition?.id,
                           })}
                         />
                       )}

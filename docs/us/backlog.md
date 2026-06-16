@@ -57,29 +57,29 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 > Ordre de livraison : SUPERADMIN (suite) → ADMIN → League Admin → Robustesse backend → Scoring fondation → AdminScoring → Pipeline scoring → Mobile fonctionnel → UI
 
-| Ticket | Titre | Points | Statut |
-|---|---|---|---|
-| [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN) | 8 | ✅ Terminé |
-| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | ✅ Terminé |
-| [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint) | 4 | ✅ Terminé (2026-05-31) |
-| [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue | 5 | ✅ Terminé (2026-05-29) |
-| [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016) | 8 | ✅ Terminé (2026-05-31) |
-| [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions | 5 | ✅ Terminé |
-| [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles | 8 | ✅ Terminé |
-| [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN) | 8 | ✅ Terminé (2026-05-31) |
-| [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY | 8 | ✅ Terminé (2026-05-29) |
-| [US-026](./US-026.md) | MatchDetail : écran détail d'un match | 8 | ✅ Terminé |
-| [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus | 10 | ✅ Terminé (2026-05-31) |
-| [US-010](./US-010.md) | MyPredictions + ScoringBreakdown | 5 | ✅ Terminé (2026-05-31) |
-| [US-021](./US-021.md) | Design System Atomic : fondation composants mobile | 13 | ✅ Terminé (2026-05-31) |
-| [US-042](./US-042.md) | UI Polish : Auth & Navigation principale | 8 | ✅ Terminé (2026-05-31) |
-| [US-043](./US-043.md) | UI Polish : Ligues & Matchs | 8 | ✅ Terminé (2026-05-31) |
-| [US-044](./US-044.md) | UI Polish : Pronostics & Scoring | 8 | ✅ Terminé (2026-05-31) |
-| [US-047](./US-047.md) | Logos et drapeaux équipes dans tous les écrans | 4 | ✅ Terminé (2026-06-01) |
-| [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs | 8 | ✅ Terminé (2026-06-15) |
-| [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet | 5 | ✅ Terminé (2026-06-15) |
-| [US-046](./US-046.md) | Prono Approfondi : formulaire enrichi multi-sport | 8 | 🔵 À faire (bloqué → US-044) |
-| [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur | 5 | ✅ Terminé (2026-05-29) |
+| Ticket                | Titre                                                          | Points | Statut                       |
+| --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
+| [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
+| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ✅ Terminé                    |
+| [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint)     | 4      | ✅ Terminé (2026-05-31)       |
+| [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue          | 5      | ✅ Terminé (2026-05-29)       |
+| [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016)       | 8      | ✅ Terminé (2026-05-31)       |
+| [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions    | 5      | ✅ Terminé                    |
+| [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles                 | 8      | ✅ Terminé                    |
+| [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN)      | 8      | ✅ Terminé (2026-05-31)       |
+| [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY              | 8      | ✅ Terminé (2026-05-29)       |
+| [US-026](./US-026.md) | MatchDetail : écran détail d'un match                          | 8      | ✅ Terminé                    |
+| [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus         | 10     | ✅ Terminé (2026-05-31)       |
+| [US-010](./US-010.md) | MyPredictions + ScoringBreakdown                               | 5      | ✅ Terminé (2026-05-31)       |
+| [US-021](./US-021.md) | Design System Atomic : fondation composants mobile             | 13     | ✅ Terminé (2026-05-31)       |
+| [US-042](./US-042.md) | UI Polish : Auth & Navigation principale                       | 8      | ✅ Terminé (2026-05-31)       |
+| [US-043](./US-043.md) | UI Polish : Ligues & Matchs                                    | 8      | ✅ Terminé (2026-05-31)       |
+| [US-044](./US-044.md) | UI Polish : Pronostics & Scoring                               | 8      | ✅ Terminé (2026-05-31)       |
+| [US-047](./US-047.md) | Logos et drapeaux équipes dans tous les écrans                 | 4      | ✅ Terminé (2026-06-01)       |
+| [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs          | 8      | ✅ Terminé (2026-06-15)       |
+| [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet        | 5      | ✅ Terminé (2026-06-15)       |
+| [US-046](./US-046.md) | Prono Approfondi : formulaire enrichi multi-sport              | 8      | ✅ Terminé (2026-06-16) |
+| [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur            | 5      | ✅ Terminé (2026-05-29)       |
 
 ---
 

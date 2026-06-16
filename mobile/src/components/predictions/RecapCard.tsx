@@ -6,25 +6,43 @@ import { typography } from '../../theme/typography';
 
 interface Props {
   maxBasePoints: number;
+  maxBonusPoints?: number;
 }
 
-const RecapCard: React.FC<Props> = ({ maxBasePoints }) => (
-  <View style={styles.card}>
-    <Text style={styles.title}>📊 Récapitulatif</Text>
-    <View style={styles.row}>
-      <Text style={styles.label}>Points de base max</Text>
-      <Text style={styles.value}>~{maxBasePoints} pts</Text>
+const RecapCard: React.FC<Props> = ({ maxBasePoints, maxBonusPoints }) => {
+  const totalMax = maxBasePoints + (maxBonusPoints ?? 0);
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>📊 Récapitulatif</Text>
+
+      <View style={styles.row}>
+        <Text style={styles.label}>⚡ Rapide (score seul)</Text>
+        <Text style={styles.value}>~{maxBasePoints} pts</Text>
+      </View>
+
+      {maxBonusPoints != null && maxBonusPoints > 0 && (
+        <>
+          <View style={styles.row}>
+            <Text style={styles.label}>🎯 Bonus activés</Text>
+            <Text style={styles.value}>+{maxBonusPoints} pts</Text>
+          </View>
+          <View style={[styles.row, styles.totalRow]}>
+            <Text style={styles.totalLabel}>Total approfondi max</Text>
+            <Text style={styles.totalValue}>~{totalMax} pts</Text>
+          </View>
+        </>
+      )}
+
+      {(maxBonusPoints == null || maxBonusPoints === 0) && (
+        <View style={[styles.row, styles.totalRow]}>
+          <Text style={styles.totalLabel}>Total max estimé</Text>
+          <Text style={styles.totalValue}>~{maxBasePoints} pts</Text>
+        </View>
+      )}
     </View>
-    <View style={styles.row}>
-      <Text style={styles.label}>×Multiplicateur (cote)</Text>
-      <Text style={styles.value}>×1.0</Text>
-    </View>
-    <View style={[styles.row, styles.totalRow]}>
-      <Text style={styles.totalLabel}>Total max estimé</Text>
-      <Text style={styles.totalValue}>~{maxBasePoints} pts</Text>
-    </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   card:       { backgroundColor: colors.s3, borderRadius: radius.lg, padding: spacing.lg, gap: spacing.sm, borderWidth: 1, borderColor: colors.border },

@@ -10,10 +10,12 @@ import {
 } from 'react-native';
 import { useCountdown } from '../../hooks/useCountdown';
 import RecapCard from './RecapCard';
+import { PlayerAutocomplete } from '../molecules/PlayerAutocomplete';
 import { colors } from '../../theme/colors';
 import { spacing, radius } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import type { ScoringRule } from './PredictionFormFactory';
+import type { CompetitionPlayer } from '../../services/events.service';
 
 interface BonusPredictions {
   firstScorer: { team: 'home' | 'away' | null; name: string };
@@ -22,6 +24,8 @@ interface BonusPredictions {
   firstGoalWindow: string | null;
   penalty: boolean;
   ownGoal: boolean;
+  btts: boolean;
+  halftimeScore: { home: string; away: string };
 }
 
 interface Props {
@@ -33,6 +37,7 @@ interface Props {
   onSubmit: (prediction: Record<string, any>) => void;
   initialValues?: Record<string, any>;
   submitting?: boolean;
+  players?: CompetitionPlayer[];
 }
 
 const GOAL_WINDOWS = ['0–15', '16–30', '31–45', '46–60', '61–75', '76+'];
@@ -46,22 +51,30 @@ const FootballPredictionForm: React.FC<Props> = ({
   onSubmit,
   initialValues,
   submitting,
+  players = [],
 }) => {
   const init = initialValues;
+  const bp = init?.bonus_predictions;
+
   const [homeScore, setHomeScore] = useState<string>(
     init?.homeScore != null ? String(init.homeScore) : '',
   );
   const [awayScore, setAwayScore] = useState<string>(
     init?.awayScore != null ? String(init.awayScore) : '',
   );
-  const [bonusVisible, setBonusVisible] = useState(false);
+  const [bonusVisible, setBonusVisible] = useState(bp != null);
   const [bonus, setBonus] = useState<BonusPredictions>({
-    firstScorer: { team: null, name: '' },
-    anytimeScorers: [{ team: null, name: '' }],
-    redCard: { enabled: false, team: null },
-    firstGoalWindow: null,
-    penalty: false,
-    ownGoal: false,
+    firstScorer: { team: bp?.firstScorer?.team ?? null, name: bp?.firstScorer?.name ?? '' },
+    anytimeScorers: bp?.anytimeScorers ?? [{ team: null, name: '' }],
+    redCard: { enabled: bp?.redCard?.enabled ?? false, team: bp?.redCard?.team ?? null },
+    firstGoalWindow: bp?.firstGoalWindow ?? null,
+    penalty: bp?.penalty ?? false,
+    ownGoal: bp?.ownGoal ?? false,
+    btts: bp?.btts ?? false,
+    halftimeScore: {
+      home: bp?.halftimeScore?.home != null ? String(bp.halftimeScore.home) : '',
+      away: bp?.halftimeScore?.away != null ? String(bp.halftimeScore.away) : '',
+    },
   });
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -88,6 +101,10 @@ const FootballPredictionForm: React.FC<Props> = ({
     .filter((r) => r.isEnabled && r.category === 'BASE')
     .reduce((sum, r) => sum + r.defaultPoints, 0);
 
+  const maxBonusPoints = baseRules
+    .filter((r) => r.isEnabled && r.category !== 'BASE')
+    .reduce((sum, r) => sum + r.defaultPoints, 0);
+
   const canSubmit = homeScore !== '' && awayScore !== '' && !submitting;
 
   const validateAndSubmit = () => {
@@ -102,10 +119,6 @@ const FootballPredictionForm: React.FC<Props> = ({
         setSubmitError('Sélectionne une équipe pour le carton rouge');
         return;
       }
-      if (bonus.firstGoalWindow !== null && parsedHome !== null && parsedAway !== null && parsedHome + parsedAway === 0) {
-        setSubmitError('La tranche horaire du 1er but nécessite au moins un but prédit');
-        return;
-      }
     }
 
     setSubmitError(null);
@@ -113,9 +126,25 @@ const FootballPredictionForm: React.FC<Props> = ({
       homeScore: parsedHome!,
       awayScore: parsedAway!,
     };
+
     if (buteursEnabled && bonusVisible) {
-      payload.bonus_predictions = bonus;
+      const bonusPayload: Record<string, any> = {
+        firstScorer: bonus.firstScorer,
+        anytimeScorers: bonus.anytimeScorers,
+        redCard: bonus.redCard,
+        firstGoalWindow: bonus.firstGoalWindow,
+        penalty: bonus.penalty,
+        ownGoal: bonus.ownGoal,
+        btts: bonus.btts,
+      };
+      const htHome = parseInt(bonus.halftimeScore.home, 10);
+      const htAway = parseInt(bonus.halftimeScore.away, 10);
+      if (!isNaN(htHome) && !isNaN(htAway)) {
+        bonusPayload.halftimeScore = { home: htHome, away: htAway };
+      }
+      payload.bonus_predictions = bonusPayload;
     }
+
     onSubmit(payload);
   };
 
@@ -219,12 +248,12 @@ const FootballPredictionForm: React.FC<Props> = ({
                   </TouchableOpacity>
                 ))}
               </View>
-              <TextInput
-                style={styles.nameInput}
+              <PlayerAutocomplete
                 value={bonus.firstScorer.name}
-                onChangeText={(v) => setBonus((p) => ({ ...p, firstScorer: { ...p.firstScorer, name: v } }))}
+                onChange={(v) => setBonus((p) => ({ ...p, firstScorer: { ...p.firstScorer, name: v } }))}
+                players={players}
+                filterTeam={bonus.firstScorer.team === 'home' ? homeTeam : bonus.firstScorer.team === 'away' ? awayTeam : null}
                 placeholder="Nom du joueur (optionnel)"
-                placeholderTextColor={colors.borderL}
               />
 
               <Text style={styles.bonusGroupLabel}>Buteurs (anytime)</Text>
@@ -244,12 +273,12 @@ const FootballPredictionForm: React.FC<Props> = ({
                       </TouchableOpacity>
                     ))}
                   </View>
-                  <TextInput
-                    style={styles.nameInput}
+                  <PlayerAutocomplete
                     value={s.name}
-                    onChangeText={(v) => setAnytimeScorer(i, 'name', v)}
+                    onChange={(v) => setAnytimeScorer(i, 'name', v)}
+                    players={players}
+                    filterTeam={s.team === 'home' ? homeTeam : s.team === 'away' ? awayTeam : null}
                     placeholder={`Joueur ${i + 1} (optionnel)`}
-                    placeholderTextColor={colors.borderL}
                   />
                 </View>
               ))}
@@ -271,6 +300,31 @@ const FootballPredictionForm: React.FC<Props> = ({
                     <Text style={[styles.windowBtnTxt, bonus.firstGoalWindow === w && styles.windowBtnTxtActive]}>{w}'</Text>
                   </TouchableOpacity>
                 ))}
+              </View>
+
+              <Text style={styles.bonusGroupLabel}>⏱ Score à la mi-temps</Text>
+              <View style={styles.halftimeRow}>
+                <TextInput
+                  style={styles.halftimeInput}
+                  value={bonus.halftimeScore.home}
+                  onChangeText={(v) => { if (/^\d{0,2}$/.test(v)) setBonus((p) => ({ ...p, halftimeScore: { ...p.halftimeScore, home: v } })); }}
+                  keyboardType="numeric"
+                  placeholder="—"
+                  placeholderTextColor={colors.borderL}
+                  selectTextOnFocus
+                  maxLength={2}
+                />
+                <Text style={styles.halftimeSep}>–</Text>
+                <TextInput
+                  style={styles.halftimeInput}
+                  value={bonus.halftimeScore.away}
+                  onChangeText={(v) => { if (/^\d{0,2}$/.test(v)) setBonus((p) => ({ ...p, halftimeScore: { ...p.halftimeScore, away: v } })); }}
+                  keyboardType="numeric"
+                  placeholder="—"
+                  placeholderTextColor={colors.borderL}
+                  selectTextOnFocus
+                  maxLength={2}
+                />
               </View>
 
               <View style={styles.toggleRow}>
@@ -298,6 +352,16 @@ const FootballPredictionForm: React.FC<Props> = ({
                   onValueChange={(v) => setBonus((p) => ({ ...p, redCard: { ...p.redCard, enabled: v } }))}
                   trackColor={{ false: colors.borderL, true: colors.cyanDim }}
                   thumbColor={bonus.redCard.enabled ? colors.cyan : colors.t3}
+                />
+              </View>
+
+              <View style={styles.toggleRow}>
+                <Text style={styles.bonusGroupLabel}>Les deux équipes marquent</Text>
+                <Switch
+                  value={bonus.btts}
+                  onValueChange={(v) => setBonus((p) => ({ ...p, btts: v }))}
+                  trackColor={{ false: colors.borderL, true: colors.cyanDim }}
+                  thumbColor={bonus.btts ? colors.cyan : colors.t3}
                 />
               </View>
 
@@ -331,7 +395,9 @@ const FootballPredictionForm: React.FC<Props> = ({
         </View>
       )}
 
-      {maxBasePoints > 0 && <RecapCard maxBasePoints={maxBasePoints} />}
+      {maxBasePoints > 0 && (
+        <RecapCard maxBasePoints={maxBasePoints} maxBonusPoints={buteursEnabled ? maxBonusPoints : undefined} />
+      )}
 
       <TouchableOpacity
         style={[styles.submitBtn, !canSubmit && styles.submitBtnDisabled]}
@@ -389,6 +455,10 @@ const styles = StyleSheet.create({
   windowBtnActive:     { borderColor: colors.cyan, backgroundColor: colors.cyanDim },
   windowBtnTxt:        { ...typography.caption, fontWeight: '700', color: colors.t3 },
   windowBtnTxtActive:  { color: colors.cyan },
+
+  halftimeRow:         { flexDirection: 'row', alignItems: 'center', gap: spacing.md, justifyContent: 'center' },
+  halftimeInput:       { width: 56, height: 52, backgroundColor: colors.s1, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderL, color: colors.t1, fontSize: 20, fontWeight: '900', textAlign: 'center' },
+  halftimeSep:         { fontSize: 20, color: colors.t3, fontWeight: '300' },
 
   toggleRow:           { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 

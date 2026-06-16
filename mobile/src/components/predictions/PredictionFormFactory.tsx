@@ -3,6 +3,7 @@ import { Text, StyleSheet } from 'react-native';
 import FootballPredictionForm from './FootballPredictionForm';
 import BasketballPredictionForm from './BasketballPredictionForm';
 import TennisPredictionForm from './TennisPredictionForm';
+import type { CompetitionPlayer } from '../../services/events.service';
 
 export interface ScoringRule {
   key: string;
@@ -21,6 +22,7 @@ interface Props {
   onSubmit: (prediction: Record<string, any>) => void;
   initialValues?: Record<string, any>;
   submitting?: boolean;
+  players?: CompetitionPlayer[];
 }
 
 const PredictionFormFactory: React.FC<Props> = ({ sportSlug, ...props }) => {

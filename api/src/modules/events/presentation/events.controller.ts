@@ -3,11 +3,24 @@ import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiParam, ApiQuery }
 import { Public } from '../../../common/decorators/public.decorator';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { EventsService } from '../application/events.service';
+import { CompetitionPlayersService } from '../application/competition-players.service';
 
 @ApiTags('Events')
 @Controller('events')
 export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(
+    private readonly eventsService: EventsService,
+    private readonly competitionPlayersService: CompetitionPlayersService,
+  ) {}
+
+  @Public()
+  @Get('/competitions/:id/players')
+  @ApiOperation({ summary: 'Get players for all teams in a competition (from AllSports)' })
+  @ApiParam({ name: 'id', description: 'Competition UUID' })
+  @ApiResponse({ status: 200 })
+  async getCompetitionPlayers(@Param('id') id: string) {
+    return this.competitionPlayersService.getPlayersForCompetition(id);
+  }
 
   @Public()
   @Get('/competitions')

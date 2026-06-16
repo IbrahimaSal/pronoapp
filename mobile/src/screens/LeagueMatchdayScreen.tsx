@@ -432,11 +432,12 @@ const LeagueMatchdayScreen: React.FC = () => {
                 onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
                 onQuickSubmit={handleQuickSubmit}
                 onFullForm={() => navigation.navigate('PredictionForm', {
-                  eventId:   item.id,
-                  sportSlug: item.sportSlug,
-                  homeTeam:  item.homeCompetitor?.name || '',
-                  awayTeam:  item.awayCompetitor?.name || '',
-                  startsAt:  item.startsAt,
+                  eventId:       item.id,
+                  sportSlug:     item.sportSlug,
+                  homeTeam:      item.homeCompetitor?.name || '',
+                  awayTeam:      item.awayCompetitor?.name || '',
+                  startsAt:      item.startsAt,
+                  competitionId: item.competition?.id,
                 })}
               />
             )}
