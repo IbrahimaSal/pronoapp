@@ -89,7 +89,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 |---|---|---|---|
 | [US-031](./US-031.md) | Test intégration CatchUpService (TestContainers) | 2 | ✅ Terminé |
 | [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
-| [US-041](./US-041.md) | Tennis TIMELINE : temps forts point par point (KEY_POINT) | 3 | 🔵 À faire |
+| [US-041](./US-041.md) | Tennis TIMELINE : temps forts point par point (KEY_POINT) | 3 | ✅ Terminé (2026-06-16) |
 | [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
 | [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires) | ? | 🔵 À cadrer |
 | [US-033](./US-033.md) | MatchDetail Football : compositions et temps forts | 5 | ✅ Terminé |

@@ -83,6 +83,11 @@ export interface MatchEvent {
   winnerSide?: 'home' | 'away' | null;
   isBreak?: boolean;
   setScore?: string | null;
+  // Tennis KEY_POINT fields
+  pointScore?: string | null;
+  isBreakPoint?: boolean;
+  isSetPoint?: boolean;
+  isMatchPoint?: boolean;
 }
 
 export interface MatchStat {

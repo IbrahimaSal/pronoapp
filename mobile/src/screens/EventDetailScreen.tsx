@@ -134,19 +134,34 @@ const PeriodScoresTimeline: React.FC<{
   );
 };
 
+const KEY_POINT_BADGE: Record<string, { label: string; bg: string; text: string }> = {
+  match: { label: 'Match', bg: colors.redDim,    text: colors.red    },
+  set:   { label: 'Set',   bg: colors.orangeDim,  text: colors.orange },
+  break: { label: 'Break', bg: '#3a2800',          text: '#f5a623'     },
+};
+
 const TennisTimelineTab: React.FC<{
   events: MatchEvent[];
   homeName: string;
   awayName: string;
 }> = ({ events, homeName, awayName }) => {
-  const bySet = useMemo(() => {
+  const { bySet, keyPoints } = useMemo(() => {
     const gameWonEvents = events.filter((e) => e.type === 'GAME_WON' && e.setNumber != null);
-    return gameWonEvents.reduce<Record<number, MatchEvent[]>>((acc, e) => {
+    const bySet = gameWonEvents.reduce<Record<number, MatchEvent[]>>((acc, e) => {
       const s = e.setNumber!;
       if (!acc[s]) acc[s] = [];
       acc[s].push(e);
       return acc;
     }, {});
+
+    const keyPoints: Record<string, MatchEvent[]> = {};
+    for (const e of events) {
+      if (e.type !== 'KEY_POINT' || e.setNumber == null || e.gameNumber == null) continue;
+      const key = `${e.setNumber}-${e.gameNumber}`;
+      if (!keyPoints[key]) keyPoints[key] = [];
+      keyPoints[key].push(e);
+    }
+    return { bySet, keyPoints };
   }, [events]);
 
   const sortedSets = Object.entries(bySet).sort(([a], [b]) => Number(a) - Number(b));
@@ -174,16 +189,31 @@ const TennisTimelineTab: React.FC<{
             </View>
             {games.map((game) => {
               const winner = game.winnerSide === 'home' ? homeName : game.winnerSide === 'away' ? awayName : '—';
+              const gameKPs = keyPoints[`${game.setNumber}-${game.gameNumber}`] ?? [];
               return (
-                <View key={game.id} style={styles.tennisGameRow}>
-                  <Text style={styles.tennisGameText}>
-                    {`Jeu ${game.gameNumber} · ${game.setScore ?? '—'} — ${winner}`}
-                  </Text>
-                  {game.isBreak && (
-                    <View style={styles.tennisBreakBadge}>
-                      <Text style={styles.tennisBreakText}>Break</Text>
-                    </View>
-                  )}
+                <View key={game.id}>
+                  <View style={styles.tennisGameRow}>
+                    <Text style={styles.tennisGameText}>
+                      {`Jeu ${game.gameNumber} · ${game.setScore ?? '—'} — ${winner}`}
+                    </Text>
+                    {game.isBreak && (
+                      <View style={styles.tennisBreakBadge}>
+                        <Text style={styles.tennisBreakText}>Break</Text>
+                      </View>
+                    )}
+                  </View>
+                  {gameKPs.map((kp, i) => {
+                    const kind = kp.isMatchPoint ? 'match' : kp.isSetPoint ? 'set' : 'break';
+                    const badge = KEY_POINT_BADGE[kind];
+                    return (
+                      <View key={i} style={styles.keyPointRow}>
+                        <Text style={styles.keyPointScore}>{kp.pointScore ?? '—'}</Text>
+                        <View style={[styles.keyPointBadge, { backgroundColor: badge.bg }]}>
+                          <Text style={[styles.keyPointBadgeText, { color: badge.text }]}>{badge.label}</Text>
+                        </View>
+                      </View>
+                    );
+                  })}
                 </View>
               );
             })}
@@ -702,6 +732,11 @@ const styles = StyleSheet.create({
   tennisGameText: { fontSize: 13, color: colors.t2, flex: 1 },
   tennisBreakBadge:{ marginLeft: spacing.sm, paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.orangeDim, borderWidth: 1, borderColor: colors.orangeBorder },
   tennisBreakText: { fontSize: 10, fontWeight: '800', color: colors.orange },
+
+  keyPointRow:      { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: 28, paddingVertical: 5, borderTopWidth: 1, borderTopColor: colors.border },
+  keyPointScore:    { fontSize: 12, fontWeight: '700', color: colors.t2 },
+  keyPointBadge:    { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.sm },
+  keyPointBadgeText:{ fontSize: 10, fontWeight: '800' },
 
   // Football timeline — center-line layout
   eventRow:      { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },

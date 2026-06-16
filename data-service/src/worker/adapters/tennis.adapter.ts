@@ -93,16 +93,43 @@ export class TennisAdapter implements ISportAdapter {
       return null;
     };
 
-    const events = pbp
-      .filter((game) => game.serve_winner !== null)
-      .map((game) => ({
+    const events: Record<string, unknown>[] = [];
+
+    for (const game of pbp) {
+      if (game.serve_winner === null) continue;
+
+      const setNumber = parseInt(String(game.set_number).replace(/\D/g, ''), 10) || 1;
+      const gameNumber = parseInt(game.number_game, 10) || 1;
+
+      events.push({
         type: 'GAME_WON',
-        setNumber: parseInt(game.set_number.replace(/\D/g, ''), 10) || 1,
-        gameNumber: parseInt(game.number_game, 10) || 1,
+        setNumber,
+        gameNumber,
         winnerSide: sideOf(game.serve_winner),
         isBreak: game.serve_lost !== null,
         setScore: (game.score ?? '').replace(' - ', '-'),
-      }));
+      });
+
+      for (const point of (game.points ?? [])) {
+        if (point.break_point == null && point.set_point == null && point.match_point == null) continue;
+
+        const isMatchPoint = point.match_point != null;
+        const isSetPoint   = !isMatchPoint && point.set_point != null;
+        const isBreakPoint = !isMatchPoint && !isSetPoint;
+        const indicator    = isMatchPoint ? point.match_point : isSetPoint ? point.set_point : point.break_point;
+
+        events.push({
+          type: 'KEY_POINT',
+          setNumber,
+          gameNumber,
+          pointScore:   (point.score ?? '').replace(' - ', '-'),
+          isBreakPoint,
+          isSetPoint,
+          isMatchPoint,
+          winnerSide: sideOf(indicator),
+        });
+      }
+    }
 
     return { events };
   }
