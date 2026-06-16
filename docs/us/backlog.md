@@ -85,29 +85,29 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## 🟡 P3 — Améliorations
 
-| Ticket | Titre | Points | Statut |
-|---|---|---|---|
-| [US-031](./US-031.md) | Test intégration CatchUpService (TestContainers) | 2 | ✅ Terminé |
-| [US-032](./US-032.md) | AdminActives : classification sport/section identique à Ajouter | 3 | ✅ Terminé |
-| [US-041](./US-041.md) | Tennis TIMELINE : temps forts point par point (KEY_POINT) | 3 | ✅ Terminé (2026-06-16) |
-| [US-028](./US-028.md) | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE | 2 + | 🔵 À cadrer |
-| [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires) | ? | 🔵 À cadrer |
-| [US-033](./US-033.md) | MatchDetail Football : compositions et temps forts | 5 | ✅ Terminé |
-| [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match | 2 | 🔵 À faire |
-| [US-027](./US-027.md) | Tennis : compléter la whitelist WTA 1000 | 1 | 🔵 À faire |
-| [US-011](./US-011.md) | Scoring BONUS_META : streak, early bird, full matchday | 5 | 🔵 À faire |
-| [US-012](./US-012.md) | Scoring BONUS_MATCH football : buteurs et cartons | 8 | 🔵 À faire |
-| [US-013](./US-013.md) | Gamification : badges, XP et niveau | 8 | 🔵 À faire |
-| [US-017](./US-017.md) | AdminBadges : gestion des badges (SUPERADMIN) | 5 | 🔵 À faire |
-| [US-014](./US-014.md) | Live scoring provisoire | 5 | 🔵 À faire |
-| [US-018](./US-018.md) | UserStats : statistiques personnelles | 3 | 🔵 À faire |
-| [US-019](./US-019.md) | LeagueLeaderboard : classement dédié par ligue | 3 | 🔵 À faire |
-| [US-020](./US-020.md) | Notifications push : séquence complète | 8 | 🔵 À faire |
-| [US-022](./US-022.md) | CompetitionDetail : page dédiée d'une compétition | 3 | 🔵 À faire |
-| [US-024](./US-024.md) | Logos compétitions et équipes (AllSportsAPI) | 3 | ⛔ Absorbé → US-047 |
-| [US-034](./US-034.md) | MatchDetail : affichage vainqueur + circonstances exceptionnelles | ? | 🔵 À cadrer |
-| [US-035](./US-035.md) | MatchDetail : composition tactique avec schéma de terrain/parquet | ? | 🔵 À cadrer |
-| [US-036](./US-036.md) | MatchDetail Basket : statistiques individuelles des joueurs | ? | 🔵 À cadrer |
+| Ticket                  | Titre                                                             | Points | Statut                 |
+| ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
+| [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | ✅ Terminé              |
+| [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | ✅ Terminé              |
+| [US-041](./US-041.md)   | Tennis TIMELINE : temps forts point par point (KEY_POINT)         | 3      | ✅ Terminé (2026-06-16) |
+| [US-028](./US-028.md)   | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE      | 2 +    | 🔵 À cadrer            |
+| [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires)                     | ?      | 🔵 À cadrer            |
+| [US-033](./US-033.md)   | MatchDetail Football : compositions et temps forts                | 5      | ✅ Terminé              |
+| [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match             | 2      | 🔵 À faire             |
+| [US-027](./US-027.md)   | Tennis : compléter la whitelist WTA 1000                          | 1      | 🔵 À faire             |
+| [US-011](./US-011.md)   | Scoring BONUS_META : streak, early bird, full matchday            | 5      | 🔵 À faire             |
+| [US-012](./US-012.md)   | Scoring BONUS_MATCH football : buteurs et cartons                 | 8      | 🔵 À faire             |
+| [US-013](./US-013.md)   | Gamification : badges, XP et niveau                               | 8      | ✅ Terminé (2026-06-16) |
+| [US-017](./US-017.md)   | AdminBadges : gestion des badges (SUPERADMIN)                     | 5      | 🔵 À faire             |
+| [US-014](./US-014.md)   | Live scoring provisoire                                           | 5      | 🔵 À faire             |
+| [US-018](./US-018.md)   | UserStats : statistiques personnelles                             | 3      | 🔵 À faire             |
+| [US-019](./US-019.md)   | LeagueLeaderboard : classement dédié par ligue                    | 3      | 🔵 À faire             |
+| [US-020](./US-020.md)   | Notifications push : séquence complète                            | 8      | 🔵 À faire             |
+| [US-022](./US-022.md)   | CompetitionDetail : page dédiée d'une compétition                 | 3      | 🔵 À faire             |
+| [US-024](./US-024.md)   | Logos compétitions et équipes (AllSportsAPI)                      | 3      | ⛔ Absorbé → US-047     |
+| [US-034](./US-034.md)   | MatchDetail : affichage vainqueur + circonstances exceptionnelles | ?      | 🔵 À cadrer            |
+| [US-035](./US-035.md)   | MatchDetail : composition tactique avec schéma de terrain/parquet | ?      | 🔵 À cadrer            |
+| [US-036](./US-036.md)   | MatchDetail Basket : statistiques individuelles des joueurs       | ?      | 🔵 À cadrer            |
 
 ---
 

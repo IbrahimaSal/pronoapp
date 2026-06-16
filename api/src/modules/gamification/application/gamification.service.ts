@@ -59,4 +59,63 @@ export class GamificationService {
       unlockedAt: ub.unlocked_at,
     }));
   }
+
+  async getAllBadgesWithStatus(userId: string) {
+    const [badges, userBadges] = await Promise.all([
+      this.prisma.badges.findMany({ orderBy: [{ rarity: 'asc' }, { name: 'asc' }] }),
+      this.prisma.user_badges.findMany({ where: { user_id: userId } }),
+    ]);
+
+    const unlockMap = new Map(userBadges.map(ub => [ub.badge_id, ub.unlocked_at]));
+
+    return badges.map(b => {
+      const unlockedAt = unlockMap.get(b.id) ?? null;
+      const badge = Badge.fromPersistence(b).toJSON();
+      const isLegendary = b.rarity === 'LEGENDARY';
+      return {
+        ...badge,
+        description: isLegendary && !unlockedAt ? '???' : badge.description,
+        unlocked: unlockedAt !== null,
+        unlockedAt,
+        recentlyUnlocked: unlockedAt !== null && (Date.now() - unlockedAt.getTime()) < 86_400_000,
+      };
+    });
+  }
+
+  async getMyStats(userId: string) {
+    const [user, globalRanking, badgeCount] = await Promise.all([
+      this.prisma.users.findUnique({ where: { id: userId }, select: { xp: true, level: true } }),
+      this.prisma.rankings.findFirst({
+        where: { user_id: userId, scope: 'GLOBAL', scope_id: null },
+        select: { predictions_count: true, correct_predictions: true },
+      }),
+      this.prisma.user_badges.count({ where: { user_id: userId } }),
+    ]);
+
+    const total = globalRanking?.predictions_count ?? 0;
+    const correct = globalRanking?.correct_predictions ?? 0;
+
+    const recent = await this.prisma.predictions.findMany({
+      where: { user_id: userId, scoring_status: 'SCORED' },
+      orderBy: { submitted_at: 'desc' },
+      take: 50,
+      select: { points_earned: true },
+    });
+
+    let streak = 0;
+    for (const p of recent) {
+      if ((p.points_earned ?? 0) > 0) streak++;
+      else break;
+    }
+
+    return {
+      xp: user?.xp ?? 0,
+      level: user?.level ?? 1,
+      streak,
+      badgeCount,
+      correctPredictions: correct,
+      totalPredictions: total,
+      correctPercent: total > 0 ? Math.round((correct / total) * 100) : 0,
+    };
+  }
 }

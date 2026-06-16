@@ -32,6 +32,7 @@ import AdminRuleDetailScreen from '../screens/AdminRuleDetailScreen';
 import AdminGlobalParamsScreen from '../screens/AdminGlobalParamsScreen';
 import MyPredictionsScreen from '../screens/MyPredictionsScreen';
 import ScoringBreakdownScreen from '../screens/ScoringBreakdownScreen';
+import BadgesScreen from '../screens/BadgesScreen';
 import type { AdminScoringRule } from '../services/admin.service';
 import type { PredictionListItem } from '../types/prediction.types';
 
@@ -133,6 +134,7 @@ export const App = () => {
         <Stack.Screen name="AdminGlobalParams" component={AdminGlobalParamsScreen} />
         <Stack.Screen name="MyPredictions" component={MyPredictionsScreen} />
         <Stack.Screen name="ScoringBreakdown" component={ScoringBreakdownScreen} />
+        <Stack.Screen name="Badges" component={BadgesScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

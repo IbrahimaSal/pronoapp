@@ -32,9 +32,25 @@ export class GamificationController {
     );
   }
 
+  @Get('gamification/stats/me')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my gamification stats (XP, level, streak, badges)' })
+  @ApiResponse({ status: 200 })
+  async getMyStats(@CurrentUser('sub') userId: string) {
+    return this.gamificationService.getMyStats(userId);
+  }
+
+  @Get('gamification/badges')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all badges with unlock status for current user' })
+  @ApiResponse({ status: 200 })
+  async getAllBadgesWithStatus(@CurrentUser('sub') userId: string) {
+    return this.gamificationService.getAllBadgesWithStatus(userId);
+  }
+
   @Public()
   @Get('badges')
-  @ApiOperation({ summary: 'Get all badges' })
+  @ApiOperation({ summary: 'Get all badges (public, no unlock status)' })
   @ApiResponse({ status: 200 })
   async getAllBadges() {
     return this.gamificationService.getAllBadges();

@@ -5,9 +5,10 @@ import { CalculatePointsForEventUseCase } from './application/use-cases/calculat
 import { ScoringRulePrismaRepository } from './infrastructure/scoring-rule.prisma.repository';
 import { SCORING_RULE_REPOSITORY } from './domain/contracts/scoring-rule.repository.contract';
 import { ScoringController } from './presentation/scoring.controller';
+import { GamificationModule } from '../gamification/gamification.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, GamificationModule],
   controllers: [ScoringController],
   providers: [
     ScoringService,

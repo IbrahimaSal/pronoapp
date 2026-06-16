@@ -6,6 +6,7 @@ import {
 } from '../../domain/contracts/scoring-rule.repository.contract';
 import { EvaluatorRegistry } from '../../domain/evaluators/evaluator.registry';
 import { ScoringContext } from '../../domain/evaluators/evaluator.interface';
+import { BadgeUnlockService } from '../../../gamification/application/badge-unlock.service';
 
 interface BreakdownEntry {
   ruleKey: string;
@@ -23,6 +24,7 @@ export class CalculatePointsForEventUseCase {
     private readonly prisma: PrismaService,
     @Inject(SCORING_RULE_REPOSITORY)
     private readonly scoringRuleRepo: ScoringRuleRepositoryContract,
+    private readonly badgeUnlock: BadgeUnlockService,
   ) {}
 
   async execute(fixtureId: string): Promise<{ predictionsScored: number }> {
@@ -110,6 +112,16 @@ export class CalculatePointsForEventUseCase {
       });
 
       await this.updateRankings(prediction.user_id, pointsEarned, fixture.competition.sport.id, competitionId);
+
+      this.badgeUnlock.evaluateAfterScoring({
+        userId: prediction.user_id,
+        fixtureId,
+        sportSlug,
+        points: pointsEarned,
+        submittedAt: prediction.submitted_at,
+        scheduledAt: fixture.scheduled_at,
+      }).catch(err => this.logger.warn(`badge unlock error for ${prediction.user_id}: ${err.message}`));
+
       predictionsScored++;
     }
 

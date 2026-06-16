@@ -147,6 +147,12 @@ const ProfileScreen: React.FC = () => {
               sublabel="Ligues et classements"
               onPress={() => navigation.navigate('MyLeagues')}
             />
+            <MenuRow
+              icon="🏅"
+              label="Badges"
+              sublabel="Mes accomplissements et progression"
+              onPress={() => navigation.navigate('Badges')}
+            />
           </View>
         </View>
 

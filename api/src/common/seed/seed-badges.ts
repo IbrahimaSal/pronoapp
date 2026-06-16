@@ -29,11 +29,27 @@ export const SEED_BADGES: SeedBadge[] = [
   },
   {
     name: 'Oracle',
-    description: 'Make 500 predictions',
+    description: 'Prédire exactement le score 3 fois de suite',
     iconUrl: null,
     sportSlug: null,
-    condition: { type: 'predictions_count', threshold: 500 },
+    condition: { type: 'consecutive_exact_scores', threshold: 3 },
     rarity: 'EPIC',
+  },
+  {
+    name: 'Early Bird',
+    description: 'Soumettre un pronostic plus de 72h avant le match',
+    iconUrl: null,
+    sportSlug: null,
+    condition: { type: 'early_bird', hours: 72 },
+    rarity: 'COMMON',
+  },
+  {
+    name: 'Légendaire',
+    description: '???',
+    iconUrl: null,
+    sportSlug: null,
+    condition: { type: 'secret', threshold: 100 },
+    rarity: 'LEGENDARY',
   },
   {
     name: 'Sharpshooter',
@@ -71,10 +87,10 @@ export const SEED_BADGES: SeedBadge[] = [
   // ── Football badges ──
   {
     name: 'Sniper',
-    description: 'Predict 5 exact football scores',
+    description: 'Prédire exactement 10 scores de matchs de football',
     iconUrl: null,
     sportSlug: 'football',
-    condition: { type: 'exact_score_count', threshold: 5 },
+    condition: { type: 'exact_score_count', threshold: 10 },
     rarity: 'RARE',
   },
   {
