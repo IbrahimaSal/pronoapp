@@ -15,13 +15,18 @@ export const TeamLogo: React.FC<TeamLogoProps> = ({ logoUrl, name, size = 32 }) 
   const circleStyle = { width: size, height: size, borderRadius: size / 2 };
 
   if (logoUrl && !errored) {
+    // Wrapper View with overflow:hidden so the borderRadius clip lives here,
+    // NOT on an ancestor card (overflow:hidden + borderRadius on Android
+    // prevents child Image components from rendering).
     return (
-      <Image
-        source={{ uri: logoUrl }}
-        style={[styles.image, circleStyle]}
-        resizeMode="contain"
-        onError={() => setErrored(true)}
-      />
+      <View style={[styles.imageWrapper, circleStyle]}>
+        <Image
+          source={{ uri: logoUrl }}
+          style={styles.imageFill}
+          resizeMode="contain"
+          onError={() => setErrored(true)}
+        />
+      </View>
     );
   }
 
@@ -35,7 +40,8 @@ export const TeamLogo: React.FC<TeamLogoProps> = ({ logoUrl, name, size = 32 }) 
 };
 
 const styles = StyleSheet.create({
-  image:    { backgroundColor: colors.borderL },
-  fallback: { backgroundColor: colors.borderL, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.t3 },
-  initials: { ...typography.label, color: colors.t1 },
+  imageWrapper: { overflow: 'hidden', backgroundColor: colors.borderL },
+  imageFill:    { width: '100%', height: '100%' },
+  fallback:     { backgroundColor: colors.borderL, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.t3 },
+  initials:     { ...typography.label, color: colors.t1 },
 });

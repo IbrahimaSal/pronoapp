@@ -17,6 +17,7 @@ import type { EventDetail } from '../types/event.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { TeamLogo } from '../components/atoms/TeamLogo';
+import { EventQuickForm } from '../components/molecules/EventQuickForm';
 
 const SAFE_EDGES = ['top'] as const;
 
@@ -28,6 +29,8 @@ const STATUS_LABELS: Record<string, string> = {
   POSTPONED: 'Reporté',
 };
 
+// ─── Screen ───────────────────────────────────────────────────────────────────
+
 const SportEventsScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
   const route = useRoute<any>();
@@ -37,6 +40,7 @@ const SportEventsScreen: React.FC = () => {
   const [selectedCompetition, setSelectedCompetition] = useState<CompetitionSummary | null>(null);
   const [events, setEvents] = useState<EventDetail[]>([]);
   const [pronoMap, setPronoMap] = useState<Record<string, boolean>>({});
+  const [predictionDataMap, setPredictionDataMap] = useState<Record<string, Record<string, any>>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingEvents, setLoadingEvents] = useState(false);
@@ -46,12 +50,15 @@ const SportEventsScreen: React.FC = () => {
       .filter((e) => e.status === 'SCHEDULED')
       .map((e) => e.id);
     if (scheduledIds.length === 0) return;
-    const map = await predictionsService.getMyPredictionsForEvents(scheduledIds).catch(() => ({}));
-    const next: Record<string, boolean> = {};
+    const result = await predictionsService.getMyPredictionsForEvents(scheduledIds).catch(() => ({}));
+    const nextBool: Record<string, boolean> = {};
+    const nextData: Record<string, Record<string, any>> = {};
     for (const id of scheduledIds) {
-      next[id] = id in map;
+      nextBool[id] = id in result;
+      if (id in result) nextData[id] = result[id].prediction ?? {};
     }
-    setPronoMap(next);
+    setPronoMap(nextBool);
+    setPredictionDataMap(nextData);
   }, []);
 
   const loadEventsForCompetition = useCallback(async (competitionId: string) => {
@@ -128,6 +135,12 @@ const SportEventsScreen: React.FC = () => {
     });
   };
 
+  const handleQuickSubmit = async (eventId: string, prediction: Record<string, any>) => {
+    await predictionsService.createPrediction(eventId, prediction as any);
+    setPronoMap((prev) => ({ ...prev, [eventId]: true }));
+    setPredictionDataMap((prev) => ({ ...prev, [eventId]: prediction }));
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -185,6 +198,7 @@ const SportEventsScreen: React.FC = () => {
               style={styles.flex}
               contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               refreshControl={
                 <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.cyan} />
               }
@@ -199,15 +213,13 @@ const SportEventsScreen: React.FC = () => {
                 </View>
               ) : (
                 events.map((event) => {
-                  const hasProno = pronoMap[event.id] === true;
-                  const canPredict = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
+                  const now = new Date();
+                  const hasProno  = pronoMap[event.id] === true;
+                  const canPredict = event.status === 'SCHEDULED' && new Date(event.startsAt) > now;
+                  const existing   = predictionDataMap[event.id];
+
                   return (
-                    <TouchableOpacity
-                      key={event.id}
-                      style={styles.eventCard}
-                      onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
-                      activeOpacity={0.7}
-                    >
+                    <View key={event.id} style={styles.eventCard}>
                       <View style={styles.eventHeader}>
                         <Text style={styles.eventRound}>
                           {event.matchday ? `J${event.matchday}` : (event.round ?? '')}
@@ -228,11 +240,17 @@ const SportEventsScreen: React.FC = () => {
                         </View>
                         {hasProno && (
                           <View style={styles.pronoBadge}>
-                            <Text style={styles.pronoBadgeText}>✅ Pronostiqué</Text>
+                            <Text style={styles.pronoBadgeText}>✅ Modifiable</Text>
                           </View>
                         )}
                         {(event.status === 'LIVE' || event.status === 'FINISHED') && (
-                          <Text style={styles.detailIcon}>ℹ️</Text>
+                          <TouchableOpacity
+                            onPress={() => navigation.navigate('EventDetail', { eventId: event.id })}
+                            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                            activeOpacity={0.7}
+                          >
+                            <Text style={styles.detailIcon}>ℹ️</Text>
+                          </TouchableOpacity>
                         )}
                       </View>
 
@@ -258,22 +276,22 @@ const SportEventsScreen: React.FC = () => {
                         </View>
                       </View>
 
-                      {canPredict && !hasProno && (
-                        <TouchableOpacity
-                          style={styles.pronoBtn}
-                          onPress={() => navigation.navigate('PredictionForm', {
-                            eventId:  event.id,
+                      {canPredict && (
+                        <EventQuickForm
+                          key={`${event.id}-${hasProno}`}
+                          event={event}
+                          existing={existing}
+                          onSubmit={handleQuickSubmit}
+                          onFullForm={() => navigation.navigate('PredictionForm', {
+                            eventId:   event.id,
                             sportSlug: event.sportSlug,
-                            homeTeam: event.homeCompetitor.name,
-                            awayTeam: event.awayCompetitor.name,
-                            startsAt: event.startsAt,
+                            homeTeam:  event.homeCompetitor.name,
+                            awayTeam:  event.awayCompetitor.name,
+                            startsAt:  event.startsAt,
                           })}
-                          activeOpacity={0.7}
-                        >
-                          <Text style={styles.pronoBtnText}>🎯 Pronostiquer</Text>
-                        </TouchableOpacity>
+                        />
                       )}
-                    </TouchableOpacity>
+                    </View>
                   );
                 })
               )}
@@ -317,15 +335,15 @@ const styles = StyleSheet.create({
   eventRound:  { fontSize: 12, fontWeight: '700', color: colors.cyan },
   eventTime:   { fontSize: 12, color: colors.t2 },
 
-  statusBadge:       { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.border },
-  statusFinished:    { backgroundColor: colors.greenDim },
-  statusLive:        { backgroundColor: colors.redDim },
-  statusText:        { fontSize: 10, fontWeight: '700', color: colors.t2 },
-  statusTextLive:    { color: colors.red },
-  statusTextFinished:{ color: colors.green },
+  statusBadge:        { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.border },
+  statusFinished:     { backgroundColor: colors.greenDim },
+  statusLive:         { backgroundColor: colors.redDim },
+  statusText:         { fontSize: 10, fontWeight: '700', color: colors.t2 },
+  statusTextLive:     { color: colors.red },
+  statusTextFinished: { color: colors.green },
 
-  pronoBadge:     { paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.greenDim, borderWidth: 1, borderColor: colors.greenBorder },
-  pronoBadgeText: { fontSize: 10, fontWeight: '700', color: colors.green },
+  pronoBadge:     { paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
+  pronoBadgeText: { fontSize: 10, fontWeight: '700', color: colors.cyan },
 
   teamsRow:      { flexDirection: 'row', alignItems: 'center' },
   teamCell:      { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
@@ -335,9 +353,6 @@ const styles = StyleSheet.create({
   vsText:        { fontSize: 12, fontWeight: '900', color: colors.t3, marginHorizontal: spacing.md },
   scoreBadge:    { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm, backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder, marginHorizontal: spacing.md },
   scoreText:     { fontSize: 15, fontWeight: '900', color: colors.cyan },
-
-  pronoBtn:     { borderRadius: radius.md, paddingVertical: spacing.sm, alignItems: 'center', backgroundColor: colors.cyanDim, borderWidth: 1, borderColor: colors.cyanBorder },
-  pronoBtnText: { fontSize: 13, fontWeight: '700', color: colors.cyan },
 });
 
 export default SportEventsScreen;
