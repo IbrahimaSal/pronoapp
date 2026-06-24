@@ -20,21 +20,8 @@ export class CreatePredictionDto {
   @IsNotEmpty()
   prediction: Record<string, any>;
 
-  @ApiPropertyOptional({ description: 'Home win odds at submission time', example: 2.1 })
-  @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  oddsHome?: number;
-
-  @ApiPropertyOptional({ description: 'Draw odds at submission time', example: 3.4 })
-  @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  oddsDraw?: number;
-
-  @ApiPropertyOptional({ description: 'Away win odds at submission time', example: 3.2 })
-  @IsNumber()
-  @IsPositive()
-  @IsOptional()
-  oddsAway?: number;
+  // Accepted but ignored — odds are now read server-side from ds_fixtures
+  @IsNumber() @IsPositive() @IsOptional() oddsHome?: number;
+  @IsNumber() @IsPositive() @IsOptional() oddsDraw?: number;
+  @IsNumber() @IsPositive() @IsOptional() oddsAway?: number;
 }

@@ -14,7 +14,7 @@
 | [US-052](./US-052.md) | Cleanup complet : suppression sports + code mort + wipe DB | 10 | ✅ Terminé (2026-06-24) |
 | [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | ✅ Terminé (2026-06-24) |
 | [US-054](./US-054.md) | Drapeaux équipes nationales : mapping TLA → ISO2 + flagcdn.com | 2 | ✅ Terminé (2026-06-24) |
-| [US-055](./US-055.md) | Intégration cotes (The Odds API) + multiplicateur scoring | 5 | 🔵 À faire |
+| [US-055](./US-055.md) | Intégration cotes (The Odds API) + multiplicateur scoring | 5 | ✅ Terminé (2026-06-24) |
 
 Provider de référence : voir skill `/football-expert`. Archive AllSports : `/sport-data-allsports-archive`.
 

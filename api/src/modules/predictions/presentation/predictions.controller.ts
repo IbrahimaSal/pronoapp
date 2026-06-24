@@ -23,9 +23,6 @@ export class PredictionsController {
       fixtureId: dto.fixtureId,
       leagueId: dto.leagueId,
       prediction: dto.prediction,
-      oddsHome: dto.oddsHome,
-      oddsDraw: dto.oddsDraw,
-      oddsAway: dto.oddsAway,
     });
   }
 

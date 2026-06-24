@@ -39,11 +39,20 @@ describe('footballAdapter', () => {
     expect(footballAdapter.toScheduledAt(makeMatch())).toEqual(new Date('2026-06-15T20:00:00Z'));
   });
 
-  it('toParticipants maps names and logos', () => {
+  it('toParticipants maps names and returns flagcdn logo for national teams', () => {
     const p = footballAdapter.toParticipants(makeMatch());
     expect(p.homeName).toBe('France');
     expect(p.awayName).toBe('Brazil');
-    expect(p.homeLogo).toContain('fra.svg');
+    // TLA "FRA" → national team → flagcdn.com
+    expect(p.homeLogo).toBe('https://flagcdn.com/w40/fr.png');
+  });
+
+  it('toParticipants falls back to .png crest for unknown TLA (club team)', () => {
+    const m = makeMatch({
+      homeTeam: { id: 57, name: 'Arsenal', shortName: 'Arsenal', tla: 'ARS', crest: 'https://crests.football-data.org/57.svg' },
+    });
+    const p = footballAdapter.toParticipants(m);
+    expect(p.homeLogo).toBe('https://crests.football-data.org/57.png');
   });
 
   // Status mapping — 11 cases

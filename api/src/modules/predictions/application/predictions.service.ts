@@ -19,9 +19,6 @@ export class PredictionsService {
     fixtureId: string;
     leagueId?: string;
     prediction: Record<string, any>;
-    oddsHome?: number;
-    oddsDraw?: number;
-    oddsAway?: number;
   }) {
     const pred = await this.createPredictionUseCase.execute(input);
     return pred.toJSON();

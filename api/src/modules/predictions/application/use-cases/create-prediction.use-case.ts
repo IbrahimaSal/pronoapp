@@ -22,9 +22,6 @@ export class CreatePredictionUseCase {
     fixtureId: string;
     leagueId?: string;
     prediction: Record<string, any>;
-    oddsHome?: number;
-    oddsDraw?: number;
-    oddsAway?: number;
   }): Promise<Prediction> {
     const fixture = await this.prisma.dsFixture.findUnique({
       where: { id: input.fixtureId },
@@ -42,7 +39,11 @@ export class CreatePredictionUseCase {
     const validationResult = validator.validate(input.prediction);
     if (!validationResult.valid) throw new BadRequestException(validationResult.errors.join('; '));
 
-    const { oddsHome, oddsDraw, oddsAway } = input;
+    // Read odds stored at backfill time — null means no odds available (multiplier defaults to 1.0)
+    const oddsHome = fixture.odds_home ? Number(fixture.odds_home) : undefined;
+    const oddsDraw = fixture.odds_draw ? Number(fixture.odds_draw) : undefined;
+    const oddsAway = fixture.odds_away ? Number(fixture.odds_away) : undefined;
+
     const predictedOutcome = this.predictedOutcome(sportSlug, input.prediction);
     const predictedOdds = predictedOutcome === 'home' ? oddsHome : predictedOutcome === 'away' ? oddsAway : oddsDraw;
     const oddsMultiplier = computeOddsMultiplier(predictedOdds ?? null, predictedOutcome === 'draw');

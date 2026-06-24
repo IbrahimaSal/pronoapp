@@ -3,6 +3,7 @@ import { SportType } from '@prisma/client-ds';
 import { FootballDataClient } from '../footballdata/football-data.client';
 import { FixtureRepository } from '../worker/repositories/fixture.repository';
 import { FixtureUpsertService } from '../worker/fixture-upsert.service';
+import { OddsEnrichmentService } from '../odds/odds-enrichment.service';
 
 function toDateString(d: Date): string {
   return d.toISOString().slice(0, 10);
@@ -16,6 +17,7 @@ export class BackfillService {
     private readonly fd: FootballDataClient,
     private readonly repo: FixtureRepository,
     private readonly upsert: FixtureUpsertService,
+    private readonly oddsEnrichment: OddsEnrichmentService,
   ) {}
 
   async backfillSingle(
@@ -56,6 +58,23 @@ export class BackfillService {
     }
 
     this.logger.log(`backfillSingle: ${externalId} — ${upserted}/${matches.length} fixtures upserted`);
+
+    // Enrich SCHEDULED fixtures with odds from The Odds API (best-effort, never throws)
+    try {
+      const enrichResult = await this.oddsEnrichment.enrichCompetition(
+        externalId,
+        matches,
+        sportRecord.id,
+      );
+      if (!enrichResult.skipped) {
+        this.logger.log(
+          `backfillSingle: odds enrichment — ${enrichResult.matched} matched, ${enrichResult.unmatched} unmatched`,
+        );
+      }
+    } catch (err: any) {
+      this.logger.warn(`backfillSingle: odds enrichment failed (non-blocking) — ${err.message}`);
+    }
+
     return { competition: externalId, fetched: upserted };
   }
 

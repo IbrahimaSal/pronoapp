@@ -116,6 +116,17 @@ export class FixtureRepository {
     });
   }
 
+  updateFixtureOdds(
+    sportId: string,
+    externalId: string,
+    odds: { home: number; draw: number | null; away: number },
+  ): Promise<void> {
+    return this.prisma.dsFixture.updateMany({
+      where: { sport_id: sportId, external_id: externalId },
+      data:  { odds_home: odds.home, odds_draw: odds.draw ?? null, odds_away: odds.away },
+    }).then(() => undefined);
+  }
+
   updateFixtureLogos(id: string, homeLogo: string, awayLogo: string | null): Promise<void> {
     return this.prisma.dsFixture.update({
       where:  { id },

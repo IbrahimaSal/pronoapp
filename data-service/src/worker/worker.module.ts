@@ -18,12 +18,14 @@ import { JobProducer } from './producers/job.producer';
 import { FixtureRepository } from './repositories/fixture.repository';
 import { SyncLogRepository } from './repositories/sync-log.repository';
 import { FootballDataModule } from '../footballdata/football-data.module';
+import { OddsModule } from '../odds/odds.module';
 
 const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment', 'backfill-single'];
 
 @Module({
   imports: [
     FootballDataModule,
+    OddsModule,
     ScheduleModule.forRoot(),
     BullModule.forRootAsync({
       imports: [ConfigModule],
