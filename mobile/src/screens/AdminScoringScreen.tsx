@@ -26,8 +26,6 @@ const TAB_LABELS: Record<CategoryKey, string> = {
 
 const SPORT_ICONS: Record<string, string> = {
   football: '⚽',
-  basketball: '🏀',
-  tennis: '🎾',
   global: '🌐',
 };
 

@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { HttpModule } from '@nestjs/axios';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import { PrismaModule } from '../../prisma/prisma.module';
@@ -7,11 +6,11 @@ import { AdminController } from './admin.controller';
 import { AdminCompetitionsService } from './admin-competitions.service';
 import { AdminUsersService } from './admin-users.service';
 import { AdminScoringService } from './admin-scoring.service';
+import { AdminBadgesService } from './admin-badges.service';
 
 @Module({
   imports: [
     PrismaModule,
-    HttpModule,
     ConfigModule,
     BullModule.forRootAsync({
       imports: [ConfigModule],
@@ -27,6 +26,6 @@ import { AdminScoringService } from './admin-scoring.service';
     BullModule.registerQueue({ name: 'backfill-single' }),
   ],
   controllers: [AdminController],
-  providers: [AdminCompetitionsService, AdminUsersService, AdminScoringService],
+  providers: [AdminCompetitionsService, AdminUsersService, AdminScoringService, AdminBadgesService],
 })
 export class AdminModule {}

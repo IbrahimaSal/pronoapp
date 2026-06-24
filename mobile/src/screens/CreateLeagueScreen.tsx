@@ -27,11 +27,6 @@ const PRESET_OVERRIDES: Record<ScoringPreset, PresetOverride[]> = {
     { key: 'football_correct_winner', points: 40 },
     { key: 'football_exact_score', points: 80 },
     { key: 'football_correct_goal_diff', points: 30 },
-    { key: 'basketball_correct_winner', points: 40 },
-    { key: 'basketball_exact_score', points: 90 },
-    { key: 'basketball_near_score_3', points: 25 },
-    { key: 'tennis_correct_winner', points: 40 },
-    { key: 'tennis_exact_set_score', points: 70 },
     { key: 'meta_early_bird_72h', points: 10 },
     { key: 'meta_early_bird_24h', points: 5 },
     { key: 'meta_early_bird_1h', points: 2 },
@@ -67,7 +62,7 @@ const PRESET_META: Record<ScoringPreset, { label: string; description: string; i
 
 type CategoryTab = 'BASE' | 'BONUS_MATCH' | 'MULTIPLIER' | 'PENALTY';
 const TAB_LABELS: Record<CategoryTab, string> = { BASE: 'BASE', BONUS_MATCH: 'BONUS', MULTIPLIER: 'MULTI', PENALTY: 'MALUS' };
-const SPORT_ICONS: Record<string, string> = { football: '⚽', basketball: '🏀', tennis: '🎾' };
+const SPORT_ICONS: Record<string, string> = { football: '⚽' };
 
 // ─── Component ────────────────────────────────────────────────────────────────
 

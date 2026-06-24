@@ -27,8 +27,6 @@ const TAB_LABELS: Record<CategoryTab, string> = {
 
 const SPORT_ICONS: Record<string, string> = {
   football: '⚽',
-  basketball: '🏀',
-  tennis: '🎾',
 };
 
 const PRESET_LABELS: Record<string, string> = {

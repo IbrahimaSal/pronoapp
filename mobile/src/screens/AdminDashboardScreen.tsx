@@ -19,6 +19,7 @@ type RootStackParamList = {
   AdminCompetitions: undefined;
   AdminUsers: undefined;
   AdminScoring: undefined;
+  AdminBadges: undefined;
 };
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'AdminDashboard'>;
@@ -134,6 +135,21 @@ const AdminDashboardScreen: React.FC = () => {
               </View>
               <Text style={[styles.tileChevron, !isSuperAdmin && styles.tileChevronDisabled]}>›</Text>
             </TouchableOpacity>
+
+            {isSuperAdmin && (
+              <TouchableOpacity
+                style={styles.tile}
+                onPress={() => navigation.navigate('AdminBadges')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.tileIcon}>🏅</Text>
+                <View style={styles.tileLabels}>
+                  <Text style={styles.tileName}>Badges</Text>
+                  <Text style={styles.tileSub}>Créer et configurer les badges de gamification</Text>
+                </View>
+                <Text style={styles.tileChevron}>›</Text>
+              </TouchableOpacity>
+            )}
           </ScrollView>
         )}
       </SafeAreaView>

@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { SportType } from '@prisma/client-ds';
 
 type Fixture = {
   id: string;
@@ -15,14 +14,12 @@ type Fixture = {
   minute?: number | null;
   period?: string | null;
   competition?: { id: string; name: string; country?: string | null };
-  scores?: Array<{ period: string; home_score: number; away_score: number }>;
-  events?: Array<{ type: string; minute?: number | null; player?: string | null; team_side?: string | null; detail?: string | null }>;
 };
 
 @Injectable()
 export class FixtureSerializer {
-  toResponse(fixture: Fixture, sport: SportType, liveHash?: Record<string, string>) {
-    const base = {
+  toResponse(fixture: Fixture, sport: string, liveHash?: Record<string, string>) {
+    const base: Record<string, unknown> = {
       id: fixture.id,
       sport,
       externalId: fixture.external_id,
@@ -30,51 +27,23 @@ export class FixtureSerializer {
       home: {
         name: fixture.home_name,
         logo: fixture.home_logo,
-        score: fixture.home_score,
+        score: liveHash ? parseInt(liveHash.homeScore ?? '0', 10) : fixture.home_score,
       },
       away: {
         name: fixture.away_name,
         logo: fixture.away_logo,
-        score: fixture.away_score,
+        score: liveHash ? parseInt(liveHash.awayScore ?? '0', 10) : fixture.away_score,
       },
       scheduledAt: fixture.scheduled_at,
       status: fixture.status,
     };
 
     if (liveHash) {
-      Object.assign(base.home, { score: parseInt(liveHash.homeScore ?? '0', 10) });
-      Object.assign(base.away, { score: parseInt(liveHash.awayScore ?? '0', 10) });
-      (base as any).live = {
+      base.live = {
         minute: liveHash.minute,
         period: liveHash.period,
         updatedAt: liveHash.updatedAt,
       };
-    }
-
-    switch (sport) {
-      case 'FOOTBALL':
-      case 'BASKETBALL':
-        (base as any).periods = fixture.scores ?? [];
-        break;
-      case 'TENNIS':
-        if (liveHash?.sets) {
-          try {
-            (base as any).sets = JSON.parse(liveHash.sets);
-          } catch {
-            (base as any).sets = fixture.scores ?? [];
-          }
-        } else {
-          (base as any).sets = fixture.scores ?? [];
-        }
-        break;
-      default: {
-        const _exhaustive: never = sport;
-        throw new Error(`toResponse: sport non géré: ${_exhaustive}`);
-      }
-    }
-
-    if (fixture.events?.length) {
-      (base as any).events = fixture.events;
     }
 
     return base;

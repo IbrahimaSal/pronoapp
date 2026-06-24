@@ -30,7 +30,7 @@ export class FixtureService {
         ...(status ? { status } : {}),
         ...(status === 'LIVE' ? { competition: { is_live_tracked: true } } : {}),
       },
-      include: { competition: true, sport: true, scores: true },
+      include: { competition: true, sport: true },
       orderBy: { scheduled_at: 'asc' },
     });
 
@@ -43,7 +43,6 @@ export class FixtureService {
       }),
     );
 
-    // Don't cache LIVE queries — scores change every 30s
     if (status !== 'LIVE') {
       await this.redis.setex(cacheKey, 30, JSON.stringify(result));
     }
@@ -90,7 +89,7 @@ export class FixtureService {
 
     const fixture = await this.prisma.dsFixture.findUnique({
       where: { id },
-      include: { competition: true, sport: true, scores: true },
+      include: { competition: true, sport: true },
     });
 
     if (!fixture) return null;
@@ -105,7 +104,6 @@ export class FixtureService {
       liveHash && Object.keys(liveHash).length ? liveHash : undefined,
     );
 
-    // TTL depends on status
     const ttl = fixture.status === 'LIVE' ? 15 : fixture.status === 'SCHEDULED' ? 60 : 600;
     await this.redis.setex(cacheKey, ttl, JSON.stringify(result));
 
@@ -118,7 +116,7 @@ export class FixtureService {
         competition_id: competitionId,
         ...(cursor ? { id: { gt: cursor } } : {}),
       },
-      include: { sport: true, scores: true },
+      include: { sport: true },
       orderBy: { scheduled_at: 'desc' },
       take: limit + 1,
     });

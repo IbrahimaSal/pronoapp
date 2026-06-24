@@ -6,14 +6,12 @@ import { APP_GUARD } from '@nestjs/core';
 // Config
 import appConfig from '../config/app.config';
 import redisConfig from '../config/redis.config';
-import allsportsConfig from '../config/allsportsapi.config';
 
 // Infrastructure
 import { RedisModule } from '../shared/redis/redis.module';
 
 // Workers & queues
 import { WorkerModule } from '../worker/worker.module';
-import { AllSportsApiModule } from '../allsportsapi/allsportsapi.module';
 
 // REST Modules
 import { CompetitionModule } from '../modules/competition/competition.module';
@@ -31,11 +29,10 @@ import { AdminController } from '../admin/admin.controller';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: '.env',
-      load: [appConfig, redisConfig, allsportsConfig],
+      load: [appConfig, redisConfig],
     }),
     ThrottlerModule.forRoot([{ limit: 60, ttl: 60_000 }]),
     RedisModule,
-    AllSportsApiModule,
     WorkerModule,
     CompetitionModule,
     FixtureModule,

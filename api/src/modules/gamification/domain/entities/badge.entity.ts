@@ -9,6 +9,7 @@ export class Badge {
     public readonly sportId: string | null,
     public readonly condition: Record<string, any>,
     public readonly rarity: BadgeRarity,
+    public readonly isActive: boolean,
     public readonly createdAt: Date,
   ) {}
 
@@ -20,6 +21,7 @@ export class Badge {
     sport_slug: string | null;
     condition: any;
     rarity: BadgeRarity;
+    is_active: boolean;
     created_at: Date;
   }): Badge {
     return new Badge(
@@ -30,6 +32,7 @@ export class Badge {
       data.sport_slug,
       data.condition as Record<string, any>,
       data.rarity,
+      data.is_active,
       data.created_at,
     );
   }
@@ -43,6 +46,7 @@ export class Badge {
       sportId: this.sportId,
       condition: this.condition,
       rarity: this.rarity,
+      isActive: this.isActive,
       createdAt: this.createdAt,
     };
   }

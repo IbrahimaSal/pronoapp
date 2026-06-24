@@ -24,6 +24,7 @@ interface BadgeItem {
   unlocked: boolean;
   unlockedAt: string | null;
   recentlyUnlocked: boolean;
+  isV1Visible: boolean;
 }
 
 const RARITY_CONFIG: Record<BadgeRarity, { label: string; color: string; bg: string; icon: string }> = {
@@ -35,8 +36,11 @@ const RARITY_CONFIG: Record<BadgeRarity, { label: string; color: string; bg: str
 
 const RARITY_ORDER: BadgeRarity[] = ['LEGENDARY', 'EPIC', 'RARE', 'COMMON'];
 const SPORT_LABELS: Record<string, string> = {
-  football: '⚽ Football', basketball: '🏀 Basket', tennis: '🎾 Tennis',
+  football: '⚽ Football',
 };
+
+const sportLabel = (slug: string) =>
+  SPORT_LABELS[slug] ?? slug.charAt(0).toUpperCase() + slug.slice(1);
 
 const BadgesScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
@@ -51,7 +55,7 @@ const BadgesScreen: React.FC = () => {
   const load = async () => {
     try {
       const data = await apiService.get<BadgeItem[]>('/api/gamification/badges');
-      setBadges(data);
+      setBadges(data.filter(b => b.isV1Visible));
     } catch {
       // keep state
     } finally {
@@ -147,7 +151,7 @@ const BadgesScreen: React.FC = () => {
               activeOpacity={0.7}
             >
               <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {SPORT_LABELS[s] ?? s}
+                {sportLabel(s)}
               </Text>
             </TouchableOpacity>
           );
@@ -221,11 +225,11 @@ const styles = StyleSheet.create({
   tabText:     { fontSize: 14, fontWeight: '700', color: colors.t3 },
   tabTextActive:{ color: colors.cyan },
 
-  filtersBar:    { maxHeight: 48, borderBottomWidth: 1, borderBottomColor: colors.border },
-  filtersContent:{ paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, gap: spacing.sm, alignItems: 'center' },
-  chip:          { paddingHorizontal: spacing.md, paddingVertical: 5, borderRadius: radius.full, borderWidth: 1, borderColor: colors.borderL, backgroundColor: colors.border },
+  filtersBar:    { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1, borderBottomColor: colors.border },
+  filtersContent:{ paddingHorizontal: spacing.lg, paddingVertical: 10, gap: spacing.sm, alignItems: 'center' },
+  chip:          { minHeight: 32, paddingHorizontal: spacing.md, borderRadius: radius.full, borderWidth: 1, borderColor: colors.borderL, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   chipActive:    { backgroundColor: colors.cyanDim, borderColor: colors.cyan },
-  chipText:      { ...typography.caption, fontWeight: '700', color: colors.t2 },
+  chipText:      { ...typography.caption, fontWeight: '700', color: colors.t2, lineHeight: 16, includeFontPadding: false, textAlignVertical: 'center' },
   chipTextActive:{ color: colors.cyan },
 
   list: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },

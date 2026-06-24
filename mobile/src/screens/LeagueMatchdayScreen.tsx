@@ -44,13 +44,11 @@ interface MatchdayGroup {
 const SAFE_EDGES = ['top'] as const;
 
 const SPORT_COLORS: Record<string, string> = {
-  football:   colors.blue,
-  basketball: colors.orange,
-  tennis:     colors.green,
+  football: colors.blue,
 };
 
 const SPORT_ICONS: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾',
+  football: '⚽',
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────

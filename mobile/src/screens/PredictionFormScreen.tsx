@@ -22,12 +22,8 @@ const PredictionConfirmedState: React.FC<{
   isUpdate: boolean;
   onEdit: () => void;
   onBack: () => void;
-}> = ({ prediction, sportSlug, homeTeam, awayTeam, isUpdate, onEdit, onBack }) => {
-  const isTennis = sportSlug === 'tennis';
-
-  const scoreLine = isTennis
-    ? `Vainqueur : ${prediction.winner === 'home' ? homeTeam : awayTeam}`
-    : `Score : ${prediction.homeScore} – ${prediction.awayScore}`;
+}> = ({ prediction, _sportSlug, homeTeam: _homeTeam, awayTeam: _awayTeam, isUpdate, onEdit, onBack }) => {
+  const scoreLine = `Score : ${prediction.homeScore} – ${prediction.awayScore}`;
 
   return (
     <ScrollView contentContainerStyle={cs.scroll}>
@@ -40,16 +36,8 @@ const PredictionConfirmedState: React.FC<{
       <View style={cs.recapCard}>
         <Text style={cs.recapLabel}>📋 Ton pronostic</Text>
         <Text style={cs.recapScore}>{scoreLine}</Text>
-        {isTennis && prediction.sets && (
-          <Text style={cs.recapDetail}>
-            Sets : {(prediction.sets as any[]).map((s: any) => `${s.home}–${s.away}`).join('  ')}
-          </Text>
-        )}
-        {!isTennis && prediction.bonus_predictions && (
+        {prediction.bonus_predictions && (
           <Text style={cs.recapDetail}>+ prédictions bonus incluses</Text>
-        )}
-        {!isTennis && prediction.quarters && (
-          <Text style={cs.recapDetail}>+ scores par quart inclus</Text>
         )}
       </View>
 
@@ -72,16 +60,13 @@ const PredictionClosedState: React.FC<{
   homeTeam: string;
   awayTeam: string;
   onBack: () => void;
-}> = ({ startsAt, existingPrediction, sportSlug, homeTeam, awayTeam, onBack }) => {
-  const isTennis = sportSlug === 'tennis';
+}> = ({ startsAt, existingPrediction, onBack }) => {
   const startTime = new Date(startsAt).toLocaleString('fr-FR', {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   });
 
   const scoreLine = existingPrediction
-    ? isTennis
-      ? `Vainqueur : ${existingPrediction.winner === 'home' ? homeTeam : awayTeam}`
-      : `Score : ${existingPrediction.homeScore} – ${existingPrediction.awayScore}`
+    ? `Score : ${existingPrediction.homeScore} – ${existingPrediction.awayScore}`
     : null;
 
   return (

@@ -19,6 +19,11 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AdminCompetitionsService } from './admin-competitions.service';
 import { AdminUsersService } from './admin-users.service';
 import { AdminScoringService } from './admin-scoring.service';
+import {
+  AdminBadgesService,
+  CreateBadgeDto,
+  UpdateBadgeDto,
+} from './admin-badges.service';
 
 @Controller('admin')
 @UseGuards(RolesGuard)
@@ -27,6 +32,7 @@ export class AdminController {
     private readonly competitions: AdminCompetitionsService,
     private readonly users: AdminUsersService,
     private readonly scoring: AdminScoringService,
+    private readonly badges: AdminBadgesService,
   ) {}
 
   @Get('ping')
@@ -159,5 +165,33 @@ export class AdminController {
     @Body() body: { updates: { key: string; value: unknown }[] },
   ) {
     return this.scoring.putSettings(userId, body.updates);
+  }
+
+  // ─── Badges admin ───────────────────────────────────────────────────────────
+
+  @Get('badges')
+  @Roles(Role.SUPERADMIN)
+  listBadges() {
+    return this.badges.list();
+  }
+
+  @Post('badges')
+  @Roles(Role.SUPERADMIN)
+  @HttpCode(HttpStatus.CREATED)
+  createBadge(@Body() body: CreateBadgeDto) {
+    return this.badges.create(body);
+  }
+
+  @Patch('badges/:id')
+  @Roles(Role.SUPERADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async patchBadge(@Param('id') id: string, @Body() body: UpdateBadgeDto) {
+    await this.badges.update(id, body);
+  }
+
+  @Delete('badges/:id')
+  @Roles(Role.SUPERADMIN)
+  deleteBadge(@Param('id') id: string) {
+    return this.badges.remove(id);
   }
 }

@@ -40,11 +40,17 @@ export class GamificationService {
     }));
   }
 
+  private isV1Visible(sportSlug: string | null): boolean {
+    if (!sportSlug) return true;
+    return sportSlug === 'football';
+  }
+
   async getAllBadges() {
     const badges = await this.prisma.badges.findMany({
+      where: { is_active: true },
       orderBy: { rarity: 'asc' },
     });
-    return badges.map((b) => Badge.fromPersistence(b).toJSON());
+    return badges.map((b) => ({ ...Badge.fromPersistence(b).toJSON(), isV1Visible: this.isV1Visible(b.sport_slug) }));
   }
 
   async getMyBadges(userId: string) {
@@ -62,7 +68,10 @@ export class GamificationService {
 
   async getAllBadgesWithStatus(userId: string) {
     const [badges, userBadges] = await Promise.all([
-      this.prisma.badges.findMany({ orderBy: [{ rarity: 'asc' }, { name: 'asc' }] }),
+      this.prisma.badges.findMany({
+        where: { is_active: true },
+        orderBy: [{ rarity: 'asc' }, { name: 'asc' }],
+      }),
       this.prisma.user_badges.findMany({ where: { user_id: userId } }),
     ]);
 
@@ -78,6 +87,7 @@ export class GamificationService {
         unlocked: unlockedAt !== null,
         unlockedAt,
         recentlyUnlocked: unlockedAt !== null && (Date.now() - unlockedAt.getTime()) < 86_400_000,
+        isV1Visible: this.isV1Visible(b.sport_slug),
       };
     });
   }

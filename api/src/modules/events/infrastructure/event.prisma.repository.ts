@@ -3,7 +3,6 @@ import { FixtureStatus } from '@prisma/client';
 import {
   CompetitionSummary,
   EventRepositoryContract,
-  FixtureDetails,
   FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -17,10 +16,6 @@ const fixtureInclude = {
       logo_url: true,
       sport: { select: { slug: true } },
     },
-  },
-  scores: {
-    select: { period: true, home_score: true, away_score: true },
-    orderBy: { period: 'asc' },
   },
 } as const;
 
@@ -44,11 +39,6 @@ function mapToFixtureWithRelations(row: any): FixtureWithRelations {
     homeScore: row.home_score ?? null,
     awayScore: row.away_score ?? null,
     period: row.period ?? null,
-    scores: (row.scores ?? []).map((s: any) => ({
-      period: s.period,
-      homeScore: s.home_score,
-      awayScore: s.away_score,
-    })),
   };
 }
 
@@ -180,49 +170,7 @@ export class EventPrismaRepository implements EventRepositoryContract {
     );
   }
 
-  async findDetails(id: string): Promise<FixtureDetails | null> {
-    const fixture = await this.prisma.dsFixture.findUnique({
-      where: { id },
-      select: {
-        enriched_at: true,
-        events_json: true,
-        stats_json: true,
-        lineups_json: true,
-        scores: { select: { period: true, home_score: true, away_score: true }, orderBy: { period: 'asc' } },
-      },
-    });
-    if (!fixture) return null;
-    const eventsData = fixture.events_json as any;
-    const statsData = fixture.stats_json as any;
-    return {
-      events: (eventsData?.events ?? []).map((e: any, i: number) => ({
-        id: `${id}-evt-${i}`,
-        type: e.type,
-        minute: e.minute ?? null,
-        player: e.player ?? null,
-        teamSide: e.teamSide ?? null,
-        detail: e.detail ?? null,
-        setNumber: e.setNumber ?? null,
-        gameNumber: e.gameNumber ?? null,
-        winnerSide: e.winnerSide ?? null,
-        isBreak: e.isBreak ?? false,
-        setScore: e.setScore ?? null,
-      })),
-      stats: statsData?.stats ?? [],
-      lineups: fixture.lineups_json ?? null,
-      playerStats: statsData?.players ?? null,
-      enrichedAt: fixture.enriched_at ?? null,
-      scores: (fixture.scores ?? []).map((s) => ({
-        period: s.period,
-        homeScore: s.home_score,
-        awayScore: s.away_score,
-      })),
-    };
-  }
-
-  async markPointsCalculated(id: string): Promise<void> {
-    // DsFixture doesn't store points_calculated — scoring state is tracked
-    // via predictions.points_earned (not null = scored)
-    // No-op: kept for interface compatibility
+  async markPointsCalculated(_id: string): Promise<void> {
+    // No-op: scoring state tracked via predictions.points_earned
   }
 }

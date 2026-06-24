@@ -1,11 +1,8 @@
 import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bullmq';
-import { Queue } from 'bullmq';
 import { FixtureStatus } from '@prisma/client';
 import {
   EVENT_REPOSITORY,
   EventRepositoryContract,
-  FixtureDetails,
   FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
 import {
@@ -18,16 +15,12 @@ import { ScoringService } from '../../scoring/application/scoring.service';
 export class EventsService {
   private readonly logger = new Logger(EventsService.name);
 
-  private static readonly EMPTY_DETAILS: FixtureDetails = { events: [], stats: [], lineups: null, playerStats: null, enrichedAt: null, scores: [] };
-
   constructor(
     @Inject(EVENT_REPOSITORY)
     private readonly eventRepo: EventRepositoryContract,
     @Inject(LEAGUE_REPOSITORY)
     private readonly leagueRepo: LeagueRepositoryContract,
     private readonly scoringService: ScoringService,
-    @InjectQueue('fixture-enrichment')
-    private readonly enrichmentQueue: Queue,
   ) {}
 
   async findAll(filters?: { status?: FixtureStatus; sportSlug?: string; competitionId?: string; trackedOnly?: boolean }) {
@@ -72,23 +65,6 @@ export class EventsService {
     return this.formatFixture(fixture);
   }
 
-  async getDetails(id: string): Promise<FixtureDetails> {
-    const fixture = await this.eventRepo.findById(id);
-    if (!fixture) throw new NotFoundException('Event not found');
-
-    const details = await this.eventRepo.findDetails(id);
-
-    if (fixture.status === 'FINISHED' && details?.enrichedAt == null) {
-      await this.enrichmentQueue.add(
-        'enrich',
-        { fixtureId: id, sport: fixture.sportSlug.toUpperCase() },
-        { attempts: 3, backoff: { type: 'exponential', delay: 5000 } },
-      );
-    }
-
-    return details ?? EventsService.EMPTY_DETAILS;
-  }
-
   async triggerScoring(id: string) {
     const fixture = await this.eventRepo.findById(id);
     if (!fixture) throw new NotFoundException('Event not found');
@@ -115,14 +91,12 @@ export class EventsService {
       awayCompetitor: f.awayCompetitor,
       competition: f.competition,
       sportSlug: f.sportSlug,
-      // Legacy result format for mobile compatibility
       result: (f.homeScore !== null && f.awayScore !== null)
         ? { homeScore: f.homeScore, awayScore: f.awayScore }
         : null,
       homeScore: f.homeScore,
       awayScore: f.awayScore,
       period: f.period,
-      scores: f.scores,
     };
   }
 }

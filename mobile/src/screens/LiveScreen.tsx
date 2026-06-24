@@ -29,16 +29,12 @@ type RootStackParamList = {
 type LiveNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Live'>;
 
 const SPORTS = [
-  { slug: 'all',        label: 'Tous',       icon: '🏅' },
-  { slug: 'football',   label: 'Football',   icon: '⚽' },
-  { slug: 'basketball', label: 'Basketball', icon: '🏀' },
-  { slug: 'tennis',     label: 'Tennis',     icon: '🎾' },
+  { slug: 'all',      label: 'Tous',     icon: '🏅' },
+  { slug: 'football', label: 'Football', icon: '⚽' },
 ];
 
 const sportColors: Record<string, string> = {
-  football:   colors.blue,
-  basketball: colors.orange,
-  tennis:     colors.green,
+  football: colors.blue,
 };
 
 const SPORT_ICON: Record<string, string> = Object.fromEntries(
@@ -120,11 +116,6 @@ const CompetitionView: React.FC<{
                   {event.awayCompetitor.name}
                 </Text>
               </View>
-              {event.sportSlug === 'tennis' && (event.sets?.length ?? 0) > 0 && (
-                <Text style={[styles.setsRow, { color: accentColor }]}>
-                  {event.sets!.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
-                </Text>
-              )}
             </TouchableOpacity>
           );
         })}

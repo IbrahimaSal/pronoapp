@@ -22,8 +22,6 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 const SPORT_TABS = [
   { key: '', label: 'Tous' },
   { key: 'football', label: '⚽ Football' },
-  { key: 'basketball', label: '🏀 Basket' },
-  { key: 'tennis', label: '🎾 Tennis' },
 ];
 
 const STATUS_TABS = [

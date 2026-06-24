@@ -59,15 +59,10 @@ model DsFixture {
   period         String?       @db.VarChar(30)
   matchday       Int?
   round          String?       @db.VarChar(100)
-  enriched_at    DateTime?     @db.Timestamptz(6)
-  events_json    Json?
-  stats_json     Json?
-  lineups_json   Json?
   created_at     DateTime      @default(now()) @db.Timestamptz(6)
   updated_at     DateTime      @updatedAt @db.Timestamptz(6)
 
-  competition DsCompetition    @relation(fields: [competition_id], references: [id])
-  scores      DsFixtureScore[]
+  competition DsCompetition  @relation(fields: [competition_id], references: [id])
   predictions predictions[]
   insights    event_insights[]
 
@@ -76,20 +71,6 @@ model DsFixture {
   @@index([status])
   @@index([competition_id, scheduled_at])
   @@map("ds_fixtures")
-  @@schema("ds")
-}
-
-model DsFixtureScore {
-  id         String @id @db.Uuid
-  fixture_id String @db.Uuid
-  period     String @db.VarChar(30)
-  home_score Int
-  away_score Int
-
-  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
-
-  @@unique([fixture_id, period])
-  @@map("ds_fixture_scores")
   @@schema("ds")
 }
 
@@ -323,6 +304,7 @@ model badges {
   sport_slug  String?     @db.VarChar(50) // null = badge global
   condition   Json
   rarity      BadgeRarity @default(COMMON)
+  is_active   Boolean     @default(true)
   created_at  DateTime    @default(now()) @db.Timestamptz(6)
 
   user_badges user_badges[]
@@ -492,8 +474,6 @@ enum Reliability {
 
 enum SportType {
   FOOTBALL
-  BASKETBALL
-  TENNIS
 
   @@schema("ds")
 }

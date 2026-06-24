@@ -32,7 +32,6 @@ export class CalculatePointsForEventUseCase {
       where: { id: fixtureId },
       include: {
         competition: { include: { sport: true } },
-        scores: true,
       },
     });
 
@@ -133,38 +132,11 @@ export class CalculatePointsForEventUseCase {
     return { predictionsScored };
   }
 
-  private buildResult(sportSlug: string, fixture: any): Record<string, any> {
-    const result: Record<string, any> = {
+  private buildResult(_sportSlug: string, fixture: any): Record<string, any> {
+    return {
       homeScore: fixture.home_score ?? 0,
       awayScore: fixture.away_score ?? 0,
     };
-
-    if (sportSlug === 'football') {
-      const ht = fixture.scores?.find((s: any) => s.period === 'HT');
-      if (ht) {
-        result.htHomeScore = ht.home_score;
-        result.htAwayScore = ht.away_score;
-      }
-    }
-
-    if (sportSlug === 'basketball') {
-      result.hasOt = fixture.scores?.some((s: any) => s.period === 'OT') ?? false;
-    }
-
-    if (sportSlug === 'tennis') {
-      const sets: Array<{ home: number; away: number }> = (fixture.scores ?? [])
-        .filter((s: any) => s.period?.startsWith('Set'))
-        .sort((a: any, b: any) => a.period.localeCompare(b.period))
-        .map((s: any) => ({ home: s.home_score, away: s.away_score }));
-
-      result.sets = sets;
-      result.totalSetsWon = {
-        home: sets.filter(s => s.home > s.away).length,
-        away: sets.filter(s => s.away > s.home).length,
-      };
-    }
-
-    return result;
   }
 
   private async loadPointsFloor(): Promise<number> {

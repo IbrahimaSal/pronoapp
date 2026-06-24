@@ -64,36 +64,17 @@ model DsFixture {
   period         String?       @db.VarChar(30)
   matchday       Int?
   round          String?       @db.VarChar(100)
-  enriched_at  DateTime?     @db.Timestamptz(6)
-  events_json  Json?
-  stats_json   Json?
-  lineups_json Json?
-  created_at   DateTime      @default(now()) @db.Timestamptz(6)
-  updated_at   DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+  created_at     DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
 
-  sport       DsSport          @relation(fields: [sport_id], references: [id])
-  competition DsCompetition    @relation(fields: [competition_id], references: [id])
-  scores      DsFixtureScore[]
+  sport       DsSport       @relation(fields: [sport_id], references: [id])
+  competition DsCompetition @relation(fields: [competition_id], references: [id])
 
   @@unique([sport_id, external_id])
   @@index([scheduled_at, status])
   @@index([status])
   @@index([competition_id, scheduled_at])
   @@map("ds_fixtures")
-  @@schema("ds")
-}
-
-model DsFixtureScore {
-  id         String @id @default(uuid()) @db.Uuid
-  fixture_id String @db.Uuid
-  period     String @db.VarChar(30)
-  home_score Int
-  away_score Int
-
-  fixture DsFixture @relation(fields: [fixture_id], references: [id], onDelete: Cascade)
-
-  @@unique([fixture_id, period])
-  @@map("ds_fixture_scores")
   @@schema("ds")
 }
 
@@ -122,8 +103,6 @@ model DsSyncLog {
 
 enum SportType {
   FOOTBALL
-  BASKETBALL
-  TENNIS
 
   @@schema("ds")
 }

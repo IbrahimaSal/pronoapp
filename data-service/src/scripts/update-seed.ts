@@ -177,7 +177,7 @@ async function main() {
   const startedAt = new Date();
   console.log(`\n🔄 Update Seed — ${startedAt.toISOString()}\n`);
 
-  const SPORTS = ['FOOTBALL', 'BASKETBALL', 'TENNIS'] as const;
+  const SPORTS = ['FOOTBALL'] as const;
   const globalSummary = new Map<string, SportSummary>();
 
   for (const sport of SPORTS) {

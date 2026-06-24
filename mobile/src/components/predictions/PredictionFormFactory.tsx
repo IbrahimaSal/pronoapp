@@ -1,8 +1,6 @@
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import FootballPredictionForm from './FootballPredictionForm';
-import BasketballPredictionForm from './BasketballPredictionForm';
-import TennisPredictionForm from './TennisPredictionForm';
 import type { CompetitionPlayer } from '../../services/events.service';
 
 export interface ScoringRule {
@@ -26,16 +24,10 @@ interface Props {
 }
 
 const PredictionFormFactory: React.FC<Props> = ({ sportSlug, ...props }) => {
-  switch (sportSlug) {
-    case 'football':
-      return <FootballPredictionForm {...props} />;
-    case 'basketball':
-      return <BasketballPredictionForm {...props} />;
-    case 'tennis':
-      return <TennisPredictionForm {...props} />;
-    default:
-      return <Text style={styles.unsupported}>Sport non supporté</Text>;
+  if (sportSlug === 'football') {
+    return <FootballPredictionForm {...props} />;
   }
+  return <Text style={styles.unsupported}>Sport non supporté</Text>;
 };
 
 const styles = StyleSheet.create({

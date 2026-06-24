@@ -25,8 +25,6 @@ interface Sport { id: string; name: string; slug: string; }
 
 const SPORTS: Sport[] = [
   { id: 'football', name: 'Football', slug: 'football' },
-  { id: 'basketball', name: 'Basketball', slug: 'basketball' },
-  { id: 'tennis', name: 'Tennis', slug: 'tennis' },
 ];
 
 type RootStackParamList = {
@@ -35,12 +33,8 @@ type RootStackParamList = {
 };
 type ResultsNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Results'>;
 
-const sportIcons: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾',
-};
-const sportColors: Record<string, string> = {
-  football: colors.blue, basketball: colors.orange, tennis: colors.green,
-};
+const sportIcons: Record<string, string> = { football: '⚽' };
+const sportColors: Record<string, string> = { football: colors.blue };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -135,10 +129,6 @@ const MatchCard: React.FC<{
   const result = event.result as { homeScore?: number; awayScore?: number } | null;
   const homeScore = event.homeScore ?? result?.homeScore;
   const awayScore = event.awayScore ?? result?.awayScore;
-  const isTennis = event.sportSlug === 'tennis';
-  const sets = (isTennis && tab === 'finished' && event.scores?.length)
-    ? event.scores
-    : null;
 
   return (
     <TouchableOpacity style={styles.matchCard} onPress={onPress} activeOpacity={0.7}>
@@ -181,11 +171,6 @@ const MatchCard: React.FC<{
             <Text style={styles.detailIcon}>ℹ️</Text>
           )}
         </View>
-        {sets && (
-          <Text style={[styles.setsText, { color: accentColor }]}>
-            {sets.map(s => `${s.homeScore}-${s.awayScore}`).join(' · ')}
-          </Text>
-        )}
         {tab === 'finished' && (
           <Text style={styles.matchDateSmall}>{formatShortDate(event.startsAt)}</Text>
         )}

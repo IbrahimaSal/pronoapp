@@ -41,7 +41,7 @@ export class BadgeUnlockService {
 
   private async checkAndAwardBadges(ctx: ScoringContext): Promise<void> {
     const [badges, alreadyUnlocked] = await Promise.all([
-      this.prisma.badges.findMany(),
+      this.prisma.badges.findMany({ where: { is_active: true } }),
       this.prisma.user_badges.findMany({ where: { user_id: ctx.userId }, select: { badge_id: true } }),
     ]);
 

@@ -33,7 +33,9 @@ import AdminGlobalParamsScreen from '../screens/AdminGlobalParamsScreen';
 import MyPredictionsScreen from '../screens/MyPredictionsScreen';
 import ScoringBreakdownScreen from '../screens/ScoringBreakdownScreen';
 import BadgesScreen from '../screens/BadgesScreen';
-import type { AdminScoringRule } from '../services/admin.service';
+import AdminBadgesScreen from '../screens/AdminBadgesScreen';
+import AdminBadgeEditScreen from '../screens/AdminBadgeEditScreen';
+import type { AdminBadge, AdminScoringRule } from '../services/admin.service';
 import type { PredictionListItem } from '../types/prediction.types';
 
 // Suppress react-native-screens warning with RN 0.79.x
@@ -74,6 +76,8 @@ type RootStackParamList = {
   AdminScoring: undefined;
   AdminRuleDetail: { rule: AdminScoringRule };
   AdminGlobalParams: undefined;
+  AdminBadges: undefined;
+  AdminBadgeEdit: { mode: 'create' } | { mode: 'edit'; badge: AdminBadge };
   MyPredictions: undefined;
   ScoringBreakdown: { item: PredictionListItem };
 };
@@ -135,6 +139,8 @@ export const App = () => {
         <Stack.Screen name="MyPredictions" component={MyPredictionsScreen} />
         <Stack.Screen name="ScoringBreakdown" component={ScoringBreakdownScreen} />
         <Stack.Screen name="Badges" component={BadgesScreen} />
+        <Stack.Screen name="AdminBadges" component={AdminBadgesScreen} />
+        <Stack.Screen name="AdminBadgeEdit" component={AdminBadgeEditScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -20,7 +20,7 @@ import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 
 const SPORT_ICONS: Record<string, string> = {
-  football: '⚽', basketball: '🏀', tennis: '🎾',
+  football: '⚽',
 };
 
 const SAFE_EDGES = ['top'] as const;

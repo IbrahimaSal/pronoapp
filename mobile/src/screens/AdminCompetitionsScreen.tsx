@@ -16,14 +16,12 @@ import { useNavigation } from '@react-navigation/native';
 import { adminService, ActiveCompetition, SearchResult } from '../services/admin.service';
 
 type Tab = 'actives' | 'rechercher';
-type Sport = 'FOOTBALL' | 'BASKETBALL' | 'TENNIS';
+type Sport = 'FOOTBALL';
 
-const SPORTS: Sport[] = ['FOOTBALL', 'BASKETBALL', 'TENNIS'];
+const SPORTS: Sport[] = ['FOOTBALL'];
 
 const SPORT_LABELS: Record<Sport, string> = {
   FOOTBALL: '⚽ Football',
-  BASKETBALL: '🏀 Basketball',
-  TENNIS: '🎾 Tennis',
 };
 
 type SectionConfig = { label: string; q?: string; scope?: string; countries?: string[] };
@@ -40,20 +38,7 @@ const SPORT_SECTIONS: Record<Sport, SectionConfig[]> = {
     { label: '🇵🇹 Portugal',           q: 'portugal',    countries: ['Portugal'] },
     { label: '🇳🇱 Pays-Bas',           q: 'netherlands', countries: ['Netherlands'] },
   ],
-  BASKETBALL: [
-    { label: '🏀 NBA',          q: 'NBA',    countries: ['USA'] },
-    { label: '🇪🇺 Europe',      q: 'europe', countries: ['Europe'] },
-    { label: '🌍 International', q: 'world',  countries: ['World'] },
-  ],
-  TENNIS: [
-    { label: '🏆 Grand Chelems',     scope: 'GRAND_SLAM' },
-    { label: '🥇 Masters 1000',      scope: 'MASTERS_1000' },
-    { label: '🌍 Tous les tournois', q: '' },
-  ],
 };
-
-const TENNIS_GRAND_SLAM_KEYS = new Set(['1236', '1237', '2155', '2156', '2053', '1379', '1217', '1218']);
-const TENNIS_MASTERS_1000_KEYS = new Set(['1903', '1898', '1928', '1255', '1970', '2004', '2003', '2011', '2010', '1531', '2077', '2078', '1533', '1210', '1209', '1667', '1725']);
 
 const COUNTRY_MAP: Record<string, { flag: string; fr: string }> = {
   France:        { flag: '🇫🇷', fr: 'France' },
@@ -99,13 +84,7 @@ function formatDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
 }
 
-function matchSection(comp: ActiveCompetition, section: SectionConfig, sport: Sport): boolean {
-  if (sport === 'TENNIS') {
-    if (section.scope === 'GRAND_SLAM') return TENNIS_GRAND_SLAM_KEYS.has(comp.externalId);
-    if (section.scope === 'MASTERS_1000') return TENNIS_MASTERS_1000_KEYS.has(comp.externalId);
-    if (section.q !== undefined) return true;
-    return false;
-  }
+function matchSection(comp: ActiveCompetition, section: SectionConfig, _sport: Sport): boolean {
   if (section.countries) {
     return section.countries.includes(comp.country ?? '');
   }
