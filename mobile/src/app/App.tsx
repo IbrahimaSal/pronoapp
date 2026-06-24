@@ -20,7 +20,6 @@ import JoinLeagueScreen from '../screens/JoinLeagueScreen';
 import LeagueDetailScreen from '../screens/LeagueDetailScreen';
 import LeaderboardScreen from '../screens/LeaderboardScreen';
 import ResultsScreen from '../screens/ResultsScreen';
-import LiveScreen from '../screens/LiveScreen';
 import LeagueMatchdayScreen from '../screens/LeagueMatchdayScreen';
 import AdminCompetitionsScreen from '../screens/AdminCompetitionsScreen';
 import AdminDashboardScreen from '../screens/AdminDashboardScreen';
@@ -66,7 +65,6 @@ type RootStackParamList = {
   LeagueDetail: { leagueId: string };
   Leaderboard: undefined;
   Results: undefined;
-  Live: undefined;
   LeagueMatchday: { leagueId: string; leagueName: string };
   AdminDashboard: undefined;
   AdminCompetitions: undefined;
@@ -126,7 +124,6 @@ export const App = () => {
         <Stack.Screen name="LeagueDetail" component={LeagueDetailScreen} />
         <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
         <Stack.Screen name="Results" component={ResultsScreen} />
-        <Stack.Screen name="Live" component={LiveScreen} />
         <Stack.Screen name="LeagueMatchday" component={LeagueMatchdayScreen} />
         <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} />
         <Stack.Screen name="AdminCompetitions" component={AdminCompetitionsScreen} />

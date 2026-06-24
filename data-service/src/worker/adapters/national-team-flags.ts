@@ -46,6 +46,7 @@ export const NATIONAL_TEAM_FLAGS: Record<string, string> = {
   KOS: 'xk',
   SVN: 'si',  // Slovénie (code FIFA officiel — doublon intentionnel avec SLO)
   BOS: 'ba',
+  BIH: 'ba',  // Bosnia-Herzegovina (code FIFA utilisé par football-data)
   MNE: 'me',
   MDA: 'md',
   ARM: 'am',
@@ -99,12 +100,19 @@ export const NATIONAL_TEAM_FLAGS: Record<string, string> = {
   GUY: 'gy',
   DOM: 'do',
   PUR: 'pr',
+  CUW: 'cw',  // Curaçao
+  ATG: 'ag',  // Antigua and Barbuda
+  GRN: 'gd',  // Grenada
+  SKN: 'kn',  // Saint Kitts and Nevis
+  LCA: 'lc',  // Saint Lucia
+  SUR: 'sr',  // Suriname
 
   // ── CAF ───────────────────────────────────────────────────────────────────
   MAR: 'ma',
   SEN: 'sn',
   NGA: 'ng',
   CMR: 'cm',
+  CPV: 'cv',  // Cape Verde Islands
   EGY: 'eg',
   CIV: 'ci',
   GHA: 'gh',

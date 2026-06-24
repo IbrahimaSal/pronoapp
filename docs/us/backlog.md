@@ -15,6 +15,8 @@
 | [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | ✅ Terminé (2026-06-24) |
 | [US-054](./US-054.md) | Drapeaux équipes nationales : mapping TLA → ISO2 + flagcdn.com | 2 | ✅ Terminé (2026-06-24) |
 | [US-055](./US-055.md) | Intégration cotes (The Odds API) + multiplicateur scoring | 5 | ✅ Terminé (2026-06-24) |
+| [US-056](./US-056.md) + [US-057](./US-057.md) | Refonte cards matchs + quick predict + unification UI (ResultsScreen + SportEventsScreen + LeagueMatchdayScreen) | 6 | ✅ Code livré (2026-06-24) — vérif visuelle pending |
+| [US-058](./US-058.md) | MatchDetail Screen : breakdown points + pronos de ma ligue (absorbe US-026) | 5 | 🔵 À faire |
 
 Provider de référence : voir skill `/football-expert`. Archive AllSports : `/sport-data-allsports-archive`.
 
@@ -192,7 +194,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-055**
+- Dernier US : **US-058**
 - Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

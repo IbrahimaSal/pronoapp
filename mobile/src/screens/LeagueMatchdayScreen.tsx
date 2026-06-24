@@ -21,8 +21,7 @@ import type { League, LeagueCompetition } from '../types/league.types';
 import type { EventDetail } from '../types/event.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
-import { TeamLogo } from '../components/atoms/TeamLogo';
-import { EventQuickForm } from '../components/molecules/EventQuickForm';
+import { FixtureMatchCard } from '../components/molecules/FixtureMatchCard';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -42,14 +41,6 @@ interface MatchdayGroup {
 }
 
 const SAFE_EDGES = ['top'] as const;
-
-const SPORT_COLORS: Record<string, string> = {
-  football: colors.blue,
-};
-
-const SPORT_ICONS: Record<string, string> = {
-  football: '⚽',
-};
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
@@ -110,115 +101,6 @@ const groupByDay = (events: EventDetail[]): MatchdayGroup[] => {
   }
 
   return groups;
-};
-
-// ── Event card ─────────────────────────────────────────────────────────────────
-
-const EventCard: React.FC<{
-  event: EventDetail;
-  liveScore?: Record<string, string>;
-  predictionStatus?: EventPredictionStatus | null;
-  onPress: () => void;
-  onQuickSubmit: (eventId: string, prediction: Record<string, any>) => Promise<void>;
-  onFullForm: () => void;
-}> = ({ event, liveScore, predictionStatus, onPress, onQuickSubmit, onFullForm }) => {
-  const sportSlug = event.sportSlug || 'football';
-  const accentColor = SPORT_COLORS[sportSlug] || colors.blue;
-  const icon = SPORT_ICONS[sportSlug] || '🏅';
-  const now = Date.now();
-  const hasStarted = new Date(event.startsAt).getTime() <= now;
-  const isLive = event.status === 'LIVE' || (event.status === 'SCHEDULED' && hasStarted);
-  const isFinished = event.status === 'FINISHED';
-  const hasProno = predictionStatus != null;
-  const dbResult = event.result as any;
-  const result = liveScore
-    ? { homeScore: liveScore.homeScore, awayScore: liveScore.awayScore }
-    : dbResult;
-  const hasScore = result?.homeScore != null;
-
-  const isScheduledFuture = event.status === 'SCHEDULED' && !hasStarted;
-
-  const cardBorderColor = isLive
-    ? colors.red
-    : isFinished
-    ? colors.borderL
-    : isScheduledFuture && hasProno
-    ? colors.green
-    : isScheduledFuture && !hasProno
-    ? colors.orange
-    : colors.borderL;
-
-  const cardBg = isScheduledFuture && hasProno
-    ? 'rgba(34,197,94,0.07)'
-    : colors.s3;
-
-  return (
-    <View style={[styles.eventCard, { borderLeftColor: cardBorderColor, backgroundColor: cardBg }]}>
-      {/* Header: icon + date + état badge + nav detail */}
-      <TouchableOpacity style={styles.eventTop} onPress={onPress} activeOpacity={0.7}>
-        <View style={[styles.sportBadge, { backgroundColor: isLive ? colors.redDim : `${accentColor}22` }]}>
-          <Text style={styles.sportBadgeIcon}>{icon}</Text>
-          {isLive && <Text style={[styles.liveDotText, { color: colors.red }]}>● LIVE</Text>}
-        </View>
-        <Text style={[styles.eventTime, isLive && styles.eventTimeLive]}>
-          {isLive ? 'EN DIRECT' : isFinished ? 'Terminé' : `${formatDate(event.startsAt)} · ${formatTime(event.startsAt)}`}
-        </Text>
-        {isScheduledFuture && hasProno && (
-          <View style={styles.headerBadgeProno}>
-            <Text style={styles.headerBadgePronoText}>✓ Pronostiqué</Text>
-          </View>
-        )}
-        {isScheduledFuture && !hasProno && (
-          <View style={styles.headerBadgeDispo}>
-            <Text style={styles.headerBadgeDispoText}>⭐ Disponible</Text>
-          </View>
-        )}
-      </TouchableOpacity>
-
-      {/* Teams — horizontal layout (size 28, même que commit original) */}
-      <View style={styles.teamsRow}>
-        <View style={styles.teamCell}>
-          <TeamLogo logoUrl={event.homeCompetitor?.logoUrl} name={event.homeCompetitor?.name || 'A'} size={28} />
-          <Text style={styles.teamName} numberOfLines={1}>{event.homeCompetitor?.name || 'Équipe A'}</Text>
-        </View>
-
-        <View style={[
-          styles.scoreBox,
-          isLive     && styles.scoreBoxLive,
-          isFinished && styles.scoreBoxFinished,
-          !hasScore  && styles.scoreBoxVS,
-        ]}>
-          {hasScore ? (
-            <Text style={[styles.scoreText, isLive && styles.scoreTextLive]}>
-              {result.homeScore} – {result.awayScore}
-            </Text>
-          ) : (
-            <Text style={styles.vsText}>VS</Text>
-          )}
-        </View>
-
-        <View style={[styles.teamCell, styles.teamCellRight]}>
-          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={1}>
-            {event.awayCompetitor?.name || 'Équipe B'}
-          </Text>
-          <TeamLogo logoUrl={event.awayCompetitor?.logoUrl} name={event.awayCompetitor?.name || 'B'} size={28} />
-        </View>
-      </View>
-
-      {/* Quick predict form */}
-      {isScheduledFuture && (
-        <View style={styles.formWrapper}>
-          <EventQuickForm
-            key={`${event.id}-${hasProno}`}
-            event={event}
-            existing={predictionStatus?.prediction ?? undefined}
-            onSubmit={onQuickSubmit}
-            onFullForm={onFullForm}
-          />
-        </View>
-      )}
-    </View>
-  );
 };
 
 // ── Main Screen ────────────────────────────────────────────────────────────────
@@ -422,23 +304,29 @@ const LeagueMatchdayScreen: React.FC = () => {
                 <Text style={styles.emptyText}>Aucun match pour cette journée</Text>
               </View>
             }
-            renderItem={({ item }) => (
-              <EventCard
-                event={item}
-                liveScore={liveScores.get(item.id)}
-                predictionStatus={pronoMap[item.id]}
-                onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
-                onQuickSubmit={handleQuickSubmit}
-                onFullForm={() => navigation.navigate('PredictionForm', {
-                  eventId:       item.id,
-                  sportSlug:     item.sportSlug,
-                  homeTeam:      item.homeCompetitor?.name || '',
-                  awayTeam:      item.awayCompetitor?.name || '',
-                  startsAt:      item.startsAt,
-                  competitionId: item.competition?.id,
-                })}
-              />
-            )}
+            renderItem={({ item }) => {
+              const liveScore = liveScores.get(item.id);
+              const eventWithLiveScore = liveScore
+                ? { ...item, homeScore: parseInt(liveScore.homeScore, 10), awayScore: parseInt(liveScore.awayScore, 10) }
+                : item;
+              const pred = pronoMap[item.id];
+              return (
+                <FixtureMatchCard
+                  event={eventWithLiveScore}
+                  prediction={pred ? { prediction: pred.prediction } : null}
+                  onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
+                  onQuickSubmit={handleQuickSubmit}
+                  onFullForm={() => navigation.navigate('PredictionForm', {
+                    eventId:       item.id,
+                    sportSlug:     item.sportSlug,
+                    homeTeam:      item.homeCompetitor?.name || '',
+                    awayTeam:      item.awayCompetitor?.name || '',
+                    startsAt:      item.startsAt,
+                    competitionId: item.competition?.id,
+                  })}
+                />
+              );
+            }}
           />
         </>
       ) : (

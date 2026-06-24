@@ -4,18 +4,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 
-export type BottomNavRoute = 'Dashboard' | 'Leaderboard' | 'Live' | 'Results' | 'Profile';
+export type BottomNavRoute = 'Dashboard' | 'Leaderboard' | 'Results' | 'Profile';
 
 interface BottomNavProps {
   activeRoute: BottomNavRoute;
   onNavigate: (route: BottomNavRoute) => void;
 }
 
-const TABS: { route: BottomNavRoute; icon: string; label: string; isLive?: true }[] = [
-  { route: 'Dashboard',    icon: '🏠', label: 'Accueil' },
+const TABS: { route: BottomNavRoute; icon: string; label: string }[] = [
+  { route: 'Dashboard',   icon: '🏠', label: 'Accueil' },
   { route: 'Leaderboard', icon: '🏆', label: 'Class.' },
-  { route: 'Live',        icon: '●',  label: 'Live', isLive: true },
-  { route: 'Results',     icon: '📊', label: 'Résultats' },
+  { route: 'Results',     icon: '⚽', label: 'Compétitions' },
   { route: 'Profile',     icon: '👤', label: 'Profil' },
 ];
 
@@ -23,10 +22,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeRoute, onNavigate })
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom || spacing.xs }]}>
-      {TABS.map(({ route, icon, label, isLive }) => {
+      {TABS.map(({ route, icon, label }) => {
         const isActive = route === activeRoute;
-        const iconStyle  = isLive ? styles.iconLive  : isActive ? styles.iconActive  : undefined;
-        const labelStyle = isLive ? styles.labelLive : isActive ? styles.labelActive : undefined;
+        const iconStyle  = isActive ? styles.iconActive  : undefined;
+        const labelStyle = isActive ? styles.labelActive : undefined;
         return (
           <TouchableOpacity
             key={route}
@@ -48,8 +47,6 @@ const styles = StyleSheet.create({
   tab:         { flex: 1, alignItems: 'center', gap: spacing.xs },
   iconBase:    { fontSize: 20, color: colors.t3 },
   iconActive:  { color: colors.cyan },
-  iconLive:    { fontSize: 12, color: colors.red },
   labelBase:   { fontSize: 10, fontWeight: '700', color: colors.t3 },
   labelActive: { color: colors.cyan },
-  labelLive:   { color: colors.red },
 });
