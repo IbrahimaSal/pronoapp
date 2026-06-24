@@ -2,16 +2,20 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import { PrismaModule } from '../../prisma/prisma.module';
+import { RedisModule } from '../../core/redis/redis.module';
 import { AdminController } from './admin.controller';
 import { AdminCompetitionsService } from './admin-competitions.service';
 import { AdminUsersService } from './admin-users.service';
 import { AdminScoringService } from './admin-scoring.service';
 import { AdminBadgesService } from './admin-badges.service';
+import { FootballDataService } from './football-data.service';
+import { StandingsController } from './standings.controller';
 
 @Module({
   imports: [
     PrismaModule,
     ConfigModule,
+    RedisModule,
     BullModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -25,7 +29,7 @@ import { AdminBadgesService } from './admin-badges.service';
     }),
     BullModule.registerQueue({ name: 'backfill-single' }),
   ],
-  controllers: [AdminController],
-  providers: [AdminCompetitionsService, AdminUsersService, AdminScoringService, AdminBadgesService],
+  controllers: [AdminController, StandingsController],
+  providers: [AdminCompetitionsService, AdminUsersService, AdminScoringService, AdminBadgesService, FootballDataService],
 })
 export class AdminModule {}

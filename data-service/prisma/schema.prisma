@@ -29,6 +29,7 @@ model DsCompetition {
   id          String  @id @default(uuid()) @db.Uuid
   sport_id    String  @db.Uuid
   external_id String  @db.VarChar(50)
+  season_year Int     @default(0)
   name        String  @db.VarChar(150)
   country     String? @db.VarChar(100)
   logo_url    String? @db.VarChar(500)
@@ -41,7 +42,7 @@ model DsCompetition {
   fixtures  DsFixture[]
   sync_logs DsSyncLog[]
 
-  @@unique([sport_id, external_id])
+  @@unique([sport_id, external_id, season_year])
   @@index([sport_id, is_active])
   @@map("ds_competitions")
   @@schema("ds")

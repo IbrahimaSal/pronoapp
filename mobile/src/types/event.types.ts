@@ -26,6 +26,7 @@ export interface EventDetail {
   result: Record<string, any> | null;
   homeScore?: number | null;
   awayScore?: number | null;
+  minute?: number | null;
   period?: string | null;
   externalId?: string;
   odds?: EventOdds | null;

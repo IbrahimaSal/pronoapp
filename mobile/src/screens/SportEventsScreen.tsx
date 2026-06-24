@@ -235,7 +235,11 @@ const SportEventsScreen: React.FC = () => {
                             event.status === 'LIVE' && styles.statusTextLive,
                             event.status === 'FINISHED' && styles.statusTextFinished,
                           ]}>
-                            {STATUS_LABELS[event.status] ?? event.status}
+                            {event.status === 'LIVE' && event.period === 'PAUSED'
+                              ? `MT ${event.homeScore ?? 0}-${event.awayScore ?? 0}`
+                              : event.status === 'LIVE' && event.minute != null
+                                ? `${event.minute}'`
+                                : STATUS_LABELS[event.status] ?? event.status}
                           </Text>
                         </View>
                         {hasProno && (

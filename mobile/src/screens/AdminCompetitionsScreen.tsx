@@ -84,6 +84,12 @@ function formatDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
 }
 
+function seasonLabel(year: number): string {
+  if (!year) return '';
+  // If the end year is year+1 (cross-season like 2026/27), show both
+  return `${year}/${String(year + 1).slice(2)}`;
+}
+
 function matchSection(comp: ActiveCompetition, section: SectionConfig, _sport: Sport): boolean {
   if (section.countries) {
     return section.countries.includes(comp.country ?? '');
@@ -168,7 +174,14 @@ const SearchCard: React.FC<{
   <View style={styles.card}>
     <CompLogo logoUrl={item.logoUrl} name={item.name} />
     <View style={{ flex: 1 }}>
-      <Text style={styles.compName}>{item.name}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Text style={styles.compName}>{item.name}</Text>
+        {!!item.seasonYear && (
+          <View style={styles.seasonBadge}>
+            <Text style={styles.seasonBadgeText}>{seasonLabel(item.seasonYear)}</Text>
+          </View>
+        )}
+      </View>
       <Text style={styles.compMeta}>{countryLabel(item.country)}</Text>
       {(item.seasonStart || item.seasonEnd) && (
         <Text style={styles.compDates}>
@@ -208,11 +221,11 @@ const AdminCompetitionsScreen: React.FC = () => {
     () => allActiveSectionKeys('FOOTBALL'),
   );
 
-  // Ajouter tab — sections
+  // Ajouter tab — toutes les compétitions Tier One (1 seul appel)
   const [sport, setSport] = useState<Sport>('FOOTBALL');
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
-  const [sectionData, setSectionData] = useState<Record<string, SearchResult[]>>({});
-  const [sectionLoading, setSectionLoading] = useState<Record<string, boolean>>({});
+  const [allTierOne, setAllTierOne] = useState<SearchResult[] | null>(null);
+  const [loadingTierOne, setLoadingTierOne] = useState(false);
 
   // Ajouter tab — free search
   const [query, setQuery] = useState('');
@@ -238,10 +251,27 @@ const AdminCompetitionsScreen: React.FC = () => {
     if (tab === 'actives') loadActives();
   }, [tab, loadActives]);
 
+  // Charge toutes les compétitions dès l'ouverture du tab "Ajouter"
+  const loadTierOne = useCallback(async () => {
+    setLoadingTierOne(true);
+    try {
+      const data = await adminService.searchCompetitions(sport);
+      setAllTierOne(data);
+    } catch {
+      Alert.alert('Erreur', 'Impossible de charger les compétitions');
+      setAllTierOne([]);
+    } finally {
+      setLoadingTierOne(false);
+    }
+  }, [sport]);
+
+  useEffect(() => {
+    if (tab === 'rechercher') loadTierOne();
+  }, [tab, loadTierOne]);
+
   useEffect(() => {
     setExpandedSections(new Set());
-    setSectionData({});
-    setSectionLoading({});
+    setAllTierOne(null);
     setQuery('');
     setResults([]);
   }, [sport]);
@@ -254,11 +284,7 @@ const AdminCompetitionsScreen: React.FC = () => {
     const patch = (list: SearchResult[]) =>
       list.map(r => r.externalId === externalId ? { ...r, status: 'DEJA_AJOUTEE' as const } : r);
     setResults(patch);
-    setSectionData(prev => {
-      const next: Record<string, SearchResult[]> = {};
-      for (const key of Object.keys(prev)) next[key] = patch(prev[key]);
-      return next;
-    });
+    setAllTierOne(prev => prev ? patch(prev) : prev);
   }, []);
 
   const handleAdd = useCallback((item: SearchResult) => {
@@ -274,12 +300,8 @@ const AdminCompetitionsScreen: React.FC = () => {
             try {
               await adminService.addCompetition({
                 externalId: item.externalId,
-                name: item.name,
-                country: item.country ?? undefined,
                 sport: item.sport,
-                logoUrl: item.logoUrl ?? undefined,
-                seasonStart: item.seasonStart ?? undefined,
-                seasonEnd: item.seasonEnd ?? undefined,
+                seasonYear: item.seasonYear,
               });
               Alert.alert('Succès', `"${item.name}" ajoutée — backfill lancé`);
               markAdded(item.externalId);
@@ -319,27 +341,13 @@ const AdminCompetitionsScreen: React.FC = () => {
     );
   }, []);
 
-  const toggleSection = useCallback(async (key: string, q?: string, scope?: string) => {
-    const isOpen = expandedSections.has(key);
+  const toggleSection = useCallback((key: string) => {
     setExpandedSections(prev => {
       const next = new Set(prev);
-      isOpen ? next.delete(key) : next.add(key);
+      next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
-
-    if (isOpen || sectionData[key] !== undefined || sectionLoading[key]) return;
-
-    setSectionLoading(prev => ({ ...prev, [key]: true }));
-    try {
-      const data = await adminService.browseSection(sport, q, false, scope);
-      setSectionData(prev => ({ ...prev, [key]: data }));
-    } catch {
-      Alert.alert('Erreur', 'Impossible de charger cette section');
-      setSectionData(prev => ({ ...prev, [key]: [] }));
-    } finally {
-      setSectionLoading(prev => ({ ...prev, [key]: false }));
-    }
-  }, [expandedSections, sectionData, sectionLoading, sport]);
+  }, []);
 
   const handleSearch = useCallback(async () => {
     if (!query.trim()) return;
@@ -388,7 +396,14 @@ const AdminCompetitionsScreen: React.FC = () => {
                 <View key={item.id} style={styles.card}>
                   <CompLogo logoUrl={item.logoUrl} name={item.name} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.compName}>{item.name}</Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                      <Text style={styles.compName}>{item.name}</Text>
+                      {!!item.seasonYear && (
+                        <View style={styles.seasonBadge}>
+                          <Text style={styles.seasonBadgeText}>{seasonLabel(item.seasonYear)}</Text>
+                        </View>
+                      )}
+                    </View>
                     <Text style={styles.compMeta}>
                       {countryLabel(item.country)} · {item.fixtureCount} matchs
                     </Text>
@@ -481,17 +496,23 @@ const AdminCompetitionsScreen: React.FC = () => {
               ))}
             </View>
 
-            {SPORT_SECTIONS[sport].map(({ label, q, scope }) => {
+            {loadingTierOne ? (
+              <ActivityIndicator color="#22D3EE" style={{ marginTop: 32 }} />
+            ) : null}
+
+            {!loadingTierOne && SPORT_SECTIONS[sport].map(({ label, q, scope, countries }) => {
               const key = sectionKey(sport, { scope, q });
               const isOpen = expandedSections.has(key);
-              const items = sectionData[key];
-              const isLoading = sectionLoading[key];
+              // Filter the shared list by this section's countries (area.name from football-data)
+              const items = (allTierOne ?? []).filter(item =>
+                countries ? countries.includes(item.country ?? '') : true,
+              );
 
               return (
                 <View key={key} style={styles.section}>
                   <TouchableOpacity
                     style={styles.sectionHeader}
-                    onPress={() => toggleSection(key, q, scope)}
+                    onPress={() => toggleSection(key)}
                     activeOpacity={0.7}
                   >
                     <Text style={styles.sectionLabel}>{label}</Text>
@@ -500,9 +521,7 @@ const AdminCompetitionsScreen: React.FC = () => {
 
                   {isOpen && (
                     <View style={styles.sectionBody}>
-                      {isLoading ? (
-                        <ActivityIndicator color="#22D3EE" style={{ marginVertical: 16 }} />
-                      ) : items && items.length > 0 ? (
+                      {items.length > 0 ? (
                         items.map(item => (
                           <SearchCard
                             key={item.externalId}
@@ -599,6 +618,8 @@ const styles = StyleSheet.create({
   searchInput:         { flex: 1, backgroundColor: '#1E293B', color: '#E2E8F0', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, fontSize: 14, borderWidth: 1, borderColor: '#334155' },
   searchBtn:           { backgroundColor: '#22D3EE', borderRadius: 10, paddingHorizontal: 16, justifyContent: 'center' },
   searchBtnText:       { color: '#0F172A', fontWeight: '700', fontSize: 14 },
+  seasonBadge:         { backgroundColor: '#7C3AED22', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: '#7C3AED' },
+  seasonBadgeText:     { color: '#A78BFA', fontSize: 10, fontWeight: '700' },
 });
 
 export default AdminCompetitionsScreen;

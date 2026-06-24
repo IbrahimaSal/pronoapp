@@ -35,7 +35,7 @@ export class JobProducer {
     await this.enrichmentQueue.add('enrich', { fixtureId, sport }, JOB_DEFAULTS);
   }
 
-  async enqueueBackfillSingle(sport: string, externalId: string): Promise<void> {
-    await this.backfillSingleQueue.add('backfill-single', { sport, externalId }, JOB_DEFAULTS);
+  async enqueueBackfillSingle(sport: string, externalId: string, seasonYear?: number): Promise<void> {
+    await this.backfillSingleQueue.add('backfill-single', { sport, externalId, seasonYear }, JOB_DEFAULTS);
   }
 }

@@ -13,6 +13,7 @@ export interface FixtureWithRelations {
   sportSlug: string;
   homeScore: number | null;
   awayScore: number | null;
+  minute: number | null;
   period: string | null;
 }
 

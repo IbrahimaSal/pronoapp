@@ -28,6 +28,7 @@ export type CompetitionStatus = 'EN_COURS' | 'A_VENIR' | 'TERMINEE' | 'DEJA_AJOU
 export interface ActiveCompetition {
   id: string;
   externalId: string;
+  seasonYear: number;
   name: string;
   country: string | null;
   logoUrl: string | null;
@@ -50,6 +51,7 @@ export interface SearchResult {
   status: CompetitionStatus;
   seasonStart: string | null;
   seasonEnd: string | null;
+  seasonYear: number;
 }
 
 
@@ -71,6 +73,35 @@ export interface AdminScoringRule {
   isEnabled: boolean;
   isDefault: boolean;
   leagueCount: number;
+}
+
+export type BadgeRarity = 'COMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
+
+export interface AdminBadge {
+  id: string;
+  name: string;
+  description: string;
+  iconUrl: string | null;
+  sportSlug: string | null;
+  condition: Record<string, unknown>;
+  rarity: BadgeRarity;
+  isActive: boolean;
+  unlockCount: number;
+  createdAt: string;
+}
+
+export interface AdminBadgePayload {
+  name: string;
+  description: string;
+  iconUrl?: string | null;
+  sportSlug?: string | null;
+  condition: Record<string, unknown>;
+  rarity: BadgeRarity;
+  isActive?: boolean;
+}
+
+export interface AdminBadgeDeleteResult {
+  softDeleted: boolean;
 }
 
 export interface GlobalSetting {
@@ -118,12 +149,8 @@ class AdminService {
 
   async addCompetition(data: {
     externalId: string;
-    name: string;
-    country?: string;
     sport: string;
-    logoUrl?: string;
-    seasonStart?: string;
-    seasonEnd?: string;
+    seasonYear: number;
   }): Promise<void> {
     await apiService.post(API_CONFIG.ENDPOINTS.ADMIN.COMPETITIONS, data);
   }
@@ -164,6 +191,22 @@ class AdminService {
 
   async putSettings(updates: { key: string; value: unknown }[]): Promise<GlobalSetting[]> {
     return apiService.put('/api/admin/scoring/settings', { updates });
+  }
+
+  async listBadges(): Promise<AdminBadge[]> {
+    return apiService.get('/api/admin/badges');
+  }
+
+  async createBadge(dto: AdminBadgePayload): Promise<AdminBadge> {
+    return apiService.post('/api/admin/badges', dto);
+  }
+
+  async patchBadge(id: string, dto: Partial<AdminBadgePayload>): Promise<void> {
+    await apiService.patch(`/api/admin/badges/${id}`, dto);
+  }
+
+  async deleteBadge(id: string): Promise<AdminBadgeDeleteResult> {
+    return apiService.delete(`/api/admin/badges/${id}`);
   }
 }
 

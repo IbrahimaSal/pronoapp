@@ -96,6 +96,7 @@ export class EventsService {
         : null,
       homeScore: f.homeScore,
       awayScore: f.awayScore,
+      minute: f.minute,
       period: f.period,
     };
   }

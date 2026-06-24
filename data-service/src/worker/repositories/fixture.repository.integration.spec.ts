@@ -67,7 +67,7 @@ describe('FixtureRepository (integration)', () => {
   describe('findStaleFixtures', () => {
     it('returns SCHEDULED fixtures between watermark and cutoff', async () => {
       const sport = await repo.upsertSport('FOOTBALL');
-      const comp  = await repo.upsertCompetition(sport.id, 'league-1', 'Ligue 1', 'France');
+      const comp  = await repo.upsertCompetition(sport.id, 'league-1', 2026, 'Ligue 1', 'France');
 
       // Make competition live-tracked
       await prisma.dsCompetition.update({
@@ -100,7 +100,7 @@ describe('FixtureRepository (integration)', () => {
 
     it('excludes fixture outside the [watermark, cutoff[ window', async () => {
       const sport = await repo.upsertSport('FOOTBALL');
-      const comp  = await repo.upsertCompetition(sport.id, 'league-1', 'Ligue 1', 'France');
+      const comp  = await repo.upsertCompetition(sport.id, 'league-1', 2026, 'Ligue 1', 'France');
       await prisma.dsCompetition.update({ where: { id: comp.id }, data: { is_live_tracked: true } });
 
       await repo.createFixture({
@@ -121,7 +121,7 @@ describe('FixtureRepository (integration)', () => {
 
     it('excludes competitions that are not live-tracked', async () => {
       const sport = await repo.upsertSport('FOOTBALL');
-      const comp  = await repo.upsertCompetition(sport.id, 'league-2', 'Non-tracked', 'France');
+      const comp  = await repo.upsertCompetition(sport.id, 'league-2', 2026, 'Non-tracked', 'France');
       // is_live_tracked defaults to false — no update needed
 
       await repo.createFixture({
@@ -142,7 +142,7 @@ describe('FixtureRepository (integration)', () => {
 
     it('excludes FINISHED fixtures', async () => {
       const sport = await repo.upsertSport('FOOTBALL');
-      const comp  = await repo.upsertCompetition(sport.id, 'league-1', 'L1', 'France');
+      const comp  = await repo.upsertCompetition(sport.id, 'league-1', 2026, 'L1', 'France');
       await prisma.dsCompetition.update({ where: { id: comp.id }, data: { is_live_tracked: true } });
 
       await repo.createFixture({
@@ -165,7 +165,7 @@ describe('FixtureRepository (integration)', () => {
   describe('findZombieFixtures', () => {
     it('returns SCHEDULED and LIVE fixtures within the day range', async () => {
       const sport = await repo.upsertSport('BASKETBALL');
-      const comp  = await repo.upsertCompetition(sport.id, 'nba', 'NBA', 'USA');
+      const comp  = await repo.upsertCompetition(sport.id, 'nba', 2026, 'NBA', 'USA');
       await prisma.dsCompetition.update({ where: { id: comp.id }, data: { is_live_tracked: true } });
 
       for (const [id, status] of [['fix-1', 'SCHEDULED'], ['fix-2', 'LIVE']] as const) {
@@ -191,7 +191,7 @@ describe('FixtureRepository (integration)', () => {
   describe('countFixturesForPeriod', () => {
     it('counts only fixtures in the given period', async () => {
       const sport = await repo.upsertSport('TENNIS');
-      const comp  = await repo.upsertCompetition(sport.id, 'wimbledon', 'Wimbledon', 'UK');
+      const comp  = await repo.upsertCompetition(sport.id, 'wimbledon', 2026, 'Wimbledon', 'UK');
 
       await repo.createFixture({
         sport_id: sport.id, competition_id: comp.id, external_id: 'match-1',

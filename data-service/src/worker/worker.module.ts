@@ -17,11 +17,13 @@ import { BackfillSingleConsumer } from './consumers/backfill-single.consumer';
 import { JobProducer } from './producers/job.producer';
 import { FixtureRepository } from './repositories/fixture.repository';
 import { SyncLogRepository } from './repositories/sync-log.repository';
+import { FootballDataModule } from '../footballdata/football-data.module';
 
 const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment', 'backfill-single'];
 
 @Module({
   imports: [
+    FootballDataModule,
     ScheduleModule.forRoot(),
     BullModule.forRootAsync({
       imports: [ConfigModule],

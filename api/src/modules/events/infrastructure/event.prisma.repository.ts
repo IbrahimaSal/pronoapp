@@ -38,6 +38,7 @@ function mapToFixtureWithRelations(row: any): FixtureWithRelations {
     sportSlug: row.competition.sport.slug.toLowerCase(),
     homeScore: row.home_score ?? null,
     awayScore: row.away_score ?? null,
+    minute: row.minute ?? null,
     period: row.period ?? null,
   };
 }

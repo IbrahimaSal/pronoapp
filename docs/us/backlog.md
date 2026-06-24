@@ -12,7 +12,9 @@
 |---|---|---|---|
 | [US-051](./US-051.md) | Reclassement backlog post-migration | 1 | ✅ Terminé (2026-06-24) |
 | [US-052](./US-052.md) | Cleanup complet : suppression sports + code mort + wipe DB | 10 | ✅ Terminé (2026-06-24) |
-| [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | 🔵 À faire |
+| [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | ✅ Terminé (2026-06-24) |
+| [US-054](./US-054.md) | Drapeaux équipes nationales : mapping TLA → ISO2 + flagcdn.com | 2 | 🔵 À faire |
+| [US-055](./US-055.md) | Intégration cotes (The Odds API) + multiplicateur scoring | 5 | 🔵 À faire |
 
 Provider de référence : voir skill `/football-expert`. Archive AllSports : `/sport-data-allsports-archive`.
 
@@ -144,6 +146,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | 2026-06-24 |
 | [US-001](./US-001.md) | SUPERADMIN fondation complète | 16 | 2026-05-17 |
 | [US-025](./US-025.md) | Tennis : whitelist Grand Chelems et Masters 1000 | 3 | 2026-05-17 |
 | [US-002](./US-002.md) | AdminDashboard + point d'entrée admin | 3 | 2026-05-18 |
@@ -189,7 +192,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-053**
+- Dernier US : **US-055**
 - Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

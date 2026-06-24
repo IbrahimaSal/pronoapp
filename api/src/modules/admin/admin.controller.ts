@@ -70,12 +70,8 @@ export class AdminController {
   addCompetition(
     @Body() body: {
       externalId: string;
-      name: string;
-      country?: string;
       sport: string;
-      logoUrl?: string;
-      seasonStart?: string;
-      seasonEnd?: string;
+      seasonYear: number;
     },
   ) {
     return this.competitions.add(body);

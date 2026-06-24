@@ -28,6 +28,13 @@ export class SyncLogRepository {
     });
   }
 
+  getLastUpdateLogForCompetition(competitionId: string): Promise<DsSyncLog | null> {
+    return this.prisma.dsSyncLog.findFirst({
+      where:   { type: 'UPDATE_SEED', competition_id: competitionId },
+      orderBy: { executed_at: 'desc' },
+    });
+  }
+
   getLastFirstSeed(): Promise<DsSyncLog | null> {
     return this.prisma.dsSyncLog.findFirst({
       where:   { type: 'FIRST_SEED' },

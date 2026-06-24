@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, ConflictException, BadRequestException, 
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
 import { PrismaService } from '../../prisma/prisma.service';
+import { FootballDataService } from './football-data.service';
 
 @Injectable()
 export class AdminCompetitionsService {
@@ -9,6 +10,7 @@ export class AdminCompetitionsService {
 
   constructor(
     private readonly prisma: PrismaService,
+    private readonly fd: FootballDataService,
     @InjectQueue('backfill-single') private readonly backfillSingleQueue: Queue,
   ) {}
 
@@ -17,6 +19,7 @@ export class AdminCompetitionsService {
       SELECT
         c.id,
         c.external_id                                              AS "externalId",
+        c.season_year                                              AS "seasonYear",
         c.name,
         c.country,
         c.logo_url                                                 AS "logoUrl",
@@ -46,18 +49,53 @@ export class AdminCompetitionsService {
   }
 
   async search(_sport: string, _q?: string, _quick = false, _scope?: string) {
-    this.logger.warn('search: no provider configured — returning empty (US-053)');
-    return [];
+    const tierOne = await this.fd.listTierOne();
+
+    // Build set of already-added (externalId, seasonYear)
+    const dbRows = await this.prisma.$queryRaw<{ external_id: string; season_year: number }[]>`
+      SELECT c.external_id, c.season_year
+      FROM ds.ds_competitions c
+      JOIN ds.ds_sports s ON s.id = c.sport_id
+      WHERE s.slug = 'FOOTBALL'::"ds"."SportType"
+    `;
+    const addedSet = new Set(dbRows.map((r) => `${r.external_id}:${r.season_year}`));
+
+    return tierOne.map((comp) => {
+      const seasonYear = new Date(comp.currentSeason.startDate).getFullYear();
+      const key = `${comp.code}:${seasonYear}`;
+      const isAdded = addedSet.has(key);
+
+      const seasonEnd = comp.currentSeason.endDate;
+      let status: string;
+      if (isAdded) {
+        status = 'DEJA_AJOUTEE';
+      } else {
+        const now = new Date();
+        const start = new Date(comp.currentSeason.startDate);
+        const end   = new Date(seasonEnd);
+        if (end < now)   status = 'TERMINEE';
+        else if (start > now) status = 'A_VENIR';
+        else                  status = 'EN_COURS';
+      }
+
+      return {
+        externalId:  comp.code,
+        name:        comp.name,
+        country:     comp.area.name,
+        logoUrl:     comp.emblem?.replace(/\.svg(\?.*)?$/, '.png') ?? null,
+        sport:       'FOOTBALL',
+        status,
+        seasonStart: comp.currentSeason.startDate,
+        seasonEnd:   comp.currentSeason.endDate,
+        seasonYear,
+      };
+    });
   }
 
   async add(dto: {
     externalId: string;
-    name: string;
-    country?: string;
     sport: string;
-    logoUrl?: string;
-    seasonStart?: string;
-    seasonEnd?: string;
+    seasonYear: number;
   }) {
     const sportUpper = dto.sport.toUpperCase();
     if (sportUpper !== 'FOOTBALL') {
@@ -69,32 +107,40 @@ export class AdminCompetitionsService {
     `;
     if (!sport.length) throw new ConflictException(`Sport inconnu : ${dto.sport}`);
 
+    // Idempotence check — (externalId, seasonYear)
     const existing = await this.prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM ds.ds_competitions
-      WHERE sport_id = ${sport[0].id}::uuid AND external_id = ${dto.externalId}
+      WHERE sport_id = ${sport[0].id}::uuid
+        AND external_id = ${dto.externalId}
+        AND season_year = ${dto.seasonYear}
     `;
-    if (existing.length) throw new ConflictException('Cette compétition est déjà en base');
+    if (existing.length) throw new ConflictException('Cette compétition/saison est déjà en base');
+
+    // Fetch real metadata from football-data.org
+    const fdComp = await this.fd.getCompetition(dto.externalId);
+    const name       = fdComp.name;
+    const country    = fdComp.area.name;
+    const logoUrl    = fdComp.emblem?.replace(/\.svg(\?.*)?$/, '.png') ?? null;
+    const seasonStart = new Date(fdComp.currentSeason.startDate + 'T00:00:00Z');
+    const seasonEnd   = new Date(fdComp.currentSeason.endDate   + 'T23:59:59Z');
 
     const id = randomUUID();
-    const seasonStart = dto.seasonStart ? new Date(dto.seasonStart + 'T00:00:00Z') : null;
-    const seasonEnd = dto.seasonEnd ? new Date(dto.seasonEnd + 'T23:59:59Z') : null;
 
     await this.prisma.$executeRaw`
       INSERT INTO ds.ds_competitions
-        (id, sport_id, external_id, name, country, logo_url, is_active, is_live_tracked, season_start, season_end)
+        (id, sport_id, external_id, season_year, name, country, logo_url, is_active, is_live_tracked, season_start, season_end)
       VALUES
-        (${id}::uuid, ${sport[0].id}::uuid, ${dto.externalId}, ${dto.name},
-         ${dto.country ?? null}, ${dto.logoUrl ?? null},
-         true, true, ${seasonStart}, ${seasonEnd})
+        (${id}::uuid, ${sport[0].id}::uuid, ${dto.externalId}, ${dto.seasonYear}, ${name},
+         ${country}, ${logoUrl}, true, true, ${seasonStart}, ${seasonEnd})
     `;
 
     await this.backfillSingleQueue.add(
       'backfill-single',
-      { sport: sportUpper, externalId: dto.externalId },
+      { sport: sportUpper, externalId: dto.externalId, seasonYear: dto.seasonYear },
       { attempts: 4, backoff: { type: 'exponential', delay: 1000 }, removeOnComplete: true, removeOnFail: 100 },
     );
 
-    return { id, ...dto };
+    return { id, externalId: dto.externalId, seasonYear: dto.seasonYear, name, country, logoUrl };
   }
 
   async remove(id: string) {
@@ -106,11 +152,6 @@ export class AdminCompetitionsService {
     await this.prisma.$executeRaw`
       DELETE FROM public.predictions
       WHERE fixture_id IN (
-        SELECT id FROM ds.ds_fixtures WHERE competition_id = ${id}::uuid
-      )
-    `;
-    await this.prisma.$executeRaw`
-      DELETE FROM ds.ds_fixture_scores WHERE fixture_id IN (
         SELECT id FROM ds.ds_fixtures WHERE competition_id = ${id}::uuid
       )
     `;

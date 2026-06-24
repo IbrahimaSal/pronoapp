@@ -64,6 +64,7 @@ export class SeedService implements OnApplicationBootstrap {
           requires_input: rule.requiresInput ?? false,
           input_type: rule.inputType ?? null,
           is_default: rule.isDefault ?? true,
+          ...(rule.isEnabled !== undefined ? { is_enabled: rule.isEnabled } : {}),
           sport_slug: rule.sportSlug ?? null,
           display_order: rule.displayOrder,
         },

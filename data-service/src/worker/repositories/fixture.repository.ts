@@ -58,13 +58,14 @@ export class FixtureRepository {
   upsertCompetition(
     sportId: string,
     externalId: string,
+    seasonYear: number,
     name: string,
     country: string,
   ): Promise<DsCompetition> {
     return this.prisma.dsCompetition.upsert({
-      where:  { sport_id_external_id: { sport_id: sportId, external_id: externalId } },
+      where:  { sport_id_external_id_season_year: { sport_id: sportId, external_id: externalId, season_year: seasonYear } },
       update: {},
-      create: { sport_id: sportId, external_id: externalId, name, country },
+      create: { sport_id: sportId, external_id: externalId, season_year: seasonYear, name, country },
     });
   }
 
@@ -80,8 +81,19 @@ export class FixtureRepository {
     sportId: string,
     externalId: string,
   ): Promise<DsCompetition | null> {
+    return this.prisma.dsCompetition.findFirst({
+      where: { sport_id: sportId, external_id: externalId },
+      orderBy: { season_year: 'desc' },
+    });
+  }
+
+  findCompetitionByExternalIdAndSeason(
+    sportId: string,
+    externalId: string,
+    seasonYear: number,
+  ): Promise<DsCompetition | null> {
     return this.prisma.dsCompetition.findUnique({
-      where: { sport_id_external_id: { sport_id: sportId, external_id: externalId } },
+      where: { sport_id_external_id_season_year: { sport_id: sportId, external_id: externalId, season_year: seasonYear } },
     });
   }
 
@@ -120,7 +132,14 @@ export class FixtureRepository {
   }
 
   createFixture(data: CreateFixtureData): Promise<DsFixture> {
-    return this.prisma.dsFixture.create({ data });
+    const { sport_id, competition_id, ...rest } = data;
+    return this.prisma.dsFixture.create({
+      data: {
+        ...rest,
+        sport:       { connect: { id: sport_id } },
+        competition: { connect: { id: competition_id } },
+      },
+    });
   }
 
   updateFixtureStatus(id: string, data: UpdateFixtureStatusData): Promise<DsFixture> {

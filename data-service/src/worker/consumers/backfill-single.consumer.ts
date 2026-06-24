@@ -12,13 +12,14 @@ export class BackfillSingleConsumer extends WorkerHost {
     super();
   }
 
-  async process(job: Job<{ sport: string; externalId: string }>): Promise<void> {
-    const { sport, externalId } = job.data;
-    this.logger.log(`Processing backfill-single: ${sport}/${externalId}`);
+  async process(job: Job<{ sport: string; externalId: string; seasonYear?: number }>): Promise<void> {
+    const { sport, externalId, seasonYear } = job.data;
+    this.logger.log(`Processing backfill-single: ${sport}/${externalId}/${seasonYear ?? 'latest'}`);
     try {
       const result = await this.backfillService.backfillSingle(
         sport.toUpperCase() as SportType,
         externalId,
+        seasonYear,
       );
       this.logger.log(`Backfill-single done: ${result.competition} — ${result.fetched} fixtures`);
     } catch (err) {

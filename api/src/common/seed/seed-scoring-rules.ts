@@ -13,6 +13,7 @@ export interface SeedScoringRule {
   requiresInput?: boolean;
   inputType?: string;
   isDefault?: boolean;
+  isEnabled?: boolean;
   sportSlug: string | null;
   displayOrder: number;
 }
@@ -24,8 +25,8 @@ const FOOTBALL_BASE: SeedScoringRule[] = [
   { key: 'football_exact_score', label: 'Score exact', description: 'Score domicile ET extérieur identiques au résultat.', category: 'BASE', defaultPoints: 50, minPoints: 20, maxPoints: 200, evaluator: 'exact_score', sportSlug: 'football', displayOrder: 2 },
   { key: 'football_correct_goal_diff', label: 'Écart exact', description: 'La différence de buts prédite = différence réelle.', category: 'BASE', defaultPoints: 25, minPoints: 5, maxPoints: 100, evaluator: 'exact_goal_diff', sportSlug: 'football', displayOrder: 3 },
   { key: 'football_btts', label: 'Les deux équipes marquent', description: 'Both Teams To Score — les deux équipes marquent au moins 1 but.', category: 'BASE', defaultPoints: 15, minPoints: 5, maxPoints: 50, evaluator: 'btts', sportSlug: 'football', displayOrder: 4 },
-  { key: 'football_over_2_5', label: 'Plus de 2.5 buts', description: 'Total buts du match > 2.', category: 'BASE', defaultPoints: 15, minPoints: 5, maxPoints: 50, evaluator: 'over_x_goals', evaluatorConfig: { threshold: 2 }, sportSlug: 'football', displayOrder: 5 },
-  { key: 'football_under_2_5', label: 'Moins de 2.5 buts', description: 'Total buts du match ≤ 2.', category: 'BASE', defaultPoints: 15, minPoints: 5, maxPoints: 50, evaluator: 'under_x_goals', evaluatorConfig: { threshold: 2 }, isDefault: false, sportSlug: 'football', displayOrder: 6 },
+  { key: 'football_over_2_5', label: 'Plus de 2.5 buts', description: 'Total buts du match > 2.', category: 'BASE', defaultPoints: 15, minPoints: 5, maxPoints: 50, evaluator: 'over_x_goals', evaluatorConfig: { threshold: 2 }, isDefault: false, isEnabled: false, sportSlug: 'football', displayOrder: 5 },
+  { key: 'football_under_2_5', label: 'Moins de 2.5 buts', description: 'Total buts du match ≤ 2.', category: 'BASE', defaultPoints: 15, minPoints: 5, maxPoints: 50, evaluator: 'under_x_goals', evaluatorConfig: { threshold: 2 }, isDefault: false, isEnabled: false, sportSlug: 'football', displayOrder: 6 },
   { key: 'football_correct_ht_winner', label: 'Vainqueur mi-temps', description: "L'équipe menant à la mi-temps correspond au prono mi-temps.", category: 'BASE', defaultPoints: 20, minPoints: 5, maxPoints: 75, evaluator: 'correct_ht_winner', sportSlug: 'football', displayOrder: 7 },
   { key: 'football_exact_ht_score', label: 'Score mi-temps exact', description: 'Score exact à la mi-temps.', category: 'BASE', defaultPoints: 35, minPoints: 10, maxPoints: 150, evaluator: 'exact_ht_score', sportSlug: 'football', displayOrder: 8 },
 ];
