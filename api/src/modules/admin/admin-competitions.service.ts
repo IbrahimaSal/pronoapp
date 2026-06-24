@@ -4,6 +4,20 @@ import { Queue } from 'bullmq';
 import { PrismaService } from '../../prisma/prisma.service';
 import { FootballDataService } from './football-data.service';
 
+// Competitions whose emblem is an SVG with no reliable PNG equivalent on football-data CDN
+// → use a neutral placeholder from flagcdn.com
+const INTERNATIONAL_COMP_FALLBACK: Record<string, string> = {
+  WC:  'https://flagcdn.com/w40/un.png',
+  EC:  'https://flagcdn.com/w40/eu.png',
+  CL:  'https://flagcdn.com/w40/eu.png',
+};
+
+function resolveCompLogo(code: string, emblem: string | null | undefined): string | null {
+  const fallback = INTERNATIONAL_COMP_FALLBACK[code];
+  if (fallback) return fallback;
+  return emblem?.replace(/\.svg(\?.*)?$/, '.png') ?? null;
+}
+
 @Injectable()
 export class AdminCompetitionsService {
   private readonly logger = new Logger(AdminCompetitionsService.name);
@@ -82,7 +96,7 @@ export class AdminCompetitionsService {
         externalId:  comp.code,
         name:        comp.name,
         country:     comp.area.name,
-        logoUrl:     comp.emblem?.replace(/\.svg(\?.*)?$/, '.png') ?? null,
+        logoUrl:     resolveCompLogo(comp.code, comp.emblem),
         sport:       'FOOTBALL',
         status,
         seasonStart: comp.currentSeason.startDate,
@@ -120,7 +134,7 @@ export class AdminCompetitionsService {
     const fdComp = await this.fd.getCompetition(dto.externalId);
     const name       = fdComp.name;
     const country    = fdComp.area.name;
-    const logoUrl    = fdComp.emblem?.replace(/\.svg(\?.*)?$/, '.png') ?? null;
+    const logoUrl    = resolveCompLogo(dto.externalId, fdComp.emblem);
     const seasonStart = new Date(fdComp.currentSeason.startDate + 'T00:00:00Z');
     const seasonEnd   = new Date(fdComp.currentSeason.endDate   + 'T23:59:59Z');
 

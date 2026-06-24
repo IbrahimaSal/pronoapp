@@ -1,8 +1,16 @@
 import { FixtureStatus } from '@prisma/client-ds';
 import { FdMatch } from '../../footballdata/football-data.types';
 import { LiveHash, ParticipantData, SportAdapter } from './adapter.interface';
+import { nationalTeamFlagUrl } from './national-team-flags';
 
-function toPng(url: string | null | undefined): string | null {
+/**
+ * Resolves the best logo URL for a team.
+ * National teams (TLA in mapping) → flagcdn.com PNG.
+ * Club teams → football-data SVG crest converted to PNG.
+ */
+function toPng(url: string | null | undefined, tla?: string | null): string | null {
+  const flag = nationalTeamFlagUrl(tla);
+  if (flag) return flag;
   if (!url) return null;
   return url.replace(/\.svg(\?.*)?$/, '.png');
 }
@@ -40,9 +48,9 @@ export const footballAdapter: SportAdapter<FdMatch> = {
 
   toParticipants: (m): ParticipantData => ({
     homeName: m.homeTeam.name || null,
-    homeLogo: toPng(m.homeTeam.crest),
+    homeLogo: toPng(m.homeTeam.crest, m.homeTeam.tla),
     awayName: m.awayTeam.name || null,
-    awayLogo: toPng(m.awayTeam.crest),
+    awayLogo: toPng(m.awayTeam.crest, m.awayTeam.tla),
   }),
 
   toFixtureStatus: (m) => mapStatus(m.status),
