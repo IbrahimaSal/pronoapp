@@ -1,0 +1,64 @@
+# /mobile-impl — Couche mobile React Native
+
+Invoqué par `/implement` en **Phase 5**, après le backend.
+Composants atomic fine → `/mobile-ui`. Mockups from-scratch → `mobile-ui-designer`.
+
+## Structure
+
+```
+mobile/src/
+├── screens/                <Feature>Screen.tsx
+├── components/
+│   ├── atoms/              autonomes, props primitifs
+│   ├── molecules/          composent des atoms
+│   └── organisms/          composent des molecules
+├── services/               <feature>.service.ts → utilise apiService
+├── hooks/                  use<Feature>.ts
+├── types/                  duplique les DTOs back (synchro Phase 3)
+└── config/api.config.ts    endpoints centralisés
+```
+
+## Règles
+
+1. **Tous les appels HTTP via `apiService`** — jamais `axios`/`fetch` brut.
+2. **Endpoints dans `api.config.ts`** — jamais d'URL inline.
+3. **Base URL via `__DEV__`** — dev `localhost:3000`, prod `15.237.90.56`. Pas de hardcode.
+4. **Atomic strict** : atom → pas de service/nav ; molecule → reçoit handlers ; organism → fetching simple ou hooks ; screen → orchestre.
+5. **Types DTO** synchronisés en Phase 3 (Contrat), pas d'extension silencieuse.
+
+## Pièges
+
+- **Endpoints bulk `?ids=`** : chunker par 50, `Promise.all`, merger via `Object.assign({}, ...results)`. Jamais `.catch(() => {})` nu — toujours `.catch(() => ({} as ReturnType))`.
+- **Permissions Android** (Vibration, caméra, notifs) : déclaration dans `AndroidManifest.xml` + rebuild APK complet (reload Metro ne suffit pas). Crash runtime sinon.
+- **Emojis Android** : `lineHeight` ≥ `fontSize × 1.4` sur Text avec emoji, sinon clip (`includeFontPadding: true` par défaut).
+- **Pas de slug brut affiché** (`ufc`, `pl`) — mapping centralisé ou helper capitalisation.
+- **Presence** : `wake/sleep` centralisés dans `App.tsx`, pas appelés depuis d'autres écrans.
+
+## Vérification visuelle obligatoire (BLOQUANT)
+
+> `tsc --noEmit` qui passe ≠ UI fonctionnelle. Aucun écran livré sans observation sur device.
+
+1. **Lister tous les écrans cités** dans les CA (explicites ET implicites — un écran non modifié mais affecté par la donnée modifiée est dans le scope).
+2. **Pour chaque écran** : lancer l'app (`pnpm --filter mobile android` ou `ios`), naviguer, vérifier :
+   - Pas de texte/chip tronqué (emojis Android).
+   - Pas de slug brut.
+   - Pas de spinner infini ni zone vide silencieuse.
+   - Pas de crash sur back, refresh, edge cases.
+   - **Vérifier sur Android** si l'écran a été testé sur iOS (engines de rendu non équivalents).
+3. **Joindre capture ou description** + verdict `✅ Conforme` / `❌ Anomalie : <description>`.
+
+### Anti-patterns
+- "`tsc` passe → ✅ Terminé." ❌
+- "L'écran modifié est OK, j'ai pas regardé les autres." ❌
+- "Le bug existait déjà, hors scope." ❌ — si l'écran est cité dans les CA, son état visuel est dans le scope.
+
+### Si inspection impossible
+**NE PAS marquer ✅ Terminé.** Écrire :
+> ⚠️ **NON VÉRIFIÉ VISUELLEMENT** — raison : `<…>`. Reprendre avant clôture.
+
+## Sortie de phase
+
+- Écrans + navigation câblés.
+- Services + types DTO conformes au contrat de Phase 3.
+- `pnpm --filter mobile tsc --noEmit` passe.
+- Chaque écran des CA observé sur device, captures jointes ou anomalie documentée.

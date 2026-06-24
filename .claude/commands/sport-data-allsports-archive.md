@@ -1,8 +1,24 @@
-# /sport-data — Fournisseur de données sportives
+# /sport-data-allsports-archive — Archive AllSports API (RÉFÉRENCE HISTORIQUE)
 
-Référence exhaustive basée sur des appels API réels. Invoquer pour tout ticket touchant l'ingestion, la synchronisation ou l'affichage de données sportives externes.
+> 🔒 **ARCHIVE — NE PAS INVOQUER EN MODE `/implement`.**
+>
+> Ce fichier est conservé pour :
+> - Comprendre les `external_id` AllSports encore stockés en base (`DsFixture.external_id`, `DsCompetition.external_id`).
+> - Documenter l'historique du projet (provider initial avant la migration du 2026-06-23).
+> - Servir de référence si AllSports est réintégré un jour pour un sport en pause.
+>
+> **Provider football actuel** : football-data.org v4 — voir `/football-expert`.
+> **Provider basket / tennis actuels** : aucun (sports en pause V1) — voir `/sport-expert`.
+>
+> Pour toute implémentation sport, passer par `/sport-expert` qui route vers le bon expert provider.
 
-**Fournisseur : AllSports API v2**
+---
+
+# Référence AllSports API (historique)
+
+Référence exhaustive basée sur des appels API réels. Conservée pour comprendre les `external_id` AllSports encore en base et l'historique des sports.
+
+**Fournisseur : AllSports API v2** *(historique — non utilisé en production depuis 2026-06-23)*
 Base URL : `https://apiv2.allsportsapi.com`
 Auth : paramètre query `APIkey`
 Vérification : appels réels effectués le 2026-05-21 et 2026-05-22

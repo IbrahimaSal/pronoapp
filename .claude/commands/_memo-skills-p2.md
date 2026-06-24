@@ -1,112 +1,36 @@
-# Mémo — Skills P2 à créer
+# Mémo — Skills à créer plus tard
 
-> Ce fichier est un rappel des skills domaine à créer quand les tickets P2 correspondants démarrent.
-> Ne pas créer un skill avant d'en avoir besoin — chaque skill doit être écrit en lisant le code réel du projet à ce moment-là.
+> Rappel des skills domaine encore manquants. Créer uniquement quand le ticket correspondant démarre, en lisant le code réel à ce moment.
 
----
+## Skills couvertes par les nouveaux skills couche (à NE PLUS créer)
 
-## Skills à créer (par ordre de priorité P2)
+| Ancien plan P2 | Remplacé par |
+|---|---|
+| `api-module.md` | `/back-impl` |
+| `mobile-components.md` | `/mobile-impl` + `/mobile-ui` |
+| `mobile-screen.md` | `/mobile-impl` |
+| `mobile-form.md` | `/mobile-impl` |
 
-### `api-scoring.md` — Pour US-007 + US-008
-**Déclencher quand** : US-007 (BDD scoring) démarre.
+## Skills domaine encore à créer
 
-**Contenu à couvrir** :
-- Pattern d'extension du module scoring existant (`api/src/modules/scoring/`)
-- Convention des évaluateurs : interface `IEvaluator`, signature `evaluate(prediction, result, config)`
-- Pattern seed pour les 64 règles (transactions Prisma, idempotence via upsert sur `key`)
-- Migrations Prisma pour les nouveaux champs `scoring_rules`, `predictions`, `global_settings`, `league_rules`
-- Pipeline de calcul : ordre strict BASE → MULTIPLIER → BONUS_MATCH → BONUS_META → PENALTY → floor
-- Gestion du `breakdown` JSONB par règle
-- Tests unitaires des évaluateurs (cas nominaux + edge cases)
+### `api-scoring.md` — pour US-007 + US-008
+Déclencher : démarrage US-007 (BDD scoring).
+Contenu : interface `IEvaluator`, signature `evaluate(prediction, result, config)`, pipeline ordonné BASE → MULTIPLIER → BONUS_MATCH → BONUS_META → PENALTY → floor, breakdown JSONB par règle, seed des 64 règles via upsert sur `key`.
+Vigilance : pipeline séquentiel — un bug d'ordre change le résultat sans erreur visible. `submitted_at` ≠ `created_at` sur upserts early bird.
 
-**Points de vigilance** :
-- Le pipeline est séquentiel et ordonné — un bug dans l'ordre change le résultat sans erreur visible
-- `submitted_at` ≠ `created_at` pour les upserts early bird
-- Supervision humaine requise pour la validation des cas limites du pipeline
+### `data-sync.md` — pour US-003
+Déclencher : démarrage US-003 (sync calendriers au bootstrap).
+Contenu : `onApplicationBootstrap` data-service, sync séquentiel + délai inter-compétition pour rate limit provider, upsert idempotent fixtures, erreur isolée par compétition (continue les autres), pattern BullMQ consumer.
+Vigilance : tester avec données provider réelles, pas des mocks.
 
----
+## Skills déjà NON nécessaires
 
-### `api-module.md` — Pour US-002 + US-004
-**Déclencher quand** : US-002 (gestion compétitions) ou US-004 (gestion users) démarre.
-
-**Contenu à couvrir** :
-- Scaffold complet d'un module NestJS (module, controller, service, repository, mapper, entity)
-- Pattern pagination : `{ data, total, page, limit }`
-- Pattern guard admin : `@Roles(Role.ADMIN, Role.SUPERADMIN)` sur les controllers
-- Pattern AllSports API call depuis l'API (via HTTP client, pas depuis data-service)
-- Cascade delete avec Prisma : ordre FK + transaction
-- Tests d'intégration avec Supertest
-
----
-
-### `data-sync.md` — Pour US-003
-**Déclencher quand** : US-003 (sync calendriers au démarrage) démarre.
-
-**Contenu à couvrir** :
-- Pattern `onApplicationBootstrap` dans le data-service
-- Sync séquentiel avec délai inter-compétition (1s) pour respecter les rate limits AllSports
-- Pattern upsert idempotent pour les fixtures
-- Gestion erreurs : une compétition qui échoue → log + continue les autres (jamais de crash global)
-- Pattern BullMQ consumer (référence dans `worker/`)
-- 5 cas de test obligatoires (voir `docs/specs-admin-roles.md` §4.6) :
-  1. Démarrage normal — toutes les compétitions syncées
-  2. AllSports timeout sur une compétition — les autres continuent
-  3. Doublon fixture (upsert) — pas de duplication
-  4. Fixture hors `[season_start, season_end]` — ignoré
-  5. Compétition sans `season_start` — skippée avec warning
-
-**Supervision humaine requise** : tester avec des données AllSports réelles, pas des mocks.
-
----
-
-### `mobile-components.md` — Pour US-021
-**Déclencher quand** : US-021 (Design System Atomic) démarre.
-
-**Contenu à couvrir** :
-- Structure atomic design : `atoms/`, `molecules/`, `organisms/`
-- Design tokens : palette de couleurs, typographie, spacing (depuis `docs/v2/pronoapp-atomic-design.html`)
-- Pattern composant React Native avec TypeScript strict
-- Pattern StyleSheet vs styled-components (vérifier le choix fait dans le code existant)
-- `PredictionFormUnit` : saisie directe clavier numérique — **SANS boutons +/-** (cf. spec §7.1)
-- Champ `logoUrl` optionnel sur `MatchCard` et `LeagueCard` avec fallback initiales
-- Migration des écrans existants vers les atoms/molecules
-
----
-
-### `mobile-screen.md` — Pour US-009 + US-010 + US-022 + US-023
-**Déclencher quand** : US-009 (PredictionForm v2) démarre.
-
-**Contenu à couvrir** :
-- Pattern écran React Native : chargement, états vides, erreur réseau, pull-to-refresh
-- Navigation React Navigation : stack, tabs, paramètres typés
-- Pattern service call avec React Query ou équivalent (vérifier l'existant)
-- Skeleton loading : jamais d'écran blanc, jamais de spinner seul
-- Countdown timer en temps réel (pour `PredictionForm`)
-- Pattern formulaire avec validation et submit désactivé si champ vide
-
----
-
-### `mobile-form.md` — Pour US-009 spécifiquement
-**Déclencher quand** : US-009 (PredictionForm v2) démarre — après `mobile-screen.md`.
-
-**Contenu à couvrir** :
-- `ScoreInput` : `keyboardType="numeric"`, placeholder "–", validation max (99/999), suppression → vide
-- Sections collapsibles (Section 2 BONUS)
-- Calcul temps réel du récapitulatif points (100% côté client — pas d'appel API)
-- Soumission avec `bonus_predictions` JSONB + `submitted_at`
-- Toast de confirmation + haptic light
-- Upsert transparent : différencier création vs mise à jour dans le message
-
----
-
-## Rappel — Skills NON nécessaires
-
-Ces tâches sont couvertes par les skills existants ou ne nécessitent pas de skill dédié :
+Couvert par l'existant ou prématuré :
 
 | Tâche | Couvert par |
 |---|---|
-| Revue qualité code | `/simplify` (existant) |
-| Revue sécurité | `/security-review` (existant) |
-| Gestion backlog | `/chef-projet` (existant) |
-| Tests unitaires | Inclus dans chaque skill domaine |
-| Agents autonomes | Prématuré — supervision humaine privilégiée |
+| Revue qualité code | `/simplify` |
+| Revue sécurité | `/security-review` |
+| Gestion backlog | `/chef-projet` |
+| Tests | `/test-strategy` + inclus dans chaque skill couche |
+| Sport data | `/sport-expert` → expert provider |
