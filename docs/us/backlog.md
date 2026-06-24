@@ -1,6 +1,34 @@
 # Backlog PronoApp
 
-> Dernière mise à jour : 2026-05-27
+> Dernière mise à jour : 2026-06-24
+
+---
+
+## 🔀 Migration provider — juin 2026
+
+> Passage **AllSports → football-data.org v4 (freemium)**. Sports basket + tennis **supprimés du périmètre V1**. Code mort foot supprimé (compositions, timeline live, lineups, stats détaillées, buteurs, cartons, remplacements).
+
+| Ticket | Titre | Pts | Statut |
+|---|---|---|---|
+| [US-051](./US-051.md) | Reclassement backlog post-migration | 1 | ✅ Terminé (2026-06-24) |
+| [US-052](./US-052.md) | Cleanup complet : suppression sports + code mort + wipe DB | 10 | 🔵 À faire |
+| [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | 🔵 À faire |
+
+Provider de référence : voir skill `/football-expert`. Archive AllSports : `/sport-data-allsports-archive`.
+
+---
+
+## Légende des statuts
+
+| Statut | Signification |
+|---|---|
+| 🔵 À faire | Pas démarré |
+| 🟡 En cours | En implémentation |
+| ✅ Terminé | Livré |
+| ⛔ **V1-désactivé** | Code écrit puis **supprimé** lors de la migration provider. Réimplémenter from scratch si V2. |
+| ❌ **Annulé V1** | Feature **abandonnée** définitivement V1 (data inexistante chez le provider freemium ou hors-périmètre). |
+| 🟦 **Différé V2** | Pas livré V1, planifié V2 (ré-engagement sport ou plan payant). |
+| 🔧 **À refondre** | Encore valable mais doit être réécrit avec le nouveau contexte post-migration. |
 
 ---
 
@@ -37,18 +65,18 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
 | [BUG-004](./BUG-004.md) | Label relatif erroné : "Auj." affiché pour un match qui est demain | 2 | ✅ Terminé |
-| [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | ✅ Terminé |
+| [BUG-005](./BUG-005.md) | ATP/WTA indistinguables sur les écrans utilisateur (Roland Garros et Grand Chelems) | 3 | ⛔ V1-désactivé |
 | [BUG-006](./BUG-006.md) | Scores manquants après delete + re-add d'une compétition (watermark stale-resolver) | 3 | ✅ Terminé |
 | [BUG-007](./BUG-007.md) | Score null pour les matchs terminés 0-X (parseInt \|\| null) | 2 | ✅ Terminé |
 | [BUG-008](./BUG-008.md) | backfill() global ne lowere pas le watermark | 1 | ✅ Terminé |
-| [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | ✅ Terminé |
-| [BUG-010](./BUG-010.md) | Tennis scores jamais ingérés (double mismatch de champs AllSports) | 2 | ✅ Terminé |
-| [BUG-013](./BUG-013.md) | Scores par set tennis absents de l'API et du mobile | 3 | ✅ Terminé |
+| [BUG-009](./BUG-009.md) | Tennis adapter : statuts terminaux non reconnus ("Walk Over", event_winner) | 1 | ⛔ V1-désactivé |
+| [BUG-010](./BUG-010.md) | Tennis scores jamais ingérés (double mismatch de champs AllSports) | 2 | ⛔ V1-désactivé |
+| [BUG-013](./BUG-013.md) | Scores par set tennis absents de l'API et du mobile | 3 | ⛔ V1-désactivé |
 | [BUG-015](./BUG-015.md) | PATCH /admin/competitions/:id retourne 200 body vide (SyntaxError mobile) | 1 | ✅ Terminé |
-| [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | ✅ Terminé |
-| [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ✅ Terminé |
-| [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | ✅ Terminé |
-| [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | ✅ Terminé |
+| [BUG-011](./BUG-011.md) | Football logos toujours null (`home_team_logo` vs `event_home_team_logo`) | 1 | ⛔ V1-désactivé |
+| [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ⛔ V1-désactivé |
+| [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | ⛔ V1-désactivé |
+| [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | ⛔ V1-désactivé |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -60,26 +88,27 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
-| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ✅ Terminé                    |
-| [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint)     | 4      | ✅ Terminé (2026-05-31)       |
+| [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
+| [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint)     | 4      | ⛔ V1-désactivé               |
 | [US-016](./US-016.md) | AdminLeagueRules : personnalisation scoring par ligue          | 5      | ✅ Terminé (2026-05-29)       |
 | [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016)       | 8      | ✅ Terminé (2026-05-31)       |
 | [US-006](./US-006.md) | Data quality : 0 erreur sur live, résultats et compétitions    | 5      | ✅ Terminé                    |
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles                 | 8      | ✅ Terminé                    |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN)      | 8      | ✅ Terminé (2026-05-31)       |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY              | 8      | ✅ Terminé (2026-05-29)       |
-| [US-026](./US-026.md) | MatchDetail : écran détail d'un match                          | 8      | ✅ Terminé                    |
+| [US-026](./US-026.md) | MatchDetail : écran détail d'un match                          | 8      | 🔧 À refondre                 |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus         | 10     | ✅ Terminé (2026-05-31)       |
 | [US-010](./US-010.md) | MyPredictions + ScoringBreakdown                               | 5      | ✅ Terminé (2026-05-31)       |
 | [US-021](./US-021.md) | Design System Atomic : fondation composants mobile             | 13     | ✅ Terminé (2026-05-31)       |
 | [US-042](./US-042.md) | UI Polish : Auth & Navigation principale                       | 8      | ✅ Terminé (2026-05-31)       |
 | [US-043](./US-043.md) | UI Polish : Ligues & Matchs                                    | 8      | ✅ Terminé (2026-05-31)       |
 | [US-044](./US-044.md) | UI Polish : Pronostics & Scoring                               | 8      | ✅ Terminé (2026-05-31)       |
-| [US-047](./US-047.md) | Logos et drapeaux équipes dans tous les écrans                 | 4      | ✅ Terminé (2026-06-01)       |
+| [US-047](./US-047.md) | Logos et drapeaux équipes dans tous les écrans                 | 4      | 🔧 À refondre                 |
 | [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs          | 8      | ✅ Terminé (2026-06-15)       |
 | [US-045](./US-045.md) | Prédiction Rapide : Quick Predict inline + bottom sheet        | 5      | ✅ Terminé (2026-06-15)       |
 | [US-046](./US-046.md) | Prono Approfondi : formulaire enrichi multi-sport              | 8      | ✅ Terminé (2026-06-16) |
-| [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur            | 5      | ✅ Terminé (2026-05-29)       |
+| [US-039](./US-039.md) | Basketball MatchDetail : compos et stats par joueur            | 5      | ⛔ V1-désactivé               |
+| [US-050](./US-050.md) | Premier déploiement contrôlé : pre-flight + deploy + rollback  | 5      | 🔧 À refondre                 |
 
 ---
 
@@ -87,27 +116,27 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
-| [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | ✅ Terminé              |
-| [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | ✅ Terminé              |
-| [US-041](./US-041.md)   | Tennis TIMELINE : temps forts point par point (KEY_POINT)         | 3      | ✅ Terminé (2026-06-16) |
-| [US-028](./US-028.md)   | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE      | 2 +    | 🔵 À cadrer            |
+| [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | 🔧 À refondre           |
+| [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | 🔧 À refondre           |
+| [US-041](./US-041.md)   | Tennis TIMELINE : temps forts point par point (KEY_POINT)         | 3      | ⛔ V1-désactivé         |
+| [US-028](./US-028.md)   | [Cadrage] Statut compétition : précision EN_COURS / TERMINEE      | 2 +    | 🔧 À refondre          |
 | [BUG-016](./BUG-016.md) | Horaires matchs incorrects (fuseaux horaires)                     | ?      | 🔵 À cadrer            |
-| [US-033](./US-033.md)   | MatchDetail Football : compositions et temps forts                | 5      | ✅ Terminé              |
-| [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match             | 2      | 🔵 À faire             |
-| [US-027](./US-027.md)   | Tennis : compléter la whitelist WTA 1000                          | 1      | 🔵 À faire             |
+| [US-033](./US-033.md)   | MatchDetail Football : compositions et temps forts                | 5      | ⛔ V1-désactivé         |
+| [BUG-014](./BUG-014.md) | Sets tennis live non persistés en DB pendant le match             | 2      | ❌ Annulé V1           |
+| [US-027](./US-027.md)   | Tennis : compléter la whitelist WTA 1000                          | 1      | ❌ Annulé V1           |
 | [US-011](./US-011.md)   | Scoring BONUS_META : streak, early bird, full matchday            | 5      | 🔵 À faire             |
-| [US-012](./US-012.md)   | Scoring BONUS_MATCH football : buteurs et cartons                 | 8      | 🔵 À faire             |
+| [US-012](./US-012.md)   | Scoring BONUS_MATCH football : buteurs et cartons                 | 8      | ❌ Annulé V1           |
 | [US-013](./US-013.md)   | Gamification : badges, XP et niveau                               | 8      | ✅ Terminé (2026-06-16) |
-| [US-017](./US-017.md)   | AdminBadges : gestion des badges (SUPERADMIN)                     | 5      | 🔵 À faire             |
-| [US-014](./US-014.md)   | Live scoring provisoire                                           | 5      | 🔵 À faire             |
+| [US-017](./US-017.md)   | AdminBadges : gestion des badges (SUPERADMIN)                     | 5      | ✅ Terminé (2026-06-16) |
+| [US-014](./US-014.md)   | Live scoring provisoire                                           | 5      | 🔧 À refondre          |
 | [US-018](./US-018.md)   | UserStats : statistiques personnelles                             | 3      | 🔵 À faire             |
 | [US-019](./US-019.md)   | LeagueLeaderboard : classement dédié par ligue                    | 3      | 🔵 À faire             |
 | [US-020](./US-020.md)   | Notifications push : séquence complète                            | 8      | 🔵 À faire             |
 | [US-022](./US-022.md)   | CompetitionDetail : page dédiée d'une compétition                 | 3      | 🔵 À faire             |
 | [US-024](./US-024.md)   | Logos compétitions et équipes (AllSportsAPI)                      | 3      | ⛔ Absorbé → US-047     |
-| [US-034](./US-034.md)   | MatchDetail : affichage vainqueur + circonstances exceptionnelles | ?      | 🔵 À cadrer            |
-| [US-035](./US-035.md)   | MatchDetail : composition tactique avec schéma de terrain/parquet | ?      | 🔵 À cadrer            |
-| [US-036](./US-036.md)   | MatchDetail Basket : statistiques individuelles des joueurs       | ?      | 🔵 À cadrer            |
+| [US-034](./US-034.md)   | MatchDetail : affichage vainqueur + circonstances exceptionnelles | ?      | ⛔ V1-désactivé         |
+| [US-035](./US-035.md)   | MatchDetail : composition tactique avec schéma de terrain/parquet | ?      | ❌ Annulé V1           |
+| [US-036](./US-036.md)   | MatchDetail Basket : statistiques individuelles des joueurs       | ?      | ❌ Annulé V1           |
 
 ---
 
@@ -146,6 +175,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8 | 2026-05-28 |
 | [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016) | 8 | 2026-05-31 |
 | [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs | 8 | 2026-06-15 |
+| [US-017](./US-017.md) | AdminBadges : gestion des badges (SUPERADMIN) | 5 | 2026-06-16 |
+| [US-051](./US-051.md) | Reclassement backlog post-migration (28 tickets reclassés) | 1 | 2026-06-24 |
 
 ---
 
@@ -158,11 +189,12 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-047**
+- Dernier US : **US-053**
 - Dernier BUG : **BUG-018**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
+- **US-049** : numéro sauté (numérotation historique)
 
 ---
 
