@@ -10,6 +10,7 @@ export interface CompetitionPlayer {
 
 export interface CompetitionSummary {
   id: string;
+  externalId: string;
   name: string;
   country: string | null;
   logoUrl: string | null;

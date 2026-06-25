@@ -163,6 +163,7 @@ export class EventPrismaRepository implements EventRepositoryContract {
         });
         return {
           id: c.id,
+          externalId: c.external_id,
           name: c.name,
           country: c.country ?? null,
           logoUrl: c.logo_url ?? null,

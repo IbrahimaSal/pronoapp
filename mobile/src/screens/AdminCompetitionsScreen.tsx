@@ -9,11 +9,12 @@ import {
   Alert,
   ScrollView,
   RefreshControl,
-  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { adminService, ActiveCompetition, SearchResult } from '../services/admin.service';
+import { CompLogo } from '../components/atoms/CompLogo';
+import { countryLabel } from '../utils/competition-labels';
 
 type Tab = 'actives' | 'rechercher';
 type Sport = 'FOOTBALL';
@@ -39,45 +40,6 @@ const SPORT_SECTIONS: Record<Sport, SectionConfig[]> = {
     { label: '🇳🇱 Pays-Bas',           q: 'netherlands', countries: ['Netherlands'] },
   ],
 };
-
-const COUNTRY_MAP: Record<string, { flag: string; fr: string }> = {
-  France:        { flag: '🇫🇷', fr: 'France' },
-  Germany:       { flag: '🇩🇪', fr: 'Allemagne' },
-  Spain:         { flag: '🇪🇸', fr: 'Espagne' },
-  Italy:         { flag: '🇮🇹', fr: 'Italie' },
-  England:       { flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', fr: 'Angleterre' },
-  Portugal:      { flag: '🇵🇹', fr: 'Portugal' },
-  Netherlands:   { flag: '🇳🇱', fr: 'Pays-Bas' },
-  Austria:       { flag: '🇦🇹', fr: 'Autriche' },
-  Belgium:       { flag: '🇧🇪', fr: 'Belgique' },
-  Switzerland:   { flag: '🇨🇭', fr: 'Suisse' },
-  Turkey:        { flag: '🇹🇷', fr: 'Turquie' },
-  Greece:        { flag: '🇬🇷', fr: 'Grèce' },
-  Russia:        { flag: '🇷🇺', fr: 'Russie' },
-  Poland:        { flag: '🇵🇱', fr: 'Pologne' },
-  Brazil:        { flag: '🇧🇷', fr: 'Brésil' },
-  Argentina:     { flag: '🇦🇷', fr: 'Argentine' },
-  Mexico:        { flag: '🇲🇽', fr: 'Mexique' },
-  USA:           { flag: '🇺🇸', fr: 'États-Unis' },
-  Japan:         { flag: '🇯🇵', fr: 'Japon' },
-  'South Korea': { flag: '🇰🇷', fr: 'Corée du Sud' },
-  Morocco:       { flag: '🇲🇦', fr: 'Maroc' },
-  Senegal:       { flag: '🇸🇳', fr: 'Sénégal' },
-  Nigeria:       { flag: '🇳🇬', fr: 'Nigeria' },
-  World:         { flag: '🌍', fr: 'International' },
-  Europe:        { flag: '🇪🇺', fr: 'Europe' },
-  UEFA:          { flag: '🇪🇺', fr: 'UEFA' },
-  Africa:        { flag: '🌍', fr: 'Afrique' },
-  'South America': { flag: '🌎', fr: 'Amérique du Sud' },
-  CONMEBOL:      { flag: '🌎', fr: 'CONMEBOL' },
-  Asia:          { flag: '🌏', fr: 'Asie' },
-};
-
-function countryLabel(country: string | null): string {
-  if (!country) return '—';
-  const entry = COUNTRY_MAP[country];
-  return entry ? `${entry.flag} ${entry.fr}` : country;
-}
 
 function formatDate(iso: string | null): string {
   if (!iso) return '?';
@@ -127,29 +89,6 @@ function allActiveSectionKeys(sport: Sport): Set<string> {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const CompLogo: React.FC<{ logoUrl: string | null; name: string; size?: number }> = ({
-  logoUrl, name, size = 36,
-}) => {
-  const [error, setError] = useState(false);
-  const initials = name.split(' ').slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('');
-  if (logoUrl && !error) {
-    return (
-      <Image
-        source={{ uri: logoUrl }}
-        style={{ width: size, height: size, borderRadius: 4 }}
-        resizeMode="contain"
-        onError={() => setError(true)}
-      />
-    );
-  }
-  return (
-    <View style={{ width: size, height: size, borderRadius: 4, backgroundColor: '#334155',
-      alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ color: '#94A3B8', fontSize: size * 0.33, fontWeight: '700' }}>{initials}</Text>
-    </View>
-  );
-};
-
 const StatusBadge: React.FC<{ status: string }> = ({ status }) => {
   const map: Record<string, { label: string; color: string }> = {
     EN_COURS:     { label: 'En cours',      color: '#22C55E' },
@@ -172,7 +111,7 @@ const SearchCard: React.FC<{
   onAdd: (item: SearchResult) => void;
 }> = ({ item, addingId, onAdd }) => (
   <View style={styles.card}>
-    <CompLogo logoUrl={item.logoUrl} name={item.name} />
+    <CompLogo externalId={item.externalId} logoUrl={item.logoUrl} name={item.name} />
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Text style={styles.compName}>{item.name}</Text>
@@ -394,7 +333,7 @@ const AdminCompetitionsScreen: React.FC = () => {
             <View style={styles.sectionBody}>
               {items.map(item => (
                 <View key={item.id} style={styles.card}>
-                  <CompLogo logoUrl={item.logoUrl} name={item.name} />
+                  <CompLogo externalId={item.externalId} logoUrl={item.logoUrl} name={item.name} />
                   <View style={{ flex: 1 }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                       <Text style={styles.compName}>{item.name}</Text>

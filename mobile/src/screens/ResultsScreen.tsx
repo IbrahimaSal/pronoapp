@@ -17,6 +17,8 @@ import { predictionsService } from '../services/predictions.service';
 import { BottomNav } from '../components/organisms/BottomNav';
 import { CompetitionMatchesByDate } from '../components/organisms/CompetitionMatchesByDate';
 import { PredictionInfo } from '../components/molecules/FixtureMatchCard';
+import { CompLogo } from '../components/atoms/CompLogo';
+import { countryLabel, sportLabel } from '../utils/competition-labels';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import type { EventDetail } from '../types/event.types';
@@ -169,8 +171,6 @@ const ResultsScreen: React.FC = () => {
     setPredictions(prev => ({ ...prev, [eventId]: { prediction } }));
   }, []);
 
-  const accentColor = sportColors[selectedSport] || colors.blue;
-
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
 
@@ -255,27 +255,35 @@ const ResultsScreen: React.FC = () => {
             refreshControl={
               <RefreshControl refreshing={refreshingList} onRefresh={() => { setRefreshingList(true); loadCompetitionList(); }} tintColor={colors.cyan} />
             }
-            renderItem={({ item: group }) => (
-              <TouchableOpacity
-                style={styles.competitionCard}
-                onPress={() => handleSelectCompetition(group)}
-                activeOpacity={0.7}
-              >
-                <View style={[styles.cardAccentLeft, { backgroundColor: accentColor }]} />
-                <View style={styles.competitionCardInner}>
-                  <View style={[styles.sportBadge, { backgroundColor: `${accentColor}22` }]}>
-                    <Text style={{ fontSize: 22 }}>{sportIcons[selectedSport ?? ''] ?? '🏅'}</Text>
-                  </View>
-                  <View style={{ flex: 1 }}>
+            renderItem={({ item: group }) => {
+              const total = group.finishedCount + group.scheduledCount;
+              const status = group.scheduledCount === 0 && group.finishedCount > 0
+                ? { label: 'TERMINÉE', color: '#94A3B8' }
+                : group.finishedCount === 0
+                ? { label: 'À VENIR', color: '#22D3EE' }
+                : { label: 'EN COURS', color: '#22C55E' };
+              return (
+                <TouchableOpacity
+                  style={styles.competitionCard}
+                  onPress={() => handleSelectCompetition(group)}
+                  activeOpacity={0.7}
+                >
+                  <CompLogo externalId={group.externalId} logoUrl={group.logoUrl} name={group.name} size={48} />
+                  <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.competitionCardName} numberOfLines={1}>{group.name}</Text>
-                    <Text style={[styles.competitionCardCount, { color: accentColor }]}>
-                      {group.finishedCount} joués · {group.scheduledCount} à venir
+                    <Text style={styles.competitionCardMeta} numberOfLines={1}>
+                      {countryLabel(group.country)} · {sportLabel(group.sportSlug)}
+                    </Text>
+                    <Text style={styles.competitionCardCount}>
+                      {total} matchs · {group.finishedCount} joués · {group.scheduledCount} à venir
                     </Text>
                   </View>
-                  <Text style={styles.chevron}>›</Text>
-                </View>
-              </TouchableOpacity>
-            )}
+                  <View style={[styles.compStatusBadge, { backgroundColor: `${status.color}22`, borderColor: status.color }]}>
+                    <Text style={[styles.compStatusBadgeText, { color: status.color }]}>{status.label}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            }}
           />
         )}
 
@@ -307,12 +315,12 @@ const styles = StyleSheet.create({
 
   listContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: 10 },
 
-  competitionCard:      { backgroundColor: colors.s3, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
-  competitionCardInner: { flexDirection: 'row', alignItems: 'center', padding: spacing.lg, paddingLeft: 22, gap: 14 },
-  sportBadge:           { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  competitionCardName:  { fontSize: 15, fontWeight: '700', color: colors.t1, marginBottom: 3 },
-  competitionCardCount: { fontSize: 12, fontWeight: '600' },
-  chevron:              { fontSize: 22, color: colors.t3, fontWeight: '300' },
+  competitionCard:      { backgroundColor: '#1E293B', borderRadius: 12, padding: 14, marginBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 14, borderWidth: 1, borderColor: '#334155' },
+  competitionCardName:  { fontSize: 16, fontWeight: '700', color: '#F8FAFC' },
+  competitionCardMeta:  { fontSize: 13, color: '#CBD5E1', fontWeight: '500' },
+  competitionCardCount: { fontSize: 12, color: '#94A3B8', marginTop: 3 },
+  compStatusBadge:      { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, borderWidth: 1.5 },
+  compStatusBadgeText:  { fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
 
   compHeader:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: 4, paddingBottom: spacing.lg, gap: spacing.md },
   compHeaderName: { fontSize: 17, fontWeight: '800', color: colors.t1 },
@@ -320,7 +328,6 @@ const styles = StyleSheet.create({
   compSportBadge:     { paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.sm },
   compSportBadgeText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
 
-  cardAccentLeft: { position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, borderTopLeftRadius: radius.lg, borderBottomLeftRadius: radius.lg },
 
   centered:      { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
   emptyIcon:     { fontSize: 48, marginBottom: 12 },
