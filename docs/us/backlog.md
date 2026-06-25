@@ -16,7 +16,7 @@
 | [US-054](./US-054.md) | Drapeaux équipes nationales : mapping TLA → ISO2 + flagcdn.com | 2 | ✅ Terminé (2026-06-24) |
 | [US-055](./US-055.md) | Intégration cotes (The Odds API) + multiplicateur scoring | 5 | ✅ Terminé (2026-06-24) |
 | [US-056](./US-056.md) + [US-057](./US-057.md) | Refonte cards matchs + quick predict + unification UI (ResultsScreen + SportEventsScreen + LeagueMatchdayScreen) | 6 | ✅ Code livré (2026-06-24) — vérif visuelle pending |
-| [US-058](./US-058.md) | MatchDetail Screen : breakdown points + pronos de ma ligue (absorbe US-026) | 5 | 🔵 À faire |
+| [US-058](./US-058.md) | MatchDetail Screen : breakdown points + pronos de ma ligue (absorbe US-026) | 5 | ✅ Code livré (2026-06-25) — vérif visuelle pending |
 
 Provider de référence : voir skill `/football-expert`. Archive AllSports : `/sport-data-allsports-archive`.
 
@@ -81,6 +81,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-012](./BUG-012.md) | Football adapter : statuts FINISHED manquants (AET, Pen., Abandoned, Awarded) | 1 | ⛔ V1-désactivé |
 | [BUG-017](./BUG-017.md) | COMPOS basket : duplicate key React (side-name-null) | 1 | ⛔ V1-désactivé |
 | [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | ⛔ V1-désactivé |
+| [BUG-019](./BUG-019.md) | Cotes non backfillées : 0/261 fixtures ont des cotes | 3 | 🔵 À investiguer |
+| [BUG-020](./BUG-020.md) | Data-service ne bascule pas SCHEDULED → LIVE | 3 | 🔵 À investiguer |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -195,7 +197,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-058**
-- Dernier BUG : **BUG-018**
+- Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

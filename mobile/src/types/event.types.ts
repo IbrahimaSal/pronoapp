@@ -30,6 +30,9 @@ export interface EventDetail {
   period?: string | null;
   externalId?: string;
   odds?: EventOdds | null;
+  oddsHome?: number | null;
+  oddsDraw?: number | null;
+  oddsAway?: number | null;
   season?: { id: string; name: string } | null;
   leagueNames?: string[];
 }

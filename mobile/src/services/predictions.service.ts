@@ -6,6 +6,22 @@ export interface EventPredictionStatus {
   submittedAt: string | null;
 }
 
+export interface LeagueMemberPrediction {
+  userId:       string;
+  displayName:  string;
+  avatarUrl:    string | null;
+  prediction:   { homeScore: number; awayScore: number } | null;
+  pointsEarned: number | null;
+  revealed:     boolean;
+  isMe:         boolean;
+}
+
+export interface LeagueWithPredictions {
+  leagueId:   string;
+  leagueName: string;
+  members:    LeagueMemberPrediction[];
+}
+
 class PredictionsService {
   async createPrediction(eventId: string, prediction: PredictionInput): Promise<Prediction> {
     return apiService.post<Prediction>('/api/predictions', {
@@ -45,6 +61,17 @@ class PredictionsService {
       ),
     );
     return Object.assign({}, ...results);
+  }
+
+  async getFixturePrediction(fixtureId: string): Promise<Prediction | null> {
+    const list = await this.getMyPredictions({ eventId: fixtureId });
+    return list.length > 0 ? list[0] : null;
+  }
+
+  async getLeaguesForFixture(fixtureId: string): Promise<{ leagues: LeagueWithPredictions[] }> {
+    return apiService.get<{ leagues: LeagueWithPredictions[] }>(
+      `/api/predictions/fixture/${fixtureId}/leagues`,
+    );
   }
 }
 

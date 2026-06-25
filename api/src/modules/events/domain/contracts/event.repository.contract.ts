@@ -15,6 +15,9 @@ export interface FixtureWithRelations {
   awayScore: number | null;
   minute: number | null;
   period: string | null;
+  oddsHome: number | null;
+  oddsDraw: number | null;
+  oddsAway: number | null;
 }
 
 export interface CompetitionSummary {

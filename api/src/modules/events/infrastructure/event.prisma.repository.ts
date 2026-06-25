@@ -40,6 +40,9 @@ function mapToFixtureWithRelations(row: any): FixtureWithRelations {
     awayScore: row.away_score ?? null,
     minute: row.minute ?? null,
     period: row.period ?? null,
+    oddsHome: row.odds_home != null ? Number(row.odds_home) : null,
+    oddsDraw: row.odds_draw != null ? Number(row.odds_draw) : null,
+    oddsAway: row.odds_away != null ? Number(row.odds_away) : null,
   };
 }
 

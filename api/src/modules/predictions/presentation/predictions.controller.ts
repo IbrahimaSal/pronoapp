@@ -1,5 +1,5 @@
-import { Controller, Post, Get, Body, Query, BadRequestException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import { Controller, Post, Get, Body, Query, Param, BadRequestException, ParseUUIDPipe } from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery, ApiParam } from '@nestjs/swagger';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { PredictionsService } from '../application/predictions.service';
 import { CreatePredictionDto } from './dto/create-prediction.dto';
@@ -64,5 +64,16 @@ export class PredictionsController {
     const ids = eventIds.split(',').map((id) => id.trim()).filter(Boolean);
     if (ids.length > 50) throw new BadRequestException('Max 50 event IDs per request');
     return this.predictionsService.getMyPredictionsForEvents(userId, ids);
+  }
+
+  @Get('fixture/:fixtureId/leagues')
+  @ApiOperation({ summary: 'Get predictions of league members for a given fixture (US-058)' })
+  @ApiParam({ name: 'fixtureId', description: 'Fixture UUID' })
+  @ApiResponse({ status: 200 })
+  async getLeaguesForFixture(
+    @CurrentUser('sub') userId: string,
+    @Param('fixtureId', ParseUUIDPipe) fixtureId: string,
+  ) {
+    return this.predictionsService.getLeaguesForFixture(userId, fixtureId);
   }
 }

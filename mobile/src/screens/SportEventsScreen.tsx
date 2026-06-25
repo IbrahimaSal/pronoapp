@@ -55,8 +55,8 @@ const SportEventsScreen: React.FC = () => {
     setPredictions(next);
   }, []);
 
-  const handleQuickSubmit = useCallback(async (eventId: string, prediction: Record<string, any>) => {
-    await predictionsService.createPrediction(eventId, prediction as any);
+  const handleQuickSubmit = useCallback(async (eventId: string, prediction: { homeScore: number; awayScore: number }) => {
+    await predictionsService.createPrediction(eventId, prediction);
     setPredictions(prev => ({ ...prev, [eventId]: { prediction } }));
   }, []);
 
@@ -198,20 +198,8 @@ const SportEventsScreen: React.FC = () => {
             loading={loadingEvents}
             refreshing={refreshing}
             onRefresh={onRefresh}
-            onMatchPress={(event) => {
-              if (event.status === 'LIVE' || event.status === 'FINISHED') {
-                navigation.navigate('EventDetail', { eventId: event.id });
-              }
-            }}
+            onMatchPress={(event) => navigation.navigate('EventDetail', { eventId: event.id })}
             onQuickSubmit={handleQuickSubmit}
-            onFullForm={(event) => navigation.navigate('PredictionForm', {
-              eventId:       event.id,
-              sportSlug:     event.sportSlug,
-              homeTeam:      event.homeCompetitor.name,
-              awayTeam:      event.awayCompetitor.name,
-              startsAt:      event.startsAt,
-              competitionId: event.competition?.id,
-            })}
           />
         </>
       )}

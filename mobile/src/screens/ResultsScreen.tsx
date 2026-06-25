@@ -51,9 +51,8 @@ const CompetitionView: React.FC<{
   refreshing: boolean;
   onMatchPress: (event: EventDetail) => void;
   onRefresh: () => void;
-  onQuickSubmit: (eventId: string, prediction: Record<string, any>) => Promise<void>;
-  onFullForm: (event: EventDetail) => void;
-}> = ({ competition, events, predictions, liveCount, sportSlug, loading, refreshing, onMatchPress, onRefresh, onQuickSubmit, onFullForm }) => {
+  onQuickSubmit: (eventId: string, prediction: { homeScore: number; awayScore: number }) => Promise<void>;
+}> = ({ competition, events, predictions, liveCount, sportSlug, loading, refreshing, onMatchPress, onRefresh, onQuickSubmit }) => {
   const accentColor = sportColors[sportSlug] || colors.blue;
   const total = competition.finishedCount + competition.scheduledCount + liveCount;
 
@@ -87,7 +86,6 @@ const CompetitionView: React.FC<{
         onRefresh={onRefresh}
         onMatchPress={onMatchPress}
         onQuickSubmit={onQuickSubmit}
-        onFullForm={onFullForm}
       />
     </View>
   );
@@ -166,8 +164,8 @@ const ResultsScreen: React.FC = () => {
     loadCompetitionMatches(comp);
   };
 
-  const handleQuickSubmit = useCallback(async (eventId: string, prediction: Record<string, any>) => {
-    await predictionsService.createPrediction(eventId, prediction as any);
+  const handleQuickSubmit = useCallback(async (eventId: string, prediction: { homeScore: number; awayScore: number }) => {
+    await predictionsService.createPrediction(eventId, prediction);
     setPredictions(prev => ({ ...prev, [eventId]: { prediction } }));
   }, []);
 
@@ -231,21 +229,9 @@ const ResultsScreen: React.FC = () => {
             sportSlug={selectedSport}
             loading={loadingComp}
             refreshing={refreshingComp}
-            onMatchPress={(event) => {
-              if (event.status === 'LIVE' || event.status === 'FINISHED') {
-                navigation.navigate('EventDetail', { eventId: event.id });
-              }
-            }}
+            onMatchPress={(event) => navigation.navigate('EventDetail', { eventId: event.id })}
             onRefresh={() => loadCompetitionMatches(selectedCompetition, true)}
             onQuickSubmit={handleQuickSubmit}
-            onFullForm={(event) => navigation.navigate('PredictionForm', {
-              eventId:       event.id,
-              sportSlug:     event.sportSlug,
-              homeTeam:      event.homeCompetitor.name,
-              awayTeam:      event.awayCompetitor.name,
-              startsAt:      event.startsAt,
-              competitionId: event.competition?.id,
-            })}
           />
         ) : loadingList ? (
           <View style={styles.centered}>

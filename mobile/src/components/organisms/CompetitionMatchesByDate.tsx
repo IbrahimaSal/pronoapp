@@ -52,12 +52,11 @@ interface Props {
   refreshing?: boolean;
   onRefresh?: () => void;
   onMatchPress?: (event: EventDetail) => void;
-  onQuickSubmit?: (eventId: string, prediction: Record<string, any>) => Promise<void>;
-  onFullForm?: (event: EventDetail) => void;
+  onQuickSubmit?: (eventId: string, prediction: { homeScore: number; awayScore: number }) => Promise<void>;
 }
 
 export const CompetitionMatchesByDate: React.FC<Props> = ({
-  events, predictions, loading, refreshing, onRefresh, onMatchPress, onQuickSubmit, onFullForm,
+  events, predictions, loading, refreshing, onRefresh, onMatchPress, onQuickSubmit,
 }) => {
   const groups = useMemo(() => buildDateGroups(events), [events]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
@@ -166,7 +165,6 @@ export const CompetitionMatchesByDate: React.FC<Props> = ({
             prediction={predictions?.[event.id] ?? null}
             onPress={onMatchPress ? () => onMatchPress(event) : undefined}
             onQuickSubmit={onQuickSubmit}
-            onFullForm={onFullForm ? () => onFullForm(event) : undefined}
           />
         ))}
       </ScrollView>

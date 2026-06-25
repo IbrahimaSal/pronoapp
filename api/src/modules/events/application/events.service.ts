@@ -98,6 +98,9 @@ export class EventsService {
       awayScore: f.awayScore,
       minute: f.minute,
       period: f.period,
+      oddsHome: f.oddsHome,
+      oddsDraw: f.oddsDraw,
+      oddsAway: f.oddsAway,
     };
   }
 }

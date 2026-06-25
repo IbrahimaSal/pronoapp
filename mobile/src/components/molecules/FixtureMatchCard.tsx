@@ -1,10 +1,27 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator, Alert } from 'react-native';
 import { colors } from '../../theme/colors';
 import { spacing, radius } from '../../theme/spacing';
 import { TeamFlag } from '../atoms/TeamFlag';
-import { EventQuickForm } from './EventQuickForm';
 import type { EventDetail } from '../../types/event.types';
+
+function computeOddsPercentages(
+  oddsHome?: number | null,
+  oddsDraw?: number | null,
+  oddsAway?: number | null,
+): { home: number; draw: number; away: number } | null {
+  if (!oddsHome || !oddsAway) return null;
+  const inv = (o?: number | null) => o ? 1 / o : 0;
+  const invHome = inv(oddsHome);
+  const invDraw = inv(oddsDraw);
+  const invAway = inv(oddsAway);
+  const total = invHome + invDraw + invAway;
+  if (total === 0) return null;
+  const pctHome = Math.round((invHome / total) * 100);
+  const pctDraw = Math.round((invDraw / total) * 100);
+  const pctAway = 100 - pctHome - pctDraw;
+  return { home: pctHome, draw: pctDraw, away: pctAway };
+}
 
 export interface PredictionInfo {
   prediction: Record<string, any>;
@@ -15,8 +32,7 @@ interface FixtureMatchCardProps {
   event: EventDetail;
   prediction?: PredictionInfo | null;
   onPress?: () => void;
-  onQuickSubmit?: (eventId: string, prediction: Record<string, any>) => Promise<void>;
-  onFullForm?: () => void;
+  onQuickSubmit?: (eventId: string, prediction: { homeScore: number; awayScore: number }) => Promise<void>;
 }
 
 function formatTime(dateStr: string): string {
@@ -41,19 +57,88 @@ function getLiveIndicator(event: EventDetail, prediction: Record<string, any>): 
   return { text: '💔 Compromis', color: colors.red };
 }
 
+const InlineQuickForm: React.FC<{
+  event:    EventDetail;
+  existing?: { homeScore?: number; awayScore?: number } | null;
+  onSubmit: (eventId: string, prediction: { homeScore: number; awayScore: number }) => Promise<void>;
+}> = ({ event, existing, onSubmit }) => {
+  const initHome = existing?.homeScore != null ? String(existing.homeScore) : '';
+  const initAway = existing?.awayScore != null ? String(existing.awayScore) : '';
+  const [home, setHome] = useState(initHome);
+  const [away, setAway] = useState(initAway);
+  const [busy, setBusy] = useState(false);
+  const homeRef = useRef(initHome);
+  const awayRef = useRef(initAway);
+
+  useEffect(() => {
+    setHome(initHome);
+    setAway(initAway);
+    homeRef.current = initHome;
+    awayRef.current = initAway;
+  }, [initHome, initAway]);
+
+  const trySubmit = async () => {
+    const h = parseInt(homeRef.current, 10);
+    const a = parseInt(awayRef.current, 10);
+    if (isNaN(h) || isNaN(a) || busy) return;
+    if (homeRef.current === initHome && awayRef.current === initAway) return;
+    setBusy(true);
+    try {
+      await onSubmit(event.id, { homeScore: h, awayScore: a });
+    } catch (err: any) {
+      Alert.alert('Erreur', err?.message ?? 'Impossible de soumettre');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <View style={styles.inputGroup}>
+      <TextInput
+        style={[styles.scoreInput, busy && styles.scoreInputBusy]}
+        value={home}
+        onChangeText={(v) => { if (/^\d{0,2}$/.test(v)) { homeRef.current = v; setHome(v); } }}
+        onBlur={trySubmit}
+        keyboardType="numeric"
+        placeholder="—"
+        placeholderTextColor={colors.t3}
+        selectTextOnFocus
+        maxLength={2}
+        editable={!busy}
+      />
+      <Text style={styles.inputSep}>–</Text>
+      <TextInput
+        style={[styles.scoreInput, busy && styles.scoreInputBusy]}
+        value={away}
+        onChangeText={(v) => { if (/^\d{0,2}$/.test(v)) { awayRef.current = v; setAway(v); } }}
+        onBlur={trySubmit}
+        keyboardType="numeric"
+        placeholder="—"
+        placeholderTextColor={colors.t3}
+        selectTextOnFocus
+        maxLength={2}
+        editable={!busy}
+      />
+      {busy && <ActivityIndicator size="small" color={colors.cyan} style={{ position: 'absolute', right: -24 }} />}
+    </View>
+  );
+};
+
 export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
-  event, prediction, onPress, onQuickSubmit, onFullForm,
+  event, prediction, onPress, onQuickSubmit,
 }) => {
   const isLive       = event.status === 'LIVE';
   const isFinished   = event.status === 'FINISHED';
   const isScheduled  = event.status === 'SCHEDULED';
   const now          = Date.now();
   const hasStarted   = new Date(event.startsAt).getTime() <= now;
+  // Match SCHEDULED dont kickoff est passé (data-service n'a pas encore basculé en LIVE)
+  const isImminent   = isScheduled && hasStarted;
   const canPredict   = isScheduled && !hasStarted;
   const hasProno     = prediction != null;
   const hasScore     = event.homeScore != null && event.awayScore != null;
 
-  const borderColor = isLive
+  const borderColor = isLive || isImminent
     ? colors.red
     : isFinished
     ? colors.borderL
@@ -77,6 +162,10 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
       : event.minute != null
         ? `🔴 LIVE · ${event.minute}'`
         : '🔴 LIVE';
+  } else if (isImminent) {
+    statusPillStyle = styles.statusLive;
+    statusPillText  = styles.statusTextLive;
+    statusLabel = '🔴 EN DIRECT';
   } else if (isFinished) {
     statusPillStyle = styles.statusFinished;
     statusPillText  = styles.statusTextFinished;
@@ -87,7 +176,8 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
     statusLabel = '✓ Pronostiqué';
   }
 
-  const liveIndicator = isLive && hasProno ? getLiveIndicator(event, prediction!.prediction) : null;
+  const showLiveBlock = (isLive || isImminent) && hasProno;
+  const liveIndicator = showLiveBlock ? getLiveIndicator(event, prediction!.prediction) : null;
   const predHome = prediction?.prediction?.homeScore;
   const predAway = prediction?.prediction?.awayScore;
 
@@ -107,13 +197,20 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
 
       <View style={styles.teamsRow}>
         <View style={styles.team}>
-          <TeamFlag logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} />
+          <TeamFlag logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} width={36} height={24} />
           <Text style={styles.teamName} numberOfLines={2}>{event.homeCompetitor.name}</Text>
         </View>
 
-        {hasScore && !isScheduled ? (
-          <View style={[styles.scoreBox, isLive && styles.scoreBoxLive]}>
-            <Text style={[styles.scoreText, isLive && styles.scoreTextLive]}>
+        {canPredict && onQuickSubmit ? (
+          <InlineQuickForm
+            key={`${event.id}-${hasProno}`}
+            event={event}
+            existing={prediction?.prediction as { homeScore?: number; awayScore?: number } | undefined}
+            onSubmit={onQuickSubmit}
+          />
+        ) : hasScore ? (
+          <View style={[styles.scoreBox, (isLive || isImminent) && styles.scoreBoxLive]}>
+            <Text style={[styles.scoreText, (isLive || isImminent) && styles.scoreTextLive]}>
               {event.homeScore} – {event.awayScore}
             </Text>
           </View>
@@ -123,32 +220,47 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
           </View>
         )}
 
-        <View style={[styles.team, styles.teamAway]}>
-          <Text style={[styles.teamName, styles.teamNameAway]} numberOfLines={2}>{event.awayCompetitor.name}</Text>
-          <TeamFlag logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} />
+        <View style={styles.team}>
+          <TeamFlag logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} width={36} height={24} />
+          <Text style={styles.teamName} numberOfLines={2}>{event.awayCompetitor.name}</Text>
         </View>
       </View>
 
-      {/* Quick predict form pour matchs SCHEDULED non commencés */}
-      {canPredict && onQuickSubmit && onFullForm && (
-        <EventQuickForm
-          key={`${event.id}-${hasProno}`}
-          event={event}
-          existing={prediction?.prediction}
-          onSubmit={onQuickSubmit}
-          onFullForm={onFullForm}
-        />
-      )}
+      {/* Match SCHEDULED non commencé : barre % cotes (si dispo) */}
+      {canPredict && (() => {
+        const pct = computeOddsPercentages(event.oddsHome, event.oddsDraw, event.oddsAway);
+        if (!pct) return null;
+        return (
+          <View style={styles.oddsBar}>
+            <View style={styles.oddsCell}>
+              <Text style={styles.oddsPct}>{pct.home}%</Text>
+              <Text style={styles.oddsLabel}>VICT.</Text>
+            </View>
+            <View style={styles.oddsCell}>
+              <Text style={styles.oddsPct}>{pct.draw}%</Text>
+              <Text style={styles.oddsLabel}>NUL</Text>
+            </View>
+            <View style={styles.oddsCell}>
+              <Text style={styles.oddsPct}>{pct.away}%</Text>
+              <Text style={styles.oddsLabel}>VICT.</Text>
+            </View>
+          </View>
+        );
+      })()}
 
-      {/* Indicateur live pour matchs en cours avec prono */}
-      {liveIndicator && (
+      {/* Footer pour matchs LIVE ou imminents avec prono */}
+      {showLiveBlock && (
         <View style={styles.pronoFooter}>
           <Text style={styles.pronoFooterLabel}>
             Mon prono : <Text style={styles.pronoFooterValue}>{predHome}–{predAway}</Text>
           </Text>
-          <Text style={[styles.liveIndicator, { color: liveIndicator.color }]}>
-            {liveIndicator.text}
-          </Text>
+          {liveIndicator ? (
+            <Text style={[styles.liveIndicator, { color: liveIndicator.color }]}>
+              {liveIndicator.text}
+            </Text>
+          ) : (
+            <Text style={[styles.liveIndicator, { color: colors.t2 }]}>⏳ En attente</Text>
+          )}
         </View>
       )}
 
@@ -216,16 +328,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems:    'center',
     gap:           spacing.sm,
+    paddingVertical: spacing.xs,
   },
   team: {
     flex:          1,
-    flexDirection: 'row',
+    flexDirection: 'column',
     alignItems:    'center',
-    gap:           spacing.sm,
+    gap:           4,
   },
-  teamAway:       { justifyContent: 'flex-end' },
-  teamName:       { flex: 1, fontSize: 14, fontWeight: '600', color: colors.t1 },
-  teamNameAway:   { textAlign: 'right' },
+  teamName: { fontSize: 12, fontWeight: '600', color: colors.t1, textAlign: 'center' },
   scoreBox: {
     paddingHorizontal: spacing.md,
     paddingVertical:   4,
@@ -264,4 +375,13 @@ const styles = StyleSheet.create({
   pointsBadge:      { fontSize: 12, fontWeight: '700', color: colors.green },
   liveIndicator:    { fontSize: 11, fontWeight: '700' },
   notPlayedText:    { flex: 1, fontSize: 11, color: colors.t3, fontStyle: 'italic', textAlign: 'center' },
+  oddsBar:          { flexDirection: 'row', gap: 6, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderL },
+  oddsCell:         { flex: 1, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  oddsPct:          { fontSize: 13, fontWeight: '800', color: colors.cyan },
+  oddsLabel:        { fontSize: 9, color: colors.t3, fontWeight: '600', letterSpacing: 0.3 },
+
+  inputGroup:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: spacing.sm },
+  inputSep:         { fontSize: 18, color: colors.t3, fontWeight: '300' },
+  scoreInput:       { width: 42, height: 38, backgroundColor: colors.s2, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.cyan, color: colors.cyan, fontSize: 18, fontWeight: '900', textAlign: 'center', paddingVertical: 0 },
+  scoreInputBusy:   { opacity: 0.5 },
 });

@@ -199,8 +199,8 @@ const LeagueMatchdayScreen: React.FC = () => {
     }, [allEvents]),
   );
 
-  const handleQuickSubmit = useCallback(async (eventId: string, prediction: Record<string, any>) => {
-    await predictionsService.createPrediction(eventId, prediction as any);
+  const handleQuickSubmit = useCallback(async (eventId: string, prediction: { homeScore: number; awayScore: number }) => {
+    await predictionsService.createPrediction(eventId, prediction);
     setPronoMap((prev) => ({
       ...prev,
       [eventId]: { prediction, submittedAt: new Date().toISOString() },
@@ -316,14 +316,6 @@ const LeagueMatchdayScreen: React.FC = () => {
                   prediction={pred ? { prediction: pred.prediction } : null}
                   onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
                   onQuickSubmit={handleQuickSubmit}
-                  onFullForm={() => navigation.navigate('PredictionForm', {
-                    eventId:       item.id,
-                    sportSlug:     item.sportSlug,
-                    homeTeam:      item.homeCompetitor?.name || '',
-                    awayTeam:      item.awayCompetitor?.name || '',
-                    startsAt:      item.startsAt,
-                    competitionId: item.competition?.id,
-                  })}
                 />
               );
             }}
@@ -338,6 +330,7 @@ const LeagueMatchdayScreen: React.FC = () => {
           </Text>
         </View>
       )}
+
     </SafeAreaView>
   );
 };

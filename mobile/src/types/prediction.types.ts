@@ -4,6 +4,7 @@ export interface Prediction {
   eventId: string;
   prediction: Record<string, any>;
   oddsSnapshot: Record<string, any> | null;
+  oddsMultiplier?: number | null;
   pointsEarned: number | null;
   breakdown: Record<string, any> | null;
   createdAt: string;
