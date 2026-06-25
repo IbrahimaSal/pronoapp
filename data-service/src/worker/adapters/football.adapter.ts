@@ -20,6 +20,7 @@ function mapStatus(fdStatus: string): FixtureStatus {
     case 'SCHEDULED':
     case 'TIMED':
       return 'SCHEDULED';
+    case 'LIVE':
     case 'IN_PLAY':
     case 'PAUSED':
     case 'EXTRA_TIME':

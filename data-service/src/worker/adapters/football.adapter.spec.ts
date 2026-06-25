@@ -55,10 +55,11 @@ describe('footballAdapter', () => {
     expect(p.homeLogo).toBe('https://crests.football-data.org/57.png');
   });
 
-  // Status mapping — 11 cases
+  // Status mapping — 12 cases
   it.each([
     ['SCHEDULED',         'SCHEDULED'],
     ['TIMED',             'SCHEDULED'],
+    ['LIVE',              'LIVE'],
     ['IN_PLAY',           'LIVE'],
     ['PAUSED',            'LIVE'],
     ['EXTRA_TIME',        'LIVE'],

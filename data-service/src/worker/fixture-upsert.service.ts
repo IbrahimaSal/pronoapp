@@ -80,6 +80,16 @@ export class FixtureUpsertService {
     } else if (newStatus === 'LIVE') {
       const hash = adapter.toLiveHash(rawMatch);
       await this.stateMachine.updateLiveHash(existing.id, hash);
+    } else if (newStatus === 'SCHEDULED' && currentStatus === 'SCHEDULED' && scheduledAt < new Date()) {
+      // Kick-off has passed but provider API is still lagging on the status.
+      // If a score is present, the match has started — force LIVE.
+      const homeScore = adapter.toHomeScore(rawMatch);
+      const awayScore = adapter.toAwayScore(rawMatch);
+      if (homeScore !== null && awayScore !== null) {
+        const hash = adapter.toLiveHash(rawMatch);
+        await this.stateMachine.transition(existing.id, 'LIVE', hash);
+        this.logger.log(`upsertFixture: forced SCHEDULED → LIVE for ${existing.id} (provider lag)`);
+      }
     }
 
     return 'updated';
