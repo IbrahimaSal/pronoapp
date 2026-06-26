@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { adminService, AdminScoringRule } from '../services/admin.service';
+import { BackButton } from '../components/atoms';
 
 const CATEGORY_LABELS: Record<string, string> = {
   BASE: 'BASE',
@@ -65,9 +66,7 @@ const AdminRuleDetailScreen: React.FC = () => {
     <View style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.title} numberOfLines={1}>Éditer une règle</Text>
           <View style={{ width: 36 }} />
         </View>
@@ -157,8 +156,6 @@ const AdminRuleDetailScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container:    { flex: 1, backgroundColor: '#0F172A' },
   header:       { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 8 },
-  backBtn:      { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  backArrow:    { color: '#E2E8F0', fontSize: 28, fontWeight: '300' },
   title:        { flex: 1, color: '#E2E8F0', fontSize: 18, fontWeight: '700', textAlign: 'center' },
   scroll:       { padding: 20, gap: 16, paddingBottom: 40 },
   ruleLabel:    { fontSize: 22, fontWeight: '900', color: '#E2E8F0' },

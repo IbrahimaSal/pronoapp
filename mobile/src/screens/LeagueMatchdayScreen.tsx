@@ -15,6 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
 import { liveService } from '../services/live.service';
+import type { LiveScore } from '../services/live.service';
 import { predictionsService } from '../services/predictions.service';
 import type { EventPredictionStatus } from '../services/predictions.service';
 import type { League, LeagueCompetition } from '../types/league.types';
@@ -22,6 +23,7 @@ import type { EventDetail } from '../types/event.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { FixtureMatchCard } from '../components/molecules/FixtureMatchCard';
+import { BackButton } from '../components/atoms';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -114,7 +116,7 @@ const LeagueMatchdayScreen: React.FC = () => {
   const [allEvents, setAllEvents]       = useState<EventDetail[]>([]);
   const [groups, setGroups]             = useState<MatchdayGroup[]>([]);
   const [selectedMatchday, setSelected] = useState<string | null>(null);
-  const [liveScores, setLiveScores]     = useState<Map<string, Record<string, string>>>(new Map());
+  const [liveScores, setLiveScores]     = useState<Map<string, LiveScore>>(new Map());
   const [pronoMap, setPronoMap]         = useState<Record<string, EventPredictionStatus | null>>({});
   const [loading, setLoading]           = useState(true);
   const [refreshing, setRefreshing]     = useState(false);
@@ -151,10 +153,10 @@ const LeagueMatchdayScreen: React.FC = () => {
       leagueEvents.sort((a, b) => new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime());
 
       const liveData = await liveService.getLiveEvents().catch(() => []);
-      const liveScoreMap = new Map(
+      const liveScoreMap = new Map<string, LiveScore>(
         liveData
-          .filter(l => l.liveScore && Object.keys(l.liveScore).length > 0)
-          .map(l => [l.id, l.liveScore as Record<string, string>])
+          .filter(l => l.liveScore != null)
+          .map(l => [l.id, l.liveScore!])
       );
       setLiveScores(liveScoreMap);
 
@@ -162,12 +164,14 @@ const LeagueMatchdayScreen: React.FC = () => {
       setGroups(newGroups);
       setAllEvents(leagueEvents);
 
-      const scheduledIds = leagueEvents.filter((e) => e.status === 'SCHEDULED').map((e) => e.id);
-      if (scheduledIds.length > 0) {
-        predictionsService.getMyPredictionsForEvents(scheduledIds)
+      const predictableIds = leagueEvents
+        .filter(e => e.status === 'SCHEDULED' || e.status === 'LIVE')
+        .map(e => e.id);
+      if (predictableIds.length > 0) {
+        predictionsService.getMyPredictionsForEvents(predictableIds)
           .then((map) => {
             const next: Record<string, EventPredictionStatus | null> = {};
-            for (const id of scheduledIds) next[id] = map[id] ?? null;
+            for (const id of predictableIds) next[id] = map[id] ?? null;
             setPronoMap(next);
           })
           .catch(() => {});
@@ -187,17 +191,48 @@ const LeagueMatchdayScreen: React.FC = () => {
 
   useFocusEffect(
     useCallback(() => {
-      const scheduledIds = allEvents.filter((e) => e.status === 'SCHEDULED').map((e) => e.id);
-      if (scheduledIds.length === 0) return;
-      predictionsService.getMyPredictionsForEvents(scheduledIds)
+      const predictableIds = allEvents
+        .filter(e => e.status === 'SCHEDULED' || e.status === 'LIVE')
+        .map(e => e.id);
+      if (predictableIds.length === 0) return;
+      predictionsService.getMyPredictionsForEvents(predictableIds)
         .then((map) => {
           const next: Record<string, EventPredictionStatus | null> = {};
-          for (const id of scheduledIds) next[id] = map[id] ?? null;
+          for (const id of predictableIds) next[id] = map[id] ?? null;
           setPronoMap(next);
         })
         .catch(() => {});
     }, [allEvents]),
   );
+
+  // Subscribe to WS updates for LIVE matches in the currently selected day
+  useEffect(() => {
+    const group = groups.find(g => g.key === selectedMatchday);
+    if (!group) return;
+    const liveEvts = group.events.filter(e => e.status === 'LIVE').slice(0, 5);
+    if (liveEvts.length === 0) return;
+
+    const teardowns = liveEvts.map(evt =>
+      liveService.subscribeToMatch(
+        evt.id,
+        (score: LiveScore) => {
+          setLiveScores(prev => {
+            const next = new Map(prev);
+            next.set(evt.id, score);
+            return next;
+          });
+        },
+        (event: string) => {
+          if (event === 'MATCH_FINISHED') loadData();
+        },
+      )
+    );
+
+    return () => {
+      liveEvts.forEach(evt => liveService.unsubscribeFromMatch(evt.id));
+      teardowns.forEach(fn => fn());
+    };
+  }, [selectedMatchday, groups, loadData]);
 
   const handleQuickSubmit = useCallback(async (eventId: string, prediction: { homeScore: number; awayScore: number }) => {
     await predictionsService.createPrediction(eventId, prediction);
@@ -225,9 +260,7 @@ const LeagueMatchdayScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle} numberOfLines={1}>{leagueName} · Matchday</Text>
           {league && (
@@ -306,8 +339,15 @@ const LeagueMatchdayScreen: React.FC = () => {
             }
             renderItem={({ item }) => {
               const liveScore = liveScores.get(item.id);
-              const eventWithLiveScore = liveScore
-                ? { ...item, homeScore: parseInt(liveScore.homeScore, 10), awayScore: parseInt(liveScore.awayScore, 10) }
+              const eventWithLiveScore: EventDetail = liveScore
+                ? {
+                    ...item,
+                    status: 'LIVE',
+                    homeScore: parseInt(liveScore.homeScore, 10),
+                    awayScore: parseInt(liveScore.awayScore, 10),
+                    minute: liveScore.minute ? (parseInt(liveScore.minute, 10) || null) : null,
+                    period: liveScore.period ?? null,
+                  }
                 : item;
               const pred = pronoMap[item.id];
               return (
@@ -343,8 +383,6 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center' },
 
   header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
   headerCenter:    { flex: 1 },
   headerTitle:     { fontSize: 18, fontWeight: '800', color: colors.t1 },
   headerSubtitle:  { fontSize: 11, color: colors.t3, marginTop: 1 },

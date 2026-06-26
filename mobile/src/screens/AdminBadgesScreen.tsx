@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AdminBadge, BadgeRarity, adminService } from '../services/admin.service';
+import { BackButton } from '../components/atoms';
 
 type Nav = NativeStackNavigationProp<any>;
 
@@ -127,9 +128,7 @@ const AdminBadgesScreen: React.FC = () => {
     <View style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.title}>Badges</Text>
           <TouchableOpacity
             onPress={() => navigation.navigate('AdminBadgeEdit', { mode: 'create' })}
@@ -226,8 +225,6 @@ const AdminBadgesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container:        { flex: 1, backgroundColor: '#0F172A' },
   header:           { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
-  backBtn:          { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  backArrow:        { color: '#E2E8F0', fontSize: 28, fontWeight: '300' },
   title:            { color: '#E2E8F0', fontSize: 18, fontWeight: '700' },
   addBtn:           { width: 36, height: 36, borderRadius: 18, backgroundColor: '#22D3EE', alignItems: 'center', justifyContent: 'center' },
   addBtnText:       { color: '#0F172A', fontSize: 22, fontWeight: '900', lineHeight: 26 },

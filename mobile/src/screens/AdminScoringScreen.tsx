@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { adminService, AdminScoringRule } from '../services/admin.service';
+import { BackButton } from '../components/atoms';
 
 type CategoryKey = 'BASE' | 'BONUS_MATCH' | 'BONUS_META' | 'MULTIPLIER' | 'PENALTY';
 
@@ -71,9 +72,7 @@ const AdminScoringScreen: React.FC = () => {
     <View style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.title}>Règles de scoring</Text>
           <TouchableOpacity
             style={styles.paramsBtn}
@@ -151,8 +150,6 @@ const AdminScoringScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container:          { flex: 1, backgroundColor: '#0F172A' },
   header:             { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 8 },
-  backBtn:            { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  backArrow:          { color: '#E2E8F0', fontSize: 28, fontWeight: '300' },
   title:              { flex: 1, color: '#E2E8F0', fontSize: 18, fontWeight: '700' },
   paramsBtn:          { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(34,211,238,0.1)', borderWidth: 1, borderColor: 'rgba(34,211,238,0.25)' },
   paramsBtnText:      { fontSize: 11, fontWeight: '700', color: '#22D3EE' },

@@ -91,13 +91,22 @@ class LiveService {
     this.socket.on('disconnect', () => console.log('[LiveService] disconnected'));
   }
 
-  subscribeToMatch(fixtureId: string, onScore: (score: LiveScore) => void) {
+  subscribeToMatch(
+    fixtureId: string,
+    onScore: (score: LiveScore) => void,
+    onEvent?: (event: string) => void,
+  ) {
     if (!this.socket) this.connect();
 
     this.socket!.emit('subscribe', { fixtureId });
 
-    const handler = (data: { fixtureId: string; data?: Record<string, string> }) => {
-      if (data.fixtureId !== fixtureId || !data.data) return;
+    const handler = (data: { fixtureId: string; data?: Record<string, string>; event?: string }) => {
+      if (data.fixtureId !== fixtureId) return;
+      if (data.event && !data.data) {
+        onEvent?.(data.event);
+        return;
+      }
+      if (!data.data) return;
       let sets: LiveSetScore[] | undefined;
       if (data.data.sets) {
         try {

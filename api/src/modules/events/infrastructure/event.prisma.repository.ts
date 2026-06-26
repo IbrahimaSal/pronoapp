@@ -51,10 +51,22 @@ export class EventPrismaRepository implements EventRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll(filters?: { status?: FixtureStatus; sportSlug?: string; competitionId?: string; trackedOnly?: boolean }): Promise<FixtureWithRelations[]> {
+    const now = new Date();
     const rows = await this.prisma.dsFixture.findMany({
       where: {
-        ...(filters?.status && { status: filters.status }),
-        ...(filters?.status === 'SCHEDULED' && { scheduled_at: { gt: new Date() } }),
+        ...(filters?.status === 'SCHEDULED' && {
+          status: 'SCHEDULED',
+          scheduled_at: { gt: now },
+        }),
+        ...(filters?.status === 'LIVE' && {
+          OR: [
+            { status: 'LIVE' },
+            { status: 'SCHEDULED', scheduled_at: { lte: now, gte: new Date(now.getTime() - 4 * 3_600_000) } },
+          ],
+        }),
+        ...(filters?.status && filters.status !== 'SCHEDULED' && filters.status !== 'LIVE' && {
+          status: filters.status,
+        }),
         ...(filters?.competitionId && { competition_id: filters.competitionId }),
         competition: {
           is_active: true,

@@ -10,6 +10,7 @@ import { apiService } from '../services/api.service';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { typography } from '../theme/typography';
+import { BackButton } from '../components/atoms';
 
 const SAFE_EDGES = ['top'] as const;
 
@@ -95,9 +96,7 @@ const BadgesScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Badges</Text>
         <Text style={styles.headerCount}>{badges.filter(b => b.unlocked).length}/{badges.length}</Text>
       </View>
@@ -214,8 +213,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center' },
 
   header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
   headerTitle: { flex: 1, fontSize: 20, fontWeight: '900', color: colors.t1 },
   headerCount: { fontSize: 13, fontWeight: '700', color: colors.cyan },
 

@@ -15,6 +15,7 @@ import { useNavigation } from '@react-navigation/native';
 import { adminService, ActiveCompetition, SearchResult } from '../services/admin.service';
 import { CompLogo } from '../components/atoms/CompLogo';
 import { countryLabel } from '../utils/competition-labels';
+import { BackButton } from '../components/atoms';
 
 type Tab = 'actives' | 'rechercher';
 type Sport = 'FOOTBALL';
@@ -374,9 +375,7 @@ const AdminCompetitionsScreen: React.FC = () => {
       <SafeAreaView style={{ flex: 1 }}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.title}>Compétitions</Text>
           <View style={{ width: 36 }} />
         </View>
@@ -522,8 +521,6 @@ const AdminCompetitionsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container:           { flex: 1, backgroundColor: '#0F172A' },
   header:              { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
-  backBtn:             { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  backArrow:           { color: '#E2E8F0', fontSize: 28, fontWeight: '300' },
   title:               { color: '#E2E8F0', fontSize: 18, fontWeight: '700' },
   tabs:                { flexDirection: 'row', marginHorizontal: 16, backgroundColor: '#1E293B', borderRadius: 10, padding: 4 },
   tab:                 { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: 8 },

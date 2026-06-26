@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, TextInput, ActivityIndicator,
 import { colors } from '../../theme/colors';
 import { spacing, radius } from '../../theme/spacing';
 import { TeamFlag } from '../atoms/TeamFlag';
+import { useCountdown } from '../../hooks/useCountdown';
 import type { EventDetail } from '../../types/event.types';
 
 function computeOddsPercentages(
@@ -127,6 +128,7 @@ const InlineQuickForm: React.FC<{
 export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
   event, prediction, onPress, onQuickSubmit,
 }) => {
+  const countdown    = useCountdown(event.startsAt);
   const isLive       = event.status === 'LIVE';
   const isFinished   = event.status === 'FINISHED';
   const isScheduled  = event.status === 'SCHEDULED';
@@ -157,11 +159,15 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
   if (isLive) {
     statusPillStyle = styles.statusLive;
     statusPillText  = styles.statusTextLive;
-    statusLabel = event.period === 'PAUSED'
-      ? '🔴 LIVE · MT'
-      : event.minute != null
-        ? `🔴 LIVE · ${event.minute}'`
-        : '🔴 LIVE';
+    if (event.period === 'PAUSED') {
+      statusLabel = '⏸ MI-TEMPS';
+    } else if (event.period === 'EXTRA_TIME') {
+      statusLabel = '🔴 PROL.';
+    } else if (event.period === 'PENALTY_SHOOTOUT') {
+      statusLabel = '🔴 TIRS AU BUT';
+    } else {
+      statusLabel = '🔴 LIVE';
+    }
   } else if (isImminent) {
     statusPillStyle = styles.statusLive;
     statusPillText  = styles.statusTextLive;
@@ -192,7 +198,10 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
         <View style={[styles.statusPill, statusPillStyle]}>
           <Text style={[styles.statusText, statusPillText]}>{statusLabel}</Text>
         </View>
-        <Text style={styles.time}>{formatTime(event.startsAt)}</Text>
+        {canPredict && countdown
+          ? <Text style={styles.countdown}>⏱ {countdown}</Text>
+          : <Text style={styles.time}>{formatTime(event.startsAt)}</Text>
+        }
       </View>
 
       <View style={styles.teamsRow}>
@@ -323,6 +332,11 @@ const styles = StyleSheet.create({
     fontSize:   12,
     color:      colors.t2,
     fontWeight: '600',
+  },
+  countdown: {
+    fontSize:   11,
+    color:      colors.cyan,
+    fontWeight: '700',
   },
   teamsRow: {
     flexDirection: 'row',

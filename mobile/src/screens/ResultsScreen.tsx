@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   Text,
@@ -14,10 +14,13 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
+import { liveService } from '../services/live.service';
+import type { LiveScore } from '../services/live.service';
 import { BottomNav } from '../components/organisms/BottomNav';
 import { CompetitionMatchesByDate } from '../components/organisms/CompetitionMatchesByDate';
 import { PredictionInfo } from '../components/molecules/FixtureMatchCard';
 import { CompLogo } from '../components/atoms/CompLogo';
+import { BackButton } from '../components/atoms';
 import { countryLabel, sportLabel } from '../utils/competition-labels';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
@@ -108,9 +111,23 @@ const ResultsScreen: React.FC = () => {
   // Couche 2 — matchs d'une compétition (refonte US-056 : tous statuts, navigation par date)
   const [selectedCompetition, setSelectedCompetition] = useState<CompetitionGroup | null>(null);
   const [compEvents, setCompEvents] = useState<EventDetail[]>([]);
+  const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(new Map());
   const [predictions, setPredictions] = useState<Record<string, PredictionInfo | null>>({});
   const [loadingComp, setLoadingComp] = useState(false);
   const [refreshingComp, setRefreshingComp] = useState(false);
+
+  const compEventsWithLive = useMemo<EventDetail[]>(() => compEvents.map(e => {
+    const s = liveScores.get(e.id);
+    if (!s) return e;
+    return {
+      ...e,
+      status: 'LIVE' as const,
+      homeScore: parseInt(s.homeScore, 10),
+      awayScore: parseInt(s.awayScore, 10),
+      minute: s.minute ? (parseInt(s.minute, 10) || null) : null,
+      period: s.period ?? null,
+    };
+  }), [compEvents, liveScores]);
 
   const fetchPredictions = useCallback(async (events: EventDetail[]) => {
     const ids = events.map(e => e.id);
@@ -144,13 +161,17 @@ const ResultsScreen: React.FC = () => {
     loadCompetitionList();
   }, [loadCompetitionList]);
 
-  // Charge tous les matchs d'une compétition + pronos
+  // Charge tous les matchs d'une compétition + pronos + snapshot Redis
   const loadCompetitionMatches = useCallback(async (comp: CompetitionGroup, isRefresh = false) => {
     if (isRefresh) setRefreshingComp(true); else setLoadingComp(true);
     try {
       const all = await eventsService.getEvents({ competitionId: comp.id });
       setCompEvents(all);
       fetchPredictions(all);
+      const liveData = await liveService.getLiveEvents().catch(() => []);
+      setLiveScores(new Map(
+        liveData.filter(l => l.liveScore != null).map(l => [l.id, l.liveScore!])
+      ));
     } catch {
       setCompEvents([]);
     } finally {
@@ -159,9 +180,38 @@ const ResultsScreen: React.FC = () => {
     }
   }, [fetchPredictions]);
 
+  useEffect(() => {
+    const liveEvts = compEvents.filter(e => e.status === 'LIVE').slice(0, 5);
+    if (liveEvts.length === 0) return;
+
+    const teardowns = liveEvts.map(evt =>
+      liveService.subscribeToMatch(
+        evt.id,
+        (score: LiveScore) => {
+          setLiveScores(prev => {
+            const next = new Map(prev);
+            next.set(evt.id, score);
+            return next;
+          });
+        },
+        (event: string) => {
+          if (event === 'MATCH_FINISHED' && selectedCompetition) {
+            loadCompetitionMatches(selectedCompetition);
+          }
+        },
+      )
+    );
+
+    return () => {
+      liveEvts.forEach(evt => liveService.unsubscribeFromMatch(evt.id));
+      teardowns.forEach(fn => fn());
+    };
+  }, [compEvents, selectedCompetition, loadCompetitionMatches]);
+
   const handleSelectCompetition = (comp: CompetitionGroup) => {
     setSelectedCompetition(comp);
     setCompEvents([]);
+    setLiveScores(new Map());
     setPredictions({});
     loadCompetitionMatches(comp);
   };
@@ -176,16 +226,11 @@ const ResultsScreen: React.FC = () => {
 
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
-            onPress={selectedCompetition ? () => setSelectedCompetition(null) : () => navigation.goBack()}
-            style={styles.headerBackBtn}
-          >
-            <Text style={styles.backIcon}>←</Text>
-          </TouchableOpacity>
+          <BackButton onPress={selectedCompetition ? () => setSelectedCompetition(null) : () => navigation.goBack()} />
           <Text style={styles.headerTitle}>
             {selectedCompetition ? selectedCompetition.name : 'Compétitions'}
           </Text>
-          <View style={styles.headerBackBtn} />
+          <BackButton onPress={() => navigation.goBack()} invisible />
         </View>
 
         {!selectedCompetition && (
@@ -223,9 +268,9 @@ const ResultsScreen: React.FC = () => {
         {selectedCompetition ? (
           <CompetitionView
             competition={selectedCompetition}
-            events={compEvents}
+            events={compEventsWithLive}
             predictions={predictions}
-            liveCount={compEvents.filter(e => e.status === 'LIVE').length}
+            liveCount={compEventsWithLive.filter(e => e.status === 'LIVE').length}
             sportSlug={selectedSport}
             loading={loadingComp}
             refreshing={refreshingComp}
@@ -301,8 +346,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
 
   header:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.lg },
-  headerBackBtn: { width: 40, height: 40, justifyContent: 'center', alignItems: 'center' },
-  backIcon:      { fontSize: 24, color: colors.t1 },
   headerTitle:   { fontSize: 20, fontWeight: '900', color: colors.t1 },
 
   sportTabs:        { maxHeight: 50 },

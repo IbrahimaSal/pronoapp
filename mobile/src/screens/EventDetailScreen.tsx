@@ -13,11 +13,13 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService } from '../services/events.service';
 import { predictionsService, LeagueWithPredictions } from '../services/predictions.service';
+import { liveService, LiveScore } from '../services/live.service';
 import type { EventDetail } from '../types/event.types';
 import type { Prediction, BreakdownEntry } from '../types/prediction.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { TeamFlag } from '../components/atoms/TeamFlag';
+import { BackButton } from '../components/atoms';
 
 const SAFE_EDGES = ['top', 'left', 'right'] as const;
 
@@ -206,6 +208,7 @@ const EventDetailScreen: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTabIdx, setActiveTabIdx] = useState(0);
+  const [liveScore, setLiveScore] = useState<LiveScore | null>(null);
 
   const loadData = useCallback(async () => {
     try {
@@ -227,14 +230,35 @@ const EventDetailScreen: React.FC = () => {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  useEffect(() => {
+    if (!event || event.status !== 'LIVE') return;
+    const unsubscribe = liveService.subscribeToMatch(eventId, setLiveScore);
+    return () => {
+      unsubscribe();
+      liveService.unsubscribeFromMatch(eventId);
+    };
+  }, [event?.status, eventId]);
+
+  const displayedEvent = useMemo<EventDetail | null>(() => {
+    if (!event) return null;
+    if (!liveScore || event.status !== 'LIVE') return event;
+    return {
+      ...event,
+      homeScore: parseInt(liveScore.homeScore, 10),
+      awayScore: parseInt(liveScore.awayScore, 10),
+      minute:    liveScore.minute ? parseInt(liveScore.minute, 10) : event.minute,
+      period:    liveScore.period ?? event.period,
+    };
+  }, [event, liveScore]);
+
   const onRefresh = useCallback(() => {
     setRefreshing(true);
     loadData();
   }, [loadData]);
 
   const kickoffPassed = useMemo(
-    () => event ? new Date() >= new Date(event.startsAt) : false,
-    [event],
+    () => displayedEvent ? new Date() >= new Date(displayedEvent.startsAt) : false,
+    [displayedEvent],
   );
 
   if (loading) {
@@ -247,7 +271,7 @@ const EventDetailScreen: React.FC = () => {
     );
   }
 
-  if (!event) {
+  if (!displayedEvent) {
     return (
       <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
         <View style={styles.centered}>
@@ -263,15 +287,15 @@ const EventDetailScreen: React.FC = () => {
       label: 'Mon prono',
       render: () => (
         <MyPredictionTab
-          event={event}
+          event={displayedEvent}
           prediction={myPrediction}
           onPredictNow={() => navigation.navigate('PredictionForm', {
-            eventId:       event.id,
-            sportSlug:     event.sportSlug,
-            homeTeam:      event.homeCompetitor.name,
-            awayTeam:      event.awayCompetitor.name,
-            startsAt:      event.startsAt,
-            competitionId: event.competition?.id,
+            eventId:       displayedEvent.id,
+            sportSlug:     displayedEvent.sportSlug,
+            homeTeam:      displayedEvent.homeCompetitor.name,
+            awayTeam:      displayedEvent.awayCompetitor.name,
+            startsAt:      displayedEvent.startsAt,
+            competitionId: displayedEvent.competition?.id,
           })}
         />
       ),
@@ -285,13 +309,11 @@ const EventDetailScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle} numberOfLines={1}>
           {event.homeCompetitor.name} vs {event.awayCompetitor.name}
         </Text>
-        <View style={styles.backBtn} />
+        <BackButton onPress={() => navigation.goBack()} invisible />
       </View>
 
       <ScrollView
@@ -299,7 +321,7 @@ const EventDetailScreen: React.FC = () => {
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.cyan} />}
       >
-        <MatchHero event={event} />
+        <MatchHero event={displayedEvent} />
 
         {/* Tab bar */}
         <ScrollView
@@ -331,8 +353,6 @@ const styles = StyleSheet.create({
   emptyText:{ color: colors.t2 },
 
   header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.s3, alignItems: 'center', justifyContent: 'center' },
-  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
   headerTitle: { flex: 1, fontSize: 16, fontWeight: '700', color: colors.t1, textAlign: 'center' },
 
   scrollContent: { paddingBottom: spacing.xl },

@@ -12,10 +12,13 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
+import { liveService } from '../services/live.service';
+import type { LiveScore } from '../services/live.service';
 import type { EventDetail } from '../types/event.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { CompetitionMatchesByDate } from '../components/organisms/CompetitionMatchesByDate';
+import { BackButton } from '../components/atoms';
 import { PredictionInfo } from '../components/molecules/FixtureMatchCard';
 
 const SAFE_EDGES = ['top'] as const;
@@ -37,12 +40,29 @@ const SportEventsScreen: React.FC = () => {
   const [competitions, setCompetitions] = useState<CompetitionSummary[]>([]);
   const [selectedCompetition, setSelectedCompetition] = useState<CompetitionSummary | null>(null);
   const [events, setEvents] = useState<EventDetail[]>([]);
+  const [liveScores, setLiveScores] = useState<Map<string, LiveScore>>(new Map());
   const [predictions, setPredictions] = useState<Record<string, PredictionInfo | null>>({});
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [loadingEvents, setLoadingEvents] = useState(false);
 
-  const liveCount = useMemo(() => events.filter(e => e.status === 'LIVE').length, [events]);
+  const liveCount = useMemo(
+    () => events.filter(e => e.status === 'LIVE' || liveScores.has(e.id)).length,
+    [events, liveScores],
+  );
+
+  const eventsWithLive = useMemo<EventDetail[]>(() => events.map(e => {
+    const s = liveScores.get(e.id);
+    if (!s) return e;
+    return {
+      ...e,
+      status: 'LIVE' as const,
+      homeScore: parseInt(s.homeScore, 10),
+      awayScore: parseInt(s.awayScore, 10),
+      minute: s.minute ? (parseInt(s.minute, 10) || null) : null,
+      period: s.period ?? null,
+    };
+  }), [events, liveScores]);
 
   const fetchPronoStatuses = useCallback(async (evts: EventDetail[]) => {
     const ids = evts.map(e => e.id);
@@ -66,6 +86,10 @@ const SportEventsScreen: React.FC = () => {
       const data = await eventsService.getEvents({ competitionId });
       setEvents(data);
       fetchPronoStatuses(data);
+      const liveData = await liveService.getLiveEvents().catch(() => []);
+      setLiveScores(new Map(
+        liveData.filter(l => l.liveScore != null).map(l => [l.id, l.liveScore!])
+      ));
     } catch {
       setEvents([]);
     } finally {
@@ -92,6 +116,34 @@ const SportEventsScreen: React.FC = () => {
     loadCompetitions();
   }, [loadCompetitions]);
 
+  useEffect(() => {
+    const liveEvts = events.filter(e => e.status === 'LIVE').slice(0, 5);
+    if (liveEvts.length === 0) return;
+
+    const teardowns = liveEvts.map(evt =>
+      liveService.subscribeToMatch(
+        evt.id,
+        (score: LiveScore) => {
+          setLiveScores(prev => {
+            const next = new Map(prev);
+            next.set(evt.id, score);
+            return next;
+          });
+        },
+        (event: string) => {
+          if (event === 'MATCH_FINISHED' && selectedCompetition) {
+            loadEventsForCompetition(selectedCompetition.id);
+          }
+        },
+      )
+    );
+
+    return () => {
+      liveEvts.forEach(evt => liveService.unsubscribeFromMatch(evt.id));
+      teardowns.forEach(fn => fn());
+    };
+  }, [events, selectedCompetition, loadEventsForCompetition]);
+
   useFocusEffect(
     useCallback(() => {
       if (events.length > 0) fetchPronoStatuses(events);
@@ -108,16 +160,14 @@ const SportEventsScreen: React.FC = () => {
         : data[0];
       if (compToLoad) {
         setSelectedCompetition(compToLoad);
-        const evts = await eventsService.getEvents({ competitionId: compToLoad.id });
-        setEvents(evts);
-        fetchPronoStatuses(evts);
+        await loadEventsForCompetition(compToLoad.id);
       }
     } catch {
       // keep state
     } finally {
       setRefreshing(false);
     }
-  }, [sportId, selectedCompetition, fetchPronoStatuses]);
+  }, [sportId, selectedCompetition, loadEventsForCompetition]);
 
   const handleSelectCompetition = (comp: CompetitionSummary) => {
     setSelectedCompetition(comp);
@@ -139,9 +189,7 @@ const SportEventsScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>←</Text>
-        </TouchableOpacity>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerIcon}>{sportIcon}</Text>
         <Text style={styles.headerTitle}>{sportName}</Text>
       </View>
@@ -193,7 +241,7 @@ const SportEventsScreen: React.FC = () => {
           )}
 
           <CompetitionMatchesByDate
-            events={events}
+            events={eventsWithLive}
             predictions={predictions}
             loading={loadingEvents}
             refreshing={refreshing}
@@ -214,8 +262,6 @@ const styles = StyleSheet.create({
   centered:         { flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 40 },
 
   header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
-  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
   headerIcon:  { fontSize: 24 },
   headerTitle: { fontSize: 22, fontWeight: '900', color: colors.t1 },
 

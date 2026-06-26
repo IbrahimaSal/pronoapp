@@ -84,6 +84,9 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [BUG-018](./BUG-018.md) | FlatList : duplicate key UUID lors du scroll (NBA / LDC) | 1 | ⛔ V1-désactivé |
 | [BUG-019](./BUG-019.md) | Cotes non backfillées : 0/261 fixtures ont des cotes | 3 | 🔵 À investiguer |
 | [BUG-020](./BUG-020.md) | Data-service ne bascule pas SCHEDULED → LIVE | 3 | ✅ Terminé (2026-06-26) |
+| [US-060](./US-060.md) | Réactivité live : WS câblé + fix gap SCHEDULED→LIVE | 5 | ✅ Code livré (2026-06-26) — vérif visuelle pending |
+| [US-061](./US-061.md) | Réactivité live : WS câblé sur SportEventsScreen | 3 | ✅ Code livré (2026-06-26) — vérif visuelle pending |
+| [US-062](./US-062.md) | Réactivité live : WS câblé sur ResultsScreen | 2 | ✅ Code livré (2026-06-26) — vérif visuelle pending |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---

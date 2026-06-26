@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import type { AvailableCompetition, LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '../types/league.types';
+import { BackButton } from '../components/atoms';
 
 // ─── Preset definitions ───────────────────────────────────────────────────────
 
@@ -230,9 +231,7 @@ const CreateLeagueScreen: React.FC = () => {
     <View style={styles.container}>
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
-          <Pressable onPress={() => { if (step === 2) setStep(1); else navigation.goBack(); }} style={styles.backButton}>
-            <Text style={styles.backText}>{'←'}</Text>
-          </Pressable>
+          <BackButton onPress={() => { if (step === 2) setStep(1); else navigation.goBack(); }} />
           <View style={{ flex: 1 }}>
             <Text style={styles.headerTitle}>Créer une league</Text>
             <Text style={styles.headerStep}>Étape {step} / 2</Text>
@@ -510,8 +509,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#0F172A' },
   safeArea: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
-  backButton: { padding: 8 },
-  backText: { fontSize: 24, color: '#FFFFFF' },
   headerTitle: { fontSize: 20, fontWeight: '900', color: '#FFFFFF' },
   headerStep: { fontSize: 11, color: 'rgba(255,255,255,0.4)', marginTop: 2 },
   stepBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, marginBottom: 12 },

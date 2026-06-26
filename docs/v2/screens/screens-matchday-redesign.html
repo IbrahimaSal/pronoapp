@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PronoApp — Matchday Redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=DM+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #080c12;
+  --s1:    #0f1520;
+  --s2:    #161e2e;
+  --s3:    #1e293b;
+  --b:     #1e293b;
+  --bl:    #2d3f57;
+  --t:     #f1f5f9;
+  --t2:    #94a3b8;
+  --t3:    #4b5e78;
+  --cyan:  #00e5ff;   --cd: rgba(0,229,255,.12);
+  --green: #22c55e;   --gd: rgba(34,197,94,.12);
+  --orange:#f59e0b;   --od: rgba(245,158,11,.12);
+  --red:   #ef4444;   --rd: rgba(239,68,68,.12);
+  --gold:  #fbbf24;
+  --fu: 'Outfit', sans-serif;
+  --fc: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a0f18; color: var(--t); font-family: var(--fu); min-height: 100vh; padding: 32px; }
+
+.nav-bar {
+  background: var(--s1); border-bottom: 1px solid var(--b);
+  padding: 14px 24px; display: flex; gap: 6px; flex-wrap: wrap;
+  align-items: center; position: sticky; top: 0; z-index: 50; margin: -32px -32px 32px;
+}
+.nav-bar strong { color: var(--cyan); margin-right: 6px; }
+.nav-bar a { font-size: 11px; color: var(--t2); text-decoration: none; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--b); }
+.nav-bar a:hover { background: var(--s2); color: var(--t); }
+.nav-bar .active { background: var(--cd); color: var(--cyan); border-color: rgba(0,229,255,.25); }
+
+/* ── LAYOUT ── */
+.screens { display: flex; flex-wrap: wrap; gap: 64px; justify-content: center; align-items: flex-start; }
+.phone-col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.phone-label { font-size: 11px; color: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+
+/* ── PHONE ── */
+.phone {
+  background: #0a0e1a;
+  border-radius: 42px;
+  border: 3px solid #1a2540;
+  width: 390px;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.04);
+  position: relative;
+}
+
+/* Status bar (realistic) */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 24px 0;
+  font-size: 14px; font-weight: 700; color: var(--t);
+}
+.status-bar .time { font-family: var(--fc); font-size: 15px; font-weight: 700; }
+.status-icons { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+
+/* ── HEADER ── */
+.screen-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 16px 0; flex-shrink: 0;
+}
+.back-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--s2); border: 1px solid var(--bl);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--t2); font-size: 18px; flex-shrink: 0;
+}
+.header-info { flex: 1; }
+.header-info h1 { font-size: 20px; font-weight: 800; color: var(--t); }
+.header-info p { font-size: 12px; color: var(--t3); margin-top: 2px; }
+.classement-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--s2); border: 1px solid var(--bl);
+  border-radius: 12px; padding: 8px 14px; flex-shrink: 0;
+  font-size: 13px; font-weight: 700; color: var(--t2);
+}
+
+/* ── DATE TABS ── */
+.date-tabs {
+  display: flex; gap: 10px; padding: 16px 16px 0;
+  overflow-x: auto; flex-shrink: 0;
+}
+.date-tabs::-webkit-scrollbar { display: none; }
+.date-tab {
+  position: relative; border-radius: 14px; padding: 10px 20px 8px;
+  cursor: pointer; flex-shrink: 0; min-width: 96px;
+  display: flex; flex-direction: column; align-items: center;
+}
+.date-tab.active { background: var(--cyan); }
+.date-tab.inactive { background: var(--s2); border: 1px solid var(--bl); }
+.date-tab-date { font-size: 16px; font-weight: 800; }
+.date-tab.active .date-tab-date { color: var(--bg); }
+.date-tab.inactive .date-tab-date { color: var(--t); }
+.date-tab-sub { font-size: 10px; margin-top: 1px; }
+.date-tab.active .date-tab-sub { color: rgba(8,12,18,.55); }
+.date-tab.inactive .date-tab-sub { color: var(--t3); }
+.date-badge {
+  position: absolute; top: -8px; right: -6px;
+  min-width: 22px; height: 22px; border-radius: 9999px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; font-family: var(--fc);
+  border: 2px solid #0a0e1a; padding: 0 4px;
+}
+.date-tab.active .date-badge { background: var(--bg); color: var(--cyan); }
+.date-tab.inactive .date-badge { background: var(--t3); color: #0a0e1a; }
+
+/* ── SCROLL ── */
+.scroll-content {
+  flex: 1; overflow-y: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.scroll-content::-webkit-scrollbar { display: none; }
+
+/* ── MATCH CARD ── */
+.match-card {
+  border-radius: 18px; overflow: hidden; flex-shrink: 0;
+  border: 1px solid var(--bl);
+}
+/* AVANT — état actuel */
+.match-card.old-pronostique {
+  background: var(--s2);
+  border-top: 3px solid var(--orange);
+}
+.match-card.old-disponible {
+  background: var(--s2);
+  border-top: 3px solid var(--orange);
+}
+/* APRÈS — nouveau design */
+.match-card.new-pronostique {
+  background: linear-gradient(160deg, rgba(34,197,94,.09) 0%, var(--s2) 55%);
+  border-left: 4px solid var(--green);
+  border-color: rgba(34,197,94,.25);
+}
+.match-card.new-disponible {
+  background: var(--s2);
+  border-left: 4px solid var(--orange);
+  border-color: var(--bl);
+}
+
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px 0;
+}
+.card-meta { display: flex; align-items: center; gap: 8px; }
+.card-sport-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.2);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.card-datetime { font-size: 12px; color: var(--t2); font-family: var(--fc); }
+
+/* badges */
+.badge-old-prono {
+  background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.3);
+  color: var(--green); border-radius: 8px;
+  padding: 4px 10px; font-size: 12px; font-weight: 700;
+}
+.badge-new-prono {
+  background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.35);
+  color: var(--green); border-radius: 8px;
+  padding: 5px 12px; font-size: 12px; font-weight: 800;
+}
+.badge-disponible {
+  background: rgba(245,158,11,.12); border: 1px solid rgba(245,158,11,.3);
+  color: var(--orange); border-radius: 8px;
+  padding: 5px 12px; font-size: 12px; font-weight: 700;
+}
+
+/* ── TEAMS — AVANT ── */
+.teams-row-old {
+  display: flex; align-items: center;
+  padding: 12px 16px 14px; gap: 8px;
+}
+.team-old {
+  flex: 1; display: flex; align-items: center; gap: 8px;
+}
+.team-old.right { flex-direction: row-reverse; justify-content: flex-start; }
+.team-logo-old {
+  width: 36px; height: 36px; border-radius: 9999px;
+  background: #fff; overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.team-logo-old img { width: 100%; height: 100%; object-fit: contain; }
+.team-name-old {
+  font-size: 14px; font-weight: 700; color: var(--t);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 110px;
+}
+.vs-old {
+  font-size: 12px; font-weight: 700; color: var(--t3);
+  flex-shrink: 0; padding: 0 4px;
+}
+
+/* CTA AVANT */
+.cta-old {
+  margin: 0 14px 14px;
+  background: var(--orange); color: var(--bg);
+  border-radius: 12px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 800; gap: 8px;
+}
+
+/* ── TEAMS — APRÈS ── */
+.teams-row-new {
+  display: flex; align-items: center;
+  padding: 16px 16px 14px; gap: 12px;
+}
+.team-new {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 8px;
+}
+.team-logo-new {
+  width: 56px; height: 56px; border-radius: 18px;
+  background: #fff; overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+}
+.team-logo-new img { width: 80%; height: 80%; object-fit: contain; }
+.team-fullname {
+  font-size: 14px; font-weight: 800; color: var(--t);
+  text-align: center; line-height: 1.2;
+}
+.team-city-new {
+  font-size: 10px; font-weight: 600; color: var(--t3);
+  text-transform: uppercase; letter-spacing: .5px;
+  text-align: center; margin-top: -4px;
+}
+.vs-new {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0;
+}
+.vs-circle {
+  width: 40px; height: 40px; border-radius: 9999px;
+  background: var(--s3); border: 1px solid var(--bl);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; color: var(--t3);
+}
+.vs-time-new { font-size: 10px; color: var(--t3); font-family: var(--fc); font-weight: 600; }
+
+/* STRIP votre choix */
+.strip-choix {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(34,197,94,.09); border-top: 1px solid rgba(34,197,94,.2);
+  padding: 10px 16px;
+}
+.strip-logo {
+  width: 28px; height: 28px; border-radius: 9px;
+  background: #fff; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.strip-logo img { width: 80%; height: 80%; object-fit: contain; }
+.strip-text { flex: 1; }
+.strip-label-top { font-size: 10px; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .5px; }
+.strip-label-val { font-size: 13px; font-weight: 700; color: var(--t); margin-top: 1px; }
+.strip-pts { font-size: 14px; font-weight: 900; color: var(--gold); font-family: var(--fc); }
+.strip-chevron { font-size: 18px; color: var(--t3); }
+
+/* CTA APRÈS */
+.cta-new {
+  margin: 0 14px 14px;
+  background: var(--orange); color: var(--bg);
+  border-radius: 12px; height: 48px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; gap: 8px;
+}
+.cta-sub {
+  margin: -10px 14px 12px;
+  font-size: 11px; color: var(--orange);
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ── STATS WIDGET ── */
+.stats-widget {
+  background: var(--s2); border: 1px solid var(--bl);
+  border-radius: 16px; padding: 16px;
+  display: flex; align-items: center; flex-shrink: 0;
+}
+.stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stat-item + .stat-item { border-left: 1px solid var(--bl); }
+.stat-icon { font-size: 16px; }
+.stat-value { font-size: 18px; font-weight: 900; color: var(--t); font-family: var(--fc); }
+.stat-label { font-size: 9px; color: var(--t3); font-weight: 700; text-transform: uppercase; letter-spacing: .5px; text-align: center; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  display: flex; border-top: 1px solid var(--bl);
+  padding: 10px 0 20px; background: #0a0e1a; flex-shrink: 0;
+}
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding-top: 4px; }
+.nav-ic { font-size: 22px; }
+.nav-lbl { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.nav-item.active .nav-lbl, .nav-item.active .nav-ic { color: var(--cyan); }
+.nav-item.inactive .nav-lbl, .nav-item.inactive .nav-ic { color: var(--t3); }
+
+/* ── ANNOTATIONS ── */
+.annotation-col { display: flex; flex-direction: column; gap: 16px; justify-content: center; max-width: 260px; }
+.anno { display: flex; flex-direction: column; gap: 6px; }
+.anno-tag {
+  font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+  padding: 3px 10px; border-radius: 4px; display: inline-flex; width: fit-content;
+}
+.anno-tag.fix { background: rgba(34,197,94,.15); color: var(--green); }
+.anno-tag.add { background: rgba(0,229,255,.10); color: var(--cyan); }
+.anno-title { font-size: 14px; font-weight: 700; color: var(--t); }
+.anno-desc { font-size: 12px; color: var(--t2); line-height: 1.5; }
+
+.divider-label {
+  text-align: center; font-size: 11px; font-weight: 700; color: var(--t3);
+  text-transform: uppercase; letter-spacing: 1px;
+  display: flex; align-items: center; gap: 12px;
+  white-space: nowrap;
+}
+.divider-label::before, .divider-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--bl);
+}
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <strong>PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+  <a class="active" href="screens-matchday-redesign.html">🏀 Matchday v2</a>
+</div>
+
+<div style="max-width:1300px;margin:0 auto">
+
+  <div style="margin-bottom:32px">
+    <div class="divider-label">LeagueMatchdayScreen — Avant → Après</div>
+  </div>
+
+  <div class="screens">
+
+    <!-- ═══════════ AVANT ═══════════ -->
+    <div style="display:flex;align-items:center;gap:32px">
+      <div class="phone-col">
+        <div class="phone-label" style="color:var(--t3)">AVANT — État actuel</div>
+        <div class="phone" style="border-color:#1a2540">
+          <div class="status-bar">
+            <span class="time">12:50</span>
+            <div class="status-icons">
+              <span>▲</span><span>◀</span><span>▌▌</span><span>🔋</span>
+            </div>
+          </div>
+
+          <div class="screen-header">
+            <div class="back-btn">←</div>
+            <div class="header-info">
+              <h1>NBA · Matchday</h1>
+              <p>1 compétition</p>
+            </div>
+            <div class="classement-btn">🏆 Classement</div>
+          </div>
+
+          <div class="date-tabs">
+            <div class="date-tab active">
+              <div class="date-badge">2</div>
+              <span class="date-tab-date">4 juin</span>
+              <span class="date-tab-sub">2 matchs</span>
+            </div>
+            <div class="date-tab inactive">
+              <div class="date-badge">2</div>
+              <span class="date-tab-date">9 juin</span>
+              <span class="date-tab-sub">2 matchs</span>
+            </div>
+          </div>
+
+          <div class="scroll-content">
+
+            <!-- Card pronostiqué — AVANT -->
+            <div class="match-card old-pronostique">
+              <div class="card-header">
+                <div class="card-meta">
+                  <div class="card-sport-icon">🏀</div>
+                  <span class="card-datetime">jeu. 4 juin · 08:30</span>
+                </div>
+                <!-- Pas de badge état côté card header -->
+              </div>
+
+              <div class="teams-row-old">
+                <div class="team-old">
+                  <div class="team-logo-old">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/134.png"
+                         onerror="this.parentElement.innerHTML='SA'"
+                         alt="Spurs">
+                  </div>
+                  <span class="team-name-old">San Antonio S...</span>
+                </div>
+                <span class="vs-old">VS</span>
+                <div class="team-old right">
+                  <div class="team-logo-old">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/133.png"
+                         onerror="this.parentElement.innerHTML='NY'"
+                         alt="Knicks">
+                  </div>
+                  <span class="team-name-old">New York Kni...</span>
+                </div>
+              </div>
+
+              <div class="cta-old" style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--green);margin-bottom:14px">
+                ✓ Pronostiqué
+              </div>
+            </div>
+
+            <!-- Card disponible — AVANT -->
+            <div class="match-card old-disponible">
+              <div class="card-header">
+                <div class="card-meta">
+                  <div class="card-sport-icon">🏀</div>
+                  <span class="card-datetime">sam. 6 juin · 08:30</span>
+                </div>
+              </div>
+
+              <div class="teams-row-old">
+                <div class="team-old">
+                  <div class="team-logo-old">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/134.png"
+                         onerror="this.parentElement.innerHTML='SA'"
+                         alt="Spurs">
+                  </div>
+                  <span class="team-name-old">San Antonio S...</span>
+                </div>
+                <span class="vs-old">VS</span>
+                <div class="team-old right">
+                  <div class="team-logo-old">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/133.png"
+                         onerror="this.parentElement.innerHTML='NY'"
+                         alt="Knicks">
+                  </div>
+                  <span class="team-name-old">New York Kni...</span>
+                </div>
+              </div>
+
+              <div class="cta-old">Pronostiquer  4j</div>
+            </div>
+
+            <!-- Espace vide en bas — pas de widget -->
+            <div style="height:60px;border:1px dashed var(--bl);border-radius:12px;display:flex;align-items:center;justify-content:center">
+              <span style="font-size:11px;color:var(--t3);font-style:italic">Widget stats absent</span>
+            </div>
+
+          </div>
+
+          <div class="bottom-nav">
+            <div class="nav-item active"><span class="nav-ic">📅</span><span class="nav-lbl">Matchday</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">🏆</span><span class="nav-lbl">Compétitions</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">🎯</span><span class="nav-lbl">Pronostics</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">📊</span><span class="nav-lbl">Classement</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">👤</span><span class="nav-lbl">Profil</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flèche -->
+      <div style="font-size:36px;color:var(--orange);font-weight:900;flex-shrink:0">→</div>
+
+      <!-- ═══════════ APRÈS ═══════════ -->
+      <div class="phone-col">
+        <div class="phone-label" style="color:var(--green)">APRÈS — Redesign</div>
+        <div class="phone" style="border-color:#1a3020">
+          <div class="status-bar">
+            <span class="time">12:50</span>
+            <div class="status-icons">
+              <span>▲</span><span>◀</span><span>▌▌</span><span>🔋</span>
+            </div>
+          </div>
+
+          <div class="screen-header">
+            <div class="back-btn">←</div>
+            <div class="header-info">
+              <h1>NBA · Matchday</h1>
+              <p>1 compétition</p>
+            </div>
+            <div class="classement-btn">🏆 Classement</div>
+          </div>
+
+          <div class="date-tabs">
+            <div class="date-tab active">
+              <div class="date-badge">2</div>
+              <span class="date-tab-date">4 juin</span>
+              <span class="date-tab-sub">2 matchs</span>
+            </div>
+            <div class="date-tab inactive">
+              <div class="date-badge">2</div>
+              <span class="date-tab-date">9 juin</span>
+              <span class="date-tab-sub">2 matchs</span>
+            </div>
+          </div>
+
+          <div class="scroll-content">
+
+            <!-- Card pronostiqué — APRÈS -->
+            <div class="match-card new-pronostique">
+              <div class="card-header">
+                <div class="card-meta">
+                  <div class="card-sport-icon">🏀</div>
+                  <span class="card-datetime">jeu. 4 juin · 08:30</span>
+                </div>
+                <div class="badge-new-prono">✓ Pronostiqué</div>
+              </div>
+
+              <div class="teams-row-new">
+                <div class="team-new">
+                  <div class="team-logo-new">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/134.png"
+                         onerror="this.parentElement.textContent='SA'"
+                         alt="Spurs">
+                  </div>
+                  <div class="team-fullname">Spurs</div>
+                  <div class="team-city-new">San Antonio</div>
+                </div>
+                <div class="vs-new">
+                  <div class="vs-circle">VS</div>
+                  <div class="vs-time-new">08:30</div>
+                </div>
+                <div class="team-new">
+                  <div class="team-logo-new">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/133.png"
+                         onerror="this.parentElement.textContent='NY'"
+                         alt="Knicks">
+                  </div>
+                  <div class="team-fullname">Knicks</div>
+                  <div class="team-city-new">New York</div>
+                </div>
+              </div>
+
+              <!-- Strip votre choix -->
+              <div class="strip-choix">
+                <div class="strip-logo">
+                  <img src="https://apiv2.allsportsapi.com/logo/logo_teams/134.png"
+                       onerror="this.parentElement.textContent='SA'"
+                       alt="">
+                </div>
+                <div class="strip-text">
+                  <div class="strip-label-top">Votre choix</div>
+                  <div class="strip-label-val">Spurs gagnant</div>
+                </div>
+                <span class="strip-pts">+15 pts ⭐</span>
+                <span class="strip-chevron">›</span>
+              </div>
+            </div>
+
+            <!-- Card disponible — APRÈS -->
+            <div class="match-card new-disponible">
+              <div class="card-header">
+                <div class="card-meta">
+                  <div class="card-sport-icon">🏀</div>
+                  <span class="card-datetime">sam. 6 juin · 08:30</span>
+                </div>
+                <div class="badge-disponible">⭐ +20 pts potentiels</div>
+              </div>
+
+              <div class="teams-row-new">
+                <div class="team-new">
+                  <div class="team-logo-new">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/134.png"
+                         onerror="this.parentElement.textContent='SA'"
+                         alt="Spurs">
+                  </div>
+                  <div class="team-fullname">Spurs</div>
+                  <div class="team-city-new">San Antonio</div>
+                </div>
+                <div class="vs-new">
+                  <div class="vs-circle">VS</div>
+                  <div class="vs-time-new">08:30</div>
+                </div>
+                <div class="team-new">
+                  <div class="team-logo-new">
+                    <img src="https://apiv2.allsportsapi.com/logo/logo_teams/133.png"
+                         onerror="this.parentElement.textContent='NY'"
+                         alt="Knicks">
+                  </div>
+                  <div class="team-fullname">Knicks</div>
+                  <div class="team-city-new">New York</div>
+                </div>
+              </div>
+
+              <div class="cta-new">🎯 Pronostiquer →</div>
+              <div class="cta-sub">⚡ +20 pts Early Bird si tu joues maintenant</div>
+            </div>
+
+            <!-- Stats widget -->
+            <div class="stats-widget">
+              <div class="stat-item">
+                <span class="stat-icon">👑</span>
+                <span class="stat-value">#12</span>
+                <span class="stat-label">Votre rang</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-icon">⭐</span>
+                <span class="stat-value">1 245</span>
+                <span class="stat-label">Points</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-icon">👥</span>
+                <span class="stat-value">8</span>
+                <span class="stat-label">Participants</span>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="bottom-nav">
+            <div class="nav-item active"><span class="nav-ic">📅</span><span class="nav-lbl">Matchday</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">🏆</span><span class="nav-lbl">Compétitions</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">🎯</span><span class="nav-lbl">Pronostics</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">📊</span><span class="nav-lbl">Classement</span></div>
+            <div class="nav-item inactive"><span class="nav-ic">👤</span><span class="nav-lbl">Profil</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /avant-après row -->
+
+    <!-- ═══════════ ANNOTATIONS ═══════════ -->
+    <div class="annotation-col">
+      <div class="anno">
+        <span class="anno-tag fix">Fix</span>
+        <div class="anno-title">Noms non tronqués</div>
+        <div class="anno-desc">"San Antonio S..." → logo 56px centré au-dessus de "Spurs" + sous-titre "San Antonio". Nom complet toujours lisible.</div>
+      </div>
+      <div class="anno">
+        <span class="anno-tag add">Nouveau</span>
+        <div class="anno-title">Strip "Votre choix"</div>
+        <div class="anno-desc">Pour les matchs pronostiqués : bande verte montrant le logo de l'équipe choisie, le libellé du prono, et les points potentiels.</div>
+      </div>
+      <div class="anno">
+        <span class="anno-tag fix">Fix</span>
+        <div class="anno-title">Différenciation visuelle</div>
+        <div class="anno-desc">Pronostiqué = fond vert teinté + bordure gauche verte. Disponible = fond neutre + bordure gauche orange. Les deux cartes ne se ressemblent plus.</div>
+      </div>
+      <div class="anno">
+        <span class="anno-tag add">Nouveau</span>
+        <div class="anno-title">Badge état dans le header</div>
+        <div class="anno-desc">"✓ Pronostiqué" dans le coin supérieur droit de la carte (pas en bas comme un bouton), avec "⭐ +20 pts potentiels" pour les matchs à pronostiquer.</div>
+      </div>
+      <div class="anno">
+        <span class="anno-tag add">Nouveau</span>
+        <div class="anno-title">Widget stats ligue</div>
+        <div class="anno-desc">3 colonnes en bas de liste : rang dans la ligue, total de points, nombre de participants. Contexte immédiat sans changer d'écran.</div>
+      </div>
+      <div class="anno">
+        <span class="anno-tag fix">Fix</span>
+        <div class="anno-title">CTA — hauteur réduite</div>
+        <div class="anno-desc">52px → 48px, libellé "Pronostiquer 4j" remplacé par "🎯 Pronostiquer →" avec mention Early Bird en dessous.</div>
+      </div>
+    </div>
+
+  </div><!-- /screens -->
+</div>
+
+</body>
+</html>

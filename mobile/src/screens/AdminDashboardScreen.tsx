@@ -13,6 +13,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { adminService, AdminStats } from '../services/admin.service';
 import { tokenStorage } from '../utils/tokenStorage';
+import { BackButton } from '../components/atoms';
 
 type RootStackParamList = {
   AdminDashboard: undefined;
@@ -51,9 +52,7 @@ const AdminDashboardScreen: React.FC = () => {
     <View style={styles.container}>
       <SafeAreaView style={{ flex: 1 }}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Text style={styles.backArrow}>‹</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.title}>Administration</Text>
           <View style={{ width: 36 }} />
         </View>
@@ -160,8 +159,6 @@ const AdminDashboardScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container:          { flex: 1, backgroundColor: '#0F172A' },
   header:             { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
-  backBtn:            { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  backArrow:          { color: '#E2E8F0', fontSize: 28, fontWeight: '300' },
   title:              { color: '#E2E8F0', fontSize: 18, fontWeight: '700' },
   content:            { padding: 16, gap: 12 },
   metricsRow:         { flexDirection: 'row', gap: 12, marginBottom: 8 },

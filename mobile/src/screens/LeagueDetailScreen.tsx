@@ -18,6 +18,7 @@ import { tokenStorage } from '../utils/tokenStorage';
 import type { League, LeagueMember, AvailableCompetition } from '../types/league.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
+import { BackButton } from '../components/atoms';
 
 const SPORT_ICONS: Record<string, string> = {
   football: '⚽',
@@ -153,9 +154,7 @@ const LeagueDetailScreen: React.FC = () => {
     <>
       <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} activeOpacity={0.7}>
-            <Text style={styles.backArrow}>←</Text>
-          </TouchableOpacity>
+          <BackButton onPress={() => navigation.goBack()} />
           <Text style={styles.headerTitle} numberOfLines={1}>{league.name}</Text>
         </View>
 
@@ -319,8 +318,6 @@ const styles = StyleSheet.create({
   loadingContainer: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', alignItems: 'center' },
 
   header:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.md },
-  backBtn:     { width: 36, height: 36, borderRadius: radius.md, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  backArrow:   { fontSize: 18, color: colors.t1, fontWeight: '700' },
   headerTitle: { fontSize: 22, fontWeight: '900', color: colors.t1, flex: 1 },
 
   scrollContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl * 2, gap: spacing.lg },

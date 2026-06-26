@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
+import { BackButton } from '../components/atoms';
 import type { League } from '../types/league.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
@@ -40,6 +41,7 @@ const MyLeaguesScreen: React.FC = () => {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
+        <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle}>Mes Leagues</Text>
       </View>
 
@@ -112,7 +114,7 @@ const MyLeaguesScreen: React.FC = () => {
 const styles = StyleSheet.create({
   safe:          { flex: 1, backgroundColor: colors.bg },
   loader:        { marginTop: spacing.xl * 2 },
-  header:        { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.md },
+  header:        { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm },
   headerTitle:   { fontSize: 28, fontWeight: '900', color: colors.t1 },
   actions:       { flexDirection: 'row', paddingHorizontal: spacing.lg, gap: spacing.md, marginBottom: spacing.lg },
   actionPrimary: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: radius.full, backgroundColor: colors.cyan },

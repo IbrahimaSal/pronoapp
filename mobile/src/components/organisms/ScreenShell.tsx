@@ -6,9 +6,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
+import { BackButton } from '../atoms';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
@@ -64,9 +64,7 @@ export const ScreenShell: React.FC<ScreenShellProps> = ({
       {hasHeader && (
         <View style={styles.header}>
           {onBack ? (
-            <TouchableOpacity style={styles.backBtn} onPress={onBack} activeOpacity={0.7} hitSlop={{ top: 8, left: 8, bottom: 8, right: 8 }}>
-              <Text style={styles.backIcon}>‹</Text>
-            </TouchableOpacity>
+            <BackButton onPress={onBack} />
           ) : (
             <View style={styles.headerSide} />
           )}
@@ -92,8 +90,6 @@ const styles = StyleSheet.create({
   flex:              { flex: 1 },
   loadingCenter:     { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header:            { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  backBtn:           { padding: spacing.xs },
-  backIcon:          { fontSize: 28, color: colors.t1, lineHeight: 30 },
   title:             { ...typography.h2, color: colors.t1, flex: 1, textAlign: 'center' },
   headerSide:        { width: 40, alignItems: 'flex-end' },
   scrollContent:     { paddingHorizontal: spacing.md, paddingBottom: spacing.xxl },
