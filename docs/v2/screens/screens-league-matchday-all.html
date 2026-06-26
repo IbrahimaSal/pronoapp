@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PronoApp — LeagueMatchday complet + CompétitionDetail</title>
+<style>
+  :root {
+    --bg:#080c12;--s1:#0f1520;--s2:#161e2e;--s3:#1e293b;
+    --b:#1e293b;--bl:#2d3f57;
+    --t:#f1f5f9;--t2:#94a3b8;--t3:#4b5e78;
+    --cyan:#00e5ff;--cd:rgba(0,229,255,.12);
+    --blue:#3b82f6;--bd:rgba(59,130,246,.12);
+    --green:#22c55e;--gd:rgba(34,197,94,.12);
+    --orange:#f59e0b;--od:rgba(245,158,11,.12);
+    --red:#ef4444;--rd:rgba(239,68,68,.12);
+    --purple:#a78bfa;--pd:rgba(167,139,250,.12);
+    --gold:#fbbf24;
+    --fu:'Outfit',sans-serif;--fc:'DM Mono',monospace;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg);color:var(--t);font-family:var(--fu);padding:32px; }
+  .nav-bar { background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50;margin:-32px -32px 32px; }
+  .nav-bar strong { color:var(--cyan);margin-right:6px; }
+  .nav-bar a { font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b); }
+  .nav-bar a:hover { background:var(--s2);color:var(--t); }
+  .nav-bar a.active { background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25); }
+  .screens { display:flex;flex-wrap:wrap;gap:32px;justify-content:center; }
+  .phone { background:var(--s1);border-radius:26px;border:2px solid var(--bl);width:375px;min-height:780px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6); }
+  .label { text-align:center;font-size:10px;color:var(--t3);margin-top:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px; }
+  .status-bar { display:flex;justify-content:space-between;padding:4px 12px 0;font-size:8px;color:var(--t3);font-family:var(--fc); }
+  .notch { height:6px;background:var(--bg);display:flex;justify-content:center;align-items:center;padding-top:1px; }
+  .notch-pill { width:40px;height:3px;border-radius:2px;background:var(--bl); }
+  .scroll-body { flex:1;overflow-y:auto;padding:0 0 16px; }
+  /* Header */
+  .screen-header { display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--b); }
+  .back-btn { width:36px;height:36px;border-radius:9px;background:var(--s3);display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .back-chevron { width:18px;height:18px;stroke:var(--t);fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round; }
+  .header-info { flex:1;min-width:0; }
+  .header-title { font-size:15px;font-weight:700;color:var(--t);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .header-sub { font-size:12px;color:var(--t2);margin-top:2px; }
+  /* Date group */
+  .date-group { padding:16px 16px 0; }
+  .date-label { font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;display:flex;align-items:center;gap:8px; }
+  .date-label::after { content:'';flex:1;height:1px;background:var(--b); }
+  /* Match card */
+  .match-card { background:var(--s2);border-radius:16px;padding:12px 16px;margin-bottom:8px;border:1px solid var(--b); }
+  .match-card.live-card { border-color:rgba(239,68,68,.3);background:linear-gradient(135deg,var(--s2),rgba(239,68,68,.04)); }
+  .match-card.finished-won { border-color:rgba(34,197,94,.2); }
+  .match-row { display:flex;align-items:center;gap:8px; }
+  .team-name { flex:1;font-size:14px;font-weight:700;color:var(--t); }
+  .team-name.right { text-align:right; }
+  .team-name.dim { color:var(--t3); }
+  .score-box { background:var(--s3);border-radius:8px;padding:4px 10px;font-family:var(--fc);font-weight:800;font-size:17px;color:var(--t);border:1px solid var(--bl);white-space:nowrap; }
+  .score-box.live { background:var(--rd);border-color:rgba(239,68,68,.3);color:var(--red); }
+  .score-box.finished { background:var(--s3);color:var(--t2); }
+  .score-box.time { color:var(--cyan);font-size:14px; }
+  /* Meta row */
+  .meta-row { display:flex;align-items:center;justify-content:space-between;margin-top:8px; }
+  .meta-left { display:flex;align-items:center;gap:6px; }
+  .badge { padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:.5px; }
+  .badge-live { background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3); }
+  .badge-finished { background:var(--s3);color:var(--t3);border:1px solid var(--b); }
+  .badge-prono { background:var(--cd);color:var(--cyan);border:1px solid rgba(0,229,255,.2); }
+  .badge-points-ok { background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.2); }
+  .badge-points-ko { background:var(--s3);color:var(--t3);border:1px solid var(--b); }
+  .badge-potential { background:var(--s3);color:var(--t2);border:1px solid var(--b); }
+  .prono-score { font-family:var(--fc);font-size:12px;color:var(--t2); }
+  /* Summary bar */
+  .summary-bar { background:var(--s2);margin:16px 16px 0;border-radius:12px;padding:12px 16px;border:1px solid var(--b);display:flex;gap:16px;justify-content:space-between; }
+  .sum-item { text-align:center; }
+  .sum-val { font-family:var(--fc);font-size:18px;font-weight:800;color:var(--cyan); }
+  .sum-val.green { color:var(--green); }
+  .sum-label { font-size:10px;color:var(--t3);margin-top:2px; }
+  /* Competition selector (league context) */
+  .comp-tabs { display:flex;gap:8px;padding:12px 16px;overflow-x:auto; }
+  .comp-tab { padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--b);white-space:nowrap;flex-shrink:0;cursor:pointer; }
+  .comp-tab.active { background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25); }
+  .comp-tab.inactive { background:var(--s2);color:var(--t2); }
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <strong>PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+  <a href="screens-league-matchday-all.html" class="active">🏅 League Matchday</a>
+</div>
+
+<div class="screens">
+
+  <!-- ══════════════════════════════════════════════════════
+       PHONE 1 — LeagueMatchday : vue Ligue des Champions
+       depuis contexte "Ma League"
+  ══════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status-bar"><span>9:41</span><span>5G ▌▌▌</span></div>
+
+      <!-- Header -->
+      <div class="screen-header">
+        <div class="back-btn">
+          <svg class="back-chevron" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="header-info">
+          <div class="header-title">Ligue des Champions</div>
+          <div class="header-sub">Les Invincibles · 8 matchs</div>
+        </div>
+      </div>
+
+      <!-- Selector compétitions de la league -->
+      <div class="comp-tabs">
+        <div class="comp-tab active">⚽ Ligue des Champions</div>
+        <div class="comp-tab inactive">⚽ Premier League</div>
+        <div class="comp-tab inactive">⚽ Ligue 1</div>
+      </div>
+
+      <!-- Score récap -->
+      <div class="summary-bar">
+        <div class="sum-item">
+          <div class="sum-val green">+312</div>
+          <div class="sum-label">pts gagnés</div>
+        </div>
+        <div class="sum-item">
+          <div class="sum-val">5/6</div>
+          <div class="sum-label">pronos soumis</div>
+        </div>
+        <div class="sum-item">
+          <div class="sum-val">3</div>
+          <div class="sum-label">exacts</div>
+        </div>
+      </div>
+
+      <div class="scroll-body">
+
+        <!-- ── PASSÉS ── -->
+        <div class="date-group">
+          <div class="date-label">Mer. 25 juin</div>
+
+          <!-- Terminé · Prono exact → points verts -->
+          <div class="match-card finished-won">
+            <div class="match-row">
+              <div class="team-name">PSG</div>
+              <div class="score-box finished">2 – 1</div>
+              <div class="team-name right dim">Bayern</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score">Mon prono : 2–1</span>
+              </div>
+              <span class="badge badge-points-ok">+85 pts ✓</span>
+            </div>
+          </div>
+
+          <!-- Terminé · Prono raté → gris -->
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name dim">Real Madrid</div>
+              <div class="score-box finished">3 – 0</div>
+              <div class="team-name right">Man City</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score">Mon prono : 1–1</span>
+              </div>
+              <span class="badge badge-points-ko">+0 pts ✗</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="date-group">
+          <div class="date-label">Jeu. 26 juin</div>
+
+          <!-- Terminé · Prono exact -->
+          <div class="match-card finished-won">
+            <div class="match-row">
+              <div class="team-name">Arsenal</div>
+              <div class="score-box finished">1 – 0</div>
+              <div class="team-name right dim">Dortmund</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score">Mon prono : 1–0</span>
+              </div>
+              <span class="badge badge-points-ok">+120 pts ✓</span>
+            </div>
+          </div>
+
+          <!-- Terminé · Sans prono -->
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name dim">Barcelone</div>
+              <div class="score-box finished">2 – 2</div>
+              <div class="team-name right dim">Atlético</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score" style="color:var(--t3)">Non pronostiqué</span>
+              </div>
+              <span style="font-size:12px;color:var(--t3)">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── LIVE ── -->
+        <div class="date-group">
+          <div class="date-label" style="color:var(--red)">En cours · 26 juin</div>
+
+          <div class="match-card live-card">
+            <div class="match-row">
+              <div class="team-name">Liverpool</div>
+              <div class="score-box live">1 – 1</div>
+              <div class="team-name right">Inter</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-live" style="display:flex;align-items:center;gap:4px">
+                  <span style="width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(239,68,68,.7);display:inline-block"></span>
+                  LIVE 58'
+                </span>
+                <span class="prono-score">Mon prono : 2–1</span>
+              </div>
+              <span class="badge badge-potential">~107 pts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── À VENIR ── -->
+        <div class="date-group">
+          <div class="date-label">Ven. 27 juin</div>
+
+          <!-- Pronostiqué -->
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name">Bayern</div>
+              <div class="score-box time">20:45</div>
+              <div class="team-name right">Chelsea</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-prono">Pronostiqué ✓</span>
+                <span class="prono-score">2–0</span>
+              </div>
+              <span class="badge badge-potential">~95 pts</span>
+            </div>
+          </div>
+
+          <!-- Non pronostiqué -->
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name" style="color:var(--t2)">Juventus</div>
+              <div class="score-box time">18:30</div>
+              <div class="team-name right" style="color:var(--t2)">Porto</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span style="font-size:12px;color:var(--t3)">À pronostiquer</span>
+              </div>
+              <span style="font-size:12px;color:var(--cyan);font-weight:700">Pronostiquer →</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:24px"></div>
+      </div>
+    </div>
+    <div class="label">League Matchday — tous matchs + points</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       PHONE 2 — ResultsScreen : vue détail compétition
+       depuis contexte "Compétitions"
+  ══════════════════════════════════════════════════════ -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status-bar"><span>9:41</span><span>5G ▌▌▌</span></div>
+
+      <!-- Header -->
+      <div class="screen-header">
+        <div class="back-btn">
+          <svg class="back-chevron" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        </div>
+        <div class="header-info">
+          <div class="header-title">Ligue des Champions</div>
+          <div class="header-sub" style="display:flex;align-items:center;gap:6px">
+            <span>UEFA</span>
+            <span style="width:4px;height:4px;border-radius:50%;background:var(--t3);display:inline-block"></span>
+            <span>8 matchs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score récap (contexte compétitions — pas de league) -->
+      <div class="summary-bar">
+        <div class="sum-item">
+          <div class="sum-val green">+312</div>
+          <div class="sum-label">pts gagnés</div>
+        </div>
+        <div class="sum-item">
+          <div class="sum-val">5/8</div>
+          <div class="sum-label">pronos soumis</div>
+        </div>
+        <div class="sum-item">
+          <div class="sum-val">3</div>
+          <div class="sum-label">exacts</div>
+        </div>
+      </div>
+
+      <div class="scroll-body">
+
+        <!-- PASSÉS -->
+        <div class="date-group">
+          <div class="date-label">Mer. 25 juin</div>
+
+          <div class="match-card finished-won">
+            <div class="match-row">
+              <div class="team-name">PSG</div>
+              <div class="score-box finished">2 – 1</div>
+              <div class="team-name right dim">Bayern</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score">Mon prono : 2–1</span>
+              </div>
+              <span class="badge badge-points-ok">+85 pts ✓</span>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name dim">Real Madrid</div>
+              <div class="score-box finished">3 – 0</div>
+              <div class="team-name right">Man City</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score">Mon prono : 1–1</span>
+              </div>
+              <span class="badge badge-points-ko">+0 pts ✗</span>
+            </div>
+          </div>
+
+          <!-- Match sans prono dans le contexte compétition -->
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name dim">Napoli</div>
+              <div class="score-box finished">0 – 0</div>
+              <div class="team-name right dim">Benfica</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span style="font-size:12px;color:var(--t3)">Non pronostiqué</span>
+              </div>
+              <span style="font-size:12px;color:var(--t3)">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="date-group">
+          <div class="date-label">Jeu. 26 juin</div>
+
+          <div class="match-card finished-won">
+            <div class="match-row">
+              <div class="team-name">Arsenal</div>
+              <div class="score-box finished">1 – 0</div>
+              <div class="team-name right dim">Dortmund</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-finished">TERMINÉ</span>
+                <span class="prono-score">Mon prono : 1–0</span>
+              </div>
+              <span class="badge badge-points-ok">+120 pts ✓</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE -->
+        <div class="date-group">
+          <div class="date-label" style="color:var(--red)">En cours · 26 juin</div>
+
+          <div class="match-card live-card">
+            <div class="match-row">
+              <div class="team-name">Liverpool</div>
+              <div class="score-box live">1 – 1</div>
+              <div class="team-name right">Inter</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-live" style="display:flex;align-items:center;gap:4px">
+                  <span style="width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px rgba(239,68,68,.7);display:inline-block"></span>
+                  LIVE 58'
+                </span>
+                <span class="prono-score">Mon prono : 2–1</span>
+              </div>
+              <span class="badge badge-potential">~107 pts</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- À VENIR -->
+        <div class="date-group">
+          <div class="date-label">Ven. 27 juin</div>
+
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name">Bayern</div>
+              <div class="score-box time">20:45</div>
+              <div class="team-name right">Chelsea</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span class="badge badge-prono">Pronostiqué ✓</span>
+                <span class="prono-score">2–0</span>
+              </div>
+              <span class="badge badge-potential">~95 pts</span>
+            </div>
+          </div>
+
+          <div class="match-card">
+            <div class="match-row">
+              <div class="team-name" style="color:var(--t2)">Juventus</div>
+              <div class="score-box time">18:30</div>
+              <div class="team-name right" style="color:var(--t2)">Porto</div>
+            </div>
+            <div class="meta-row">
+              <div class="meta-left">
+                <span style="font-size:12px;color:var(--t3)">À pronostiquer</span>
+              </div>
+              <span style="font-size:12px;color:var(--cyan);font-weight:700">Pronostiquer →</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:24px"></div>
+      </div>
+    </div>
+    <div class="label">Compétition Detail — même richesse de données</div>
+  </div>
+
+</div><!-- /screens -->
+
+<div style="margin-top:40px;padding:24px;background:var(--s1);border-radius:16px;border:1px solid var(--b);max-width:820px;margin-left:auto;margin-right:auto">
+  <div style="font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Légende des états</div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:12px">
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-points-ok">+85 pts ✓</span><span style="color:var(--t2)">Prono soumis · match terminé · <strong>points attribués</strong></span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-points-ko">+0 pts ✗</span><span style="color:var(--t2)">Prono soumis · raté ou non scoré</span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-potential">~107 pts</span><span style="color:var(--t2)">Prono soumis · match en cours ou à venir · <strong>potentiel</strong></span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-prono">Pronostiqué ✓</span><span style="color:var(--t2)">Prono soumis · match à venir</span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-live">● LIVE 58'</span><span style="color:var(--t2)">Match en cours</span></div>
+    <div style="display:flex;align-items:center;gap:6px"><span class="badge badge-finished">TERMINÉ</span><span style="color:var(--t2)">Match passé</span></div>
+  </div>
+  <div style="margin-top:16px;font-size:12px;color:var(--t3)">
+    <strong style="color:var(--t2)">Différence League vs Compétition :</strong> Le contexte League ajoute le sélecteur de compétitions (tabs) et le sous-titre de la league. Le layout des cards est identique dans les deux contextes.
+  </div>
+</div>
+
+</body>
+</html>

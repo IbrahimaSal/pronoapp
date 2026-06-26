@@ -12,7 +12,7 @@
 |---|---|---|---|
 | [US-051](./US-051.md) | Reclassement backlog post-migration | 1 | ✅ Terminé (2026-06-24) |
 | [US-052](./US-052.md) | Cleanup complet : suppression sports + code mort + wipe DB | 10 | ✅ Terminé (2026-06-24) |
-| [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | ✅ Terminé (2026-06-24) |
+| [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | 🔵 En test — validation pending |
 | [US-054](./US-054.md) | Drapeaux équipes nationales : mapping TLA → ISO2 + flagcdn.com | 2 | ✅ Terminé (2026-06-24) |
 | [US-055](./US-055.md) | Intégration cotes (The Odds API) + multiplicateur scoring | 5 | ✅ Terminé (2026-06-24) |
 | [US-056](./US-056.md) + [US-057](./US-057.md) | Refonte cards matchs + quick predict + unification UI (ResultsScreen + SportEventsScreen + LeagueMatchdayScreen) | 6 | ✅ Code livré (2026-06-24) — vérif visuelle pending |
@@ -87,6 +87,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-060](./US-060.md) | Réactivité live : WS câblé + fix gap SCHEDULED→LIVE | 5 | ✅ Code livré (2026-06-26) — vérif visuelle pending |
 | [US-061](./US-061.md) | Réactivité live : WS câblé sur SportEventsScreen | 3 | ✅ Code livré (2026-06-26) — vérif visuelle pending |
 | [US-062](./US-062.md) | Réactivité live : WS câblé sur ResultsScreen | 2 | ✅ Code livré (2026-06-26) — vérif visuelle pending |
+| [US-063](./US-063.md) | Robustesse polling livescore : fenêtre UTC + score DB + WS detail | 3 | 🟡 En cours |
+| [US-064](./US-064.md) | Affichage minute de jeu en temps réel | ? | 🔵 À cadrer |
 | [BUG-001](./BUG-001.md) | Fixtures non ingérées après ajout d'une compétition | — | ✅ Résolu (2026-05-22) |
 
 ---
@@ -106,6 +108,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles                 | 8      | ✅ Terminé                    |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN)      | 8      | ✅ Terminé (2026-05-31)       |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY              | 8      | ✅ Terminé (2026-05-29)       |
+| [US-066](./US-066.md) | Matchday complet : tous matchs + points gagnés (League & Compét) | 3   | ✅ Terminé (2026-06-26)      |
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match                          | 8      | 🔧 À refondre                 |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus         | 10     | ✅ Terminé (2026-05-31)       |
 | [US-010](./US-010.md) | MyPredictions + ScoringBreakdown                               | 5      | ✅ Terminé (2026-05-31)       |
@@ -126,6 +129,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
+| [US-065](./US-065.md)   | Bouton retour unifié (BackButton atom + SVG chevron)              | 2      | ✅ Terminé (2026-06-26) |
 | [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | 🔧 À refondre           |
 | [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | 🔧 À refondre           |
 | [US-041](./US-041.md)   | Tennis TIMELINE : temps forts point par point (KEY_POINT)         | 3      | ⛔ V1-désactivé         |
@@ -187,6 +191,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-040](./US-040.md) | CreateLeague Wizard + Preset Scoring (correction US-016) | 8 | 2026-05-31 |
 | [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs | 8 | 2026-06-15 |
 | [US-017](./US-017.md) | AdminBadges : gestion des badges (SUPERADMIN) | 5 | 2026-06-16 |
+| [US-065](./US-065.md) | Bouton retour unifié (BackButton atom + SVG chevron) | 2 | 2026-06-26 |
+| [US-066](./US-066.md) | Matchday complet : tous matchs + points gagnés + scoring auto | 3 | 2026-06-26 |
 | [US-051](./US-051.md) | Reclassement backlog post-migration (28 tickets reclassés) | 1 | 2026-06-24 |
 
 ---
@@ -200,7 +206,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-059**
+- Dernier US : **US-066**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

@@ -55,7 +55,7 @@ export class CalculatePointsForEventUseCase {
     const leagueRuleMap = new Map(leagueRules.map(lr => [`${lr.league_id}:${lr.rule_id}`, lr]));
 
     const predictions = await this.prisma.predictions.findMany({
-      where: { fixture_id: fixtureId },
+      where: { fixture_id: fixtureId, scoring_status: 'PENDING' },
     });
 
     let predictionsScored = 0;

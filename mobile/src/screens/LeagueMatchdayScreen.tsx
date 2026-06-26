@@ -88,11 +88,7 @@ const groupByDay = (events: EventDetail[]): MatchdayGroup[] => {
     return { key, label, events: evts, hasLive, isNext: false };
   });
 
-  groups.sort((a, b) => {
-    if (a.hasLive && !b.hasLive) return -1;
-    if (!a.hasLive && b.hasLive) return 1;
-    return a.key.localeCompare(b.key);
-  });
+  groups.sort((a, b) => a.key.localeCompare(b.key));
 
   const now = Date.now();
   for (const g of groups) {
@@ -138,6 +134,7 @@ const LeagueMatchdayScreen: React.FC = () => {
         competitions.flatMap((lc: LeagueCompetition) => [
           eventsService.getEvents({ competitionId: lc.competitionId, status: 'SCHEDULED' }).catch(() => [] as EventDetail[]),
           eventsService.getEvents({ competitionId: lc.competitionId, status: 'LIVE'      }).catch(() => [] as EventDetail[]),
+          eventsService.getEvents({ competitionId: lc.competitionId, status: 'FINISHED'  }).catch(() => [] as EventDetail[]),
         ])
       );
 
@@ -164,14 +161,12 @@ const LeagueMatchdayScreen: React.FC = () => {
       setGroups(newGroups);
       setAllEvents(leagueEvents);
 
-      const predictableIds = leagueEvents
-        .filter(e => e.status === 'SCHEDULED' || e.status === 'LIVE')
-        .map(e => e.id);
-      if (predictableIds.length > 0) {
-        predictionsService.getMyPredictionsForEvents(predictableIds)
+      const allEventIds = leagueEvents.map(e => e.id);
+      if (allEventIds.length > 0) {
+        predictionsService.getMyPredictionsForEvents(allEventIds)
           .then((map) => {
             const next: Record<string, EventPredictionStatus | null> = {};
-            for (const id of predictableIds) next[id] = map[id] ?? null;
+            for (const id of allEventIds) next[id] = map[id] ?? null;
             setPronoMap(next);
           })
           .catch(() => {});
@@ -189,16 +184,23 @@ const LeagueMatchdayScreen: React.FC = () => {
 
   useEffect(() => { loadData(); }, [loadData]);
 
+  // Scroll la barre des journées pour centrer le tab sélectionné
+  useEffect(() => {
+    if (!selectedMatchday || groups.length === 0) return;
+    const idx = groups.findIndex(g => g.key === selectedMatchday);
+    if (idx < 0) return;
+    const offset = Math.max(0, idx * 72 - 140);
+    setTimeout(() => tabScrollRef.current?.scrollTo({ x: offset, animated: true }), 80);
+  }, [selectedMatchday, groups]);
+
   useFocusEffect(
     useCallback(() => {
-      const predictableIds = allEvents
-        .filter(e => e.status === 'SCHEDULED' || e.status === 'LIVE')
-        .map(e => e.id);
-      if (predictableIds.length === 0) return;
-      predictionsService.getMyPredictionsForEvents(predictableIds)
+      const allEventIds = allEvents.map(e => e.id);
+      if (allEventIds.length === 0) return;
+      predictionsService.getMyPredictionsForEvents(allEventIds)
         .then((map) => {
           const next: Record<string, EventPredictionStatus | null> = {};
-          for (const id of predictableIds) next[id] = map[id] ?? null;
+          for (const id of allEventIds) next[id] = map[id] ?? null;
           setPronoMap(next);
         })
         .catch(() => {});
@@ -238,7 +240,7 @@ const LeagueMatchdayScreen: React.FC = () => {
     await predictionsService.createPrediction(eventId, prediction);
     setPronoMap((prev) => ({
       ...prev,
-      [eventId]: { prediction, submittedAt: new Date().toISOString() },
+      [eventId]: { prediction, submittedAt: new Date().toISOString(), pointsEarned: null },
     }));
   }, []);
 
@@ -353,7 +355,7 @@ const LeagueMatchdayScreen: React.FC = () => {
               return (
                 <FixtureMatchCard
                   event={eventWithLiveScore}
-                  prediction={pred ? { prediction: pred.prediction } : null}
+                  prediction={pred ? { prediction: pred.prediction, pointsEarned: pred.pointsEarned ?? null } : null}
                   onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
                   onQuickSubmit={handleQuickSubmit}
                 />
