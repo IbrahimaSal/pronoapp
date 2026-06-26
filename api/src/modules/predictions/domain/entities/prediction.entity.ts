@@ -12,6 +12,7 @@ export class Prediction {
     public readonly oddsMultiplier: number | null,
     public readonly submittedAt: Date | null,
     public readonly pointsEarned: number | null,
+    public readonly pointsLive: number | null,
     public readonly breakdown: Record<string, any> | null,
     public readonly createdAt: Date,
     public readonly updatedAt: Date,
@@ -45,6 +46,7 @@ export class Prediction {
       data.submittedAt ?? now,
       null,
       null,
+      null,
       now,
       now,
     );
@@ -63,6 +65,7 @@ export class Prediction {
     odds_multiplier: any;
     submitted_at: Date | null;
     points_earned: number | null;
+    points_live: number | null;
     breakdown: any;
     created_at: Date;
     updated_at: Date;
@@ -80,6 +83,7 @@ export class Prediction {
       data.odds_multiplier != null ? Number(data.odds_multiplier) : null,
       data.submitted_at,
       data.points_earned,
+      data.points_live ?? null,
       data.breakdown as Record<string, any> | null,
       data.created_at,
       data.updated_at,
@@ -99,6 +103,7 @@ export class Prediction {
       oddsMultiplier: this.oddsMultiplier,
       submittedAt: this.submittedAt,
       pointsEarned: this.pointsEarned,
+      pointsLive: this.pointsLive,
       breakdown: this.breakdown,
       createdAt: this.createdAt,
       updatedAt: this.updatedAt,

@@ -5,6 +5,7 @@ export interface EventPredictionStatus {
   prediction:   Record<string, any>;
   submittedAt:  string | null;
   pointsEarned: number | null;
+  pointsLive:   number | null;
 }
 
 export interface LeagueMemberPrediction {
@@ -13,6 +14,7 @@ export interface LeagueMemberPrediction {
   avatarUrl:    string | null;
   prediction:   { homeScore: number; awayScore: number } | null;
   pointsEarned: number | null;
+  pointsLive:   number | null;
   breakdown:    BreakdownEntry[] | null;
   revealed:     boolean;
   isMe:         boolean;

@@ -355,7 +355,7 @@ const LeagueMatchdayScreen: React.FC = () => {
               return (
                 <FixtureMatchCard
                   event={eventWithLiveScore}
-                  prediction={pred ? { prediction: pred.prediction, pointsEarned: pred.pointsEarned ?? null } : null}
+                  prediction={pred ? { prediction: pred.prediction, pointsEarned: pred.pointsEarned ?? null, pointsLive: pred.pointsLive ?? null } : null}
                   onPress={() => navigation.navigate('EventDetail', { eventId: item.id })}
                   onQuickSubmit={handleQuickSubmit}
                 />

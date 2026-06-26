@@ -9,6 +9,7 @@ export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(MatchFinishedListener.name);
   private subscriber: Redis;
   private readonly inFlight = new Set<string>();
+  private readonly inFlightLive = new Set<string>();
 
   constructor(
     private readonly config: ConfigService,
@@ -25,14 +26,17 @@ export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
     // fixture:<id>:events channel — published by data-service state machine
     this.subscriber.psubscribe('fixture:*:events', (err) => {
       if (err) this.logger.error('Redis psubscribe error', err);
-      else this.logger.log('Listening for MATCH_FINISHED events');
+      else this.logger.log('Listening for fixture events (MATCH_FINISHED, SCORE_UPDATE)');
     });
 
     this.subscriber.on('pmessage', (_pattern, _channel, message) => {
       try {
         const payload = JSON.parse(message) as { event: string; fixtureId: string };
-        if (payload.event !== 'MATCH_FINISHED') return;
-        this.handleMatchFinished(payload.fixtureId).catch(() => {});
+        if (payload.event === 'MATCH_FINISHED') {
+          this.handleMatchFinished(payload.fixtureId).catch(() => {});
+        } else if (payload.event === 'SCORE_UPDATE') {
+          this.handleScoreUpdate(payload.fixtureId).catch(() => {});
+        }
       } catch {
         // malformed message — ignore
       }
@@ -65,6 +69,19 @@ export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
       }
     } catch (err: any) {
       this.logger.error(`Catch-up failed: ${err.message}`);
+    }
+  }
+
+  private async handleScoreUpdate(fixtureId: string): Promise<void> {
+    if (this.inFlightLive.has(fixtureId)) return;
+    this.inFlightLive.add(fixtureId);
+    try {
+      const result = await this.eventsService.triggerLiveScoring(fixtureId);
+      this.logger.debug(`Live points updated for ${result.predictionsUpdated} predictions on fixture ${fixtureId}`);
+    } catch (err: any) {
+      this.logger.warn(`Live scoring skipped for ${fixtureId}: ${err.message}`);
+    } finally {
+      this.inFlightLive.delete(fixtureId);
     }
   }
 

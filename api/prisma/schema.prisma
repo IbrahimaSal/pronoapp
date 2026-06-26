@@ -155,6 +155,7 @@ model predictions {
   odds_multiplier     Decimal?      @db.Decimal(4, 2)
   submitted_at        DateTime?     @db.Timestamptz(6)
   points_earned       Int?
+  points_live         Int?
   points_base         Int           @default(0)
   points_bonus_match  Int           @default(0)
   points_bonus_meta   Int           @default(0)

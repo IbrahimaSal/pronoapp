@@ -79,7 +79,16 @@ export class FixtureUpsertService {
       await this.stateMachine.transition(existing.id, newStatus, hash);
     } else if (newStatus === 'LIVE') {
       const hash = adapter.toLiveHash(rawMatch);
-      await this.stateMachine.updateLiveHash(existing.id, hash);
+      const homeScore = adapter.toHomeScore(rawMatch);
+      const awayScore = adapter.toAwayScore(rawMatch);
+      await Promise.all([
+        this.stateMachine.updateLiveHash(existing.id, hash),
+        this.repo.updateFixtureStatus(existing.id, {
+          status: 'LIVE',
+          ...(homeScore !== null ? { home_score: homeScore } : {}),
+          ...(awayScore !== null ? { away_score: awayScore } : {}),
+        }),
+      ]);
     } else if (newStatus === 'SCHEDULED' && currentStatus === 'SCHEDULED' && scheduledAt < new Date()) {
       // Kick-off has passed but provider API is still lagging on the status.
       // If a score is present, the match has started — force LIVE.

@@ -119,6 +119,7 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
       id: p.id,
       predictionData: p.prediction as Record<string, any>,
       pointsEarned: p.points_earned,
+      pointsLive: p.points_live,
       pointsBase: p.points_base,
       pointsBonusMatch: p.points_bonus_match,
       pointsMultiplier: Number(p.points_multiplier),

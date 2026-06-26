@@ -81,6 +81,7 @@ const MyPronoBand: React.FC<{
   prediction:   Prediction | null;
   onPredictNow: () => void;
 }> = ({ event, prediction, onPredictNow }) => {
+  const isLive      = event.status === 'LIVE';
   const isFinished  = event.status === 'FINISHED';
   const canPredict  = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
   const predHome    = prediction?.prediction?.homeScore;
@@ -103,18 +104,33 @@ const MyPronoBand: React.FC<{
     );
   }
 
+  const renderPointsBadge = () => {
+    if (isFinished && prediction.pointsEarned != null) {
+      return (
+        <View style={styles.pronoPtsBadge}>
+          <Text style={styles.pronoPtsBadgeText}>+{prediction.pointsEarned} pts 🏆</Text>
+        </View>
+      );
+    }
+    if (isLive && prediction.pointsLive != null) {
+      return (
+        <View style={styles.pronoPtsBadgeLive}>
+          <Text style={styles.pronoPtsBadgeLiveText}>+{prediction.pointsLive} pts ●</Text>
+        </View>
+      );
+    }
+    if (!isFinished) {
+      return <Text style={styles.pronoBandPending}>ℹ️ Calcul après le match</Text>;
+    }
+    return null;
+  };
+
   return (
     <View style={[styles.pronoBand, styles.pronoBandFilled]}>
       <Text style={[styles.pronoBandLabel, styles.pronoBandLabelFilled]}>MON PRONO</Text>
       <View style={styles.pronoBandRow}>
         <Text style={styles.pronoBandScore}>{hasPredict ? `${predHome} – ${predAway}` : '—'}</Text>
-        {isFinished && prediction.pointsEarned != null ? (
-          <View style={styles.pronoPtsBadge}>
-            <Text style={styles.pronoPtsBadgeText}>+{prediction.pointsEarned} pts 🏆</Text>
-          </View>
-        ) : !isFinished ? (
-          <Text style={styles.pronoBandPending}>ℹ️ Calcul après le match</Text>
-        ) : null}
+        {renderPointsBadge()}
       </View>
     </View>
   );
@@ -125,7 +141,8 @@ const MyPronoBand: React.FC<{
 const LeagueTab: React.FC<{
   league:        LeagueWithPredictions;
   kickoffPassed: boolean;
-}> = ({ league, kickoffPassed }) => {
+  isLive:        boolean;
+}> = ({ league, kickoffPassed, isLive }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   return (
@@ -167,9 +184,13 @@ const LeagueTab: React.FC<{
                 </Text>
               </View>
               <View style={styles.memberRight}>
-                <Text style={[styles.memberPoints, m.pointsEarned == null && styles.memberPointsMuted]}>
-                  {m.pointsEarned != null ? `+${m.pointsEarned} pts` : '—'}
-                </Text>
+                {m.pointsEarned != null ? (
+                  <Text style={styles.memberPoints}>+{m.pointsEarned} pts</Text>
+                ) : isLive && m.pointsLive != null ? (
+                  <Text style={styles.memberPointsLive}>+{m.pointsLive} pts ●</Text>
+                ) : (
+                  <Text style={styles.memberPointsMuted}>—</Text>
+                )}
               </View>
               {canExpand && (
                 <Text style={[styles.expandChevron, isExpanded && styles.expandChevronOpen]}>▶</Text>
@@ -291,9 +312,10 @@ const EventDetailScreen: React.FC = () => {
   }
 
   // Tabs : 1 onglet par league uniquement (pas de "Mon prono")
+  const isLive = displayedEvent.status === 'LIVE';
   const tabs: { label: string; render: () => React.ReactNode }[] = leagues.map(l => ({
     label: l.leagueName.length > 14 ? l.leagueName.slice(0, 14) + '…' : l.leagueName,
-    render: () => <LeagueTab league={l} kickoffPassed={kickoffPassed} />,
+    render: () => <LeagueTab league={l} kickoffPassed={kickoffPassed} isLive={isLive} />,
   }));
   // Clamp si la liste de leagues a rétréci après un refresh
   const safeTabIdx = tabs.length === 0 ? 0 : Math.min(activeTabIdx, tabs.length - 1);
@@ -392,6 +414,8 @@ const styles = StyleSheet.create({
   pronoBandPending:     { fontSize: 11, color: colors.t2 },
   pronoPtsBadge:        { backgroundColor: colors.green, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   pronoPtsBadgeText:    { fontSize: 13, fontWeight: '800', color: colors.bg },
+  pronoPtsBadgeLive:    { backgroundColor: colors.orangeDim, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderWidth: 1, borderColor: colors.orangeBorder },
+  pronoPtsBadgeLiveText:{ fontSize: 13, fontWeight: '800', color: colors.orange, lineHeight: 20 },
   predictBtnInline:     { backgroundColor: colors.cyan, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   predictBtnInlineText: { fontSize: 12, fontWeight: '700', color: colors.bg },
 
@@ -413,7 +437,8 @@ const styles = StyleSheet.create({
   memberProno:   { fontSize: 11, color: colors.t2, marginTop: 2 },
   memberRight:   { alignItems: 'flex-end' },
   memberPoints:      { fontSize: 13, fontWeight: '800', color: colors.green },
-  memberPointsMuted: { color: colors.t3 },
+  memberPointsLive:  { fontSize: 13, fontWeight: '800', color: colors.orange },
+  memberPointsMuted: { fontSize: 13, fontWeight: '800', color: colors.t3 },
   expandChevron:     { fontSize: 9, color: colors.t3, marginLeft: spacing.xs },
   expandChevronOpen: { transform: [{ rotate: '90deg' }], color: colors.cyan },
 

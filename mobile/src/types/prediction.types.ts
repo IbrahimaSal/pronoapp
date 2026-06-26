@@ -6,6 +6,7 @@ export interface Prediction {
   oddsSnapshot: Record<string, any> | null;
   oddsMultiplier?: number | null;
   pointsEarned: number | null;
+  pointsLive: number | null;
   breakdown: Record<string, any> | null;
   createdAt: string;
   updatedAt: string;
@@ -62,6 +63,7 @@ export interface PredictionListItem {
   id: string;
   predictionData: Record<string, any>;
   pointsEarned: number | null;
+  pointsLive: number | null;
   pointsBase: number;
   pointsBonusMatch: number;
   pointsMultiplier: number;

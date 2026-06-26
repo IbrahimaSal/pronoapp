@@ -4,6 +4,7 @@ import {
   ScoringRuleRepositoryContract,
 } from '../domain/contracts/scoring-rule.repository.contract';
 import { CalculatePointsForEventUseCase } from './use-cases/calculate-points-for-event.use-case';
+import { CalculateLivePointsUseCase } from './use-cases/calculate-live-points.use-case';
 import { PrismaService } from '../../../prisma/prisma.service';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class ScoringService {
     @Inject(SCORING_RULE_REPOSITORY)
     private readonly scoringRuleRepo: ScoringRuleRepositoryContract,
     private readonly calculatePointsUseCase: CalculatePointsForEventUseCase,
+    private readonly calculateLivePointsUseCase: CalculateLivePointsUseCase,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -40,5 +42,9 @@ export class ScoringService {
 
   async calculatePointsForEvent(eventId: string) {
     return this.calculatePointsUseCase.execute(eventId);
+  }
+
+  async calculateLivePointsForEvent(fixtureId: string) {
+    return this.calculateLivePointsUseCase.execute(fixtureId);
   }
 }

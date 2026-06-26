@@ -27,6 +27,7 @@ function computeOddsPercentages(
 export interface PredictionInfo {
   prediction: Record<string, any>;
   pointsEarned?: number | null;
+  pointsLive?:   number | null;
 }
 
 interface FixtureMatchCardProps {
@@ -194,7 +195,8 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
       activeOpacity={onPress ? 0.7 : 1}
       disabled={!onPress}
     >
-      <View style={styles.meta}>
+      {/* Ligne 1 : status pill | heure */}
+      <View style={styles.metaRow}>
         <View style={[styles.statusPill, statusPillStyle]}>
           <Text style={[styles.statusText, statusPillText]}>{statusLabel}</Text>
         </View>
@@ -204,34 +206,37 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
         }
       </View>
 
-      <View style={styles.teamsRow}>
-        <View style={styles.team}>
+      {/* Ligne 2 : équipe domicile | score | équipe extérieure */}
+      <View style={styles.cardRow}>
+        <View style={styles.colTeamLeft}>
           <TeamFlag logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} width={36} height={24} />
-          <Text style={styles.teamName} numberOfLines={2}>{event.homeCompetitor.name}</Text>
+          <Text style={[styles.teamName, styles.teamNameLeft]} numberOfLines={2}>{event.homeCompetitor.name}</Text>
         </View>
 
-        {canPredict && onQuickSubmit ? (
-          <InlineQuickForm
-            key={`${event.id}-${hasProno}`}
-            event={event}
-            existing={prediction?.prediction as { homeScore?: number; awayScore?: number } | undefined}
-            onSubmit={onQuickSubmit}
-          />
-        ) : hasScore ? (
-          <View style={[styles.scoreBox, (isLive || isImminent) && styles.scoreBoxLive]}>
-            <Text style={[styles.scoreText, (isLive || isImminent) && styles.scoreTextLive]}>
-              {event.homeScore} – {event.awayScore}
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.scoreBoxPending}>
-            <Text style={styles.scoreTextPending}>– vs –</Text>
-          </View>
-        )}
+        <View style={styles.colCenter}>
+          {canPredict && onQuickSubmit ? (
+            <InlineQuickForm
+              key={`${event.id}-${hasProno}`}
+              event={event}
+              existing={prediction?.prediction as { homeScore?: number; awayScore?: number } | undefined}
+              onSubmit={onQuickSubmit}
+            />
+          ) : hasScore ? (
+            <View style={[styles.scoreBox, (isLive || isImminent) && styles.scoreBoxLive]}>
+              <Text style={[styles.scoreText, (isLive || isImminent) && styles.scoreTextLive]}>
+                {event.homeScore} – {event.awayScore}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.scoreBoxPending}>
+              <Text style={styles.scoreTextPending}>– vs –</Text>
+            </View>
+          )}
+        </View>
 
-        <View style={styles.team}>
+        <View style={styles.colTeamRight}>
           <TeamFlag logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} width={36} height={24} />
-          <Text style={styles.teamName} numberOfLines={2}>{event.awayCompetitor.name}</Text>
+          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={2}>{event.awayCompetitor.name}</Text>
         </View>
       </View>
 
@@ -260,32 +265,48 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
       {/* Footer pour matchs LIVE ou imminents avec prono */}
       {showLiveBlock && (
         <View style={styles.pronoFooter}>
-          <Text style={styles.pronoFooterLabel}>
-            Mon prono : <Text style={styles.pronoFooterValue}>{predHome}–{predAway}</Text>
-          </Text>
-          {liveIndicator ? (
-            <Text style={[styles.liveIndicator, { color: liveIndicator.color }]}>
-              {liveIndicator.text}
+          <View style={styles.colLeft}>
+            <Text style={styles.pronoFooterLabel}>
+              Mon prono : <Text style={styles.pronoFooterValue}>{predHome}–{predAway}</Text>
             </Text>
-          ) : (
-            <Text style={[styles.liveIndicator, { color: colors.t2 }]}>⏳ En attente</Text>
-          )}
+          </View>
+          <View style={styles.colCenter}>
+            {liveIndicator ? (
+              <Text style={[styles.liveIndicator, { color: liveIndicator.color }]}>
+                {liveIndicator.text}
+              </Text>
+            ) : (
+              <Text style={[styles.liveIndicator, { color: colors.t2 }]}>⏳ En attente</Text>
+            )}
+          </View>
+          <View style={styles.colRight}>
+            {prediction!.pointsLive != null && (
+              <View style={styles.pointsPillLive}>
+                <Text style={styles.pointsPillLiveText}>+{prediction!.pointsLive} pts ●</Text>
+              </View>
+            )}
+          </View>
         </View>
       )}
 
       {/* Affichage prono + points pour matchs terminés */}
       {isFinished && hasProno && (
         <View style={styles.pronoFooter}>
-          <Text style={styles.pronoFooterLabel}>
-            Mon prono : <Text style={styles.pronoFooterValue}>{predHome}–{predAway}</Text>
-          </Text>
-          {prediction!.pointsEarned != null && (
-            <View style={[styles.pointsPill, prediction!.pointsEarned > 0 && styles.pointsPillPositive]}>
-              <Text style={[styles.pointsPillText, prediction!.pointsEarned > 0 && styles.pointsPillTextPositive]}>
-                {prediction!.pointsEarned > 0 ? `+${prediction!.pointsEarned} pts` : '0 pt'}
-              </Text>
-            </View>
-          )}
+          <View style={styles.colLeft}>
+            <Text style={styles.pronoFooterLabel}>
+              Mon prono : <Text style={styles.pronoFooterValue}>{predHome}–{predAway}</Text>
+            </Text>
+          </View>
+          <View style={styles.colCenter} />
+          <View style={styles.colRight}>
+            {prediction!.pointsEarned != null && (
+              <View style={[styles.pointsPill, prediction!.pointsEarned > 0 && styles.pointsPillPositive]}>
+                <Text style={[styles.pointsPillText, prediction!.pointsEarned > 0 && styles.pointsPillTextPositive]}>
+                  {prediction!.pointsEarned > 0 ? `+${prediction!.pointsEarned} pts` : '0 pt'}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
       )}
 
@@ -309,15 +330,26 @@ const styles = StyleSheet.create({
     borderLeftWidth: 3,
     gap:             spacing.sm,
   },
-  meta: {
+  metaRow: {
     flexDirection:  'row',
     justifyContent: 'space-between',
     alignItems:     'center',
   },
+  cardRow: {
+    flexDirection:  'row',
+    alignItems:     'center',
+    paddingVertical: spacing.xs,
+  },
+  colLeft:      { flex: 1, alignItems: 'flex-start' },
+  colCenter:    { flex: 1, alignItems: 'center' },
+  colRight:     { flex: 1, alignItems: 'flex-end' },
+  colTeamLeft:  { flex: 1, alignItems: 'flex-start', justifyContent: 'center', gap: 4 },
+  colTeamRight: { flex: 1, alignItems: 'flex-end',   justifyContent: 'center', gap: 4 },
   statusPill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical:   3,
-    borderRadius:      radius.sm,
+    paddingLeft:  0,
+    paddingRight: spacing.sm,
+    paddingVertical: 3,
+    borderRadius: radius.sm,
   },
   statusScheduled: { backgroundColor: colors.orangeDim },
   statusLive:      { backgroundColor: colors.redDim },
@@ -342,19 +374,9 @@ const styles = StyleSheet.create({
     color:      colors.cyan,
     fontWeight: '700',
   },
-  teamsRow: {
-    flexDirection: 'row',
-    alignItems:    'center',
-    gap:           spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  team: {
-    flex:          1,
-    flexDirection: 'column',
-    alignItems:    'center',
-    gap:           4,
-  },
-  teamName: { fontSize: 12, fontWeight: '600', color: colors.t1, textAlign: 'center' },
+  teamName:      { fontSize: 12, fontWeight: '600', color: colors.t1 },
+  teamNameLeft:  { textAlign: 'left' },
+  teamNameRight: { textAlign: 'right' },
   scoreBox: {
     paddingHorizontal: spacing.md,
     paddingVertical:   4,
@@ -382,7 +404,6 @@ const styles = StyleSheet.create({
   },
   pronoFooter: {
     flexDirection:  'row',
-    justifyContent: 'space-between',
     alignItems:     'center',
     paddingTop:     spacing.sm,
     borderTopWidth: 1,
@@ -394,7 +415,9 @@ const styles = StyleSheet.create({
   pointsPillPositive: { backgroundColor: colors.greenDim, borderColor: 'rgba(34,197,94,.25)' },
   pointsPillText:     { fontSize: 11, fontWeight: '800', color: colors.t2 },
   pointsPillTextPositive: { color: colors.green },
-  liveIndicator:    { fontSize: 11, fontWeight: '700' },
+  liveIndicator:         { fontSize: 11, fontWeight: '700' },
+  pointsPillLive:        { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.orangeDim, borderWidth: 1, borderColor: colors.orangeBorder },
+  pointsPillLiveText:    { fontSize: 11, fontWeight: '800', color: colors.orange, lineHeight: 16 },
   notPlayedText:    { flex: 1, fontSize: 11, color: colors.t3, fontStyle: 'italic', textAlign: 'center' },
   oddsBar:          { flexDirection: 'row', gap: 6, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderL },
   oddsCell:         { flex: 1, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },

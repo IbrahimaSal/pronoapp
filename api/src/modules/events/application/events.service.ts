@@ -65,6 +65,10 @@ export class EventsService {
     return this.formatFixture(fixture);
   }
 
+  async triggerLiveScoring(fixtureId: string) {
+    return this.scoringService.calculateLivePointsForEvent(fixtureId);
+  }
+
   async triggerScoring(id: string) {
     const fixture = await this.eventRepo.findById(id);
     if (!fixture) throw new NotFoundException('Event not found');

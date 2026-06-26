@@ -70,7 +70,7 @@ const SportEventsScreen: React.FC = () => {
     const map = await predictionsService.getMyPredictionsForEvents(ids).catch(() => ({} as Record<string, { prediction: Record<string, any> }>));
     const next: Record<string, PredictionInfo | null> = {};
     for (const id of ids) {
-      next[id] = map[id] ? { prediction: map[id].prediction } : null;
+      next[id] = map[id] ? { prediction: map[id].prediction, pointsEarned: map[id].pointsEarned ?? null, pointsLive: map[id].pointsLive ?? null } : null;
     }
     setPredictions(next);
   }, []);

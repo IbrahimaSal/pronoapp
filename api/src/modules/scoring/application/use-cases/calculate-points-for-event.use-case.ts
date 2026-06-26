@@ -105,6 +105,7 @@ export class CalculatePointsForEventUseCase {
           points_multiplier: multiplier,
           points_penalty: pointsPenalty,
           points_earned: pointsEarned,
+          points_live: null,
           breakdown: breakdown as any,
           scoring_status: 'SCORED',
         },

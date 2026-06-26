@@ -143,7 +143,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-012](./US-012.md)   | Scoring BONUS_MATCH football : buteurs et cartons                 | 8      | ❌ Annulé V1           |
 | [US-013](./US-013.md)   | Gamification : badges, XP et niveau                               | 8      | ✅ Terminé (2026-06-16) |
 | [US-017](./US-017.md)   | AdminBadges : gestion des badges (SUPERADMIN)                     | 5      | ✅ Terminé (2026-06-16) |
-| [US-014](./US-014.md)   | Live scoring provisoire                                           | 5      | 🔧 À refondre          |
+| [US-014](./US-014.md)   | Live scoring provisoire                                           | 5      | ❌ Absorbé → US-068    |
+| [US-068](./US-068.md)   | Points live persistés : calcul provisoire pendant un match        | 5      | 🟡 En cours            |
 | [US-018](./US-018.md)   | UserStats : statistiques personnelles                             | 3      | 🔵 À faire             |
 | [US-019](./US-019.md)   | LeagueLeaderboard : classement dédié par ligue                    | 3      | 🔵 À faire             |
 | [US-020](./US-020.md)   | Notifications push : séquence complète                            | 8      | 🔵 À faire             |
@@ -208,7 +209,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-067**
+- Dernier US : **US-068**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

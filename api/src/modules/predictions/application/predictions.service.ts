@@ -20,6 +20,7 @@ export interface LeagueMemberPrediction {
   avatarUrl:    string | null;
   prediction:   { homeScore: number; awayScore: number } | null;
   pointsEarned: number | null;
+  pointsLive:   number | null;
   breakdown:    BreakdownEntry[] | null;
   revealed:     boolean;
   isMe:         boolean;
@@ -64,11 +65,11 @@ export class PredictionsService {
     return this.predictionRepo.findByUserPaginated(userId, filters, page, pageSize);
   }
 
-  async getMyPredictionsForEvents(userId: string, eventIds: string[]): Promise<Record<string, { prediction: Record<string, any>; submittedAt: Date | null; pointsEarned: number | null }>> {
+  async getMyPredictionsForEvents(userId: string, eventIds: string[]): Promise<Record<string, { prediction: Record<string, any>; submittedAt: Date | null; pointsEarned: number | null; pointsLive: number | null }>> {
     const preds = await this.predictionRepo.findByUserForFixtures(userId, eventIds);
-    const result: Record<string, { prediction: Record<string, any>; submittedAt: Date | null; pointsEarned: number | null }> = {};
+    const result: Record<string, { prediction: Record<string, any>; submittedAt: Date | null; pointsEarned: number | null; pointsLive: number | null }> = {};
     for (const p of preds) {
-      result[p.fixtureId] = { prediction: p.prediction, submittedAt: p.submittedAt, pointsEarned: p.pointsEarned };
+      result[p.fixtureId] = { prediction: p.prediction, submittedAt: p.submittedAt, pointsEarned: p.pointsEarned, pointsLive: p.pointsLive };
     }
     return result;
   }
@@ -122,6 +123,7 @@ export class PredictionsService {
         league_id:     true,
         prediction:    true,
         points_earned: true,
+        points_live:   true,
         breakdown:     true,
       },
     });
@@ -147,6 +149,7 @@ export class PredictionsService {
             ? { homeScore: (pred.prediction as any).homeScore, awayScore: (pred.prediction as any).awayScore }
             : null,
           pointsEarned: showPrediction ? pred?.points_earned ?? null : null,
+          pointsLive:   showPrediction ? pred?.points_live ?? null : null,
           breakdown:    showPrediction ? (pred?.breakdown as unknown as BreakdownEntry[] | null) ?? null : null,
           revealed:     isMe || revealed,
           isMe,
