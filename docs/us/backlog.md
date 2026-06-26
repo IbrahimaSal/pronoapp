@@ -108,6 +108,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles                 | 8      | ✅ Terminé                    |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN)      | 8      | ✅ Terminé (2026-05-31)       |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY              | 8      | ✅ Terminé (2026-05-29)       |
+| [US-067](./US-067.md) | EventDetail : bandeau Mon prono + classement league par match     | 5   | ✅ Terminé (2026-06-26)      |
 | [US-066](./US-066.md) | Matchday complet : tous matchs + points gagnés (League & Compét) | 3   | ✅ Terminé (2026-06-26)      |
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match                          | 8      | 🔧 À refondre                 |
 | [US-009](./US-009.md) | PredictionForm v2 : saisie directe + prédictions bonus         | 10     | ✅ Terminé (2026-05-31)       |
@@ -192,6 +193,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-048](./US-048.md) | Validation métier pronostics : cohérence inter-champs | 8 | 2026-06-15 |
 | [US-017](./US-017.md) | AdminBadges : gestion des badges (SUPERADMIN) | 5 | 2026-06-16 |
 | [US-065](./US-065.md) | Bouton retour unifié (BackButton atom + SVG chevron) | 2 | 2026-06-26 |
+| [US-067](./US-067.md) | EventDetail : bandeau Mon prono + classement league par match | 5 | 2026-06-26 |
 | [US-066](./US-066.md) | Matchday complet : tous matchs + points gagnés + scoring auto | 3 | 2026-06-26 |
 | [US-051](./US-051.md) | Reclassement backlog post-migration (28 tickets reclassés) | 1 | 2026-06-24 |
 
@@ -206,7 +208,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-066**
+- Dernier US : **US-067**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

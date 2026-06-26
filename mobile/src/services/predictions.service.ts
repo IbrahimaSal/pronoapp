@@ -1,9 +1,10 @@
 import { apiService } from './api.service';
-import type { Prediction, PredictionInput, PredictionListItem } from '../types/prediction.types';
+import type { Prediction, PredictionInput, PredictionListItem, BreakdownEntry } from '../types/prediction.types';
 
 export interface EventPredictionStatus {
-  prediction: Record<string, any>;
-  submittedAt: string | null;
+  prediction:   Record<string, any>;
+  submittedAt:  string | null;
+  pointsEarned: number | null;
 }
 
 export interface LeagueMemberPrediction {
@@ -12,6 +13,7 @@ export interface LeagueMemberPrediction {
   avatarUrl:    string | null;
   prediction:   { homeScore: number; awayScore: number } | null;
   pointsEarned: number | null;
+  breakdown:    BreakdownEntry[] | null;
   revealed:     boolean;
   isMe:         boolean;
 }

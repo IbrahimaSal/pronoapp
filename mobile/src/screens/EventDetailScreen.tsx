@@ -74,25 +74,28 @@ const MatchHero: React.FC<{ event: EventDetail }> = ({ event }) => {
   );
 };
 
-// ─── Mon prono : breakdown ─────────────────────────────────────────────────────
+// ─── Bandeau fixe "Mon prono" ──────────────────────────────────────────────────
 
-const MyPredictionTab: React.FC<{
-  event: EventDetail;
-  prediction: Prediction | null;
+const MyPronoBand: React.FC<{
+  event:        EventDetail;
+  prediction:   Prediction | null;
   onPredictNow: () => void;
 }> = ({ event, prediction, onPredictNow }) => {
-  const isFinished = event.status === 'FINISHED';
-  const canPredict = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
+  const isFinished  = event.status === 'FINISHED';
+  const canPredict  = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
+  const predHome    = prediction?.prediction?.homeScore;
+  const predAway    = prediction?.prediction?.awayScore;
+  const hasPredict  = predHome != null && predAway != null;
 
   if (!prediction) {
     return (
-      <View style={styles.tabContent}>
-        <View style={styles.emptyPrediction}>
-          <Text style={styles.emptyPredictionIcon}>📋</Text>
-          <Text style={styles.emptyPredictionText}>Tu n'as pas pronostiqué ce match</Text>
+      <View style={styles.pronoBand}>
+        <Text style={styles.pronoBandLabel}>MON PRONO</Text>
+        <View style={styles.pronoBandRow}>
+          <Text style={styles.pronoBandEmpty}>Non pronostiqué</Text>
           {canPredict && (
-            <TouchableOpacity style={styles.predictBtn} onPress={onPredictNow} activeOpacity={0.7}>
-              <Text style={styles.predictBtnText}>⚡ Pronostiquer maintenant</Text>
+            <TouchableOpacity style={styles.predictBtnInline} onPress={onPredictNow} activeOpacity={0.7}>
+              <Text style={styles.predictBtnInlineText}>⚡ Pronostiquer</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -100,100 +103,106 @@ const MyPredictionTab: React.FC<{
     );
   }
 
-  const predHome = prediction.prediction.homeScore;
-  const predAway = prediction.prediction.awayScore;
-  const breakdown = (prediction.breakdown as unknown as BreakdownEntry[]) ?? [];
-
   return (
-    <View style={styles.tabContent}>
-      <Text style={styles.predictionLabel}>
-        Score prédit : <Text style={styles.predictionScore}>{predHome} – {predAway}</Text>
-      </Text>
-
-      {breakdown.length > 0 ? (
-        <View style={styles.breakdownCard}>
-          {breakdown.map((entry, idx) => (
-            <View key={`${entry.ruleKey}-${idx}`} style={styles.breakdownItem}>
-              <Text style={[styles.breakdownLabel, { color: entry.satisfied ? colors.t1 : colors.t3 }]}>
-                {entry.satisfied ? '✅' : '❌'} {entry.label}
-              </Text>
-              <Text style={[styles.breakdownPoints, { color: entry.satisfied ? colors.green : colors.t3 }]}>
-                {entry.satisfied ? `+${entry.points}` : `+0`} pts
-              </Text>
-            </View>
-          ))}
-          {prediction.oddsMultiplier != null && (
-            <View style={styles.breakdownItem}>
-              <Text style={[styles.breakdownLabel, { color: colors.t1 }]}>
-                × Multiplicateur cote
-              </Text>
-              <Text style={[styles.breakdownPoints, { color: colors.cyan }]}>
-                ×{Number(prediction.oddsMultiplier).toFixed(1)}
-              </Text>
-            </View>
-          )}
-        </View>
-      ) : !isFinished ? (
-        <View style={styles.pendingNote}>
-          <Text style={styles.pendingNoteText}>
-            ℹ️ Points calculés après le coup d'envoi final
-          </Text>
-        </View>
-      ) : null}
-
-      {isFinished && prediction.pointsEarned != null && (
-        <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>TOTAL</Text>
-          <Text style={styles.totalPoints}>{prediction.pointsEarned} pts 🏆</Text>
-        </View>
-      )}
+    <View style={[styles.pronoBand, styles.pronoBandFilled]}>
+      <Text style={[styles.pronoBandLabel, styles.pronoBandLabelFilled]}>MON PRONO</Text>
+      <View style={styles.pronoBandRow}>
+        <Text style={styles.pronoBandScore}>{hasPredict ? `${predHome} – ${predAway}` : '—'}</Text>
+        {isFinished && prediction.pointsEarned != null ? (
+          <View style={styles.pronoPtsBadge}>
+            <Text style={styles.pronoPtsBadgeText}>+{prediction.pointsEarned} pts 🏆</Text>
+          </View>
+        ) : !isFinished ? (
+          <Text style={styles.pronoBandPending}>ℹ️ Calcul après le match</Text>
+        ) : null}
+      </View>
     </View>
   );
 };
 
-// ─── League tab : pronos des autres ────────────────────────────────────────────
+// ─── League tab : classement par match avec expansion ─────────────────────────
 
 const LeagueTab: React.FC<{
-  league: LeagueWithPredictions;
+  league:        LeagueWithPredictions;
   kickoffPassed: boolean;
-}> = ({ league, kickoffPassed }) => (
-  <View style={styles.tabContent}>
-    <Text style={styles.leagueTitle}>{league.leagueName} · {league.members.length} membres</Text>
-    {!kickoffPassed && (
-      <View style={styles.lockedNote}>
-        <Text style={styles.lockedNoteText}>🔒 Les pronos s'affichent après le coup d'envoi</Text>
-      </View>
-    )}
-    {league.members.map((m, idx) => {
-      const isMe   = m.isMe;
-      const rank   = idx + 1;
-      const medal  = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null;
-      const initial = (m.displayName || '?').charAt(0).toUpperCase();
+}> = ({ league, kickoffPassed }) => {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
 
-      return (
-        <View key={m.userId} style={[styles.memberRow, isMe && styles.memberRowMe]}>
-          <View style={styles.memberAvatar}><Text style={styles.memberAvatarText}>{initial}</Text></View>
-          <View style={styles.memberInfo}>
-            <Text style={styles.memberName}>
-              {m.displayName}{isMe ? ' (moi)' : ''}
-            </Text>
-            <Text style={styles.memberProno}>
-              {m.prediction
-                ? `${m.prediction.homeScore} – ${m.prediction.awayScore}`
-                : m.revealed ? '— Non joué' : '🔒 Caché'}
-            </Text>
-          </View>
-          <View style={styles.memberRight}>
-            <Text style={[styles.memberPoints, !m.prediction && styles.memberPointsMuted]}>
-              {m.pointsEarned != null ? `${m.pointsEarned} pts` : '—'}
-            </Text>
-            {medal && <Text style={styles.memberMedal}>{medal} {rank}er</Text>}
-          </View>
+  return (
+    <View style={styles.tabContent}>
+      {!kickoffPassed && (
+        <View style={styles.lockedNote}>
+          <Text style={styles.lockedNoteText}>🔒 Les pronos s'affichent après le coup d'envoi</Text>
         </View>
-      );
-    })}
-  </View>
-);
+      )}
+      {league.members.map((m, idx) => {
+        const rank      = idx + 1;
+        const medal     = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null;
+        const initial   = (m.displayName || '?').charAt(0).toUpperCase();
+        const isExpanded = expandedId === m.userId;
+        const canExpand  = m.breakdown != null && m.breakdown.length > 0;
+
+        return (
+          <TouchableOpacity
+            key={m.userId}
+            style={[styles.memberCard, m.isMe && styles.memberCardMe]}
+            onPress={() => canExpand && setExpandedId(isExpanded ? null : m.userId)}
+            activeOpacity={canExpand ? 0.7 : 1}
+          >
+            {/* Collapsed row */}
+            <View style={styles.memberRow}>
+              <Text style={styles.memberRank}>{medal ?? rank}</Text>
+              <View style={[styles.memberAvatar, m.isMe && styles.memberAvatarMe]}>
+                <Text style={[styles.memberAvatarText, m.isMe && styles.memberAvatarTextMe]}>{initial}</Text>
+              </View>
+              <View style={styles.memberInfo}>
+                <Text style={styles.memberName}>
+                  {m.displayName}
+                  {m.isMe && <Text style={styles.meTag}> moi</Text>}
+                </Text>
+                <Text style={styles.memberProno}>
+                  {m.prediction
+                    ? `${m.prediction.homeScore} – ${m.prediction.awayScore}`
+                    : m.revealed ? '— Non joué' : '🔒 Caché'}
+                </Text>
+              </View>
+              <View style={styles.memberRight}>
+                <Text style={[styles.memberPoints, m.pointsEarned == null && styles.memberPointsMuted]}>
+                  {m.pointsEarned != null ? `+${m.pointsEarned} pts` : '—'}
+                </Text>
+              </View>
+              {canExpand && (
+                <Text style={[styles.expandChevron, isExpanded && styles.expandChevronOpen]}>▶</Text>
+              )}
+            </View>
+
+            {/* Breakdown expanded */}
+            {isExpanded && m.breakdown && (
+              <View style={styles.breakdown}>
+                {m.breakdown.map((entry, i) => (
+                  <View key={`${entry.ruleKey}-${i}`} style={styles.breakdownRow}>
+                    <Text style={[styles.breakdownLabel, { color: entry.satisfied ? colors.t1 : colors.t3 }]}>
+                      {entry.satisfied ? '✅' : '❌'} {entry.label}
+                    </Text>
+                    <Text style={[styles.breakdownPts, { color: entry.satisfied ? colors.green : colors.t3 }]}>
+                      {entry.satisfied ? `+${entry.points}` : '+0'} pts
+                    </Text>
+                  </View>
+                ))}
+                <View style={styles.breakdownTotal}>
+                  <Text style={styles.breakdownTotalLabel}>TOTAL</Text>
+                  <Text style={styles.breakdownTotalPts}>
+                    {m.pointsEarned != null ? `+${m.pointsEarned} pts` : '—'}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+};
 
 // ─── Main screen ──────────────────────────────────────────────────────────────
 
@@ -281,30 +290,13 @@ const EventDetailScreen: React.FC = () => {
     );
   }
 
-  // Tabs : "Mon prono" + 1 onglet par league
-  const tabs: { label: string; render: () => React.ReactNode }[] = [
-    {
-      label: 'Mon prono',
-      render: () => (
-        <MyPredictionTab
-          event={displayedEvent}
-          prediction={myPrediction}
-          onPredictNow={() => navigation.navigate('PredictionForm', {
-            eventId:       displayedEvent.id,
-            sportSlug:     displayedEvent.sportSlug,
-            homeTeam:      displayedEvent.homeCompetitor.name,
-            awayTeam:      displayedEvent.awayCompetitor.name,
-            startsAt:      displayedEvent.startsAt,
-            competitionId: displayedEvent.competition?.id,
-          })}
-        />
-      ),
-    },
-    ...leagues.map(l => ({
-      label: l.leagueName.length > 12 ? l.leagueName.slice(0, 12) + '…' : l.leagueName,
-      render: () => <LeagueTab league={l} kickoffPassed={kickoffPassed} />,
-    })),
-  ];
+  // Tabs : 1 onglet par league uniquement (pas de "Mon prono")
+  const tabs: { label: string; render: () => React.ReactNode }[] = leagues.map(l => ({
+    label: l.leagueName.length > 14 ? l.leagueName.slice(0, 14) + '…' : l.leagueName,
+    render: () => <LeagueTab league={l} kickoffPassed={kickoffPassed} />,
+  }));
+  // Clamp si la liste de leagues a rétréci après un refresh
+  const safeTabIdx = tabs.length === 0 ? 0 : Math.min(activeTabIdx, tabs.length - 1);
 
   return (
     <SafeAreaView style={styles.safe} edges={SAFE_EDGES}>
@@ -323,8 +315,21 @@ const EventDetailScreen: React.FC = () => {
       >
         <MatchHero event={displayedEvent} />
 
-        {/* Tab bar */}
-        <ScrollView
+        <MyPronoBand
+          event={displayedEvent}
+          prediction={myPrediction}
+          onPredictNow={() => navigation.navigate('PredictionForm', {
+            eventId:       displayedEvent.id,
+            sportSlug:     displayedEvent.sportSlug,
+            homeTeam:      displayedEvent.homeCompetitor.name,
+            awayTeam:      displayedEvent.awayCompetitor.name,
+            startsAt:      displayedEvent.startsAt,
+            competitionId: displayedEvent.competition?.id,
+          })}
+        />
+
+        {/* Tab bar leagues — masqué si aucune league */}
+        {tabs.length === 0 ? null : <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.tabBar}
@@ -332,16 +337,16 @@ const EventDetailScreen: React.FC = () => {
           {tabs.map((t, idx) => (
             <TouchableOpacity
               key={`${t.label}-${idx}`}
-              style={[styles.tab, activeTabIdx === idx && styles.tabActive]}
+              style={[styles.tab, safeTabIdx === idx && styles.tabActive]}
               onPress={() => setActiveTabIdx(idx)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.tabText, activeTabIdx === idx && styles.tabTextActive]}>{t.label}</Text>
+              <Text style={[styles.tabText, safeTabIdx === idx && styles.tabTextActive]}>{t.label}</Text>
             </TouchableOpacity>
           ))}
-        </ScrollView>
+        </ScrollView>}
 
-        {tabs[activeTabIdx]?.render()}
+        {tabs[safeTabIdx]?.render()}
       </ScrollView>
     </SafeAreaView>
   );
@@ -376,43 +381,49 @@ const styles = StyleSheet.create({
 
   tabContent: { padding: spacing.lg, gap: spacing.md },
 
-  // Mon prono
-  emptyPrediction: { alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.md },
-  emptyPredictionIcon: { fontSize: 32 },
-  emptyPredictionText: { fontSize: 14, color: colors.t2, textAlign: 'center' },
-  predictBtn: { backgroundColor: colors.cyan, paddingHorizontal: spacing.lg, paddingVertical: 12, borderRadius: radius.md, marginTop: spacing.sm },
-  predictBtnText: { color: colors.bg, fontWeight: '700', fontSize: 13 },
-
-  predictionLabel: { fontSize: 13, color: colors.t2 },
-  predictionScore: { color: colors.cyan, fontWeight: '700' },
-
-  breakdownCard: { backgroundColor: colors.s3, borderRadius: radius.md, padding: spacing.md, borderWidth: 1, borderColor: colors.border },
-  breakdownItem: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
-  breakdownLabel: { fontSize: 13, flex: 1 },
-  breakdownPoints: { fontSize: 13, fontWeight: '700' },
-
-  pendingNote: { padding: spacing.md, backgroundColor: colors.s3, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border },
-  pendingNoteText: { fontSize: 12, color: colors.t2, textAlign: 'center' },
-
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.md, backgroundColor: colors.cyanDim, borderRadius: radius.md, borderWidth: 1, borderColor: colors.cyanBorder, marginTop: spacing.sm },
-  totalLabel: { fontSize: 14, fontWeight: '700', color: colors.cyan },
-  totalPoints: { fontSize: 16, fontWeight: '900', color: colors.cyan },
+  // Bandeau Mon prono
+  pronoBand:            { marginHorizontal: spacing.lg, marginBottom: spacing.md, padding: spacing.md, backgroundColor: colors.s3, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
+  pronoBandFilled:      { backgroundColor: colors.greenDim, borderColor: 'rgba(34,197,94,.25)' },
+  pronoBandLabel:       { fontSize: 10, fontWeight: '700', color: colors.t3, letterSpacing: 1, textTransform: 'uppercase', marginBottom: spacing.xs },
+  pronoBandLabelFilled: { color: colors.green },
+  pronoBandRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pronoBandScore:       { fontSize: 18, fontWeight: '800', color: colors.t1 },
+  pronoBandEmpty:       { fontSize: 13, color: colors.t3 },
+  pronoBandPending:     { fontSize: 11, color: colors.t2 },
+  pronoPtsBadge:        { backgroundColor: colors.green, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  pronoPtsBadgeText:    { fontSize: 13, fontWeight: '800', color: colors.bg },
+  predictBtnInline:     { backgroundColor: colors.cyan, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  predictBtnInlineText: { fontSize: 12, fontWeight: '700', color: colors.bg },
 
   // League tab
-  leagueTitle: { fontSize: 13, color: colors.t2, fontWeight: '700', marginBottom: spacing.sm },
-  lockedNote: { padding: spacing.md, backgroundColor: colors.orangeDim, borderRadius: radius.md, borderWidth: 1, borderColor: colors.orangeBorder },
+  lockedNote:     { padding: spacing.md, backgroundColor: colors.orangeDim, borderRadius: radius.md, borderWidth: 1, borderColor: colors.orangeBorder, marginBottom: spacing.sm },
   lockedNoteText: { fontSize: 12, color: colors.orange, textAlign: 'center', fontStyle: 'italic' },
-  memberRow: { flexDirection: 'row', alignItems: 'center', padding: spacing.md, backgroundColor: colors.s3, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, gap: spacing.md },
-  memberRowMe: { borderColor: colors.cyan, backgroundColor: colors.cyanDim },
-  memberAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  memberAvatarText: { fontSize: 14, fontWeight: '800', color: colors.t1 },
-  memberInfo: { flex: 1 },
-  memberName: { fontSize: 13, fontWeight: '700', color: colors.t1 },
-  memberProno: { fontSize: 11, color: colors.t2, marginTop: 2 },
-  memberRight: { alignItems: 'flex-end' },
-  memberPoints: { fontSize: 14, fontWeight: '800', color: colors.cyan },
+
+  memberCard:    { backgroundColor: colors.s3, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm, overflow: 'hidden' },
+  memberCardMe:  { borderColor: 'rgba(0,229,255,.3)', backgroundColor: 'rgba(0,229,255,.04)' },
+  memberRow:     { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.sm },
+  memberRank:    { width: 28, textAlign: 'center', fontSize: 16 },
+  memberAvatar:  { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  memberAvatarMe:     { backgroundColor: colors.cyanDim, borderWidth: 1.5, borderColor: 'rgba(0,229,255,.3)' },
+  memberAvatarText:   { fontSize: 13, fontWeight: '800', color: colors.t1 },
+  memberAvatarTextMe: { color: colors.cyan },
+  memberInfo:    { flex: 1 },
+  memberName:    { fontSize: 13, fontWeight: '700', color: colors.t1 },
+  meTag:         { fontSize: 10, fontWeight: '700', color: colors.cyan },
+  memberProno:   { fontSize: 11, color: colors.t2, marginTop: 2 },
+  memberRight:   { alignItems: 'flex-end' },
+  memberPoints:      { fontSize: 13, fontWeight: '800', color: colors.green },
   memberPointsMuted: { color: colors.t3 },
-  memberMedal: { fontSize: 10, color: colors.t2, marginTop: 2 },
+  expandChevron:     { fontSize: 9, color: colors.t3, marginLeft: spacing.xs },
+  expandChevronOpen: { transform: [{ rotate: '90deg' }], color: colors.cyan },
+
+  breakdown:         { paddingHorizontal: spacing.md, paddingBottom: spacing.md, borderTopWidth: 1, borderTopColor: colors.borderL },
+  breakdownRow:      { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
+  breakdownLabel:    { fontSize: 12, flex: 1 },
+  breakdownPts:      { fontSize: 12, fontWeight: '700' },
+  breakdownTotal:    { flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.sm, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderL },
+  breakdownTotalLabel: { fontSize: 12, fontWeight: '700', color: colors.t1, letterSpacing: .5 },
+  breakdownTotalPts:   { fontSize: 14, fontWeight: '800', color: colors.green },
 });
 
 export default EventDetailScreen;

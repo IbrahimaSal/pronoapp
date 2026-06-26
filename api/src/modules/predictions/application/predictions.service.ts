@@ -7,12 +7,20 @@ import {
 import { CreatePredictionUseCase } from './use-cases/create-prediction.use-case';
 import { PrismaService } from '../../../prisma/prisma.service';
 
+export interface BreakdownEntry {
+  ruleKey:   string;
+  label:     string;
+  points:    number;
+  satisfied: boolean;
+}
+
 export interface LeagueMemberPrediction {
   userId:       string;
   displayName:  string;
   avatarUrl:    string | null;
   prediction:   { homeScore: number; awayScore: number } | null;
   pointsEarned: number | null;
+  breakdown:    BreakdownEntry[] | null;
   revealed:     boolean;
   isMe:         boolean;
 }
@@ -114,6 +122,7 @@ export class PredictionsService {
         league_id:     true,
         prediction:    true,
         points_earned: true,
+        breakdown:     true,
       },
     });
 
@@ -138,6 +147,7 @@ export class PredictionsService {
             ? { homeScore: (pred.prediction as any).homeScore, awayScore: (pred.prediction as any).awayScore }
             : null,
           pointsEarned: showPrediction ? pred?.points_earned ?? null : null,
+          breakdown:    showPrediction ? (pred?.breakdown as unknown as BreakdownEntry[] | null) ?? null : null,
           revealed:     isMe || revealed,
           isMe,
         };
