@@ -56,11 +56,11 @@ export class PredictionsService {
     return this.predictionRepo.findByUserPaginated(userId, filters, page, pageSize);
   }
 
-  async getMyPredictionsForEvents(userId: string, eventIds: string[]): Promise<Record<string, { prediction: Record<string, any>; submittedAt: Date | null }>> {
+  async getMyPredictionsForEvents(userId: string, eventIds: string[]): Promise<Record<string, { prediction: Record<string, any>; submittedAt: Date | null; pointsEarned: number | null }>> {
     const preds = await this.predictionRepo.findByUserForFixtures(userId, eventIds);
-    const result: Record<string, { prediction: Record<string, any>; submittedAt: Date | null }> = {};
+    const result: Record<string, { prediction: Record<string, any>; submittedAt: Date | null; pointsEarned: number | null }> = {};
     for (const p of preds) {
-      result[p.fixtureId] = { prediction: p.prediction, submittedAt: p.submittedAt };
+      result[p.fixtureId] = { prediction: p.prediction, submittedAt: p.submittedAt, pointsEarned: p.pointsEarned };
     }
     return result;
   }

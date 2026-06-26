@@ -280,7 +280,11 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
             Mon prono : <Text style={styles.pronoFooterValue}>{predHome}–{predAway}</Text>
           </Text>
           {prediction!.pointsEarned != null && (
-            <Text style={styles.pointsBadge}>+{prediction!.pointsEarned} pts ✓</Text>
+            <View style={[styles.pointsPill, prediction!.pointsEarned > 0 && styles.pointsPillPositive]}>
+              <Text style={[styles.pointsPillText, prediction!.pointsEarned > 0 && styles.pointsPillTextPositive]}>
+                {prediction!.pointsEarned > 0 ? `+${prediction!.pointsEarned} pts` : '0 pt'}
+              </Text>
+            </View>
           )}
         </View>
       )}
@@ -386,7 +390,10 @@ const styles = StyleSheet.create({
   },
   pronoFooterLabel: { fontSize: 12, color: colors.t2 },
   pronoFooterValue: { color: colors.cyan, fontWeight: '700' },
-  pointsBadge:      { fontSize: 12, fontWeight: '700', color: colors.green },
+  pointsPill:         { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.border, borderWidth: 1, borderColor: colors.borderL },
+  pointsPillPositive: { backgroundColor: colors.greenDim, borderColor: 'rgba(34,197,94,.25)' },
+  pointsPillText:     { fontSize: 11, fontWeight: '800', color: colors.t2 },
+  pointsPillTextPositive: { color: colors.green },
   liveIndicator:    { fontSize: 11, fontWeight: '700' },
   notPlayedText:    { flex: 1, fontSize: 11, color: colors.t3, fontStyle: 'italic', textAlign: 'center' },
   oddsBar:          { flexDirection: 'row', gap: 6, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderL },
