@@ -34,6 +34,7 @@ export const API_CONFIG = {
     PREDICTIONS: '/api/predictions',
     LEAGUES: '/api/leagues',
     LEADERBOARD: '/api/leaderboard',
+    USERS: '/api/users',
     BADGES: '/api/badges',
     INSIGHTS: '/api/insights',
     ADMIN: {

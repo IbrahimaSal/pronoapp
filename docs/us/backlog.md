@@ -146,7 +146,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-017](./US-017.md)   | AdminBadges : gestion des badges (SUPERADMIN)                     | 5      | ✅ Terminé (2026-06-16) |
 | [US-014](./US-014.md)   | Live scoring provisoire                                           | 5      | ❌ Absorbé → US-068    |
 | [US-068](./US-068.md)   | Points live persistés : calcul provisoire pendant un match        | 5      | ✅ Terminé (2026-06-26) |
-| [US-069](./US-069.md)   | Choisir / modifier son username                                   | 3      | 🔵 À faire             |
+| [US-069](./US-069.md)   | Choisir / modifier son username                                   | 3      | ❌ Absorbé → US-071    |
+| [US-071](./US-071.md)   | Paramètres : bloc Compte avec Profil éditable (pseudo + avatar)   | 3      | ✅ Terminé (2026-06-27) |
 | [US-018](./US-018.md)   | UserStats : statistiques personnelles                             | 3      | 🔵 À faire             |
 | [US-019](./US-019.md)   | LeagueLeaderboard : classement dédié par ligue                    | 3      | 🔵 À faire             |
 | [US-020](./US-020.md)   | Notifications push : séquence complète                            | 8      | 🔵 À faire             |

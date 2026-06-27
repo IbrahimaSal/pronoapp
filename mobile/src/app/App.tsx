@@ -35,6 +35,7 @@ import ScoringBreakdownScreen from '../screens/ScoringBreakdownScreen';
 import BadgesScreen from '../screens/BadgesScreen';
 import AdminBadgesScreen from '../screens/AdminBadgesScreen';
 import AdminBadgeEditScreen from '../screens/AdminBadgeEditScreen';
+import EditProfileScreen from '../screens/EditProfileScreen';
 import type { AdminBadge, AdminScoringRule } from '../services/admin.service';
 import type { PredictionListItem } from '../types/prediction.types';
 
@@ -53,6 +54,7 @@ type RootStackParamList = {
   Onboarding: undefined;
   Dashboard: undefined;
   Profile: undefined;
+  EditProfile: undefined;
   Auth: undefined;
   AuthChoice: undefined;
   Login: undefined;
@@ -114,6 +116,7 @@ export const App = () => {
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="Dashboard" component={HomeScreen} />
         <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="EditProfile" component={EditProfileScreen} />
         <Stack.Screen name="Auth" component={AuthScreen} />
         <Stack.Screen name="AuthChoice" component={AuthChoiceScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />

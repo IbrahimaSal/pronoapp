@@ -5,7 +5,7 @@ import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 
 interface MenuRowProps {
-  icon:          string;
+  icon:          string | React.ReactNode;
   label:         string;
   sublabel?:     string;
   value?:        string;
@@ -37,7 +37,10 @@ export const MenuRow: React.FC<MenuRowProps> = ({
       disabled={loading || !onPress}
     >
       <View style={[styles.iconBox, danger && styles.iconBoxDanger]}>
-        <Text style={styles.icon}>{icon}</Text>
+        {typeof icon === 'string'
+          ? <Text style={styles.icon}>{icon}</Text>
+          : icon
+        }
       </View>
       <View style={styles.info}>
         <Text style={[styles.label, danger && styles.labelDanger]}>{label}</Text>

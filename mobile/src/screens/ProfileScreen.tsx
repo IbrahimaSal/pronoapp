@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -9,8 +9,9 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { tokenStorage } from '../utils/tokenStorage';
 import { authService } from '../services/auth.service';
 import { googleAuthService } from '../services/googleAuth.service';
@@ -20,9 +21,21 @@ import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import type { User } from '../types/auth.types';
 
+const AVATAR_COLOR_KEY = '@pronoapp:avatarColor';
+
+const AVATAR_COLORS: Record<string, string> = {
+  cyan:   colors.cyan,
+  purple: colors.purple,
+  green:  colors.green,
+  orange: colors.orange,
+  pink:   '#f472b6',
+  blue:   colors.blue,
+};
+
 type RootStackParamList = {
   AuthChoice: undefined;
   Profile: undefined;
+  EditProfile: undefined;
   Dashboard: undefined;
   Leaderboard: undefined;
   MyLeagues: undefined;
@@ -39,20 +52,31 @@ type ProfileNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Prof
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavigationProp>();
   const [user, setUser] = useState<User | null>(null);
+  const [avatarColor, setAvatarColor] = useState<string>(colors.cyan);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  useEffect(() => {
-    loadUser();
-  }, []);
-
-  const loadUser = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       const userData = await tokenStorage.getUser();
       setUser(userData);
+      const savedColor = await AsyncStorage.getItem(AVATAR_COLOR_KEY);
+      if (savedColor && AVATAR_COLORS[savedColor]) {
+        setAvatarColor(AVATAR_COLORS[savedColor]);
+      }
     } catch {
       // keep current state
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadProfile();
+    }, [loadProfile]),
+  );
 
   const handleLogout = async () => {
     Alert.alert(
@@ -112,7 +136,7 @@ const ProfileScreen: React.FC = () => {
         <View style={styles.avatarCard}>
           {user ? (
             <>
-              <View style={styles.avatarCircle}>
+              <View style={[styles.avatarCircle, { backgroundColor: avatarColor }]}>
                 <Text style={styles.avatarInitials}>{initials || '👤'}</Text>
               </View>
               <Text style={styles.profileName}>{displayName}</Text>
@@ -160,7 +184,6 @@ const ProfileScreen: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Paramètres</Text>
           <View style={styles.menuCard}>
-            <MenuRow icon="⚙️" label="Paramètres" sublabel="Préférences de l'application" />
             <MenuRow icon="🔔" label="Notifications" sublabel="Alertes et rappels" />
             <MenuRow icon="🌐" label="Langue" value="Français" />
           </View>
@@ -185,6 +208,16 @@ const ProfileScreen: React.FC = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Compte</Text>
           <View style={styles.menuCard}>
+            <MenuRow
+              icon={
+                <View style={[styles.miniAvatar, { backgroundColor: avatarColor }]}>
+                  <Text style={styles.miniAvatarText}>{initials || '👤'}</Text>
+                </View>
+              }
+              label="Profil"
+              sublabel="Avatar et pseudo"
+              onPress={() => navigation.navigate('EditProfile')}
+            />
             <MenuRow
               icon="🚪"
               label="Déconnexion"
@@ -215,8 +248,10 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 34, fontWeight: '900', color: colors.t1 },
 
   avatarCard: { marginHorizontal: spacing.lg, marginBottom: spacing.xl, backgroundColor: colors.s3, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
-  avatarCircle:   { width: 84, height: 84, borderRadius: 42, backgroundColor: colors.cyanDim, borderWidth: 2, borderColor: colors.cyan, justifyContent: 'center', alignItems: 'center', marginBottom: spacing.lg },
-  avatarInitials: { fontSize: 28, fontWeight: '900', color: colors.cyan },
+  avatarCircle:   { width: 84, height: 84, borderRadius: 42, justifyContent: 'center', alignItems: 'center', marginBottom: spacing.lg },
+  avatarInitials: { fontSize: 28, fontWeight: '900', color: colors.bg },
+  miniAvatar:     { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  miniAvatarText: { fontSize: 13, fontWeight: '900', color: colors.bg },
   profileName:    { fontSize: 22, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 2 },
   profileUsername:{ fontSize: 14, fontWeight: '600', color: colors.cyan, textAlign: 'center', marginBottom: 4 },
   profileEmail:   { fontSize: 13, color: colors.t3, textAlign: 'center', marginBottom: spacing.md },
