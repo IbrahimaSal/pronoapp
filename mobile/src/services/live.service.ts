@@ -98,42 +98,27 @@ class LiveService {
   ) {
     if (!this.socket) this.connect();
 
-    this.socket!.emit('subscribe', { fixtureId });
+    this.socket!.emit('subscribe:match', { matchId: fixtureId });
 
-    const handler = (data: { fixtureId: string; data?: Record<string, string>; event?: string }) => {
-      if (data.fixtureId !== fixtureId) return;
-      if (data.event && !data.data) {
-        onEvent?.(data.event);
-        return;
-      }
-      if (!data.data) return;
-      let sets: LiveSetScore[] | undefined;
-      if (data.data.sets) {
-        try {
-          sets = parseSets(JSON.parse(data.data.sets));
-        } catch { /* ignore */ }
-      }
+    const handler = (data: { homeScore: string; awayScore: string; minute: string | null; period: string | null; updatedAt: string }) => {
       onScore({
-        homeScore: data.data.homeScore ?? '0',
-        awayScore: data.data.awayScore ?? '0',
-        minute: data.data.minute ?? null,
-        period: data.data.period ?? null,
-        updatedAt: data.data.updatedAt ?? new Date().toISOString(),
-        sets,
+        homeScore: data.homeScore ?? '0',
+        awayScore: data.awayScore ?? '0',
+        minute: data.minute ?? null,
+        period: data.period ?? null,
+        updatedAt: data.updatedAt ?? new Date().toISOString(),
       });
     };
 
-    this.socket!.on('update', handler);
-    this.socket!.on('snapshot', handler);
+    this.socket!.on('score.updated', handler);
 
     return () => {
-      this.socket?.off('update', handler);
-      this.socket?.off('snapshot', handler);
+      this.socket?.off('score.updated', handler);
     };
   }
 
   unsubscribeFromMatch(fixtureId: string) {
-    this.socket?.emit('unsubscribe', { fixtureId });
+    this.socket?.emit('unsubscribe:match', { matchId: fixtureId });
   }
 
   async getLiveEvents(sport?: string): Promise<LiveEventDto[]> {

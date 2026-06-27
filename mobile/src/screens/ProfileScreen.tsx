@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   Alert,
   ScrollView,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -19,18 +20,8 @@ import { MenuRow } from '../components/molecules/MenuRow';
 import { BottomNav } from '../components/organisms/BottomNav';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
+import { AVATAR_LIST, AVATAR_ID_KEY } from '../screens/EditProfileScreen';
 import type { User } from '../types/auth.types';
-
-const AVATAR_COLOR_KEY = '@pronoapp:avatarColor';
-
-const AVATAR_COLORS: Record<string, string> = {
-  cyan:   colors.cyan,
-  purple: colors.purple,
-  green:  colors.green,
-  orange: colors.orange,
-  pink:   '#f472b6',
-  blue:   colors.blue,
-};
 
 type RootStackParamList = {
   AuthChoice: undefined;
@@ -52,16 +43,17 @@ type ProfileNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Prof
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavigationProp>();
   const [user, setUser] = useState<User | null>(null);
-  const [avatarColor, setAvatarColor] = useState<string>(colors.cyan);
+  const [avatarSource, setAvatarSource] = useState<number | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const loadProfile = useCallback(async () => {
     try {
       const userData = await tokenStorage.getUser();
       setUser(userData);
-      const savedColor = await AsyncStorage.getItem(AVATAR_COLOR_KEY);
-      if (savedColor && AVATAR_COLORS[savedColor]) {
-        setAvatarColor(AVATAR_COLORS[savedColor]);
+      const savedId = await AsyncStorage.getItem(AVATAR_ID_KEY);
+      if (savedId) {
+        const found = AVATAR_LIST.find(a => a.id === savedId);
+        setAvatarSource(found?.source ?? null);
       }
     } catch {
       // keep current state
@@ -136,9 +128,13 @@ const ProfileScreen: React.FC = () => {
         <View style={styles.avatarCard}>
           {user ? (
             <>
-              <View style={[styles.avatarCircle, { backgroundColor: avatarColor }]}>
-                <Text style={styles.avatarInitials}>{initials || '👤'}</Text>
-              </View>
+              {avatarSource ? (
+                <Image source={avatarSource} style={styles.avatarCircle} />
+              ) : (
+                <View style={[styles.avatarCircle, styles.avatarFallback]}>
+                  <Text style={styles.avatarInitials}>{initials || '👤'}</Text>
+                </View>
+              )}
               <Text style={styles.profileName}>{displayName}</Text>
               {user.username ? (
                 <Text style={styles.profileUsername}>@{user.username}</Text>
@@ -210,9 +206,11 @@ const ProfileScreen: React.FC = () => {
           <View style={styles.menuCard}>
             <MenuRow
               icon={
-                <View style={[styles.miniAvatar, { backgroundColor: avatarColor }]}>
-                  <Text style={styles.miniAvatarText}>{initials || '👤'}</Text>
-                </View>
+                avatarSource
+                  ? <Image source={avatarSource} style={styles.miniAvatar} />
+                  : <View style={[styles.miniAvatar, styles.miniAvatarFallback]}>
+                      <Text style={styles.miniAvatarText}>{initials || '👤'}</Text>
+                    </View>
               }
               label="Profil"
               sublabel="Avatar et pseudo"
@@ -248,10 +246,12 @@ const styles = StyleSheet.create({
   headerTitle: { fontSize: 34, fontWeight: '900', color: colors.t1 },
 
   avatarCard: { marginHorizontal: spacing.lg, marginBottom: spacing.xl, backgroundColor: colors.s3, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
-  avatarCircle:   { width: 84, height: 84, borderRadius: 42, justifyContent: 'center', alignItems: 'center', marginBottom: spacing.lg },
-  avatarInitials: { fontSize: 28, fontWeight: '900', color: colors.bg },
-  miniAvatar:     { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
-  miniAvatarText: { fontSize: 13, fontWeight: '900', color: colors.bg },
+  avatarCircle:      { width: 84, height: 84, borderRadius: 42, marginBottom: spacing.lg },
+  avatarFallback:    { backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
+  avatarInitials:    { fontSize: 28, fontWeight: '900', color: colors.cyan },
+  miniAvatar:        { width: 36, height: 36, borderRadius: 18 },
+  miniAvatarFallback:{ backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
+  miniAvatarText:    { fontSize: 13, fontWeight: '900', color: colors.cyan },
   profileName:    { fontSize: 22, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 2 },
   profileUsername:{ fontSize: 14, fontWeight: '600', color: colors.cyan, textAlign: 'center', marginBottom: 4 },
   profileEmail:   { fontSize: 13, color: colors.t3, textAlign: 'center', marginBottom: spacing.md },

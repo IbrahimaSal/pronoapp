@@ -1,8 +1,9 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { forwardRef, Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { EventsService } from './events.service';
+import { LiveGateway } from '../../live/live.gateway';
 
 @Injectable()
 export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
@@ -15,6 +16,7 @@ export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
     private readonly config: ConfigService,
     private readonly prisma: PrismaService,
     private readonly eventsService: EventsService,
+    @Inject(forwardRef(() => LiveGateway)) private readonly liveGateway: LiveGateway,
   ) {}
 
   onModuleInit() {
@@ -31,11 +33,21 @@ export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
 
     this.subscriber.on('pmessage', (_pattern, _channel, message) => {
       try {
-        const payload = JSON.parse(message) as { event: string; fixtureId: string };
+        const payload = JSON.parse(message) as { event: string; fixtureId: string; data?: Record<string, string> };
         if (payload.event === 'MATCH_FINISHED') {
           this.handleMatchFinished(payload.fixtureId).catch(() => {});
         } else if (payload.event === 'SCORE_UPDATE') {
           this.handleScoreUpdate(payload.fixtureId).catch(() => {});
+          if (payload.data) {
+            const d = payload.data;
+            this.liveGateway.emitScoreUpdate(payload.fixtureId, {
+              homeScore: d.homeScore ?? '0',
+              awayScore: d.awayScore ?? '0',
+              minute: d.minute || null,
+              period: d.period || null,
+              updatedAt: d.updatedAt ?? new Date().toISOString(),
+            });
+          }
         }
       } catch {
         // malformed message — ignore

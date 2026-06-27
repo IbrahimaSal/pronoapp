@@ -1,7 +1,8 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { ScoringModule } from '../scoring/scoring.module';
 import { LeaguesModule } from '../leagues/leagues.module';
+import { LiveModule } from '../live/live.module';
 import { EventsController } from './presentation/events.controller';
 import { SportsController } from './presentation/sports.controller';
 import { EventsService } from './application/events.service';
@@ -15,6 +16,7 @@ import { EVENT_REPOSITORY } from './domain/contracts/event.repository.contract';
     PrismaModule,
     ScoringModule,
     LeaguesModule,
+    forwardRef(() => LiveModule),
   ],
   controllers: [EventsController, SportsController],
   providers: [
