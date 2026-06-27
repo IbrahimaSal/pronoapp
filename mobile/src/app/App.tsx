@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
+import { AvatarProvider } from '../contexts/AvatarContext';
 import { presenceService } from '../services/presence.service';
 import { liveService } from '../services/live.service';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -103,6 +104,7 @@ export const App = () => {
   }, []);
 
   return (
+    <AvatarProvider>
     <NavigationContainer>
       <Stack.Navigator
         id="root-stack"
@@ -146,6 +148,7 @@ export const App = () => {
         <Stack.Screen name="AdminBadgeEdit" component={AdminBadgeEditScreen} />
       </Stack.Navigator>
     </NavigationContainer>
+    </AvatarProvider>
   );
 };
 

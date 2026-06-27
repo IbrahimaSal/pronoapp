@@ -13,16 +13,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiService } from '../services/api.service';
 import { tokenStorage } from '../utils/tokenStorage';
 import { API_CONFIG } from '../config/api.config';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { AVATAR_LIST } from '../assets/avatars/avatarList';
+import { useAvatar } from '../contexts/AvatarContext';
 import type { User } from '../types/auth.types';
 
-export const AVATAR_ID_KEY = '@pronoapp:avatarId';
+export { AVATAR_ID_KEY } from '../contexts/AvatarContext';
 
 const NUM_COLS = 5;
 const H_PADDING = spacing.lg;
@@ -39,6 +39,7 @@ const EditProfileScreen: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const { avatarId: ctxAvatarId, updateAvatarId } = useAvatar();
 
   useEffect(() => {
     const init = async () => {
@@ -48,9 +49,8 @@ const EditProfileScreen: React.FC = () => {
         setUsername(stored.username ?? '');
         setInitUsername(stored.username ?? '');
       }
-      const savedId = await AsyncStorage.getItem(AVATAR_ID_KEY);
-      setAvatarId(savedId);
-      setInitAvatarId(savedId);
+      setAvatarId(ctxAvatarId);
+      setInitAvatarId(ctxAvatarId);
     };
     init();
   }, []);
@@ -89,7 +89,7 @@ const EditProfileScreen: React.FC = () => {
       );
       const newUsername = updated.username ?? trimmed;
       await tokenStorage.setUser({ ...user, username: newUsername });
-      if (avatarId) await AsyncStorage.setItem(AVATAR_ID_KEY, avatarId);
+      await updateAvatarId(avatarId);
       setUser(prev => prev ? { ...prev, username: newUsername } : prev);
       setInitUsername(newUsername);
       setInitAvatarId(avatarId);

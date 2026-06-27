@@ -13,6 +13,8 @@ import type { League, LeagueMember } from '../types/league.types';
 import type { CompetitionSummary } from '../types/event.types';
 import { ScreenShell } from '../components/organisms/ScreenShell';
 import { LeaderboardRow } from '../components/molecules/LeaderboardRow';
+import { useAvatar } from '../contexts/AvatarContext';
+import { tokenStorage } from '../utils/tokenStorage';
 import { CompLogo } from '../components/atoms/CompLogo';
 import { BottomNav } from '../components/organisms/BottomNav';
 import { TabBar } from '../components/molecules/TabBar';
@@ -73,7 +75,13 @@ const LeaguePill: React.FC<{
 
 const LeaderboardScreen: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<any>>();
+  const { avatarSource } = useAvatar();
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('GLOBAL');
+
+  useEffect(() => {
+    tokenStorage.getUser().then(u => { if (u?.id) setCurrentUserId(u.id); });
+  }, []);
   const [listLoading, setListLoading] = useState(false);
 
   // Global
@@ -211,9 +219,18 @@ const LeaderboardScreen: React.FC = () => {
             style={styles.list}
             data={rows}
             keyExtractor={r => r.userId}
-            renderItem={({ item }) => (
-              <LeaderboardRow rank={item.rank} name={item.name} points={item.points} />
-            )}
+            renderItem={({ item }) => {
+              const isSelf = item.userId === currentUserId;
+              return (
+                <LeaderboardRow
+                  rank={item.rank}
+                  name={item.name}
+                  points={item.points}
+                  isCurrentUser={isSelf}
+                  avatarSource={isSelf ? (avatarSource ?? undefined) : undefined}
+                />
+              );
+            }}
             contentContainerStyle={styles.listContent}
             ListEmptyComponent={<Text style={styles.empty}>Aucun joueur classé</Text>}
             showsVerticalScrollIndicator={false}

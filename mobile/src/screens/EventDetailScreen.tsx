@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -20,6 +21,7 @@ import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { TeamFlag } from '../components/atoms/TeamFlag';
 import { BackButton } from '../components/atoms';
+import { useAvatar } from '../contexts/AvatarContext';
 
 const SAFE_EDGES = ['top', 'left', 'right'] as const;
 
@@ -81,6 +83,7 @@ const MyPronoBand: React.FC<{
   prediction:   Prediction | null;
   onPredictNow: () => void;
 }> = ({ event, prediction, onPredictNow }) => {
+  const { avatarSource } = useAvatar();
   const isLive      = event.status === 'LIVE';
   const isFinished  = event.status === 'FINISHED';
   const canPredict  = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
@@ -127,7 +130,13 @@ const MyPronoBand: React.FC<{
 
   return (
     <View style={[styles.pronoBand, styles.pronoBandFilled]}>
-      <Text style={[styles.pronoBandLabel, styles.pronoBandLabelFilled]}>MON PRONO</Text>
+      <View style={styles.pronoBandHeader}>
+        {avatarSource
+          ? <Image source={avatarSource} style={styles.pronoBandAvatar} />
+          : null
+        }
+        <Text style={[styles.pronoBandLabel, styles.pronoBandLabelFilled]}>MON PRONO</Text>
+      </View>
       <View style={styles.pronoBandRow}>
         <Text style={styles.pronoBandScore}>{hasPredict ? `${predHome} – ${predAway}` : '—'}</Text>
         {renderPointsBadge()}
@@ -402,7 +411,9 @@ const styles = StyleSheet.create({
   // Bandeau Mon prono
   pronoBand:            { marginHorizontal: spacing.lg, marginBottom: spacing.md, padding: spacing.md, backgroundColor: colors.s3, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   pronoBandFilled:      { backgroundColor: colors.greenDim, borderColor: 'rgba(34,197,94,.25)' },
-  pronoBandLabel:       { fontSize: 10, fontWeight: '700', color: colors.t3, letterSpacing: 1, textTransform: 'uppercase', marginBottom: spacing.xs },
+  pronoBandHeader:      { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
+  pronoBandAvatar:      { width: 24, height: 24, borderRadius: 12 },
+  pronoBandLabel:       { fontSize: 10, fontWeight: '700', color: colors.t3, letterSpacing: 1, textTransform: 'uppercase' },
   pronoBandLabelFilled: { color: colors.green },
   pronoBandRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pronoBandScore:       { fontSize: 18, fontWeight: '800', color: colors.t1 },

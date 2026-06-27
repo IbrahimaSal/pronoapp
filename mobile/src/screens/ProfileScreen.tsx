@@ -12,7 +12,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { tokenStorage } from '../utils/tokenStorage';
 import { authService } from '../services/auth.service';
 import { googleAuthService } from '../services/googleAuth.service';
@@ -20,7 +19,7 @@ import { MenuRow } from '../components/molecules/MenuRow';
 import { BottomNav } from '../components/organisms/BottomNav';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
-import { AVATAR_LIST, AVATAR_ID_KEY } from '../screens/EditProfileScreen';
+import { useAvatar } from '../contexts/AvatarContext';
 import type { User } from '../types/auth.types';
 
 type RootStackParamList = {
@@ -43,18 +42,13 @@ type ProfileNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Prof
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavigationProp>();
   const [user, setUser] = useState<User | null>(null);
-  const [avatarSource, setAvatarSource] = useState<number | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { avatarSource } = useAvatar();
 
   const loadProfile = useCallback(async () => {
     try {
       const userData = await tokenStorage.getUser();
       setUser(userData);
-      const savedId = await AsyncStorage.getItem(AVATAR_ID_KEY);
-      if (savedId) {
-        const found = AVATAR_LIST.find(a => a.id === savedId);
-        setAvatarSource(found?.source ?? null);
-      }
     } catch {
       // keep current state
     }
@@ -64,11 +58,7 @@ const ProfileScreen: React.FC = () => {
     loadProfile();
   }, [loadProfile]);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadProfile();
-    }, [loadProfile]),
-  );
+  useFocusEffect(useCallback(() => { loadProfile(); }, [loadProfile]));
 
   const handleLogout = async () => {
     Alert.alert(
