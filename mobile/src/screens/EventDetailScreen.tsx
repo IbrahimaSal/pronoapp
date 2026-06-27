@@ -155,7 +155,6 @@ const LeagueTab: React.FC<{
       {league.members.map((m, idx) => {
         const rank      = idx + 1;
         const medal     = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : null;
-        const initial   = (m.displayName || '?').charAt(0).toUpperCase();
         const isExpanded = expandedId === m.userId;
         const canExpand  = m.breakdown != null && m.breakdown.length > 0;
 
@@ -169,9 +168,6 @@ const LeagueTab: React.FC<{
             {/* Collapsed row */}
             <View style={styles.memberRow}>
               <Text style={styles.memberRank}>{medal ?? rank}</Text>
-              <View style={[styles.memberAvatar, m.isMe && styles.memberAvatarMe]}>
-                <Text style={[styles.memberAvatarText, m.isMe && styles.memberAvatarTextMe]}>{initial}</Text>
-              </View>
               <View style={styles.memberInfo}>
                 <Text style={styles.memberName}>
                   {m.displayName}
@@ -427,10 +423,6 @@ const styles = StyleSheet.create({
   memberCardMe:  { borderColor: 'rgba(0,229,255,.3)', backgroundColor: 'rgba(0,229,255,.04)' },
   memberRow:     { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.sm },
   memberRank:    { width: 28, textAlign: 'center', fontSize: 16 },
-  memberAvatar:  { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  memberAvatarMe:     { backgroundColor: colors.cyanDim, borderWidth: 1.5, borderColor: 'rgba(0,229,255,.3)' },
-  memberAvatarText:   { fontSize: 13, fontWeight: '800', color: colors.t1 },
-  memberAvatarTextMe: { color: colors.cyan },
   memberInfo:    { flex: 1 },
   memberName:    { fontSize: 13, fontWeight: '700', color: colors.t1 },
   meTag:         { fontSize: 10, fontWeight: '700', color: colors.cyan },

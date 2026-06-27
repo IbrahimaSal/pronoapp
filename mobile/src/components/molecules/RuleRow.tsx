@@ -14,7 +14,7 @@ export const RuleRow: React.FC<RuleRowProps> = ({ entry }) => (
     <Text style={styles.icon}>{entry.satisfied ? '✅' : '❌'}</Text>
     <Text style={styles.label} numberOfLines={2}>{entry.label}</Text>
     <Text style={[styles.points, entry.satisfied && styles.pointsGreen]}>
-      {entry.satisfied && entry.points > 0 ? `+${entry.points}` : entry.points}
+      {entry.satisfied && entry.points > 0 ? `+${entry.points} pts` : `${entry.points} pts`}
     </Text>
   </View>
 );

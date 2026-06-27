@@ -21,7 +21,7 @@ const scoringBadgeVariant = (item: PredictionListItem): 'pending' | 'won' | 'los
 const scoringBadgeLabel = (item: PredictionListItem): string => {
   if (item.scoringStatus === 'SCORED') {
     const won = (item.pointsEarned ?? 0) > 0;
-    return won ? `+${item.pointsEarned} pts` : '0 pt';
+    return won ? `+${item.pointsEarned} pts` : '0 pts';
   }
   return 'En attente';
 };

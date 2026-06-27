@@ -113,6 +113,11 @@ export class CalculatePointsForEventUseCase {
 
       await this.updateRankings(prediction.user_id, pointsEarned, fixture.competition.sport.id, competitionId);
 
+      await this.prisma.league_members.updateMany({
+        where: { user_id: prediction.user_id },
+        data: { total_points: { increment: pointsEarned } },
+      });
+
       this.badgeUnlock.evaluateAfterScoring({
         userId: prediction.user_id,
         fixtureId,
@@ -156,25 +161,32 @@ export class CalculatePointsForEventUseCase {
     ];
 
     for (const { scope, scopeId } of scopes) {
-      await this.prisma.rankings.upsert({
-        where: {
-          user_id_scope_scope_id: { user_id: userId, scope, scope_id: scopeId ?? '' },
-        },
-        create: {
-          id: crypto.randomUUID(),
-          user_id: userId,
-          scope,
-          scope_id: scopeId,
-          total_points: points,
-          predictions_count: 1,
-          correct_predictions: isCorrect ? 1 : 0,
-        },
-        update: {
-          total_points: { increment: points },
-          predictions_count: { increment: 1 },
-          correct_predictions: { increment: isCorrect ? 1 : 0 },
-        },
+      const existing = await this.prisma.rankings.findFirst({
+        where: { user_id: userId, scope, scope_id: scopeId },
+        select: { id: true },
       });
+
+      if (existing) {
+        await this.prisma.rankings.update({
+          where: { id: existing.id },
+          data: {
+            total_points: { increment: points },
+            predictions_count: { increment: 1 },
+            correct_predictions: { increment: isCorrect ? 1 : 0 },
+          },
+        });
+      } else {
+        await this.prisma.rankings.create({
+          data: {
+            user_id: userId,
+            scope,
+            scope_id: scopeId,
+            total_points: points,
+            predictions_count: 1,
+            correct_predictions: isCorrect ? 1 : 0,
+          },
+        });
+      }
     }
 
     await this.prisma.users.update({

@@ -24,7 +24,9 @@
     "data-service:update-seed": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/update-seed.ts",
     "data-service:purge-season": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/purge-season.ts",
     "data-service:reset-competitions": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/reset-competitions.ts",
-    "data-service:wipe:pre-migration": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/wipe-pre-migration.ts"
+    "data-service:wipe:pre-migration": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/wipe-pre-migration.ts",
+    "data-service:seed-test-players": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/seed-test-players.ts",
+    "data-service:seed-test-players:rollback": "ts-node -r tsconfig-paths/register --project data-service/tsconfig.app.json data-service/src/scripts/rollback-test-players.ts"
   },
   "private": true,
   "devDependencies": {

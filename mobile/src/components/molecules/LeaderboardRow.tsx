@@ -29,7 +29,7 @@ export const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
         {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '—'}
       </Text>
     )}
-    <Text style={styles.points}>{points}</Text>
+    <Text style={styles.points}>{points} pts</Text>
   </View>
 );
 

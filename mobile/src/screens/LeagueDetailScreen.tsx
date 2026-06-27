@@ -227,7 +227,7 @@ const LeagueDetailScreen: React.FC = () => {
                 <Text style={styles.lbAvatarText}>{member.user.username.charAt(0).toUpperCase()}</Text>
               </View>
               <Text style={styles.lbName}>{member.user.username}</Text>
-              <Text style={styles.lbPts}>{member.totalPoints}</Text>
+              <Text style={styles.lbPts}>{member.totalPoints} pts</Text>
             </View>
           ))}
 
