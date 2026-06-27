@@ -83,7 +83,6 @@ const MyPronoBand: React.FC<{
   prediction:   Prediction | null;
   onPredictNow: () => void;
 }> = ({ event, prediction, onPredictNow }) => {
-  const { avatarSource } = useAvatar();
   const isLive      = event.status === 'LIVE';
   const isFinished  = event.status === 'FINISHED';
   const canPredict  = event.status === 'SCHEDULED' && new Date(event.startsAt) > new Date();
@@ -131,16 +130,38 @@ const MyPronoBand: React.FC<{
   return (
     <View style={[styles.pronoBand, styles.pronoBandFilled]}>
       <View style={styles.pronoBandHeader}>
-        {avatarSource
-          ? <Image source={avatarSource} style={styles.pronoBandAvatar} />
-          : null
-        }
         <Text style={[styles.pronoBandLabel, styles.pronoBandLabelFilled]}>MON PRONO</Text>
       </View>
       <View style={styles.pronoBandRow}>
         <Text style={styles.pronoBandScore}>{hasPredict ? `${predHome} – ${predAway}` : '—'}</Text>
         {renderPointsBadge()}
       </View>
+    </View>
+  );
+};
+
+// ─── Avatar membre ────────────────────────────────────────────────────────────
+
+const MEMBER_COLORS = [colors.cyan, colors.orange, colors.purple, colors.green, '#f472b6'];
+
+const MemberAvatar: React.FC<{ avatarUrl: string | null; displayName: string; index: number; isMe: boolean }> = ({ avatarUrl, displayName, index, isMe }) => {
+  const { avatarSource } = useAvatar();
+  const initials = displayName
+    .split(/\s+/)
+    .map(w => w[0] ?? '')
+    .join('')
+    .slice(0, 2)
+    .toUpperCase() || '?';
+  const bg = MEMBER_COLORS[index % MEMBER_COLORS.length];
+  if (isMe && avatarSource) {
+    return <Image source={avatarSource} style={styles.memberAvatar} />;
+  }
+  if (avatarUrl) {
+    return <Image source={{ uri: avatarUrl }} style={styles.memberAvatar} />;
+  }
+  return (
+    <View style={[styles.memberAvatarFallback, { backgroundColor: bg }]}>
+      <Text style={styles.memberAvatarInitials}>{initials}</Text>
     </View>
   );
 };
@@ -177,6 +198,7 @@ const LeagueTab: React.FC<{
             {/* Collapsed row */}
             <View style={styles.memberRow}>
               <Text style={styles.memberRank}>{medal ?? rank}</Text>
+              <MemberAvatar avatarUrl={m.avatarUrl} displayName={m.displayName} index={idx} isMe={m.isMe} />
               <View style={styles.memberInfo}>
                 <Text style={styles.memberName}>
                   {m.displayName}
@@ -412,7 +434,6 @@ const styles = StyleSheet.create({
   pronoBand:            { marginHorizontal: spacing.lg, marginBottom: spacing.md, padding: spacing.md, backgroundColor: colors.s3, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border },
   pronoBandFilled:      { backgroundColor: colors.greenDim, borderColor: 'rgba(34,197,94,.25)' },
   pronoBandHeader:      { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
-  pronoBandAvatar:      { width: 24, height: 24, borderRadius: 12 },
   pronoBandLabel:       { fontSize: 10, fontWeight: '700', color: colors.t3, letterSpacing: 1, textTransform: 'uppercase' },
   pronoBandLabelFilled: { color: colors.green },
   pronoBandRow:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -433,7 +454,10 @@ const styles = StyleSheet.create({
   memberCard:    { backgroundColor: colors.s3, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.sm, overflow: 'hidden' },
   memberCardMe:  { borderColor: 'rgba(0,229,255,.3)', backgroundColor: 'rgba(0,229,255,.04)' },
   memberRow:     { flexDirection: 'row', alignItems: 'center', padding: spacing.md, gap: spacing.sm },
-  memberRank:    { width: 28, textAlign: 'center', fontSize: 16 },
+  memberRank:    { width: 24, textAlign: 'center', fontSize: 15 },
+  memberAvatar:         { width: 28, height: 28, borderRadius: 14 },
+  memberAvatarFallback: { width: 28, height: 28, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
+  memberAvatarInitials: { fontSize: 10, fontWeight: '800', color: colors.bg },
   memberInfo:    { flex: 1 },
   memberName:    { fontSize: 13, fontWeight: '700', color: colors.t1 },
   meTag:         { fontSize: 10, fontWeight: '700', color: colors.cyan },

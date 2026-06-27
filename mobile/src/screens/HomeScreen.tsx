@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
@@ -16,6 +17,7 @@ import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
 import { BottomNav } from '../components/organisms/BottomNav';
+import { useAvatar } from '../contexts/AvatarContext';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import type { League } from '../types/league.types';
@@ -211,6 +213,7 @@ const LeagueCard: React.FC<{
 
 const HomeScreen: React.FC = () => {
   const navigation = useNavigation<HomeNavigationProp>();
+  const { avatarSource } = useAvatar();
   const [userName, setUserName]         = useState('');
   const [leagues, setLeagues]           = useState<League[]>([]);
   const [events, setEvents]             = useState<EventDetail[]>([]);
@@ -267,7 +270,10 @@ const HomeScreen: React.FC = () => {
             </View>
             <TouchableOpacity style={styles.profileButton} onPress={() => navigation.navigate('Profile')} activeOpacity={0.7}>
               <View style={styles.profileInner}>
-                <Text style={styles.profileIcon}>👤</Text>
+                {avatarSource
+                  ? <Image source={avatarSource} style={styles.profileAvatar} />
+                  : <Text style={styles.profileIcon}>👤</Text>
+                }
               </View>
             </TouchableOpacity>
           </View>
@@ -334,7 +340,8 @@ const styles = StyleSheet.create({
   welcomeLabel:  { fontSize: 13, fontWeight: '900', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 6 },
   userName:      { fontSize: 34, fontWeight: '900', color: colors.t1 },
   profileButton: {},
-  profileInner:  { width: 52, height: 52, borderRadius: radius.lg, backgroundColor: colors.s3, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.borderL },
+  profileInner:  { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.s3, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: colors.borderL, overflow: 'hidden' },
+  profileAvatar: { width: 52, height: 52 },
   profileIcon:   { fontSize: 22 },
 
   mainContent:      { paddingHorizontal: spacing.lg, gap: spacing.lg },
