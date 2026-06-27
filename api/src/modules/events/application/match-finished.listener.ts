@@ -44,7 +44,7 @@ export class MatchFinishedListener implements OnModuleInit, OnModuleDestroy {
 
     // Catch-up : score any FINISHED fixtures whose predictions are still PENDING
     // Handles the case where the API was down when MATCH_FINISHED was published
-    this.runCatchUp();
+    this.runCatchUp().then(() => this.eventsService.recalculateAllRanks().catch(() => {}));
   }
 
   onModuleDestroy() {

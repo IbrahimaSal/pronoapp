@@ -47,4 +47,32 @@ export class ScoringService {
   async calculateLivePointsForEvent(fixtureId: string) {
     return this.calculateLivePointsUseCase.execute(fixtureId);
   }
+
+  async recalculateAllRanks(): Promise<void> {
+    const competitions = await this.prisma.rankings.findMany({
+      where: { scope: 'COMPETITION' },
+      select: { scope_id: true },
+      distinct: ['scope_id'],
+    });
+
+    await this.recalculateRanks('GLOBAL', null);
+
+    for (const { scope_id } of competitions) {
+      if (scope_id) await this.recalculateRanks('COMPETITION', scope_id);
+    }
+  }
+
+  private async recalculateRanks(scope: string, scopeId: string | null): Promise<void> {
+    await this.prisma.$executeRaw`
+      UPDATE rankings r
+      SET rank = sub.new_rank
+      FROM (
+        SELECT id, ROW_NUMBER() OVER (ORDER BY total_points DESC) as new_rank
+        FROM rankings
+        WHERE scope = ${scope}::"RankingScope"
+        AND (scope_id = ${scopeId} OR (${scopeId} IS NULL AND scope_id IS NULL))
+      ) sub
+      WHERE r.id = sub.id
+    `;
+  }
 }

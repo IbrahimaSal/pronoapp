@@ -108,6 +108,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-007](./US-007.md) | Fondation BDD scoring v2 + catalogue 64 règles                 | 8      | ✅ Terminé                    |
 | [US-015](./US-015.md) | AdminScoring : règles globales et paramètres (SUPERADMIN)      | 8      | ✅ Terminé (2026-05-31)       |
 | [US-008](./US-008.md) | Pipeline scoring v2 : BASE + MULTIPLIER + PENALTY              | 8      | ✅ Terminé (2026-05-29)       |
+| [US-070](./US-070.md) | Écran Classement : Global / Par compétition / Ma ligue            | 3      | ✅ Terminé (2026-06-27) |
 | [US-067](./US-067.md) | EventDetail : bandeau Mon prono + classement league par match     | 5   | ✅ Terminé (2026-06-26)      |
 | [US-066](./US-066.md) | Matchday complet : tous matchs + points gagnés (League & Compét) | 3   | ✅ Terminé (2026-06-26)      |
 | [US-026](./US-026.md) | MatchDetail : écran détail d'un match                          | 8      | 🔧 À refondre                 |
@@ -210,7 +211,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-069**
+- Dernier US : **US-070**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
