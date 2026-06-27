@@ -3,8 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
-import { Avatar } from '../atoms/Avatar';
-
 interface LeaderboardRowProps {
   rank:          number;
   name:          string;
@@ -22,7 +20,6 @@ export const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
 }) => (
   <View style={[styles.row, isCurrentUser && styles.highlighted]}>
     <Text style={[styles.rank, { color: RANK_COLOR[rank] ?? colors.t3 }]}>{rank}</Text>
-    <Avatar initials={name} size="sm" color={isCurrentUser ? 'cyan' : 'purple'} />
     <Text style={styles.name} numberOfLines={1}>{name}</Text>
     {delta != null && (
       <Text style={[styles.delta, delta > 0 ? styles.up : delta < 0 ? styles.down : styles.flat]}>
