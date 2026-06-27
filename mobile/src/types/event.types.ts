@@ -21,7 +21,7 @@ export interface EventDetail {
   round: string | null;
   homeCompetitor: EventCompetitor;
   awayCompetitor: EventCompetitor;
-  competition: { id: string; name: string; slug: string };
+  competition: { id: string; externalId?: string | null; name: string; slug: string; logoUrl?: string | null };
   sportSlug: string;
   result: Record<string, any> | null;
   homeScore?: number | null;

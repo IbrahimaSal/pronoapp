@@ -12,7 +12,7 @@ interface BackButtonProps {
 
 export const BackButton: React.FC<BackButtonProps> = ({ onPress, style, invisible = false }) => {
   if (invisible) {
-    return <View style={[styles.container, style]} />;
+    return <View style={[styles.container, styles.invisible, style]} />;
   }
   return (
     <TouchableOpacity
@@ -42,5 +42,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.s3,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  invisible: {
+    backgroundColor: 'transparent',
   },
 });

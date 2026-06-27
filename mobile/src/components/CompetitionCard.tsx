@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Competition } from '../types/competition.types';
 import { useCountdown } from '../hooks/useCountdown';
 import { colors, typography, spacing } from '../theme';
+import { translateCountry } from '../i18n';
 
 interface CompetitionCardProps {
   competition: Competition;
@@ -93,7 +94,7 @@ export const CompetitionCard: React.FC<CompetitionCardProps> = ({
         {/* Match */}
         <View style={styles.matchContainer}>
           <Text style={styles.matchText}>
-            {competition.nextMatch.homeTeam} vs {competition.nextMatch.awayTeam}
+            {translateCountry(competition.nextMatch.homeTeam)} vs {translateCountry(competition.nextMatch.awayTeam)}
           </Text>
         </View>
 

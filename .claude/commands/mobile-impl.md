@@ -26,6 +26,11 @@ mobile/src/
 4. **Atomic strict** : atom → pas de service/nav ; molecule → reçoit handlers ; organism → fetching simple ou hooks ; screen → orchestre.
 5. **Types DTO** synchronisés en Phase 3 (Contrat), pas d'extension silencieuse.
 
+## Assets locaux — priorité absolue
+
+- **Logos compétitions** : toujours passer `externalId` (code football-data.org : `WC`, `CL`, `PL`…) à `CompLogo`. L'asset SVG local prime sur `logoUrl` distant — ne jamais passer `externalId={null}` si le champ est disponible dans les données. Vérifier que le contrat API inclut bien `externalId` sur l'objet competition avant d'implémenter.
+- **Avatars** : utiliser `AvatarContext` pour l'utilisateur courant, jamais reconstruire le lookup localement.
+
 ## Pièges
 
 - **Endpoints bulk `?ids=`** : chunker par 50, `Promise.all`, merger via `Object.assign({}, ...results)`. Jamais `.catch(() => {})` nu — toujours `.catch(() => ({} as ReturnType))`.

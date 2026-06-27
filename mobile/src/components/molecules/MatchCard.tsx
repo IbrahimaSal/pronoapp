@@ -6,6 +6,7 @@ import { typography } from '../../theme/typography';
 import { Badge } from '../atoms/Badge';
 import { LiveDot } from '../atoms/LiveDot';
 import { TeamLogo } from '../atoms/TeamLogo';
+import { translateCountry, translateCompetition } from '../../i18n';
 
 export type MatchStatus = 'LIVE' | 'FINISHED' | 'SCHEDULED';
 
@@ -43,19 +44,22 @@ const STATUS_VARIANT = {
 export const MatchCard: React.FC<MatchCardProps> = ({
   homeTeam, awayTeam, homeLogoUrl, awayLogoUrl,
   homeScore, awayScore, status, period, competition, onPress,
-}) => (
+}) => {
+  const home = translateCountry(homeTeam);
+  const away = translateCountry(awayTeam);
+  return (
   <TouchableOpacity
     style={[styles.card, { borderLeftColor: ACCENT[status] }]}
     onPress={onPress}
     activeOpacity={onPress ? 0.7 : 1}
     disabled={!onPress}
   >
-    {competition && <Text style={styles.competition}>{competition}</Text>}
+    {competition && <Text style={styles.competition}>{translateCompetition(competition)}</Text>}
 
     <View style={styles.row}>
       <View style={styles.teamCell}>
-        <TeamLogo logoUrl={homeLogoUrl} name={homeTeam} size={28} />
-        <Text style={styles.team} numberOfLines={1}>{homeTeam}</Text>
+        <TeamLogo logoUrl={homeLogoUrl} name={home} size={28} />
+        <Text style={styles.team} numberOfLines={1}>{home}</Text>
       </View>
       <View style={styles.scoreBox}>
         {homeScore != null && awayScore != null
@@ -64,8 +68,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({
         }
       </View>
       <View style={[styles.teamCell, styles.teamCellRight]}>
-        <Text style={[styles.team, styles.teamRight]} numberOfLines={1}>{awayTeam}</Text>
-        <TeamLogo logoUrl={awayLogoUrl} name={awayTeam} size={28} />
+        <Text style={[styles.team, styles.teamRight]} numberOfLines={1}>{away}</Text>
+        <TeamLogo logoUrl={awayLogoUrl} name={away} size={28} />
       </View>
     </View>
 
@@ -74,7 +78,8 @@ export const MatchCard: React.FC<MatchCardProps> = ({
       {status === 'LIVE' && period && <Text style={styles.period}>{period}</Text>}
     </View>
   </TouchableOpacity>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   card: {

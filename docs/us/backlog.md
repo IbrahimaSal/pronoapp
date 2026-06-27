@@ -148,6 +148,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-068](./US-068.md)   | Points live persistés : calcul provisoire pendant un match        | 5      | ✅ Terminé (2026-06-26) |
 | [US-069](./US-069.md)   | Choisir / modifier son username                                   | 3      | ❌ Absorbé → US-071    |
 | [US-071](./US-071.md)   | Paramètres : bloc Compte avec Profil éditable (pseudo + avatar)   | 3      | ✅ Terminé (2026-06-27) |
+| [US-072](./US-072.md)   | Dictionnaire i18n français : termes métier + noms de nations      | 2      | 🟡 En cours            |
 | [US-018](./US-018.md)   | UserStats : statistiques personnelles                             | 3      | 🔵 À faire             |
 | [US-019](./US-019.md)   | LeagueLeaderboard : classement dédié par ligue                    | 3      | 🔵 À faire             |
 | [US-020](./US-020.md)   | Notifications push : séquence complète                            | 8      | 🔵 À faire             |
@@ -212,7 +213,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-070**
+- Dernier US : **US-072**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

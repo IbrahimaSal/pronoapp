@@ -7,6 +7,7 @@ import { Badge } from '../atoms/Badge';
 import type { PredictionListItem } from '../../types/prediction.types';
 import { formatPrediction } from '../../utils/predictionFormat';
 import { formatMatchDate } from '../../utils/dateFormat';
+import { translateCountry, translateCompetition } from '../../i18n';
 
 interface PredictionCardProps {
   item:     PredictionListItem;
@@ -34,12 +35,12 @@ export const PredictionCard: React.FC<PredictionCardProps> = ({ item, onPress })
     disabled={!onPress}
   >
     <View style={styles.header}>
-      <Text style={styles.competition} numberOfLines={1}>{item.fixture.competitionName}</Text>
+      <Text style={styles.competition} numberOfLines={1}>{translateCompetition(item.fixture.competitionName)}</Text>
       <Text style={styles.date}>{formatMatchDate(item.fixture.scheduledAt)}</Text>
     </View>
 
     <View style={styles.teams}>
-      <Text style={styles.team} numberOfLines={1}>{item.fixture.homeTeam}</Text>
+      <Text style={styles.team} numberOfLines={1}>{translateCountry(item.fixture.homeTeam)}</Text>
       {item.fixture.homeScore != null && item.fixture.awayScore != null ? (
         <View style={styles.scoreBox}>
           <Text style={styles.score}>{item.fixture.homeScore} – {item.fixture.awayScore}</Text>
@@ -47,7 +48,7 @@ export const PredictionCard: React.FC<PredictionCardProps> = ({ item, onPress })
       ) : (
         <Text style={styles.vs}>VS</Text>
       )}
-      <Text style={[styles.team, styles.teamRight]} numberOfLines={1}>{item.fixture.awayTeam}</Text>
+      <Text style={[styles.team, styles.teamRight]} numberOfLines={1}>{translateCountry(item.fixture.awayTeam)}</Text>
     </View>
 
     <View style={styles.footer}>

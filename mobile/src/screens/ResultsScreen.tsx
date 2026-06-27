@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
+import { translateCompetition } from '../i18n';
 import { predictionsService } from '../services/predictions.service';
 import { liveService } from '../services/live.service';
 import type { LiveScore } from '../services/live.service';
@@ -228,7 +229,7 @@ const ResultsScreen: React.FC = () => {
         <View style={styles.header}>
           <BackButton onPress={selectedCompetition ? () => setSelectedCompetition(null) : () => navigation.goBack()} />
           <Text style={styles.headerTitle}>
-            {selectedCompetition ? selectedCompetition.name : 'Compétitions'}
+            {selectedCompetition ? translateCompetition(selectedCompetition.name) : 'Compétitions'}
           </Text>
           <BackButton onPress={() => navigation.goBack()} invisible />
         </View>
@@ -315,7 +316,7 @@ const ResultsScreen: React.FC = () => {
                 >
                   <CompLogo externalId={group.externalId} logoUrl={group.logoUrl} name={group.name} size={48} />
                   <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.competitionCardName} numberOfLines={1}>{group.name}</Text>
+                    <Text style={styles.competitionCardName} numberOfLines={1}>{translateCompetition(group.name)}</Text>
                     <Text style={styles.competitionCardMeta} numberOfLines={1}>
                       {countryLabel(group.country)} · {sportLabel(group.sportSlug)}
                     </Text>

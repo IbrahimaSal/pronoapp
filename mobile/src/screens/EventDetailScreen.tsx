@@ -21,7 +21,9 @@ import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { TeamFlag } from '../components/atoms/TeamFlag';
 import { BackButton } from '../components/atoms';
+import { CompLogo } from '../components/atoms/CompLogo';
 import { useAvatar } from '../contexts/AvatarContext';
+import { translateCountry, translateCompetition } from '../i18n';
 
 const SAFE_EDGES = ['top', 'left', 'right'] as const;
 
@@ -57,7 +59,7 @@ const MatchHero: React.FC<{ event: EventDetail }> = ({ event }) => {
       <View style={styles.heroTeamsRow}>
         <View style={styles.heroTeam}>
           <TeamFlag logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} width={56} height={38} />
-          <Text style={styles.heroTeamName} numberOfLines={2}>{event.homeCompetitor.name}</Text>
+          <Text style={styles.heroTeamName} numberOfLines={2}>{translateCountry(event.homeCompetitor.name)}</Text>
         </View>
         <View style={styles.heroScoreBox}>
           {hasScore ? (
@@ -68,7 +70,7 @@ const MatchHero: React.FC<{ event: EventDetail }> = ({ event }) => {
         </View>
         <View style={styles.heroTeam}>
           <TeamFlag logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} width={56} height={38} />
-          <Text style={styles.heroTeamName} numberOfLines={2}>{event.awayCompetitor.name}</Text>
+          <Text style={styles.heroTeamName} numberOfLines={2}>{translateCountry(event.awayCompetitor.name)}</Text>
         </View>
       </View>
       <Text style={[styles.heroStatus, { color: statusColor }]} numberOfLines={2}>{statusLabel}</Text>
@@ -352,9 +354,14 @@ const EventDetailScreen: React.FC = () => {
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {event.homeCompetitor.name} vs {event.awayCompetitor.name}
+          {translateCountry(event.homeCompetitor.name)} vs {translateCountry(event.awayCompetitor.name)}
         </Text>
-        <BackButton onPress={() => navigation.goBack()} invisible />
+        <CompLogo
+          externalId={event.competition.externalId ?? null}
+          logoUrl={event.competition.logoUrl ?? null}
+          name={translateCompetition(event.competition.name)}
+          size={36}
+        />
       </View>
 
       <ScrollView
@@ -370,8 +377,8 @@ const EventDetailScreen: React.FC = () => {
           onPredictNow={() => navigation.navigate('PredictionForm', {
             eventId:       displayedEvent.id,
             sportSlug:     displayedEvent.sportSlug,
-            homeTeam:      displayedEvent.homeCompetitor.name,
-            awayTeam:      displayedEvent.awayCompetitor.name,
+            homeTeam:      translateCountry(displayedEvent.homeCompetitor.name),
+            awayTeam:      translateCountry(displayedEvent.awayCompetitor.name),
             startsAt:      displayedEvent.startsAt,
             competitionId: displayedEvent.competition?.id,
           })}

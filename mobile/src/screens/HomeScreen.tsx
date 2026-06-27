@@ -282,7 +282,7 @@ const HomeScreen: React.FC = () => {
         {/* Leagues section */}
         <View style={styles.mainContent}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={styles.sectionTitle}>Mes Leagues</Text>
+            <Text style={styles.sectionTitle}>Mes ligues</Text>
             <TouchableOpacity onPress={() => navigation.navigate('MyLeagues')}>
               <Text style={styles.seeAllText}>Gérer</Text>
             </TouchableOpacity>

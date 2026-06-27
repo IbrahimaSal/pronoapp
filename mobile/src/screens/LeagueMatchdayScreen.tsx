@@ -264,7 +264,7 @@ const LeagueMatchdayScreen: React.FC = () => {
       <View style={styles.header}>
         <BackButton onPress={() => navigation.goBack()} />
         <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle} numberOfLines={1}>{leagueName} · Matchday</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>{leagueName} · Journée</Text>
           {league && (
             <Text style={styles.headerSubtitle}>
               {(league.competitions ?? []).length} compétition{(league.competitions ?? []).length > 1 ? 's' : ''}

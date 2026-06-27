@@ -5,6 +5,7 @@ import { spacing, radius } from '../../theme/spacing';
 import { TeamFlag } from '../atoms/TeamFlag';
 import { useCountdown } from '../../hooks/useCountdown';
 import type { EventDetail } from '../../types/event.types';
+import { translateCountry } from '../../i18n';
 
 function computeOddsPercentages(
   oddsHome?: number | null,
@@ -210,7 +211,7 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
       <View style={styles.cardRow}>
         <View style={styles.colTeamLeft}>
           <TeamFlag logoUrl={event.homeCompetitor.logoUrl} name={event.homeCompetitor.name} width={36} height={24} />
-          <Text style={[styles.teamName, styles.teamNameLeft]} numberOfLines={2}>{event.homeCompetitor.name}</Text>
+          <Text style={[styles.teamName, styles.teamNameLeft]} numberOfLines={2}>{translateCountry(event.homeCompetitor.name)}</Text>
         </View>
 
         <View style={styles.colCenter}>
@@ -236,7 +237,7 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
 
         <View style={styles.colTeamRight}>
           <TeamFlag logoUrl={event.awayCompetitor.logoUrl} name={event.awayCompetitor.name} width={36} height={24} />
-          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={2}>{event.awayCompetitor.name}</Text>
+          <Text style={[styles.teamName, styles.teamNameRight]} numberOfLines={2}>{translateCountry(event.awayCompetitor.name)}</Text>
         </View>
       </View>
 

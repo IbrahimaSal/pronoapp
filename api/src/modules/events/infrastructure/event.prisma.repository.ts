@@ -11,6 +11,7 @@ const fixtureInclude = {
   competition: {
     select: {
       id: true,
+      external_id: true,
       name: true,
       country: true,
       logo_url: true,
@@ -31,6 +32,7 @@ function mapToFixtureWithRelations(row: any): FixtureWithRelations {
     awayCompetitor: { name: row.away_name, logoUrl: row.away_logo ?? null },
     competition: {
       id: row.competition.id,
+      externalId: row.competition.external_id ?? null,
       name: row.competition.name,
       country: row.competition.country ?? null,
       logoUrl: row.competition.logo_url ?? null,

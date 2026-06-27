@@ -9,7 +9,7 @@ export interface FixtureWithRelations {
   round: string | null;
   homeCompetitor: { name: string; logoUrl: string | null };
   awayCompetitor: { name: string; logoUrl: string | null };
-  competition: { id: string; name: string; country: string | null; logoUrl: string | null };
+  competition: { id: string; externalId: string | null; name: string; country: string | null; logoUrl: string | null };
   sportSlug: string;
   homeScore: number | null;
   awayScore: number | null;

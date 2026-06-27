@@ -19,6 +19,7 @@ import type { League, LeagueMember, AvailableCompetition } from '../types/league
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { BackButton } from '../components/atoms';
+import { translateCompetition } from '../i18n';
 
 const SPORT_ICONS: Record<string, string> = {
   football: '⚽',
@@ -200,7 +201,7 @@ const LeagueDetailScreen: React.FC = () => {
               {linkedComps.map((lc) => (
                 <View key={lc.id} style={styles.compTag}>
                   <Text style={styles.compTagText}>
-                    {SPORT_ICONS[lc.competition.sport.slug] ?? '🏅'} {lc.competition.name}
+                    {SPORT_ICONS[lc.competition.sport.slug] ?? '🏅'} {translateCompetition(lc.competition.name)}
                   </Text>
                 </View>
               ))}
@@ -284,7 +285,7 @@ const LeagueDetailScreen: React.FC = () => {
                             {selected && <Text style={styles.checkmark}>✓</Text>}
                           </View>
                           <View style={styles.compItemInfo}>
-                            <Text style={styles.compItemName}>{c.name}</Text>
+                            <Text style={styles.compItemName}>{translateCompetition(c.name)}</Text>
                             {c.country && <Text style={styles.compItemCountry}>{c.country}</Text>}
                           </View>
                         </Pressable>

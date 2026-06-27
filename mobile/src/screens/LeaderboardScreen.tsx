@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { gamificationService } from '../services/gamification.service';
 import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
+import { translateCompetition } from '../i18n';
 import type { LeaderboardEntry } from '../types/gamification.types';
 import type { League, LeagueMember } from '../types/league.types';
 import type { CompetitionSummary } from '../types/event.types';
@@ -48,7 +49,7 @@ const CompPill: React.FC<{
   >
     <CompLogo externalId={comp.externalId} logoUrl={comp.logoUrl} name={comp.name} size={22} />
     <Text style={[styles.pillLabel, active && styles.pillLabelActive]} numberOfLines={1}>
-      {comp.name}
+      {translateCompetition(comp.name)}
     </Text>
   </TouchableOpacity>
 );

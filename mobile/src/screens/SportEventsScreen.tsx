@@ -11,6 +11,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
+import { translateCompetition } from '../i18n';
 import { predictionsService } from '../services/predictions.service';
 import { liveService } from '../services/live.service';
 import type { LiveScore } from '../services/live.service';
@@ -219,7 +220,7 @@ const SportEventsScreen: React.FC = () => {
                 activeOpacity={0.7}
               >
                 <Text style={[styles.compTabText, selectedCompetition?.id === comp.id && styles.compTabTextActive]}>
-                  {comp.name}
+                  {translateCompetition(comp.name)}
                 </Text>
               </TouchableOpacity>
             ))}
