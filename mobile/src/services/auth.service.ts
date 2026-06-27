@@ -1,6 +1,8 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { apiService } from './api.service';
 import { tokenStorage } from '../utils/tokenStorage';
 import { API_CONFIG } from '../config/api.config';
+import { AVATAR_ID_KEY } from '../contexts/AvatarContext';
 import type {
   LoginRequest,
   RegisterRequest,
@@ -87,8 +89,8 @@ export class AuthService {
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
-      // Always clear local tokens
       await tokenStorage.clearTokens();
+      await AsyncStorage.removeItem(AVATAR_ID_KEY);
     }
   }
 
@@ -101,8 +103,8 @@ export class AuthService {
     } catch (error) {
       console.error('Logout all error:', error);
     } finally {
-      // Always clear local tokens
       await tokenStorage.clearTokens();
+      await AsyncStorage.removeItem(AVATAR_ID_KEY);
     }
   }
 

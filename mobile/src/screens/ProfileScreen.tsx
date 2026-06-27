@@ -43,7 +43,7 @@ const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavigationProp>();
   const [user, setUser] = useState<User | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const { avatarSource } = useAvatar();
+  const { avatarSource, updateAvatarId } = useAvatar();
 
   const loadProfile = useCallback(async () => {
     try {
@@ -74,6 +74,7 @@ const ProfileScreen: React.FC = () => {
               setIsLoggingOut(true);
               await googleAuthService.signOut();
               await authService.logout();
+              await updateAvatarId(null);
               navigation.reset({ index: 0, routes: [{ name: 'AuthChoice' }] });
             } catch {
               Alert.alert('Erreur', 'Une erreur est survenue lors de la déconnexion');
