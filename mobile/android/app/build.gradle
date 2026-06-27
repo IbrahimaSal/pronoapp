@@ -14,7 +14,7 @@ react {
 
 android {
     namespace "com.pronoapp.mobile"
-    compileSdkVersion 34
+    compileSdkVersion 35
 
     signingConfigs {
         release {
@@ -30,7 +30,7 @@ android {
     defaultConfig {
         applicationId "com.pronoapp.mobile"
         minSdkVersion 24
-        targetSdkVersion 34
+        targetSdkVersion 35
         versionCode 1
         versionName "1.0"
 

@@ -50,7 +50,10 @@ export class LoginUserUseCase {
       throw new UnauthorizedException('Email ou mot de passe incorrect');
     }
 
-    // 4. Retourner l'utilisateur (le service auth générera les tokens)
+    if (user.isSuspended) {
+      throw new UnauthorizedException('Votre compte a été suspendu. Contactez un administrateur.');
+    }
+
     return user;
   }
 }

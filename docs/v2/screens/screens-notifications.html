@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PronoApp · Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#080c12;--s1:#0f1520;--s2:#161e2e;--s3:#1e293b;--b:#1e293b;--bl:#2d3f57;--t:#f1f5f9;--t2:#94a3b8;--t3:#4b5e78;--cyan:#00e5ff;--cd:rgba(0,229,255,.12);--blue:#3b82f6;--bd:rgba(59,130,246,.12);--green:#22c55e;--gd:rgba(34,197,94,.12);--orange:#f59e0b;--od:rgba(245,158,11,.12);--red:#ef4444;--rd:rgba(239,68,68,.12);--purple:#a78bfa;--pd:rgba(167,139,250,.12);--gold:#fbbf24;--fu:'Outfit',sans-serif;--fc:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--fu);font-size:14px;line-height:1.5}
+.main{padding:36px 44px;max-width:1300px;margin:0 auto}
+.ph{margin-bottom:40px;padding-bottom:22px;border-bottom:1px solid var(--b)}
+.ph h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blue) 60%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.ph p{color:var(--t2);font-size:13px;margin-bottom:12px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;border:1px solid}
+.pc{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}.pp{background:var(--pd);color:var(--purple);border-color:rgba(167,139,250,.25)}.po{background:var(--od);color:var(--orange);border-color:rgba(245,158,11,.25)}.pr{background:var(--rd);color:var(--red);border-color:rgba(239,68,68,.25)}.pg{background:var(--gd);color:var(--green);border-color:rgba(34,197,94,.25)}.pb{background:var(--bd);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.sec{margin:44px 0 16px;display:flex;align-items:center;gap:12px}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.sec-l{flex:1;height:1px;background:var(--b)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.phone{background:var(--s1);border-radius:26px;border:2px solid var(--bl);overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.5);width:100%}
+.notch{height:6px;background:var(--bg);display:flex;justify-content:center;align-items:center;padding-top:1px}
+.notch-pill{width:40px;height:3px;border-radius:2px;background:var(--b)}
+.status{display:flex;justify-content:space-between;padding:4px 11px 0;font-size:8px;color:var(--t3);font-family:var(--fc)}
+.pbody{padding:10px 11px 0}
+.pfooter{padding:0 11px 10px}
+.plabel{text-align:center;font-size:10px;color:var(--t3);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.bnav{display:flex;border-top:1px solid var(--b);background:var(--s1);padding:8px 0 4px}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--t3)}
+.bni.on{color:var(--cyan)}.bni-i{font-size:15px}
+.bni-live{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--s1);font-size:9px;color:#fff}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:9999px;font-size:8px;font-weight:700}
+.b-green{background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.3)}.b-orange{background:var(--od);color:var(--orange);border:1px solid rgba(245,158,11,.3)}.b-purple{background:var(--pd);color:var(--purple);border:1px solid rgba(167,139,250,.3)}.b-blue{background:var(--bd);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+.tgl{width:36px;height:19px;border-radius:10px;position:relative;flex-shrink:0;cursor:default}
+.tgl.on{background:rgba(0,229,255,.18);border:1px solid rgba(0,229,255,.35)}.tgl.off{background:var(--s3);border:1px solid var(--bl)}
+.tgl-k{position:absolute;top:2px;width:13px;height:13px;border-radius:50%}
+.tgl.on .tgl-k{right:2px;background:var(--cyan)}.tgl.off .tgl-k{left:2px;background:var(--t3)}
+.notif{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.notif:last-child{border-bottom:none}
+.notif.unr{background:rgba(0,229,255,.025);margin:0 -11px;padding:8px 11px}
+.notif-i{font-size:16px;flex-shrink:0;margin-top:1px}.notif-b{flex:1}.notif-t{font-size:9px;font-weight:600;margin-bottom:1px}.notif-tm{font-size:8px;color:var(--t3)}
+.unrdot{width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0;margin-top:6px}
+.gh{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:6px 0 3px}
+.nav-bar{background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50}
+.nav-bar a{font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b)}
+.nav-bar a:hover{background:var(--s2);color:var(--t)}
+.nav-bar .active{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.main{padding:14px}}</style></head><body>
+<div class="nav-bar">
+  <strong style="color:var(--cyan);margin-right:6px">PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a class="active" href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+</div>
+<div class="main">
+<div class="ph">
+  <h1>Notifications</h1>
+  <p>Centre de notifications · Préférences</p>
+  <div class="pills"><span class="pill pg">US-020</span><span class="pill pc">2 écrans</span><span class="pill po">Push + Préférences</span></div>
+</div>
+
+<div class="sec"><span class="sec-t" style="color:var(--orange)">Centre & Paramètres</span><div class="sec-l"></div><span class="pill po">2 écrans</span></div>
+<div class="grid2">
+
+  <!-- ECRAN 1 — CENTRE NOTIFS -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="pbody">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px">
+          <div style="font-size:18px;font-weight:800">Notifications</div>
+          <div style="font-size:8px;color:var(--cyan);cursor:default;font-weight:600">Tout lire</div>
+        </div>
+
+        <!-- Badge compteur non-lues -->
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px">
+          <div style="background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3);border-radius:9999px;padding:2px 8px;font-size:8px;font-weight:700">3 non lues</div>
+        </div>
+
+        <!-- NOTIF 1 — non lue orange (match bientôt) -->
+        <div class="notif unr">
+          <div class="notif-i">⚽</div>
+          <div class="notif-b">
+            <div class="notif-t">PSG–Bayern commence dans 1h · Fais ton prono !</div>
+            <div style="display:flex;align-items:center;gap:4px;margin-top:2px">
+              <span class="badge b-orange" style="font-size:8px">⚡ Early Bird actif</span>
+            </div>
+            <div class="notif-tm">Il y a 5 min · Tap pour pronostiquer</div>
+          </div>
+          <div class="unrdot"></div>
+        </div>
+
+        <!-- NOTIF 2 — non lue verte (points gagnés) -->
+        <div class="notif unr">
+          <div class="notif-i">🏆</div>
+          <div class="notif-b">
+            <div class="notif-t" style="color:var(--green)">Tu as gagné 250 pts sur PSG–Bayern !</div>
+            <div style="font-size:8px;color:var(--t2);margin-top:1px">PSG 3–1 Bayern · Ton prono : PSG 2–1</div>
+            <div class="notif-tm">Il y a 2h · Voir le scoring détaillé</div>
+          </div>
+          <div class="unrdot"></div>
+        </div>
+
+        <!-- NOTIF 3 — non lue violette (badge) -->
+        <div class="notif unr">
+          <div class="notif-i">🔥</div>
+          <div class="notif-b">
+            <div class="notif-t" style="color:var(--purple)">Série de 7 ! Badge Série débloqué</div>
+            <div style="display:flex;align-items:center;gap:4px;margin-top:2px">
+              <span class="badge b-purple" style="font-size:8px">🏅 RARE</span>
+            </div>
+            <div class="notif-tm">Il y a 2h · Voir mes badges</div>
+          </div>
+          <div class="unrdot"></div>
+        </div>
+
+        <!-- NOTIF 4 — lue grise (résultat) -->
+        <div class="notif" style="opacity:.7">
+          <div class="notif-i">📊</div>
+          <div class="notif-b">
+            <div class="notif-t">Résultat : Monaco 2–1 OM · Ton prono : 2–0 · +30 pts</div>
+            <div class="notif-tm">Hier 23h12</div>
+          </div>
+        </div>
+
+        <!-- NOTIF 5 — lue grise (social) -->
+        <div class="notif" style="opacity:.7">
+          <div class="notif-i">👥</div>
+          <div class="notif-b">
+            <div class="notif-t">Jean D. a rejoint ta ligue Friends</div>
+            <div class="notif-tm">Hier 18h40</div>
+          </div>
+        </div>
+
+        <!-- NOTIF 6 — lue grise (match bientôt) -->
+        <div class="notif" style="opacity:.7">
+          <div class="notif-i">⚡</div>
+          <div class="notif-b">
+            <div class="notif-t">OKC–BOS commence dans 30min · Dernier moment !</div>
+            <div class="notif-tm">Hier 01h30</div>
+          </div>
+        </div>
+      </div>
+      <div class="pfooter">
+        <div class="bnav">
+          <div class="bni"><div class="bni-i">🏠</div><span>Accueil</span></div>
+          <div class="bni"><div class="bni-i">⚽</div><span>Matchs</span></div>
+          <div class="bni"><div class="bni-live">▶</div><span style="margin-top:2px">Live</span></div>
+          <div class="bni"><div class="bni-i">🎯</div><span>Pronos</span></div>
+          <div class="bni on"><div class="bni-i">🔔</div><span>Notifs</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Centre de notifications</div>
+  </div>
+
+  <!-- ECRAN 2 — PREFERENCES -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:9px">
+          <span style="font-size:9px;color:var(--t3)">←</span>
+          <div style="font-size:15px;font-weight:800">Paramètres Notifications</div>
+        </div>
+
+        <!-- Section MATCHS -->
+        <div class="gh">MATCHS</div>
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b);overflow:hidden;margin-bottom:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Match qui commence (2h avant)</div>
+              <div style="font-size:8px;color:var(--t2)">Rappel pour faire ton prono</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Match qui commence (30min avant)</div>
+              <div style="font-size:8px;color:var(--t2)">Dernier rappel urgent</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px">
+            <div>
+              <div style="font-size:9px;font-weight:600">Résultat disponible</div>
+              <div style="font-size:8px;color:var(--t2)">Quand le score est officiel</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+        </div>
+
+        <!-- Section PRONOS -->
+        <div class="gh">PRONOS</div>
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b);overflow:hidden;margin-bottom:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Rappel prono à faire</div>
+              <div style="font-size:8px;color:var(--t2)">Matchs sans prono dans 4h</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Early Bird qui expire</div>
+              <div style="font-size:8px;color:var(--t2)">Bonus Early Bird dans 1h</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px">
+            <div>
+              <div style="font-size:9px;font-weight:600">Prono modifiable bientôt fermé</div>
+              <div style="font-size:8px;color:var(--t2)">30min avant clôture</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+        </div>
+
+        <!-- Section SCORING -->
+        <div class="gh">SCORING</div>
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b);overflow:hidden;margin-bottom:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Points gagnés</div>
+              <div style="font-size:8px;color:var(--t2)">Résultat de ton prono</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Classement changé</div>
+              <div style="font-size:8px;color:var(--t2);color:var(--t3)">Position dans le leaderboard</div>
+            </div>
+            <div class="tgl off"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px">
+            <div>
+              <div style="font-size:9px;font-weight:600">Badge débloqué</div>
+              <div style="font-size:8px;color:var(--t2)">Nouveau badge obtenu</div>
+            </div>
+            <div class="tgl on"><div class="tgl-k"></div></div>
+          </div>
+        </div>
+
+        <!-- Section SOCIAL -->
+        <div class="gh">SOCIAL</div>
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b);overflow:hidden;margin-bottom:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--b)">
+            <div>
+              <div style="font-size:9px;font-weight:600">Membre rejoint ligue</div>
+              <div style="font-size:8px;color:var(--t3)">Quelqu'un rejoint ta ligue</div>
+            </div>
+            <div class="tgl off"><div class="tgl-k"></div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px">
+            <div>
+              <div style="font-size:9px;font-weight:600">Quelqu'un dépasse ton score</div>
+              <div style="font-size:8px;color:var(--t3)">Changement de position</div>
+            </div>
+            <div class="tgl off"><div class="tgl-k"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pfooter" style="padding-top:4px">
+        <div class="bnav">
+          <div class="bni"><div class="bni-i">🏠</div><span>Accueil</span></div>
+          <div class="bni"><div class="bni-i">⚽</div><span>Matchs</span></div>
+          <div class="bni"><div class="bni-live">▶</div><span style="margin-top:2px">Live</span></div>
+          <div class="bni"><div class="bni-i">🎯</div><span>Pronos</span></div>
+          <div class="bni on"><div class="bni-i">🔔</div><span>Notifs</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Préférences notifications</div>
+  </div>
+</div>
+
+<div style="margin-top:44px;padding:20px 0;border-top:1px solid var(--b);text-align:center;color:var(--t3);font-size:11px">
+  PronoApp · Notifications — <a href="screens-progression.html" style="color:var(--cyan);text-decoration:none">← Progression</a> · <a href="screens-competition.html" style="color:var(--cyan);text-decoration:none">Compétition →</a>
+</div>
+</div></body></html>

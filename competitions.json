@@ -1,0 +1,346 @@
+{
+  "_meta": {
+    "description": "Competitions à tracker dans PronoApp. Périmètre strict: Football (5 grands championnats + coupes UEFA + grands tournois internationaux + coupes continentales), Basketball (NBA uniquement), Tennis (4 Grand Chelems + 9 Masters 1000).",
+    "allsportsapi_football_endpoint": "https://apiv2.allsportsapi.com/football/",
+    "allsportsapi_other_endpoint": "https://apiv2.allsportsapi.com/{sport}/",
+    "note_basketball_tennis": "IDs basket/tennis confirmés via met=Leagues sur leurs endpoints respectifs.",
+    "season_end_note": "season_end = dernière date inclusive de la saison courante (YYYY-MM-DD). Fixtures au-delà ignorés par le sync. À mettre à jour au début de chaque nouvelle saison.",
+    "note_ofc": "OFC Nations Cup non disponible dans AllSports API — non tracké pour l'instant."
+  },
+
+  "FOOTBALL": {
+    "_note": "5 grands championnats + coupes UEFA + grands tournois internationaux + coupes continentales",
+
+    "international": [
+      {
+        "name": "FIFA World Cup",
+        "allsports_id": "28",
+        "country": "Worldcup",
+        "is_live_tracked": true,
+        "season_end": "2026-07-20"
+      },
+      {
+        "name": "FIFA Club World Cup",
+        "allsports_id": "12614",
+        "country": "Worldcup",
+        "is_live_tracked": true,
+        "season_end": "2026-07-13"
+      },
+      {
+        "name": "UEFA Euro",
+        "allsports_id": "1",
+        "country": "eurocups",
+        "is_live_tracked": false,
+        "season_end": "2028-07-31"
+      },
+      {
+        "name": "UEFA Nations League",
+        "allsports_id": "633",
+        "country": "eurocups",
+        "is_live_tracked": false,
+        "season_end": "2027-06-30"
+      },
+      {
+        "name": "UEFA Super Cup",
+        "allsports_id": "372",
+        "country": "eurocups",
+        "is_live_tracked": true,
+        "season_end": "2026-09-01"
+      },
+      {
+        "name": "Copa América",
+        "allsports_id": "17",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2028-07-31"
+      },
+      {
+        "name": "AFCON (Coupe d'Afrique des Nations)",
+        "allsports_id": "29",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2026-02-05"
+      },
+      {
+        "name": "AFC Asian Cup",
+        "allsports_id": "347",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2027-02-28"
+      },
+      {
+        "name": "CONCACAF Gold Cup",
+        "allsports_id": "15",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2027-08-31"
+      }
+    ],
+
+    "eurocups": [
+      {
+        "name": "UEFA Champions League",
+        "allsports_id": "3",
+        "country": "eurocups",
+        "is_live_tracked": true,
+        "season_end": "2026-06-30"
+      },
+      {
+        "name": "UEFA Europa League",
+        "allsports_id": "4",
+        "country": "eurocups",
+        "is_live_tracked": true,
+        "season_end": "2026-06-30"
+      },
+      {
+        "name": "UEFA Conference League",
+        "allsports_id": "683",
+        "country": "eurocups",
+        "is_live_tracked": false,
+        "season_end": "2026-06-30"
+      }
+    ],
+
+    "England": [
+      {
+        "name": "Premier League",
+        "allsports_id": "152",
+        "country": "England",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "FA Cup",
+        "allsports_id": "146",
+        "country": "England",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "EFL Cup (Carabao Cup)",
+        "allsports_id": "147",
+        "country": "England",
+        "is_live_tracked": false,
+        "season_end": "2026-06-15"
+      }
+    ],
+
+    "Spain": [
+      {
+        "name": "La Liga",
+        "allsports_id": "302",
+        "country": "Spain",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "Copa del Rey",
+        "allsports_id": "300",
+        "country": "Spain",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      }
+    ],
+
+    "Germany": [
+      {
+        "name": "Bundesliga",
+        "allsports_id": "175",
+        "country": "Germany",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "DFB Pokal",
+        "allsports_id": "172",
+        "country": "Germany",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      }
+    ],
+
+    "Italy": [
+      {
+        "name": "Serie A",
+        "allsports_id": "207",
+        "country": "Italy",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "Coppa Italia",
+        "allsports_id": "205",
+        "country": "Italy",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      }
+    ],
+
+    "France": [
+      {
+        "name": "Ligue 1",
+        "allsports_id": "168",
+        "country": "France",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "Coupe de France",
+        "allsports_id": "165",
+        "country": "France",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      }
+    ],
+
+    "continental_cups": [
+      {
+        "name": "Copa Libertadores",
+        "allsports_id": "18",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2026-12-31"
+      },
+      {
+        "name": "Copa Sudamericana",
+        "allsports_id": "385",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2026-12-15"
+      },
+      {
+        "name": "CAF Champions League",
+        "allsports_id": "346",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2026-06-30"
+      },
+      {
+        "name": "AFC Champions League",
+        "allsports_id": "11",
+        "country": "intl",
+        "is_live_tracked": false,
+        "season_end": "2026-06-30"
+      }
+    ]
+  },
+
+  "BASKETBALL": {
+    "_note": "NBA uniquement",
+    "USA": [
+      {
+        "name": "NBA",
+        "allsports_id": "766",
+        "country": "USA",
+        "is_live_tracked": true,
+        "season_end": "2026-06-30"
+      }
+    ]
+  },
+
+  "TENNIS": {
+    "_note": "4 Grand Chelems + 9 Masters 1000. IDs = ATP Singles uniquement. Canadian Open alterne Toronto (1531) / Montreal (2078) selon l'année.",
+    "Grand Slam": [
+      {
+        "name": "Australian Open",
+        "allsports_id": "1236",
+        "country": "Australia",
+        "is_live_tracked": true,
+        "season_end": "2027-02-01"
+      },
+      {
+        "name": "Roland Garros",
+        "allsports_id": "2155",
+        "country": "France",
+        "is_live_tracked": true,
+        "season_end": "2026-06-15"
+      },
+      {
+        "name": "Wimbledon",
+        "allsports_id": "2053",
+        "country": "England",
+        "is_live_tracked": true,
+        "season_end": "2026-07-20"
+      },
+      {
+        "name": "US Open",
+        "allsports_id": "1217",
+        "country": "USA",
+        "is_live_tracked": true,
+        "season_end": "2026-09-15"
+      }
+    ],
+    "ATP Masters 1000": [
+      {
+        "name": "Indian Wells Masters",
+        "allsports_id": "1903",
+        "country": "USA",
+        "is_live_tracked": true,
+        "season_end": "2027-03-31"
+      },
+      {
+        "name": "Miami Open",
+        "allsports_id": "1928",
+        "country": "USA",
+        "is_live_tracked": true,
+        "season_end": "2027-04-15"
+      },
+      {
+        "name": "Monte-Carlo Masters",
+        "allsports_id": "1970",
+        "country": "Monaco",
+        "is_live_tracked": true,
+        "season_end": "2027-04-30"
+      },
+      {
+        "name": "Madrid Open",
+        "allsports_id": "2004",
+        "country": "Spain",
+        "is_live_tracked": true,
+        "season_end": "2027-05-15"
+      },
+      {
+        "name": "Italian Open (Rome)",
+        "allsports_id": "2011",
+        "country": "Italy",
+        "is_live_tracked": true,
+        "season_end": "2027-05-31"
+      },
+      {
+        "name": "Canadian Open - Montreal",
+        "allsports_id": "2078",
+        "country": "Canada",
+        "is_live_tracked": true,
+        "season_end": "2027-08-20"
+      },
+      {
+        "name": "Canadian Open - Toronto",
+        "allsports_id": "1531",
+        "country": "Canada",
+        "is_live_tracked": true,
+        "season_end": "2027-08-20"
+      },
+      {
+        "name": "Western & Southern Open (Cincinnati)",
+        "allsports_id": "1210",
+        "country": "USA",
+        "is_live_tracked": true,
+        "season_end": "2026-08-31"
+      },
+      {
+        "name": "Shanghai Masters",
+        "allsports_id": "1667",
+        "country": "China",
+        "is_live_tracked": true,
+        "season_end": "2026-10-20"
+      },
+      {
+        "name": "Rolex Paris Masters",
+        "allsports_id": "1725",
+        "country": "France",
+        "is_live_tracked": true,
+        "season_end": "2026-11-10"
+      }
+    ]
+  }
+}

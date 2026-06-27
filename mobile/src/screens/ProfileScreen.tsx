@@ -1,332 +1,258 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  ScrollView,
+  Image,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { GradientBorder } from '../components/GradientBorder';
-import { GradientText } from '../components/GradientText';
-import { GlowContainer } from '../components/GlowContainer';
 import { tokenStorage } from '../utils/tokenStorage';
 import { authService } from '../services/auth.service';
 import { googleAuthService } from '../services/googleAuth.service';
-import { colors, typography, spacing } from '../theme';
+import { MenuRow } from '../components/molecules/MenuRow';
+import { BottomNav } from '../components/organisms/BottomNav';
+import { colors } from '../theme/colors';
+import { spacing, radius } from '../theme/spacing';
+import { useAvatar } from '../contexts/AvatarContext';
 import type { User } from '../types/auth.types';
 
 type RootStackParamList = {
   AuthChoice: undefined;
   Profile: undefined;
+  EditProfile: undefined;
+  Dashboard: undefined;
+  Leaderboard: undefined;
+  MyLeagues: undefined;
+  MyPredictions: undefined;
+  Results: undefined;
+  Live: undefined;
+  AdminDashboard: undefined;
 };
 
 type ProfileNavigationProp = NativeStackNavigationProp<RootStackParamList, 'Profile'>;
+
+// ── Screen ─────────────────────────────────────────────────────────────────────
 
 const ProfileScreen: React.FC = () => {
   const navigation = useNavigation<ProfileNavigationProp>();
   const [user, setUser] = useState<User | null>(null);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { avatarSource, updateAvatarId } = useAvatar();
 
-  useEffect(() => {
-    loadUser();
-  }, []);
-
-  const loadUser = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       const userData = await tokenStorage.getUser();
       setUser(userData);
-    } catch (error) {
-      console.error('Error loading user:', error);
+    } catch {
+      // keep current state
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
+
+  useFocusEffect(useCallback(() => { loadProfile(); }, [loadProfile]));
 
   const handleLogout = async () => {
     Alert.alert(
       'Déconnexion',
       'Voulez-vous vraiment vous déconnecter ?',
       [
-        {
-          text: 'Annuler',
-          style: 'cancel',
-        },
+        { text: 'Annuler', style: 'cancel' },
         {
           text: 'Déconnexion',
           style: 'destructive',
           onPress: async () => {
             try {
               setIsLoggingOut(true);
-
-              // Déconnexion de Google si applicable
               await googleAuthService.signOut();
-
-              // Déconnexion du backend et suppression des tokens
               await authService.logout();
-
-              // Navigation vers l'écran de choix (inscription/connexion)
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'AuthChoice' }],
-              });
-            } catch (error) {
-              console.error('Logout error:', error);
-              Alert.alert(
-                'Erreur',
-                'Une erreur est survenue lors de la déconnexion'
-              );
+              await updateAvatarId(null);
+              navigation.reset({ index: 0, routes: [{ name: 'AuthChoice' }] });
+            } catch {
+              Alert.alert('Erreur', 'Une erreur est survenue lors de la déconnexion');
             } finally {
               setIsLoggingOut(false);
             }
           },
         },
-      ]
+      ],
     );
   };
 
+  const initials = user
+    ? `${(user.firstName?.[0] ?? '').toUpperCase()}${(user.lastName?.[0] ?? '').toUpperCase()}`
+    : '';
+
+  const displayName = user
+    ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() ||
+      user.username ||
+      user.email?.split('@')[0] ||
+      ''
+    : '';
+
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
+    : null;
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        {/* Header - Bouton fermeture */}
-        <View style={styles.header}>
-          <GradientBorder
-            colors={['#00AEEF', '#0080FF']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            borderRadius={20}
-            borderWidth={1}
-          >
-            <TouchableOpacity
-              style={styles.closeButton}
-              onPress={() => navigation.goBack()}
-            >
-              <Text style={styles.closeIcon}>✕</Text>
-            </TouchableOpacity>
-          </GradientBorder>
+    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* ── Header ─────────────────────────────────────────────────── */}
+        <View style={styles.heroHeader}>
+          <Text style={styles.headerLabel}>MON COMPTE</Text>
+          <Text style={styles.headerTitle}>Profil</Text>
         </View>
 
-        {/* Carte Profil avec bordure dégradée */}
-        <GradientBorder
-          colors={['#00AEEF', '#0080FF']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          borderRadius={20}
-          borderWidth={2}
-        >
-          <View style={styles.profileCard}>
-            {/* Avatar utilisateur avec glow */}
-            <View style={styles.avatarContainer}>
-              <GlowContainer
-                glowColor="#00AEEF"
-                intensity={4}
-                animated={true}
-                borderRadius={50}
-              >
-                <Text style={styles.avatarIcon}>👤</Text>
-              </GlowContainer>
-            </View>
+        {/* ── Avatar card ────────────────────────────────────────────── */}
+        <View style={styles.avatarCard}>
+          {user ? (
+            <>
+              {avatarSource ? (
+                <Image source={avatarSource} style={styles.avatarCircle} />
+              ) : (
+                <View style={[styles.avatarCircle, styles.avatarFallback]}>
+                  <Text style={styles.avatarInitials}>{initials || '👤'}</Text>
+                </View>
+              )}
+              <Text style={styles.profileName}>{displayName}</Text>
+              {user.username ? (
+                <Text style={styles.profileUsername}>@{user.username}</Text>
+              ) : null}
+              <Text style={styles.profileEmail}>{user.email}</Text>
+              {memberSince ? (
+                <View style={styles.memberBadge}>
+                  <Text style={styles.memberBadgeText}>Membre depuis {memberSince}</Text>
+                </View>
+              ) : null}
+            </>
+          ) : (
+            <ActivityIndicator color={colors.cyan} size="large" />
+          )}
+        </View>
 
-            {/* Informations utilisateur */}
-            {user && (
-              <View style={styles.userInfoContainer}>
-                <GradientText
-                  colors={['#00AEEF', '#0080FF']}
-                  style={styles.userName}
-                >
-                  {`${user.firstName} ${user.lastName}`}
-                </GradientText>
-                <GradientText
-                  colors={['#00AEEF', '#0080FF']}
-                  style={styles.userEmail}
-                >
-                  {user.email}
-                </GradientText>
-              </View>
-            )}
+        {/* ── Activité ───────────────────────────────────────────────── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Mon activité</Text>
+          <View style={styles.menuCard}>
+            <MenuRow
+              icon="🎯"
+              label="Mes Pronos"
+              sublabel="Historique et détail des points"
+              onPress={() => navigation.navigate('MyPredictions')}
+            />
+            <MenuRow
+              icon="🏆"
+              label="Mes Ligues"
+              sublabel="Ligues et classements"
+              onPress={() => navigation.navigate('MyLeagues')}
+            />
+            <MenuRow
+              icon="🏅"
+              label="Badges"
+              sublabel="Mes accomplissements et progression"
+              onPress={() => navigation.navigate('Badges')}
+            />
+          </View>
+        </View>
 
-            {/* Séparateur */}
-            <View style={styles.separator} />
+        {/* ── Paramètres ─────────────────────────────────────────────── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Paramètres</Text>
+          <View style={styles.menuCard}>
+            <MenuRow icon="🔔" label="Notifications" sublabel="Alertes et rappels" />
+            <MenuRow icon="🌐" label="Langue" value="Français" />
+          </View>
+        </View>
 
-            {/* Actions utilisateur */}
-            <View style={styles.actionsContainer}>
-              {/* Paramètres */}
-              <GradientBorder
-                colors={['#00AEEF', '#0080FF']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                borderRadius={12}
-                borderWidth={2}
-              >
-                <TouchableOpacity style={styles.actionButton}>
-                  <View style={styles.iconContainer}>
-                    <GlowContainer
-                      glowColor="#00AEEF"
-                      intensity={2}
-                      animated={true}
-                      borderRadius={20}
-                    >
-                      <Text style={styles.actionIcon}>⚙️</Text>
-                    </GlowContainer>
-                  </View>
-                  <GradientText
-                    colors={['#00AEEF', '#0080FF']}
-                    style={styles.actionText}
-                  >
-                    Paramètres
-                  </GradientText>
-                </TouchableOpacity>
-              </GradientBorder>
-
-              {/* Déconnexion avec effet néon rouge */}
-              <GradientBorder
-                colors={['#ff4444', '#cc0000']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                borderRadius={12}
-                borderWidth={2}
-              >
-                <TouchableOpacity
-                  style={styles.logoutButton}
-                  onPress={handleLogout}
-                  disabled={isLoggingOut}
-                >
-                  {isLoggingOut ? (
-                    <ActivityIndicator color="#ff4444" size="small" />
-                  ) : (
-                    <>
-                      <View style={styles.iconContainer}>
-                        <GlowContainer
-                          glowColor="#ff4444"
-                          intensity={2}
-                          animated={true}
-                          borderRadius={20}
-                        >
-                          <Text style={styles.actionIcon}>🔒</Text>
-                        </GlowContainer>
-                      </View>
-                      <Text style={styles.logoutText}>Déconnexion</Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-              </GradientBorder>
+        {/* ── Admin ──────────────────────────────────────────────────── */}
+        {user?.role && user.role !== 'USER' && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Administration</Text>
+            <View style={styles.menuCard}>
+              <MenuRow
+                icon="🛡️"
+                label="Tableau de bord admin"
+                sublabel="Gérer les compétitions et les utilisateurs"
+                onPress={() => navigation.navigate('AdminDashboard')}
+              />
             </View>
           </View>
-        </GradientBorder>
-      </View>
+        )}
+
+        {/* ── Compte ─────────────────────────────────────────────────── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Compte</Text>
+          <View style={styles.menuCard}>
+            <MenuRow
+              icon={
+                avatarSource
+                  ? <Image source={avatarSource} style={styles.miniAvatar} />
+                  : <View style={[styles.miniAvatar, styles.miniAvatarFallback]}>
+                      <Text style={styles.miniAvatarText}>{initials || '👤'}</Text>
+                    </View>
+              }
+              label="Profil"
+              sublabel="Avatar et pseudo"
+              onPress={() => navigation.navigate('EditProfile')}
+            />
+            <MenuRow
+              icon="🚪"
+              label="Déconnexion"
+              sublabel="Se déconnecter de l'application"
+              danger
+              loading={isLoggingOut}
+              onPress={handleLogout}
+            />
+          </View>
+        </View>
+      </ScrollView>
+
+      <BottomNav
+        activeRoute="Profile"
+        onNavigate={route => navigation.navigate(route as never)}
+      />
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#000000', // Noir pur
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: spacing[5],
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    paddingTop: spacing[4],
-    paddingBottom: spacing[6],
-  },
-  closeButton: {
-    padding: spacing[2],
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#000000',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  closeIcon: {
-    fontSize: 24,
-    color: '#00AEEF',
-  },
-  profileCard: {
-    backgroundColor: '#000000',
-    borderRadius: 19,
-    padding: spacing[6],
-    shadowColor: 'rgba(0, 174, 239, 0.5)',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  avatarContainer: {
-    alignItems: 'center',
-    marginBottom: spacing[6],
-  },
-  avatarIcon: {
-    fontSize: 56,
-  },
-  userInfoContainer: {
-    width: '100%',
-    alignItems: 'center',
-    textAlign: 'center',
-    marginBottom: spacing[6],
-  },
-  userName: {
-    fontSize: typography.fontSize['2xl'],
-    fontWeight: typography.fontWeight.bold,
-    textAlign: 'center',
-    marginBottom: spacing[2],
-  },
-  userEmail: {
-    fontSize: typography.fontSize.base,
-    textAlign: 'center',
-    opacity: 0.8,
-  },
-  separator: {
-    height: 1,
-    backgroundColor: 'rgba(0, 174, 239, 0.3)',
-    marginVertical: spacing[5],
-  },
-  actionsContainer: {
-    gap: spacing[4],
-  },
-  actionButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing[3],
-    paddingHorizontal: spacing[4],
-    backgroundColor: '#000000',
-    borderRadius: 11,
-  },
-  logoutButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing[3],
-    paddingHorizontal: spacing[4],
-    backgroundColor: '#000000',
-    borderRadius: 11,
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: spacing[3],
-  },
-  actionIcon: {
-    fontSize: 24,
-  },
-  actionText: {
-    fontSize: typography.fontSize.base,
-    fontWeight: typography.fontWeight.semibold,
-    flex: 1,
-  },
-  logoutText: {
-    fontSize: typography.fontSize.base,
-    color: '#ff4444',
-    fontWeight: typography.fontWeight.semibold,
-    flex: 1,
-  },
+  safe:          { flex: 1, backgroundColor: colors.bg },
+  flex:          { flex: 1 },
+  scrollContent: { paddingBottom: spacing.xl },
+
+  heroHeader:  { paddingHorizontal: spacing.xl, paddingTop: spacing.xxl, paddingBottom: spacing.lg },
+  headerLabel: { fontSize: 13, fontWeight: '900', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 6 },
+  headerTitle: { fontSize: 34, fontWeight: '900', color: colors.t1 },
+
+  avatarCard: { marginHorizontal: spacing.lg, marginBottom: spacing.xl, backgroundColor: colors.s3, borderRadius: radius.xl, borderWidth: 1, borderColor: colors.border, alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
+  avatarCircle:      { width: 84, height: 84, borderRadius: 42, marginBottom: spacing.lg },
+  avatarFallback:    { backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
+  avatarInitials:    { fontSize: 28, fontWeight: '900', color: colors.cyan },
+  miniAvatar:        { width: 36, height: 36, borderRadius: 18 },
+  miniAvatarFallback:{ backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
+  miniAvatarText:    { fontSize: 13, fontWeight: '900', color: colors.cyan },
+  profileName:    { fontSize: 22, fontWeight: '800', color: colors.t1, textAlign: 'center', marginBottom: 2 },
+  profileUsername:{ fontSize: 14, fontWeight: '600', color: colors.cyan, textAlign: 'center', marginBottom: 4 },
+  profileEmail:   { fontSize: 13, color: colors.t3, textAlign: 'center', marginBottom: spacing.md },
+  memberBadge:    { paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: radius.full, backgroundColor: colors.border },
+  memberBadgeText:{ fontSize: 11, fontWeight: '600', color: colors.t3 },
+
+  section:      { marginHorizontal: spacing.lg, marginBottom: spacing.xl, gap: 10 },
+  sectionTitle: { fontSize: 13, fontWeight: '900', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: 2 },
+
+  menuCard: { backgroundColor: colors.s3, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
 });
 
 export default ProfileScreen;

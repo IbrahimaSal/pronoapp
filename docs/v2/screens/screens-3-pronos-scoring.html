@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PronoApp · 3 — Pronostics & Scoring</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#080c12;--s1:#0f1520;--s2:#161e2e;--s3:#1e293b;--b:#1e293b;--bl:#2d3f57;--t:#f1f5f9;--t2:#94a3b8;--t3:#4b5e78;--cyan:#00e5ff;--cd:rgba(0,229,255,.12);--blue:#3b82f6;--bd:rgba(59,130,246,.12);--green:#22c55e;--gd:rgba(34,197,94,.12);--orange:#f59e0b;--od:rgba(245,158,11,.12);--red:#ef4444;--rd:rgba(239,68,68,.12);--purple:#a78bfa;--pd:rgba(167,139,250,.12);--gold:#fbbf24;--fu:'Outfit',sans-serif;--fc:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--fu);font-size:14px;line-height:1.5}
+.main{padding:36px 44px;max-width:1300px;margin:0 auto}
+.ph{margin-bottom:40px;padding-bottom:22px;border-bottom:1px solid var(--b)}
+.ph h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blue) 60%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.ph p{color:var(--t2);font-size:13px;margin-bottom:12px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;border:1px solid}
+.pc{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}.pp{background:var(--pd);color:var(--purple);border-color:rgba(167,139,250,.25)}.po{background:var(--od);color:var(--orange);border-color:rgba(245,158,11,.25)}.pr{background:var(--rd);color:var(--red);border-color:rgba(239,68,68,.25)}.pg{background:var(--gd);color:var(--green);border-color:rgba(34,197,94,.25)}.pb{background:var(--bd);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.sec{margin:44px 0 16px;display:flex;align-items:center;gap:12px}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.sec-l{flex:1;height:1px;background:var(--b)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px}
+.phone{background:var(--s1);border-radius:26px;border:2px solid var(--bl);overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.5);width:100%}
+.notch{height:6px;background:var(--bg);display:flex;justify-content:center;align-items:center;padding-top:1px}
+.notch-pill{width:40px;height:3px;border-radius:2px;background:var(--b)}
+.status{display:flex;justify-content:space-between;padding:4px 11px 0;font-size:8px;color:var(--t3);font-family:var(--fc)}
+.pbody{padding:10px 11px 0}
+.pfooter{padding:0 11px 10px}
+.plabel{text-align:center;font-size:10px;color:var(--t3);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.bnav{display:flex;border-top:1px solid var(--b);background:var(--s1);padding:8px 0 4px}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--t3)}
+.bni.on{color:var(--cyan)}.bni-i{font-size:15px}
+.bni-live{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--s1);font-size:9px;color:#fff}
+.slbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.card{background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:5px;border:1px solid var(--b)}
+.card.acyan{border-left:3px solid var(--cyan)}.card.ared{border-left:3px solid var(--red)}.card.aorange{border-left:3px solid var(--orange)}.card.ablue{border-left:3px solid var(--blue)}.card.agreen{border-left:3px solid var(--green)}.card.apurple{border-left:3px solid var(--purple)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:9999px;font-size:8px;font-weight:700}
+.b-live{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}.b-green{background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.3)}.b-orange{background:var(--od);color:var(--orange);border:1px solid rgba(245,158,11,.3)}.b-purple{background:var(--pd);color:var(--purple);border:1px solid rgba(167,139,250,.3)}.b-blue{background:var(--bd);color:var(--blue);border:1px solid rgba(59,130,246,.3)}.b-grey{background:var(--s3);color:var(--t2);border:1px solid var(--bl)}.b-red{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--bg);flex-shrink:0}
+.av.sm{width:24px;height:24px;font-size:9px}.av.lg{width:46px;height:46px;font-size:15px;border:2px solid var(--cyan)}.av.or{background:linear-gradient(135deg,var(--orange),#d97706)}.av.pu{background:linear-gradient(135deg,var(--purple),#7c3aed)}.av.gr{background:linear-gradient(135deg,var(--green),#15803d)}.av.pk{background:linear-gradient(135deg,#f472b6,#ec4899)}
+.inp{background:var(--s3);border:1px solid var(--bl);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--t2);width:100%;margin-bottom:6px;font-family:var(--fu)}
+.inp.foc{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,229,255,.1)}
+.si{width:48px;height:48px;background:var(--s3);border:2px solid var(--cyan);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--cyan);font-family:var(--fc)}
+.si.empty{border-color:var(--bl);color:var(--t3);font-size:14px}
+.btn{padding:9px 14px;border-radius:9999px;font-size:10px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;cursor:default}
+.btn.pr{background:var(--cyan);color:var(--bg)}.btn.se{border:1px solid var(--bl);color:var(--t)}.btn.da{background:var(--rd);border:1px solid rgba(239,68,68,.3);color:var(--red)}.btn.gh{color:var(--t2);text-decoration:underline;font-size:9px}.btn.pu{background:var(--pd);border:1px solid rgba(167,139,250,.3);color:var(--purple)}.btn.or{background:var(--od);border:1px solid rgba(245,158,11,.3);color:var(--orange)}.btn.gr{background:var(--gd);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.tgl{width:36px;height:19px;border-radius:10px;position:relative;flex-shrink:0;cursor:default}
+.tgl.on{background:rgba(0,229,255,.18);border:1px solid rgba(0,229,255,.35)}.tgl.off{background:var(--s3);border:1px solid var(--bl)}
+.tgl-k{position:absolute;top:2px;width:13px;height:13px;border-radius:50%}
+.tgl.on .tgl-k{right:2px;background:var(--cyan)}.tgl.off .tgl-k{left:2px;background:var(--t3)}
+.tab{padding:4px 9px;border-radius:9999px;font-size:8px;font-weight:600;border:1px solid var(--bl);color:var(--t2);cursor:default}
+.tab.on{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}.tab.fb{background:rgba(59,130,246,.15);color:#3b82f6;border-color:rgba(59,130,246,.3)}.tab.bk{background:rgba(245,158,11,.15);color:#f59e0b;border-color:rgba(245,158,11,.3)}.tab.tn{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.3)}.tab.rd{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3)}
+.tabs{display:flex;gap:3px;margin-bottom:9px;flex-wrap:wrap}
+.tbar{display:flex;background:var(--s2);border-radius:9999px;padding:2px;margin-bottom:9px}
+.tbar-o{flex:1;text-align:center;padding:4px;border-radius:9999px;font-size:8px;font-weight:600;color:var(--t2)}.tbar-o.on{background:var(--cyan);color:var(--bg)}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.li:last-child{border-bottom:none}
+.li-ic{width:28px;height:28px;border-radius:8px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;border:1px solid var(--bl)}
+.li-info{flex:1}.li-main{font-size:10px;font-weight:600}.li-sub{font-size:8px;color:var(--t2)}.li-r{font-size:9px;color:var(--t3)}.li-r.cyan{color:var(--cyan)}
+.gh{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:5px 0 3px}
+.divider{height:1px;background:var(--b);margin:8px 0}
+.match{background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:5px;border:1px solid var(--b)}
+.mteams{display:flex;align-items:center;gap:5px;margin-bottom:5px}.mteam{flex:1;font-size:10px;font-weight:700}.mteam.r{text-align:right}
+.mscore{background:var(--s3);border-radius:5px;padding:3px 8px;font-family:var(--fc);font-weight:800;font-size:13px;color:var(--cyan);border:1px solid var(--bl);white-space:nowrap}
+.mmeta{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--t2);flex-wrap:wrap}
+.lb-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.5)}.lb-row:last-child{border-bottom:none}
+.lb-rk{width:20px;text-align:center;font-weight:800;font-family:var(--fc);font-size:10px;flex-shrink:0}
+.lb-pts{font-weight:800;color:var(--cyan);font-family:var(--fc);font-size:11px}.lb-nm{font-size:10px;font-weight:600;flex:1}.lb-st{font-size:8px;color:var(--t2)}
+.dlt{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px}.dlt.up{color:var(--green);background:var(--gd)}.dlt.dn{color:var(--red);background:var(--rd)}
+.pot{background:linear-gradient(90deg,rgba(0,229,255,.07),rgba(59,130,246,.07));border:1px solid rgba(0,229,255,.14);border-radius:8px;padding:8px 9px;margin-bottom:8px}
+.pot-t{font-size:8px;color:var(--t2);margin-bottom:3px}.pot-v{font-size:15px;font-weight:800;color:var(--cyan);font-family:var(--fc)}.pot-s{font-size:8px;color:var(--t3);margin-top:1px}
+.cdown{display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.25);border-radius:5px;padding:2px 8px;font-family:var(--fc);font-weight:600}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}.ldot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite;flex-shrink:0}
+.prog{height:4px;background:var(--s3);border-radius:9999px;overflow:hidden;margin-top:3px}.prog-f{height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.stat-box{background:var(--s2);border-radius:8px;padding:8px 9px;border:1px solid var(--b);text-align:center}
+.stat-n{font-size:18px;font-weight:800;font-family:var(--fc);color:var(--cyan)}.stat-l{font-size:8px;color:var(--t2);margin-top:1px}
+.odds{display:flex;gap:3px;margin-top:5px}.odd{flex:1;background:var(--s3);border:1px solid var(--bl);border-radius:5px;padding:4px 3px;text-align:center}
+.odd-l{font-size:8px;font-weight:700;color:var(--t3)}.odd-v{font-size:10px;font-weight:700;font-family:var(--fc)}.odd.sel{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.4)}.odd.sel .odd-v{color:var(--cyan)}
+.htabs{display:flex;gap:3px;overflow:hidden;margin-bottom:8px}
+.windows{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.win{padding:2px 5px;border-radius:4px;font-size:8px;font-weight:600;background:var(--s3);border:1px solid var(--bl);color:var(--t2);cursor:default}.win.sel{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.35);color:var(--cyan)}
+.coll{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.12);border-radius:8px;margin-bottom:5px;cursor:default}
+.coll-t{font-size:9px;font-weight:700;color:var(--cyan)}.coll-h{font-size:8px;color:var(--t2)}
+.cmp{background:var(--s3);border-radius:8px;padding:8px 9px;margin-bottom:8px;border:1px solid var(--bl)}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.cmp-l{font-size:8px;font-weight:700;color:var(--t2)}.cmp-v{font-family:var(--fc);font-size:11px;font-weight:800}
+.sc-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(30,41,59,.4);font-size:9px}.sc-row:last-child{border-bottom:none}
+.sc-row.tot{border-top:1px solid var(--bl);padding-top:8px;margin-top:3px;font-weight:800;font-size:12px}
+.scp{font-family:var(--fc);font-weight:700}.scp.p{color:var(--green)}.scp.n{color:var(--red)}.scp.m{color:var(--orange)}.scp.tot{color:var(--cyan);font-size:14px}
+.ck{color:var(--green);margin-right:2px}.cx{color:var(--red);margin-right:2px}
+.notif{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.notif:last-child{border-bottom:none}.notif.unr{background:rgba(0,229,255,.025)}
+.notif-i{font-size:16px;flex-shrink:0;margin-top:1px}.notif-b{flex:1}.notif-t{font-size:9px;font-weight:600;margin-bottom:1px}.notif-tm{font-size:8px;color:var(--t3)}
+.unrdot{width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0;margin-top:5px}
+.bc{background:var(--s2);border-radius:9px;padding:9px;border:1px solid var(--b);text-align:center}
+.bc.ep{border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.04)}.bc.ra{border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.04)}.bc.le{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.04)}.bc.lk{opacity:.5}
+.bc-i{font-size:26px;margin-bottom:4px}.bc-n{font-size:9px;font-weight:700;margin-bottom:1px}.bc-r{font-size:8px;font-weight:700;letter-spacing:.5px}
+.bc-r.le{color:var(--gold)}.bc-r.ep{color:var(--purple)}.bc-r.ra{color:var(--blue)}.bc-r.co{color:var(--t2)}.bc-d{font-size:8px;color:var(--t2);margin-top:2px}
+.ar-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.4)}.ar-row:last-child{border-bottom:none}
+.ar-lbl{flex:1;font-size:9px;font-weight:600}.ar-pts{font-family:var(--fc);font-size:9px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.2);padding:2px 8px;border-radius:4px;min-width:46px;text-align:center}
+.ar-pts.cu{color:var(--cyan);background:var(--cd);border-color:rgba(0,229,255,.2)}.ar-pts.di{color:var(--t3);background:var(--s3);border-color:var(--b)}
+.ap-row{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-bottom:1px solid rgba(30,41,59,.4)}.ap-row:last-child{border-bottom:none}
+.ap-lbl{font-size:9px;font-weight:600}.ap-sub{font-size:8px;color:var(--t2);margin-top:1px}.ap-val{font-family:var(--fc);font-size:10px;color:var(--cyan)}
+.nav-bar{background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50}
+.nav-bar a{font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b)}
+.nav-bar a:hover{background:var(--s2);color:var(--t)}
+.nav-bar .active{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid3,.grid2,.grid4{grid-template-columns:1fr}.main{padding:14px}}</style></head><body>
+<div class="nav-bar">
+  <strong style="color:var(--cyan);margin-right:6px">PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a class="active" href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+</div>
+<div class="main">
+<div class="ph">
+  <h1>③ Pronostics & Scoring</h1>
+  <p>Formulaires Football · Basketball · Tennis · Mes Pronostics · Scoring Breakdown</p>
+  <div class="pills"><span class="pill pg">5 écrans</span><span class="pill pg">Saisie directe — pas de +/-</span><span class="pill po">Cotes temps réel</span></div>
+</div>
+
+<!-- ══ PRED FORMS ══ -->
+<div class="sec"><span class="sec-t" style="color:var(--green)">Formulaires Pronostic</span><div class="sec-l"></div><span class="pill pg">3 sports</span></div>
+<div class="grid3">
+
+  <!-- FOOTBALL -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><span style="font-size:9px;color:var(--t3)">←</span><div style="font-size:15px;font-weight:800">Mon Pronostic</div></div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:10px">⚽ Champions League · QF Retour</div>
+
+        <!-- Section 1 Score -->
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:8px;border:1px solid var(--b)">
+          <div style="font-size:8px;font-weight:700;color:var(--cyan);margin-bottom:8px">① SCORE FINAL</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="text-align:center;flex:1"><div style="font-size:18px;margin-bottom:2px">🔵</div><div style="font-size:10px;font-weight:700">PSG</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="si">2</div><div style="font-size:16px;color:var(--t3)">–</div><div class="si">1</div></div>
+            <div style="text-align:center;flex:1"><div style="font-size:18px;margin-bottom:2px">⚪</div><div style="font-size:10px;font-weight:700">Bayern</div></div>
+          </div>
+          <div style="font-size:8px;color:var(--t2);margin-bottom:5px">Mi-temps (optionnel)</div>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:center">
+            <div class="si empty" style="width:40px;height:40px;font-size:16px">1</div>
+            <div style="font-size:13px;color:var(--t3)">–</div>
+            <div class="si empty" style="width:40px;height:40px;font-size:16px">0</div>
+          </div>
+        </div>
+
+        <!-- Section 2 Bonus COLLAPSED -->
+        <div class="coll" style="margin-bottom:5px">
+          <div><div class="coll-t">② PRÉDICTIONS BONUS</div><div class="coll-h">+jusqu'à 285 pts · Tap pour ouvrir</div></div>
+          <span style="color:var(--cyan);font-size:11px">▼</span>
+        </div>
+        <!-- Bonus ouvert -->
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;border:1px solid var(--b);margin-bottom:8px">
+          <div style="font-size:8px;font-weight:600;color:var(--t2);margin-bottom:4px">🎯 1er buteur</div>
+          <div style="display:flex;gap:4px;margin-bottom:8px"><div class="inp foc" style="flex:1;margin-bottom:0;font-size:9px;padding:5px 8px">Mbappé</div><div style="background:var(--s3);border:1px solid var(--bl);border-radius:6px;padding:4px 8px;font-size:8px;color:var(--t2)">Dom ▼</div></div>
+          <div style="font-size:8px;font-weight:600;color:var(--t2);margin-bottom:4px">⚽ Buteur dans le match (max 2)</div>
+          <div style="display:flex;gap:4px;margin-bottom:4px"><div class="inp" style="flex:1;margin-bottom:0;font-size:9px;padding:5px 8px">Müller</div><div style="background:var(--s3);border:1px solid var(--bl);border-radius:6px;padding:4px 8px;font-size:8px;color:var(--t2)">Ext ▼</div><div style="font-size:11px;color:var(--t3);padding:4px">×</div></div>
+          <div style="font-size:8px;color:var(--cyan);margin-bottom:8px;cursor:default">+ Ajouter un buteur</div>
+          <div style="font-size:8px;font-weight:600;color:var(--t2);margin-bottom:4px">🟥 Carton rouge</div>
+          <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px">
+            <div style="display:flex;gap:4px"><div style="padding:3px 8px;border-radius:9999px;font-size:8px;font-weight:600;background:var(--s3);color:var(--t2);border:1px solid var(--bl);cursor:default">Non</div><div style="padding:3px 8px;border-radius:9999px;font-size:8px;font-weight:600;background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3);cursor:default">Oui</div></div>
+            <div style="background:var(--s3);border:1px solid var(--bl);border-radius:5px;padding:3px 8px;font-size:8px;color:var(--t2)">Ext ▼</div>
+          </div>
+          <div style="font-size:8px;font-weight:600;color:var(--t2);margin-bottom:4px">⏱ 1er but — tranche</div>
+          <div class="windows"><div class="win">0-15'</div><div class="win">16-30'</div><div class="win sel">31-45'</div><div class="win">46-60'</div><div class="win">61-75'</div><div class="win">76-90'</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--b)"><span style="font-size:8px;font-weight:600;color:var(--t2)">⚡ Penalty dans le match</span><div class="tgl off"><div class="tgl-k"></div></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0"><span style="font-size:8px;font-weight:600;color:var(--t2)">🔄 But contre son camp</span><div class="tgl off"><div class="tgl-k"></div></div></div>
+        </div>
+
+        <!-- Section 3 Récap -->
+        <div class="pot">
+          <div class="pot-t">③ MAX POTENTIEL · ×2.0 (cote Bayern)</div>
+          <div class="pot-v">~310 pts</div>
+          <div class="pot-s">+20 Early Bird si soumis maintenant · 🔥 Série ×7</div>
+        </div>
+        <div class="cdown" style="margin-bottom:8px;display:flex">⏱ Modifiable encore 47h 12min</div>
+        <div class="btn pr">✓ SOUMETTRE MON PRONO</div>
+      </div>
+    </div>
+    <div class="plabel">Prono Football</div>
+  </div>
+
+  <!-- BASKETBALL -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><span style="font-size:9px;color:var(--t3)">←</span><div style="font-size:15px;font-weight:800">Mon Pronostic</div></div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:10px">🏀 NBA · Playoffs · Game 5</div>
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:8px;border:1px solid var(--b)">
+          <div style="font-size:8px;font-weight:700;color:var(--orange);margin-bottom:8px">① SCORE FINAL</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="text-align:center;flex:1"><div style="font-size:18px;margin-bottom:2px">⚡</div><div style="font-size:10px;font-weight:700">OKC</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div class="si" style="border-color:var(--orange);font-size:18px">112</div><div style="font-size:16px;color:var(--t3)">–</div><div class="si" style="border-color:var(--orange);font-size:18px">108</div></div>
+            <div style="text-align:center;flex:1"><div style="font-size:18px;margin-bottom:2px">🍀</div><div style="font-size:10px;font-weight:700">BOS</div></div>
+          </div>
+        </div>
+        <div class="coll" style="background:rgba(245,158,11,.04);border-color:rgba(245,158,11,.12)">
+          <div><div class="coll-t" style="color:var(--orange)">② PRÉDICTIONS BONUS</div><div class="coll-h">+jusqu'à 95 pts</div></div>
+          <span style="color:var(--orange);font-size:11px">▼</span>
+        </div>
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;border:1px solid var(--b);margin-bottom:8px">
+          <div style="font-size:8px;font-weight:600;color:var(--t2);margin-bottom:4px">🏀 Meilleur marqueur</div>
+          <div style="display:flex;gap:4px;margin-bottom:8px"><div class="inp foc" style="flex:1;margin-bottom:0;font-size:9px;padding:5px 8px">SGA</div><div style="background:var(--s3);border:1px solid var(--bl);border-radius:6px;padding:4px 8px;font-size:8px;color:var(--t2)">Dom ▼</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--b)"><span style="font-size:8px;font-weight:600;color:var(--t2)">⏳ Prolongation</span><div class="tgl off"><div class="tgl-k"></div></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0"><span style="font-size:8px;font-weight:600;color:var(--t2)">💥 Victoire écrasante (+20 pts)</span><div class="tgl off"><div class="tgl-k"></div></div></div>
+        </div>
+        <div class="pot" style="background:linear-gradient(90deg,rgba(245,158,11,.07),rgba(239,68,68,.05));border-color:rgba(245,158,11,.18)">
+          <div class="pot-t">③ MAX POTENTIEL · ×1.6 (cote OKC)</div>
+          <div class="pot-v" style="color:var(--orange)">~195 pts</div>
+          <div class="pot-s">+5 Early Bird · 🔥 Série ×7</div>
+        </div>
+        <div class="cdown" style="margin-bottom:8px;display:flex">⏱ Modifiable encore 5h 22min</div>
+        <div class="btn pr" style="background:var(--orange)">✓ SOUMETTRE MON PRONO</div>
+      </div>
+    </div>
+    <div class="plabel">Prono Basketball</div>
+  </div>
+
+  <!-- TENNIS -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><span style="font-size:9px;color:var(--t3)">←</span><div style="font-size:15px;font-weight:800">Mon Pronostic</div></div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:10px">🎾 Roland Garros · QF</div>
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:8px;border:1px solid var(--b)">
+          <div style="font-size:8px;font-weight:700;color:var(--green);margin-bottom:8px">① SCORE EN SETS</div>
+          <div style="display:flex;justify-content:space-between;font-size:9px;font-weight:700;margin-bottom:5px;padding:0 3px"><span>Djokovic</span><span>Alcaraz</span></div>
+          <!-- SET 1 -->
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:5px"><div style="font-size:8px;color:var(--t2);width:34px">SET 1</div><div class="si" style="width:42px;height:42px;font-size:19px;border-color:var(--green)">6</div><div style="font-size:13px;color:var(--t3)">–</div><div class="si" style="width:42px;height:42px;font-size:19px;border-color:var(--green)">4</div></div>
+          <!-- SET 2 -->
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:5px"><div style="font-size:8px;color:var(--t2);width:34px">SET 2</div><div class="si" style="width:42px;height:42px;font-size:19px;border-color:var(--green)">7</div><div style="font-size:13px;color:var(--t3)">–</div><div class="si" style="width:42px;height:42px;font-size:19px;border-color:var(--green)">5</div></div>
+          <!-- SET 3 empty -->
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:8px"><div style="font-size:8px;color:var(--t2);width:34px">SET 3</div><div class="si empty" style="width:42px;height:42px;font-size:13px">?</div><div style="font-size:13px;color:var(--t3)">–</div><div class="si empty" style="width:42px;height:42px;font-size:13px">?</div></div>
+          <div style="display:flex;gap:8px"><div style="font-size:8px;color:var(--cyan);cursor:default">+ Ajouter un set</div><div style="font-size:8px;color:var(--t3);cursor:default">– Supprimer</div></div>
+        </div>
+        <div class="coll" style="background:rgba(34,197,94,.04);border-color:rgba(34,197,94,.12)">
+          <div><div class="coll-t" style="color:var(--green)">② PRÉDICTIONS BONUS</div><div class="coll-h">+jusqu'à 105 pts</div></div>
+          <span style="color:var(--green);font-size:11px">▼</span>
+        </div>
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;border:1px solid var(--b);margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--b)"><span style="font-size:8px;font-weight:600;color:var(--t2)">🔥 Un set se termine 6-0 (Bagel)</span><div class="tgl off"><div class="tgl-k"></div></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--b)"><span style="font-size:8px;font-weight:600;color:var(--t2)">🚶 Abandon d'un joueur</span><div class="tgl off"><div class="tgl-k"></div></div></div>
+          <div style="padding:4px 0"><span style="font-size:8px;font-weight:600;color:var(--t2)">⏰ Durée du match</span><div class="windows" style="margin-top:5px"><div class="win">&lt;1h</div><div class="win sel">1h-2h</div><div class="win">&gt;2h</div></div></div>
+        </div>
+        <div class="pot" style="background:linear-gradient(90deg,rgba(34,197,94,.07),rgba(0,229,255,.04));border-color:rgba(34,197,94,.18)">
+          <div class="pot-t">③ MAX POTENTIEL · ×1.3 (cote Djokovic)</div>
+          <div class="pot-v" style="color:var(--green)">~235 pts</div>
+          <div class="pot-s">+10 Early Bird si soumis dans 2h</div>
+        </div>
+        <div class="cdown" style="margin-bottom:8px;display:flex">⏱ Modifiable encore 26h 08min</div>
+        <div class="btn pr" style="background:var(--green);color:var(--bg)">✓ SOUMETTRE MON PRONO</div>
+      </div>
+    </div>
+    <div class="plabel">Prono Tennis</div>
+  </div>
+</div>
+
+<!-- ══ MY PREDICTIONS + SCORING BREAKDOWN ══ -->
+<div class="sec"><span class="sec-t" style="color:var(--green)">Historique & Scoring</span><div class="sec-l"></div><span class="pill pg">2 écrans</span></div>
+<div class="grid2">
+
+  <!-- MY PREDICTIONS -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="pbody">
+        <div style="font-size:18px;font-weight:800;margin-bottom:9px">Mes Pronostics</div>
+        <div class="tabs"><div class="tab on" style="font-size:8px">Tous</div><div class="tab b-green" style="font-size:8px">✅ Gagnés</div><div class="tab b-red" style="font-size:8px">❌ Ratés</div><div class="tab b-blue" style="font-size:8px">⏳ Attente</div></div>
+        <!-- Prono 1 won -->
+        <div class="card agreen" style="margin-bottom:5px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px"><div><div style="font-size:10px;font-weight:700">PSG vs Bayern</div><div style="font-size:8px;color:var(--t2)">Champions League · 14 mai</div></div><span class="badge b-green">+250 pts</span></div>
+          <div class="cmp"><div class="cmp-row"><div class="cmp-l">MON PRONO</div><div class="cmp-v" style="color:var(--cyan)">PSG 2–1</div></div><div class="cmp-row" style="margin-bottom:0"><div class="cmp-l">RÉSULTAT</div><div class="cmp-v">PSG 3–1</div></div></div>
+          <div style="font-size:8px;color:var(--t2)">✓ Vainqueur · ✓ Écart · ✓ 1er buteur · ×2.0</div>
+          <div style="font-size:8px;color:var(--cyan);margin-top:2px;cursor:default">Voir le détail →</div>
+        </div>
+        <!-- Prono 2 partial -->
+        <div class="card ared" style="margin-bottom:5px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px"><div><div style="font-size:10px;font-weight:700">OKC vs Boston</div><div style="font-size:8px;color:var(--t2)">NBA Playoffs · 13 mai</div></div><span class="badge b-red">+30 pts</span></div>
+          <div class="cmp"><div class="cmp-row"><div class="cmp-l">MON PRONO</div><div class="cmp-v" style="color:var(--cyan)">OKC 112–108</div></div><div class="cmp-row" style="margin-bottom:0"><div class="cmp-l">RÉSULTAT</div><div class="cmp-v">BOS 118–104</div></div></div>
+          <div style="font-size:8px;color:var(--t2)">✗ Vainqueur · ✗ Score</div>
+          <div style="font-size:8px;color:var(--cyan);margin-top:2px;cursor:default">Voir le détail →</div>
+        </div>
+        <!-- Prono 3 pending -->
+        <div class="card aorange">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:3px"><div><div style="font-size:10px;font-weight:700">Monaco vs Marseille</div><div style="font-size:8px;color:var(--t2)">Ligue 1 · Demain 21h</div></div><span class="badge b-orange">⏳ En attente</span></div>
+          <div style="font-size:8px;color:var(--t2)">Mon prono : Monaco 2–1 · Potentiel ~220 pts</div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Mes Pronostics</div>
+  </div>
+
+  <!-- SCORING BREAKDOWN -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:9px"><span style="font-size:9px;color:var(--t3)">←</span><div style="font-size:15px;font-weight:800">Détail scoring</div></div>
+        <div style="font-size:8px;color:var(--t2);margin-bottom:9px">⚽ PSG 3–1 Bayern · UCL · 14 mai</div>
+        <div class="cmp" style="margin-bottom:9px">
+          <div class="cmp-row"><div class="cmp-l">MON PRONO</div><div class="cmp-v" style="color:var(--cyan)">PSG 2–1 Bayern</div></div>
+          <div class="cmp-row" style="margin-bottom:0"><div class="cmp-l">RÉSULTAT RÉEL</div><div class="cmp-v">PSG 3–1 Bayern</div></div>
+        </div>
+        <div style="background:var(--s2);border-radius:9px;padding:9px 11px;border:1px solid var(--b);margin-bottom:8px">
+          <div style="font-size:8px;font-weight:700;color:var(--cyan);margin-bottom:5px">BASE</div>
+          <div class="sc-row"><span><span class="ck">✓</span>Vainqueur correct</span><span class="scp p">+30</span></div>
+          <div class="sc-row"><span><span style="color:var(--red);margin-right:2px">✗</span>Score exact</span><span class="scp" style="color:var(--t3)">0</span></div>
+          <div class="sc-row"><span><span class="ck">✓</span>Écart exact (+2)</span><span class="scp p">+25</span></div>
+          <div class="sc-row"><span><span class="ck">✓</span>BTTS</span><span class="scp p">+15</span></div>
+          <div style="font-size:8px;font-weight:700;color:var(--green);margin:6px 0 4px">BONUS MATCH</div>
+          <div class="sc-row"><span><span class="ck">✓</span>1er buteur (Mbappé)</span><span class="scp p">+40</span></div>
+          <div class="sc-row"><span><span style="color:var(--red);margin-right:2px">✗</span>Carton rouge ext.</span><span class="scp" style="color:var(--t3)">0</span></div>
+          <div class="sc-row"><span><span class="ck">✓</span>1er but 31-45' ✓</span><span class="scp p">+30</span></div>
+          <div style="font-size:8px;font-weight:700;color:var(--orange);margin:6px 0 4px">MULTIPLICATEUR</div>
+          <div class="sc-row"><span>(30+25+15) × 2.0 + 40+30</span><span class="scp m">= 210 pts</span></div>
+          <div style="font-size:8px;font-weight:700;color:var(--purple);margin:6px 0 4px">BONUS META</div>
+          <div class="sc-row"><span>🔥 Série de 7 (Streak ×5+)</span><span class="scp p">+30</span></div>
+          <div class="sc-row"><span>⏱ Early Bird +24h</span><span class="scp p">+10</span></div>
+          <div class="sc-row tot"><span>TOTAL</span><span class="scp tot">250 pts</span></div>
+        </div>
+        <div style="background:rgba(255,191,0,.05);border:1px solid rgba(251,191,36,.18);border-radius:8px;padding:8px 9px;text-align:center">
+          <div style="font-size:9px;font-weight:700;color:var(--gold)">🏅 Badge débloqué !</div>
+          <div style="font-size:8px;color:var(--t2);margin-top:1px">Oracle ×3 · EPIC · 3 scores exacts consécutifs</div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Scoring Breakdown</div>
+  </div>
+</div>
+
+<div style="margin-top:44px;padding:20px 0;border-top:1px solid var(--b);text-align:center;color:var(--t3);font-size:11px">
+  PronoApp · Fichier 3/5 — <a href="screens-2-ligues-matchs.html" style="color:var(--cyan);text-decoration:none">← Précédent</a> · <a href="screens-4-progression.html" style="color:var(--cyan);text-decoration:none">Suivant → Progression</a>
+</div>
+</div></body></html>

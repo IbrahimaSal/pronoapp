@@ -12,6 +12,7 @@ import {
   StatusBar,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { colors } from '../theme/colors';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -32,9 +33,9 @@ const slides: Slide[] = [
     title: 'Prédis, Compare, Gagne',
     description:
       'Fais tes pronos sur tes matchs préférés et accumule des points en fonction de ta précision.',
-    color: '#00d4ff',
-    bgColor: 'rgba(0, 212, 255, 0.08)',
-    shadowColor: 'rgba(0, 212, 255, 0.6)',
+    color: colors.cyan,
+    bgColor: colors.cyanDim,
+    shadowColor: colors.cyanBorder,
   },
   {
     id: 2,
@@ -42,9 +43,9 @@ const slides: Slide[] = [
     title: 'Système de Scoring',
     description:
       'Score exact (+50 pts), Écart ±1 (+20 pts), Buteur (+10 pts), Carton rouge (bonus). Plus tu devines juste, plus tu gagnes!',
-    color: 'rgb(204, 183, 238)',
-    bgColor: 'rgba(204, 183, 238, 0.08)',
-    shadowColor: 'rgba(204, 183, 238, 0.6)',
+    color: colors.purple,
+    bgColor: colors.purpleDim,
+    shadowColor: colors.purpleBorder,
   },
   {
     id: 3,
@@ -52,9 +53,9 @@ const slides: Slide[] = [
     title: 'Joue avec tes Amis',
     description:
       'Crée des groupes privés, rejoins des compétitions et compare-toi à tes amis dans un classement en direct.',
-    color: 'rgb(204, 183, 238)',
-    bgColor: 'rgba(204, 183, 238, 0.08)',
-    shadowColor: 'rgba(204, 183, 238, 0.6)',
+    color: colors.purple,
+    bgColor: colors.purpleDim,
+    shadowColor: colors.purpleBorder,
   },
 ];
 
@@ -233,7 +234,7 @@ const SlideItem: React.FC<{ slide: Slide; index: number }> = ({ slide }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0a0e27',
+    backgroundColor: colors.bg,
   },
   gradientBg: {
     position: 'absolute',
@@ -241,7 +242,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#0a0e27',
+    backgroundColor: colors.bg,
   },
   closeButton: {
     position: 'absolute',
@@ -250,13 +251,13 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: colors.border,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
   },
   closeButtonText: {
-    color: '#a0a9c9',
+    color: colors.t2,
     fontSize: 20,
     fontWeight: '600',
   },
@@ -298,14 +299,14 @@ const styles = StyleSheet.create({
   slideTitle: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#ffffff',
+    color: colors.t1,
     marginBottom: 16,
     letterSpacing: -0.5,
     textAlign: 'center',
   },
   slideDescription: {
     fontSize: 16,
-    color: '#a0a9c9',
+    color: colors.t2,
     lineHeight: 26,
     fontWeight: '400',
     textAlign: 'center',
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   },
   indicatorInactive: {
     width: 8,
-    backgroundColor: '#2d3748',
+    backgroundColor: colors.s3,
   },
   btnPrimary: {
     paddingVertical: 16,
@@ -348,7 +349,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   btnPrimaryText: {
-    color: '#000',
+    color: colors.bg,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -358,7 +359,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   btnSkipText: {
-    color: '#a0a9c9',
+    color: colors.t2,
     fontSize: 14,
     fontWeight: '600',
     textDecorationLine: 'underline',

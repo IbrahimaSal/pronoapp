@@ -1,44 +1,51 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
-export const useCountdown = (targetDate: Date) => {
-  const [timeLeft, setTimeLeft] = useState(calculateTimeLeft(targetDate));
+function formatDiff(diff: number): string {
+  if (diff <= 5 * 60_000) {
+    const m = Math.floor(diff / 60_000);
+    const s = Math.floor((diff % 60_000) / 1_000);
+    return `${m} min ${s}s`;
+  }
+  const h = Math.floor(diff / 3_600_000);
+  const m = Math.floor((diff % 3_600_000) / 60_000);
+  return h > 0 ? `${h}h ${m}min` : `${m}min`;
+}
+
+export function useCountdown(startsAt: string): string | null {
+  const [text, setText] = useState<string | null>(() => {
+    const diff = new Date(startsAt).getTime() - Date.now();
+    return diff > 0 ? formatDiff(diff) : null;
+  });
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const fineRef  = useRef(false);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft(targetDate));
-    }, 1000);
+    const diff0 = new Date(startsAt).getTime() - Date.now();
+    if (diff0 <= 0) { setText(null); return; }
 
-    return () => clearInterval(timer);
-  }, [targetDate]);
+    const getInterval = (diff: number) => (diff <= 5 * 60_000 ? 1_000 : 60_000);
 
-  return timeLeft;
-};
+    fineRef.current = diff0 <= 5 * 60_000;
 
-function calculateTimeLeft(targetDate: Date) {
-  const difference = targetDate.getTime() - Date.now();
+    const tick = () => {
+      const diff = new Date(startsAt).getTime() - Date.now();
+      if (diff <= 0) {
+        setText(null);
+        if (timerRef.current) clearInterval(timerRef.current);
+        return;
+      }
+      setText(formatDiff(diff));
+      const needsFine = diff <= 5 * 60_000;
+      if (needsFine !== fineRef.current) {
+        fineRef.current = needsFine;
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = setInterval(tick, getInterval(diff));
+      }
+    };
 
-  if (difference <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, formatted: 'En cours' };
-  }
+    timerRef.current = setInterval(tick, getInterval(diff0));
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [startsAt]);
 
-  const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((difference / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((difference / 1000 / 60) % 60);
-  const seconds = Math.floor((difference / 1000) % 60);
-
-  let formatted = '';
-
-  if (days > 0) {
-    if (days === 1) {
-      formatted = `Demain à ${hours.toString().padStart(2, '0')}h`;
-    } else {
-      formatted = `Dans ${days}j ${hours}h`;
-    }
-  } else if (hours > 0) {
-    formatted = `Dans ${hours}h ${minutes.toString().padStart(2, '0')}min`;
-  } else {
-    formatted = `Dans ${minutes} min ${seconds.toString().padStart(2, '0')} s`;
-  }
-
-  return { days, hours, minutes, seconds, formatted };
+  return text;
 }

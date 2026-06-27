@@ -1,0 +1,78 @@
+[
+  {
+    "id": "abc1",
+    "home_team": "France",
+    "away_team": "Morocco",
+    "commence_time": "2026-06-28T19:00:00Z",
+    "bookmakers": [
+      {
+        "key": "bet365",
+        "markets": [
+          {
+            "key": "h2h",
+            "outcomes": [
+              { "name": "France",  "price": 1.65 },
+              { "name": "Draw",    "price": 3.60 },
+              { "name": "Morocco", "price": 5.50 }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "unibet",
+        "markets": [
+          {
+            "key": "h2h",
+            "outcomes": [
+              { "name": "France",  "price": 1.70 },
+              { "name": "Draw",    "price": 3.50 },
+              { "name": "Morocco", "price": 5.00 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "abc2",
+    "home_team": "Brazil",
+    "away_team": "Argentina",
+    "commence_time": "2026-07-01T22:00:00Z",
+    "bookmakers": [
+      {
+        "key": "bet365",
+        "markets": [
+          {
+            "key": "h2h",
+            "outcomes": [
+              { "name": "Brazil",    "price": 2.20 },
+              { "name": "Draw",      "price": 3.40 },
+              { "name": "Argentina", "price": 3.10 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "abc3",
+    "home_team": "USA",
+    "away_team": "Mexico",
+    "commence_time": "2026-07-05T20:00:00Z",
+    "bookmakers": [
+      {
+        "key": "bet365",
+        "markets": [
+          {
+            "key": "h2h",
+            "outcomes": [
+              { "name": "USA",    "price": 2.50 },
+              { "name": "Draw",   "price": 3.20 },
+              { "name": "Mexico", "price": 2.80 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

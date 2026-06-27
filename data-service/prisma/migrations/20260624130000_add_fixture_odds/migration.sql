@@ -1,0 +1,4 @@
+ALTER TABLE "ds"."ds_fixtures"
+  ADD COLUMN IF NOT EXISTS "odds_home" DECIMAL(5,2),
+  ADD COLUMN IF NOT EXISTS "odds_draw" DECIMAL(5,2),
+  ADD COLUMN IF NOT EXISTS "odds_away" DECIMAL(5,2);

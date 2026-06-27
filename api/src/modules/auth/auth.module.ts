@@ -16,6 +16,7 @@ import { RefreshTokenUseCase } from './application/use-cases/refresh-token.use-c
 import { REFRESH_TOKEN_REPOSITORY } from './domain/contracts/refresh-token.repository.contract';
 import { RefreshTokenPrismaRepository } from './infrastructure/refresh-token.prisma.repository';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { SuperAdminBootstrapService } from './application/bootstrap/superadmin-bootstrap.service';
 
 // Modules externes
 import { UsersModule } from '../users/users.module';
@@ -54,6 +55,7 @@ import { ProvidersModule } from '../providers/providers.module';
       useClass: RefreshTokenPrismaRepository,
     },
     JwtStrategy,
+    SuperAdminBootstrapService,
   ],
   exports: [AuthService, JwtModule],
 })

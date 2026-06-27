@@ -1,14 +1,19 @@
 import { Platform } from 'react-native';
 
 const PRODUCTION_API_URL = 'http://15.237.90.56:3000';
+const PRODUCTION_DS_URL  = 'http://15.237.90.56:3001';
+
+const DEV_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
+const DEV_DS_URL   = Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';
 
 // API Configuration
 export const API_CONFIG = {
-  BASE_URL: __DEV__
-    ? Platform.OS === 'android'
-      ? 'http://10.0.2.2:3000'
-      : 'http://localhost:3000'
-    : PRODUCTION_API_URL,
+  BASE_URL: __DEV__ ? DEV_BASE_URL : PRODUCTION_API_URL,
+
+  // Data Service (live scores, fixtures)
+  DS_URL: __DEV__ ? DEV_DS_URL : PRODUCTION_DS_URL,
+
+  WS_URL: __DEV__ ? DEV_DS_URL : PRODUCTION_DS_URL,
 
   TIMEOUT: 30000, // 30 seconds
 
@@ -20,6 +25,27 @@ export const API_CONFIG = {
       LOGOUT: '/api/auth/logout',
       LOGOUT_ALL: '/api/auth/logout-all',
       ME: '/api/auth/me',
+    },
+    SPORTS: '/api/sports',
+    COMPETITIONS: '/api/competitions',
+    COMPETITORS: '/api/competitors',
+    EVENTS: '/api/events',
+    LIVE_EVENTS: '/api/live',
+    PREDICTIONS: '/api/predictions',
+    LEAGUES: '/api/leagues',
+    LEADERBOARD: '/api/leaderboard',
+    USERS: '/api/users',
+    BADGES: '/api/badges',
+    INSIGHTS: '/api/insights',
+    ADMIN: {
+      STATS: '/api/admin/stats',
+      COMPETITIONS: '/api/admin/competitions',
+      COMPETITIONS_SEARCH: '/api/admin/competitions/search',
+      USERS: '/api/admin/users',
+    },
+    PRESENCE: {
+      WAKE: '/api/presence/wake',
+      SLEEP: '/api/presence/sleep',
     },
   },
 };

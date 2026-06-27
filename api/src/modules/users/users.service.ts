@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { USER_REPOSITORY, UserRepositoryContract } from './domain/contracts/user.repository.contract';
 
 /**
@@ -50,10 +50,17 @@ export class UsersService {
    * (Si la logique devient complexe, créer un use case)
    */
   async update(id: string, data: {
+    username?: string;
     firstName?: string;
     lastName?: string;
     dateOfBirth?: Date;
   }): Promise<any> {
+    if (data.username) {
+      const existing = await this.userRepository.findByUsername(data.username);
+      if (existing && existing.toJSON().id !== id) {
+        throw new ConflictException('Ce pseudo est déjà utilisé');
+      }
+    }
     const user = await this.userRepository.update(id, data);
     return user.toJSON();
   }

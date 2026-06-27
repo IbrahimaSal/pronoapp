@@ -21,6 +21,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
         first_name: user.firstName,
         last_name: user.lastName,
         date_of_birth: user.dateOfBirth,
+        role: user.role as any,
       },
     });
 
@@ -46,7 +47,8 @@ export class UserPrismaRepository implements UserRepositoryContract {
         last_name: true,
         date_of_birth: true,
         created_at: true,
-        password_hash: false, // Pas de password par défaut
+        role: true,
+        is_suspended: true,
       },
     });
 

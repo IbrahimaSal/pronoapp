@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PronoApp — Profil Edit</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=DM+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:    #080c12;
+  --s1:    #0f1520;
+  --s2:    #161e2e;
+  --s3:    #1e293b;
+  --b:     #1e293b;
+  --bl:    #2d3f57;
+  --t:     #f1f5f9;
+  --t2:    #94a3b8;
+  --t3:    #4b5e78;
+  --cyan:  #00e5ff;   --cd: rgba(0,229,255,.12);
+  --blue:  #3b82f6;   --bd: rgba(59,130,246,.12);
+  --green: #22c55e;   --gd: rgba(34,197,94,.12);
+  --orange:#f59e0b;   --od: rgba(245,158,11,.12);
+  --red:   #ef4444;   --rd: rgba(239,68,68,.12);
+  --purple:#a78bfa;   --pd: rgba(167,139,250,.12);
+  --gold:  #fbbf24;
+  --fu: 'Outfit', sans-serif;
+  --fc: 'DM Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--t); font-family: var(--fu); padding: 32px 24px 48px; }
+
+.nav-bar {
+  background: var(--s1); border-bottom: 1px solid var(--b);
+  padding: 14px 24px; display: flex; gap: 6px; flex-wrap: wrap;
+  align-items: center; position: sticky; top: 0; z-index: 50;
+  margin: -32px -24px 32px;
+}
+.nav-bar strong { color: var(--cyan); margin-right: 6px; }
+.nav-bar a {
+  font-size: 11px; color: var(--t2); text-decoration: none;
+  padding: 4px 10px; border-radius: 6px; border: 1px solid var(--b);
+}
+.nav-bar a:hover { background: var(--s2); color: var(--t); }
+.nav-bar .active { background: var(--cd); color: var(--cyan); border-color: rgba(0,229,255,.25); }
+
+.page-title {
+  text-align: center;
+  font-size: 18px; font-weight: 800; color: var(--t);
+  margin-bottom: 32px; letter-spacing: 0.3px;
+}
+
+.screens { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+.phone {
+  background: var(--s1); border-radius: 26px; border: 2px solid var(--bl);
+  width: 375px; min-height: 780px; display: flex; flex-direction: column;
+  overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.6);
+}
+.label {
+  text-align: center; font-size: 10px; color: var(--t3);
+  margin-top: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+}
+
+/* ── Phone chrome ── */
+.notch-bar {
+  height: 6px; background: var(--bg);
+  display: flex; justify-content: center; align-items: center; padding-top: 1px;
+}
+.notch { width: 40px; height: 3px; border-radius: 2px; background: var(--bl); }
+.status-bar {
+  display: flex; justify-content: space-between;
+  padding: 4px 16px 0; font-size: 8px; color: var(--t3); font-family: var(--fc);
+}
+
+/* ── Content ── */
+.screen-body { padding: 0 16px 16px; flex: 1; overflow: hidden; }
+
+.hero-header { padding: 20px 0 16px; }
+.hero-label { font-size: 10px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+.hero-title { font-size: 24px; font-weight: 900; color: var(--t); }
+
+/* ── Avatar section ── */
+.avatar-section {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 24px 16px 20px;
+  background: var(--s2); border-radius: 16px; border: 1px solid var(--bl);
+  margin-bottom: 20px;
+}
+.avatar-circle {
+  width: 88px; height: 88px; border-radius: 9999px;
+  border: 3px solid var(--cyan);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 900; color: var(--bg);
+  margin-bottom: 16px;
+  position: relative;
+}
+.avatar-edit-badge {
+  position: absolute; bottom: 0; right: 0;
+  width: 24px; height: 24px; border-radius: 9999px;
+  background: var(--cyan); color: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; border: 2px solid var(--s2);
+}
+.color-label {
+  font-size: 10px; font-weight: 700; color: var(--t3);
+  text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;
+}
+.color-palette { display: flex; gap: 12px; }
+.color-swatch {
+  width: 32px; height: 32px; border-radius: 9999px;
+  cursor: pointer; transition: transform .15s;
+  border: 2px solid transparent;
+}
+.color-swatch.active { border-color: var(--t); transform: scale(1.15); }
+
+/* ── Form section ── */
+.form-card {
+  background: var(--s2); border-radius: 16px; border: 1px solid var(--bl);
+  padding: 20px; margin-bottom: 20px;
+}
+.form-field { margin-bottom: 16px; }
+.form-field:last-child { margin-bottom: 0; }
+.field-label {
+  font-size: 10px; font-weight: 700; color: var(--t3);
+  text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.field-tag {
+  background: var(--bd); color: var(--blue);
+  font-size: 8px; font-weight: 700; padding: 2px 6px;
+  border-radius: 4px; letter-spacing: .5px;
+}
+.field-input {
+  width: 100%; background: var(--s3); border: 1.5px solid var(--bl);
+  border-radius: 8px; padding: 14px 16px;
+  font-size: 15px; font-weight: 600; color: var(--t); font-family: var(--fu);
+}
+.field-input.active { border-color: var(--cyan); }
+.field-input.readonly {
+  color: var(--t3); background: rgba(30,41,59,.5);
+  border-color: rgba(45,63,87,.5);
+}
+.field-hint { font-size: 12px; color: var(--t3); margin-top: 6px; }
+
+/* ── CTA ── */
+.cta-btn {
+  width: 100%; height: 52px; border-radius: 12px;
+  background: var(--cyan); color: var(--bg);
+  font-size: 15px; font-weight: 800; font-family: var(--fu);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: none; cursor: pointer; margin-bottom: 12px;
+  letter-spacing: 0.3px;
+}
+.cta-cancel {
+  width: 100%; height: 48px; border-radius: 12px;
+  background: transparent; color: var(--t2);
+  font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--bl); cursor: pointer;
+}
+
+/* ── Bottom nav ── */
+.bottom-nav {
+  display: flex; border-top: 1px solid var(--bl);
+  padding: 8px 0 4px; margin-top: auto;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+  padding: 4px 0;
+}
+.nav-icon { font-size: 18px; }
+.nav-lbl { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--t3); }
+.nav-item.active .nav-lbl { color: var(--cyan); }
+
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <strong>PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+  <a href="screens-profil-edit.html" class="active">👤 Profil</a>
+</div>
+
+<p class="page-title">Écran — Édition du Profil</p>
+
+<div class="screens">
+
+  <!-- ── Screen 1 : Paramètres (état final V1) ── -->
+  <div>
+    <div class="phone">
+      <div class="notch-bar"><div class="notch"></div></div>
+      <div class="status-bar"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="screen-body">
+
+        <div class="hero-header">
+          <div class="hero-label">MON COMPTE</div>
+          <div class="hero-title">Profil</div>
+        </div>
+
+        <!-- Activité -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">Mon activité</div>
+          <div style="background:var(--s2);border-radius:16px;border:1px solid var(--bl);overflow:hidden">
+            <!-- Mes Pronos -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bl)">
+              <span style="font-size:18px">🎯</span>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--t)">Mes Pronos</div>
+                <div style="font-size:12px;color:var(--t3)">Historique et détail des points</div>
+              </div>
+              <span style="color:var(--t3);font-size:16px">›</span>
+            </div>
+            <!-- Mes Ligues -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bl)">
+              <span style="font-size:18px">🏆</span>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--t)">Mes Ligues</div>
+                <div style="font-size:12px;color:var(--t3)">Ligues et classements</div>
+              </div>
+              <span style="color:var(--t3);font-size:16px">›</span>
+            </div>
+            <!-- Badges -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+              <span style="font-size:18px">🏅</span>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--t)">Badges</div>
+                <div style="font-size:12px;color:var(--t3)">Mes accomplissements et progression</div>
+              </div>
+              <span style="color:var(--t3);font-size:16px">›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paramètres -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">Paramètres</div>
+          <div style="background:var(--s2);border-radius:16px;border:1px solid var(--bl);overflow:hidden">
+            <!-- Notifications -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bl)">
+              <span style="font-size:18px">🔔</span>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--t)">Notifications</div>
+                <div style="font-size:12px;color:var(--t3)">Alertes et rappels</div>
+              </div>
+              <span style="color:var(--t3);font-size:16px">›</span>
+            </div>
+            <!-- Langue -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+              <span style="font-size:18px">🌐</span>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--t)">Langue</div>
+              </div>
+              <span style="font-size:14px;font-weight:600;color:var(--t2)">Français</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compte -->
+        <div style="margin-bottom:20px">
+          <div style="font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px">Compte</div>
+          <div style="background:var(--s2);border-radius:16px;border:1px solid var(--bl);overflow:hidden">
+            <!-- Profil -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--bl)">
+              <div style="width:36px;height:36px;border-radius:9999px;background:var(--cd);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--cyan)">IS</div>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--t)">Profil</div>
+                <div style="font-size:12px;color:var(--t3)">Avatar et pseudo</div>
+              </div>
+              <span style="color:var(--t3);font-size:16px">›</span>
+            </div>
+            <!-- Déconnexion -->
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 16px">
+              <span style="font-size:18px">🚪</span>
+              <div style="flex:1">
+                <div style="font-size:15px;font-weight:600;color:var(--red)">Déconnexion</div>
+                <div style="font-size:12px;color:var(--t3)">Se déconnecter de l'application</div>
+              </div>
+              <span style="color:var(--t3);font-size:16px">›</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Accueil</span></div>
+        <div class="nav-item"><span class="nav-icon">📅</span><span class="nav-lbl">Pronos</span></div>
+        <div class="nav-item"><span class="nav-icon">🏆</span><span class="nav-lbl">Classement</span></div>
+        <div class="nav-item"><span class="nav-icon">👥</span><span class="nav-lbl">Ligues</span></div>
+        <div class="nav-item active"><span class="nav-icon" style="color:var(--cyan)">👤</span><span class="nav-lbl" style="color:var(--cyan)">Profil</span></div>
+      </div>
+    </div>
+    <div class="label">Paramètres V1</div>
+  </div>
+
+  <!-- ── Screen 2 : Édition du profil ── -->
+  <div>
+    <div class="phone">
+      <div class="notch-bar"><div class="notch"></div></div>
+      <div class="status-bar"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="screen-body">
+
+        <!-- Header avec retour -->
+        <div style="display:flex;align-items:center;gap:12px;padding:16px 0 20px">
+          <div style="width:36px;height:36px;border-radius:8px;background:var(--s3);border:1px solid var(--bl);display:flex;align-items:center;justify-content:center;font-size:16px">‹</div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:2px">MON COMPTE</div>
+            <div style="font-size:20px;font-weight:900;color:var(--t)">Mon Profil</div>
+          </div>
+        </div>
+
+        <!-- Avatar + sélecteur couleur -->
+        <div class="avatar-section">
+          <div class="avatar-circle" style="background: var(--cyan);">
+            IS
+            <div class="avatar-edit-badge">✎</div>
+          </div>
+          <div class="color-label">Couleur de l'avatar</div>
+          <div class="color-palette">
+            <div class="color-swatch active" style="background:var(--cyan)"></div>
+            <div class="color-swatch" style="background:var(--purple)"></div>
+            <div class="color-swatch" style="background:var(--green)"></div>
+            <div class="color-swatch" style="background:var(--orange)"></div>
+            <div class="color-swatch" style="background:#f472b6"></div>
+            <div class="color-swatch" style="background:var(--blue)"></div>
+          </div>
+        </div>
+
+        <!-- Champs formulaire -->
+        <div class="form-card">
+          <!-- Pseudo -->
+          <div class="form-field">
+            <div class="field-label">
+              Pseudo
+            </div>
+            <div class="field-input active" style="display:flex;align-items:center;gap:8px;">
+              <span style="color:var(--t3)">@</span>
+              <span style="font-family:var(--fu);font-size:15px;font-weight:600;color:var(--t)">ibrahima_s</span>
+              <span style="margin-left:auto;font-size:10px;color:var(--cyan)">✎</span>
+            </div>
+            <div class="field-hint">Visible dans les classements et les ligues</div>
+          </div>
+
+          <!-- Email -->
+          <div class="form-field" style="margin-bottom:0">
+            <div class="field-label">
+              Email
+              <span class="field-tag">LECTURE SEULE</span>
+            </div>
+            <div class="field-input readonly" style="display:flex;align-items:center;">
+              <span style="font-family:var(--fu);font-size:15px;font-weight:600">sallibrahima1992@gmail.com</span>
+              <span style="margin-left:auto;font-size:14px">🔒</span>
+            </div>
+            <div class="field-hint">Lié à votre compte Google — non modifiable</div>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <button class="cta-btn">✓ Enregistrer</button>
+        <button class="cta-cancel">Annuler</button>
+
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Accueil</span></div>
+        <div class="nav-item"><span class="nav-icon">📅</span><span class="nav-lbl">Pronos</span></div>
+        <div class="nav-item"><span class="nav-icon">🏆</span><span class="nav-lbl">Classement</span></div>
+        <div class="nav-item"><span class="nav-icon">👥</span><span class="nav-lbl">Ligues</span></div>
+        <div class="nav-item active"><span class="nav-icon" style="color:var(--cyan)">👤</span><span class="nav-lbl" style="color:var(--cyan)">Profil</span></div>
+      </div>
+    </div>
+    <div class="label">Édition du Profil</div>
+  </div>
+
+  <!-- ── Screen 3 : Feedback succès ── -->
+  <div>
+    <div class="phone">
+      <div class="notch-bar"><div class="notch"></div></div>
+      <div class="status-bar"><span>9:41</span><span>5G ▌▌▌</span></div>
+      <div class="screen-body">
+
+        <!-- Header -->
+        <div style="display:flex;align-items:center;gap:12px;padding:16px 0 20px">
+          <div style="width:36px;height:36px;border-radius:8px;background:var(--s3);border:1px solid var(--bl);display:flex;align-items:center;justify-content:center;font-size:16px">‹</div>
+          <div>
+            <div style="font-size:10px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:2px">MON COMPTE</div>
+            <div style="font-size:20px;font-weight:900;color:var(--t)">Mon Profil</div>
+          </div>
+        </div>
+
+        <!-- Toast succès -->
+        <div style="background:var(--gd);border:1px solid rgba(34,197,94,.25);border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+          <span style="font-size:20px">✅</span>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--green)">Profil mis à jour</div>
+            <div style="font-size:12px;color:var(--t2)">Tes modifications ont été enregistrées</div>
+          </div>
+        </div>
+
+        <!-- Avatar mis à jour (violet) -->
+        <div class="avatar-section">
+          <div class="avatar-circle" style="background:var(--purple);border-color:var(--purple)">
+            IS
+            <div class="avatar-edit-badge" style="background:var(--purple)">✎</div>
+          </div>
+          <div class="color-label">Couleur de l'avatar</div>
+          <div class="color-palette">
+            <div class="color-swatch" style="background:var(--cyan)"></div>
+            <div class="color-swatch active" style="background:var(--purple)"></div>
+            <div class="color-swatch" style="background:var(--green)"></div>
+            <div class="color-swatch" style="background:var(--orange)"></div>
+            <div class="color-swatch" style="background:#f472b6"></div>
+            <div class="color-swatch" style="background:var(--blue)"></div>
+          </div>
+        </div>
+
+        <!-- Champs mis à jour -->
+        <div class="form-card">
+          <div class="form-field">
+            <div class="field-label">Pseudo</div>
+            <div class="field-input" style="display:flex;align-items:center;gap:8px;border-color:var(--green)">
+              <span style="color:var(--t3)">@</span>
+              <span style="font-family:var(--fu);font-size:15px;font-weight:600;color:var(--t)">ibo_sall</span>
+              <span style="margin-left:auto;font-size:10px;color:var(--t3)">✎</span>
+            </div>
+          </div>
+          <div class="form-field" style="margin-bottom:0">
+            <div class="field-label">
+              Email
+              <span class="field-tag">LECTURE SEULE</span>
+            </div>
+            <div class="field-input readonly" style="display:flex;align-items:center;">
+              <span style="font-family:var(--fu);font-size:15px;font-weight:600">sallibrahima1992@gmail.com</span>
+              <span style="margin-left:auto;font-size:14px">🔒</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="cta-btn" style="background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.3)">✓ Enregistré</button>
+        <button class="cta-cancel">Retour au profil</button>
+
+      </div>
+
+      <div class="bottom-nav">
+        <div class="nav-item"><span class="nav-icon">🏠</span><span class="nav-lbl">Accueil</span></div>
+        <div class="nav-item"><span class="nav-icon">📅</span><span class="nav-lbl">Pronos</span></div>
+        <div class="nav-item"><span class="nav-icon">🏆</span><span class="nav-lbl">Classement</span></div>
+        <div class="nav-item"><span class="nav-icon">👥</span><span class="nav-lbl">Ligues</span></div>
+        <div class="nav-item active"><span class="nav-icon" style="color:var(--cyan)">👤</span><span class="nav-lbl" style="color:var(--cyan)">Profil</span></div>
+      </div>
+    </div>
+    <div class="label">Profil — Succès</div>
+  </div>
+
+</div><!-- /screens -->
+
+</body>
+</html>

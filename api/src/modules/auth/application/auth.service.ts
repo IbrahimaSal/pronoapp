@@ -167,6 +167,8 @@ export class AuthService {
         });
 
         await this.userRepository.create(user);
+      } else if (user.isSuspended) {
+        throw new UnauthorizedException('Votre compte a été suspendu. Contactez un administrateur.');
       }
 
       // 5. Générer les tokens JWT
@@ -224,6 +226,8 @@ export class AuthService {
         });
 
         await this.userRepository.create(user);
+      } else if (user.isSuspended) {
+        throw new UnauthorizedException('Votre compte a été suspendu. Contactez un administrateur.');
       }
 
       // 5. Générer les tokens JWT
@@ -240,15 +244,12 @@ export class AuthService {
     }
   }
 
-  /**
-   * Générer access token + refresh token
-   */
   private async generateTokens(user: User) {
-    // Payload JWT
     const payload = {
       sub: user.id,
       email: user.email,
       username: user.username,
+      role: user.role,
     };
 
     // Access Token (court, 15min)

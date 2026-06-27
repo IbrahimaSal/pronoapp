@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="fr"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PronoApp · 1 — Auth & Navigation principale</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#080c12;--s1:#0f1520;--s2:#161e2e;--s3:#1e293b;--b:#1e293b;--bl:#2d3f57;--t:#f1f5f9;--t2:#94a3b8;--t3:#4b5e78;--cyan:#00e5ff;--cd:rgba(0,229,255,.12);--blue:#3b82f6;--bd:rgba(59,130,246,.12);--green:#22c55e;--gd:rgba(34,197,94,.12);--orange:#f59e0b;--od:rgba(245,158,11,.12);--red:#ef4444;--rd:rgba(239,68,68,.12);--purple:#a78bfa;--pd:rgba(167,139,250,.12);--gold:#fbbf24;--fu:'Outfit',sans-serif;--fc:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:var(--fu);font-size:14px;line-height:1.5}
+.main{padding:36px 44px;max-width:1300px;margin:0 auto}
+.ph{margin-bottom:40px;padding-bottom:22px;border-bottom:1px solid var(--b)}
+.ph h1{font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blue) 60%,var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:5px}
+.ph p{color:var(--t2);font-size:13px;margin-bottom:12px}
+.pills{display:flex;gap:5px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;border:1px solid}
+.pc{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}.pp{background:var(--pd);color:var(--purple);border-color:rgba(167,139,250,.25)}.po{background:var(--od);color:var(--orange);border-color:rgba(245,158,11,.25)}.pr{background:var(--rd);color:var(--red);border-color:rgba(239,68,68,.25)}.pg{background:var(--gd);color:var(--green);border-color:rgba(34,197,94,.25)}.pb{background:var(--bd);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.sec{margin:44px 0 16px;display:flex;align-items:center;gap:12px}
+.sec-t{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap}
+.sec-l{flex:1;height:1px;background:var(--b)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:20px}
+.phone{background:var(--s1);border-radius:26px;border:2px solid var(--bl);overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.5);width:100%}
+.notch{height:6px;background:var(--bg);display:flex;justify-content:center;align-items:center;padding-top:1px}
+.notch-pill{width:40px;height:3px;border-radius:2px;background:var(--b)}
+.status{display:flex;justify-content:space-between;padding:4px 11px 0;font-size:8px;color:var(--t3);font-family:var(--fc)}
+.pbody{padding:10px 11px 0}
+.pfooter{padding:0 11px 10px}
+.plabel{text-align:center;font-size:10px;color:var(--t3);margin-top:8px;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.bnav{display:flex;border-top:1px solid var(--b);background:var(--s1);padding:8px 0 4px}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;color:var(--t3)}
+.bni.on{color:var(--cyan)}.bni-i{font-size:15px}
+.bni-live{width:30px;height:30px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-8px;border:2px solid var(--s1);font-size:9px;color:#fff}
+.slbl{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:2px}
+.card{background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:5px;border:1px solid var(--b)}
+.card.acyan{border-left:3px solid var(--cyan)}.card.ared{border-left:3px solid var(--red)}.card.aorange{border-left:3px solid var(--orange)}.card.ablue{border-left:3px solid var(--blue)}.card.agreen{border-left:3px solid var(--green)}.card.apurple{border-left:3px solid var(--purple)}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:9999px;font-size:8px;font-weight:700}
+.b-live{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}.b-green{background:var(--gd);color:var(--green);border:1px solid rgba(34,197,94,.3)}.b-orange{background:var(--od);color:var(--orange);border:1px solid rgba(245,158,11,.3)}.b-purple{background:var(--pd);color:var(--purple);border:1px solid rgba(167,139,250,.3)}.b-blue{background:var(--bd);color:var(--blue);border:1px solid rgba(59,130,246,.3)}.b-grey{background:var(--s3);color:var(--t2);border:1px solid var(--bl)}.b-red{background:var(--rd);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--bg);flex-shrink:0}
+.av.sm{width:24px;height:24px;font-size:9px}.av.lg{width:46px;height:46px;font-size:15px;border:2px solid var(--cyan)}.av.or{background:linear-gradient(135deg,var(--orange),#d97706)}.av.pu{background:linear-gradient(135deg,var(--purple),#7c3aed)}.av.gr{background:linear-gradient(135deg,var(--green),#15803d)}.av.pk{background:linear-gradient(135deg,#f472b6,#ec4899)}
+.inp{background:var(--s3);border:1px solid var(--bl);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--t2);width:100%;margin-bottom:6px;font-family:var(--fu)}
+.inp.foc{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,229,255,.1)}
+.si{width:48px;height:48px;background:var(--s3);border:2px solid var(--cyan);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--cyan);font-family:var(--fc)}
+.si.empty{border-color:var(--bl);color:var(--t3);font-size:14px}
+.btn{padding:9px 14px;border-radius:9999px;font-size:10px;font-weight:700;text-align:center;display:flex;align-items:center;justify-content:center;gap:4px;cursor:default}
+.btn.pr{background:var(--cyan);color:var(--bg)}.btn.se{border:1px solid var(--bl);color:var(--t)}.btn.da{background:var(--rd);border:1px solid rgba(239,68,68,.3);color:var(--red)}.btn.gh{color:var(--t2);text-decoration:underline;font-size:9px}.btn.pu{background:var(--pd);border:1px solid rgba(167,139,250,.3);color:var(--purple)}.btn.or{background:var(--od);border:1px solid rgba(245,158,11,.3);color:var(--orange)}.btn.gr{background:var(--gd);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.tgl{width:36px;height:19px;border-radius:10px;position:relative;flex-shrink:0;cursor:default}
+.tgl.on{background:rgba(0,229,255,.18);border:1px solid rgba(0,229,255,.35)}.tgl.off{background:var(--s3);border:1px solid var(--bl)}
+.tgl-k{position:absolute;top:2px;width:13px;height:13px;border-radius:50%}
+.tgl.on .tgl-k{right:2px;background:var(--cyan)}.tgl.off .tgl-k{left:2px;background:var(--t3)}
+.tab{padding:4px 9px;border-radius:9999px;font-size:8px;font-weight:600;border:1px solid var(--bl);color:var(--t2);cursor:default}
+.tab.on{background:var(--cyan);color:var(--bg);border-color:var(--cyan)}.tab.fb{background:rgba(59,130,246,.15);color:#3b82f6;border-color:rgba(59,130,246,.3)}.tab.bk{background:rgba(245,158,11,.15);color:#f59e0b;border-color:rgba(245,158,11,.3)}.tab.tn{background:rgba(34,197,94,.15);color:#22c55e;border-color:rgba(34,197,94,.3)}.tab.rd{background:rgba(239,68,68,.15);color:var(--red);border-color:rgba(239,68,68,.3)}
+.tabs{display:flex;gap:3px;margin-bottom:9px;flex-wrap:wrap}
+.tbar{display:flex;background:var(--s2);border-radius:9999px;padding:2px;margin-bottom:9px}
+.tbar-o{flex:1;text-align:center;padding:4px;border-radius:9999px;font-size:8px;font-weight:600;color:var(--t2)}.tbar-o.on{background:var(--cyan);color:var(--bg)}
+.li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.li:last-child{border-bottom:none}
+.li-ic{width:28px;height:28px;border-radius:8px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;border:1px solid var(--bl)}
+.li-info{flex:1}.li-main{font-size:10px;font-weight:600}.li-sub{font-size:8px;color:var(--t2)}.li-r{font-size:9px;color:var(--t3)}.li-r.cyan{color:var(--cyan)}
+.gh{font-size:8px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--t3);padding:5px 0 3px}
+.divider{height:1px;background:var(--b);margin:8px 0}
+.match{background:var(--s2);border-radius:9px;padding:9px 11px;margin-bottom:5px;border:1px solid var(--b)}
+.mteams{display:flex;align-items:center;gap:5px;margin-bottom:5px}.mteam{flex:1;font-size:10px;font-weight:700}.mteam.r{text-align:right}
+.mscore{background:var(--s3);border-radius:5px;padding:3px 8px;font-family:var(--fc);font-weight:800;font-size:13px;color:var(--cyan);border:1px solid var(--bl);white-space:nowrap}
+.mmeta{display:flex;align-items:center;gap:5px;font-size:8px;color:var(--t2);flex-wrap:wrap}
+.lb-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.5)}.lb-row:last-child{border-bottom:none}
+.lb-rk{width:20px;text-align:center;font-weight:800;font-family:var(--fc);font-size:10px;flex-shrink:0}
+.lb-pts{font-weight:800;color:var(--cyan);font-family:var(--fc);font-size:11px}.lb-nm{font-size:10px;font-weight:600;flex:1}.lb-st{font-size:8px;color:var(--t2)}
+.dlt{font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px}.dlt.up{color:var(--green);background:var(--gd)}.dlt.dn{color:var(--red);background:var(--rd)}
+.pot{background:linear-gradient(90deg,rgba(0,229,255,.07),rgba(59,130,246,.07));border:1px solid rgba(0,229,255,.14);border-radius:8px;padding:8px 9px;margin-bottom:8px}
+.pot-t{font-size:8px;color:var(--t2);margin-bottom:3px}.pot-v{font-size:15px;font-weight:800;color:var(--cyan);font-family:var(--fc)}.pot-s{font-size:8px;color:var(--t3);margin-top:1px}
+.cdown{display:inline-flex;align-items:center;gap:3px;font-size:8px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.25);border-radius:5px;padding:2px 8px;font-family:var(--fc);font-weight:600}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}.ldot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulse 1.2s infinite;flex-shrink:0}
+.prog{height:4px;background:var(--s3);border-radius:9999px;overflow:hidden;margin-top:3px}.prog-f{height:100%;border-radius:9999px;background:linear-gradient(90deg,var(--cyan),var(--blue))}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.stat-box{background:var(--s2);border-radius:8px;padding:8px 9px;border:1px solid var(--b);text-align:center}
+.stat-n{font-size:18px;font-weight:800;font-family:var(--fc);color:var(--cyan)}.stat-l{font-size:8px;color:var(--t2);margin-top:1px}
+.odds{display:flex;gap:3px;margin-top:5px}.odd{flex:1;background:var(--s3);border:1px solid var(--bl);border-radius:5px;padding:4px 3px;text-align:center}
+.odd-l{font-size:8px;font-weight:700;color:var(--t3)}.odd-v{font-size:10px;font-weight:700;font-family:var(--fc)}.odd.sel{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.4)}.odd.sel .odd-v{color:var(--cyan)}
+.htabs{display:flex;gap:3px;overflow:hidden;margin-bottom:8px}
+.windows{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.win{padding:2px 5px;border-radius:4px;font-size:8px;font-weight:600;background:var(--s3);border:1px solid var(--bl);color:var(--t2);cursor:default}.win.sel{background:rgba(0,229,255,.1);border-color:rgba(0,229,255,.35);color:var(--cyan)}
+.coll{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.12);border-radius:8px;margin-bottom:5px;cursor:default}
+.coll-t{font-size:9px;font-weight:700;color:var(--cyan)}.coll-h{font-size:8px;color:var(--t2)}
+.cmp{background:var(--s3);border-radius:8px;padding:8px 9px;margin-bottom:8px;border:1px solid var(--bl)}
+.cmp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}.cmp-l{font-size:8px;font-weight:700;color:var(--t2)}.cmp-v{font-family:var(--fc);font-size:11px;font-weight:800}
+.sc-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(30,41,59,.4);font-size:9px}.sc-row:last-child{border-bottom:none}
+.sc-row.tot{border-top:1px solid var(--bl);padding-top:8px;margin-top:3px;font-weight:800;font-size:12px}
+.scp{font-family:var(--fc);font-weight:700}.scp.p{color:var(--green)}.scp.n{color:var(--red)}.scp.m{color:var(--orange)}.scp.tot{color:var(--cyan);font-size:14px}
+.ck{color:var(--green);margin-right:2px}.cx{color:var(--red);margin-right:2px}
+.notif{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--b)}.notif:last-child{border-bottom:none}.notif.unr{background:rgba(0,229,255,.025)}
+.notif-i{font-size:16px;flex-shrink:0;margin-top:1px}.notif-b{flex:1}.notif-t{font-size:9px;font-weight:600;margin-bottom:1px}.notif-tm{font-size:8px;color:var(--t3)}
+.unrdot{width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0;margin-top:5px}
+.bc{background:var(--s2);border-radius:9px;padding:9px;border:1px solid var(--b);text-align:center}
+.bc.ep{border-color:rgba(167,139,250,.3);background:rgba(167,139,250,.04)}.bc.ra{border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.04)}.bc.le{border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.04)}.bc.lk{opacity:.5}
+.bc-i{font-size:26px;margin-bottom:4px}.bc-n{font-size:9px;font-weight:700;margin-bottom:1px}.bc-r{font-size:8px;font-weight:700;letter-spacing:.5px}
+.bc-r.le{color:var(--gold)}.bc-r.ep{color:var(--purple)}.bc-r.ra{color:var(--blue)}.bc-r.co{color:var(--t2)}.bc-d{font-size:8px;color:var(--t2);margin-top:2px}
+.ar-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(30,41,59,.4)}.ar-row:last-child{border-bottom:none}
+.ar-lbl{flex:1;font-size:9px;font-weight:600}.ar-pts{font-family:var(--fc);font-size:9px;color:var(--orange);background:var(--od);border:1px solid rgba(245,158,11,.2);padding:2px 8px;border-radius:4px;min-width:46px;text-align:center}
+.ar-pts.cu{color:var(--cyan);background:var(--cd);border-color:rgba(0,229,255,.2)}.ar-pts.di{color:var(--t3);background:var(--s3);border-color:var(--b)}
+.ap-row{display:flex;align-items:center;justify-content:space-between;padding:8px 9px;border-bottom:1px solid rgba(30,41,59,.4)}.ap-row:last-child{border-bottom:none}
+.ap-lbl{font-size:9px;font-weight:600}.ap-sub{font-size:8px;color:var(--t2);margin-top:1px}.ap-val{font-family:var(--fc);font-size:10px;color:var(--cyan)}
+.nav-bar{background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50}
+.nav-bar a{font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b)}
+.nav-bar a:hover{background:var(--s2);color:var(--t)}
+.nav-bar .active{background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25)}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid3,.grid2,.grid4{grid-template-columns:1fr}.main{padding:14px}}</style></head><body>
+
+<div class="nav-bar">
+  <strong style="color:var(--cyan);margin-right:6px">PronoApp Screens</strong>
+  <a class="active" href="screens-1-auth-home.html">① Auth</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+</div>
+
+<div class="main">
+<div class="ph">
+  <h1>① Auth & Navigation principale</h1>
+  <p>Onboarding · Login · Home · Live · Résultats · Classements · Profil</p>
+  <div class="pills"><span class="pill pc">8 écrans</span><span class="pill pc">Auth 3</span><span class="pill pb">Nav 5</span></div>
+</div>
+
+<!-- ══ AUTH ══ -->
+<div class="sec"><span class="sec-t" style="color:var(--cyan)">Authentification</span><div class="sec-l"></div><span class="pill pc">3 écrans</span></div>
+<div class="grid3">
+
+  <!-- ONBOARDING -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div style="background:linear-gradient(160deg,#080c12 40%,#0d1829);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px">
+        <div style="width:66px;height:66px;background:var(--s2);border-radius:16px;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);font-family:var(--fc);box-shadow:0 0 28px rgba(0,229,255,.18);margin-bottom:18px">BIF</div>
+        <div style="font-size:9px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--cyan);margin-bottom:10px">Slide 1 / 3</div>
+        <div style="font-size:21px;font-weight:800;text-align:center;margin-bottom:9px">Prédis, Compare,<br/>Gagne</div>
+        <div style="font-size:9px;color:var(--t2);text-align:center;line-height:1.5;margin-bottom:22px;padding:0 8px">Fais tes pronos sur tes matchs préférés et accumule des points selon ta précision.</div>
+        <div style="display:flex;gap:4px;margin-bottom:18px"><div style="width:20px;height:3px;border-radius:2px;background:var(--cyan)"></div><div style="width:8px;height:3px;border-radius:2px;background:var(--bl)"></div><div style="width:8px;height:3px;border-radius:2px;background:var(--bl)"></div></div>
+        <div class="btn pr" style="width:100%;margin-bottom:8px">Suivant</div>
+        <div class="btn gh">Passer</div>
+      </div>
+    </div>
+    <div class="plabel">Onboarding</div>
+  </div>
+
+  <!-- AUTH CHOICE -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div style="background:var(--bg);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px">
+        <div style="width:64px;height:64px;background:var(--s2);border-radius:15px;border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--cyan);font-family:var(--fc);box-shadow:0 0 22px rgba(0,229,255,.14);margin-bottom:16px">BIF</div>
+        <div style="font-size:20px;font-weight:800;margin-bottom:4px">Bienvenue !</div>
+        <div style="font-size:9px;color:var(--t2);margin-bottom:18px;text-align:center">Entrez votre email pour commencer</div>
+        <div class="inp" style="font-size:10px;color:var(--t3)">votre@email.com</div>
+        <div class="btn pr" style="width:100%;margin-bottom:11px">CONTINUER</div>
+        <div style="text-align:center;font-size:8px;color:var(--t3);margin-bottom:11px;display:flex;align-items:center;gap:8px"><div style="flex:1;height:1px;background:var(--b)"></div>OU<div style="flex:1;height:1px;background:var(--b)"></div></div>
+        <div style="width:100%;border:1px solid var(--bl);border-radius:9999px;padding:8px 11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:600;margin-bottom:6px"><div style="width:12px;height:12px;border-radius:50%;background:conic-gradient(#4285f4 0deg 90deg,#ea4335 90deg 180deg,#fbbc04 180deg 270deg,#34a853 270deg 360deg);flex-shrink:0"></div>Continuer avec Google</div>
+        <div style="width:100%;border:1px solid var(--bl);border-radius:9999px;padding:8px 11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:600"><span>🪟</span>Continuer avec Microsoft</div>
+      </div>
+    </div>
+    <div class="plabel">AuthChoice</div>
+  </div>
+
+  <!-- LOGIN -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+      <div class="pbody">
+        <div style="font-size:18px;font-weight:800;margin-bottom:3px">Connexion</div>
+        <div style="font-size:9px;color:var(--t2);margin-bottom:14px">iba@moulinga.com</div>
+        <div style="font-size:8px;font-weight:700;color:var(--t2);margin-bottom:3px">MOT DE PASSE</div>
+        <div style="background:var(--s3);border:2px solid var(--cyan);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--t3);margin-bottom:4px;display:flex;justify-content:space-between"><span>••••••••</span><span>👁</span></div>
+        <div style="font-size:8px;color:var(--cyan);text-align:right;margin-bottom:14px">Mot de passe oublié ?</div>
+        <div class="btn pr" style="margin-bottom:11px">SE CONNECTER</div>
+        <div style="text-align:center;font-size:8px;color:var(--t3);margin-bottom:11px;display:flex;align-items:center;gap:8px"><div style="flex:1;height:1px;background:var(--b)"></div>OU<div style="flex:1;height:1px;background:var(--b)"></div></div>
+        <div style="border:1px solid var(--bl);border-radius:9999px;padding:8px 11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:600;margin-bottom:5px"><div style="width:12px;height:12px;border-radius:50%;background:conic-gradient(#4285f4 0deg 90deg,#ea4335 90deg 180deg,#fbbc04 180deg 270deg,#34a853 270deg 360deg)"></div>Google</div>
+        <div style="border:1px solid var(--bl);border-radius:9999px;padding:8px 11px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:10px;font-weight:600"><span>🪟</span>Microsoft</div>
+      </div>
+      <div class="pfooter" style="text-align:center;font-size:8px;color:var(--t2);padding:8px 11px 11px">Pas encore de compte ? <span style="color:var(--cyan)">S'inscrire</span></div>
+    </div>
+    <div class="plabel">Login</div>
+  </div>
+</div>
+
+<!-- ══ HOME + LIVE + RESULTS ══ -->
+<div class="sec"><span class="sec-t" style="color:var(--cyan)">Navigation principale</span><div class="sec-l"></div><span class="pill pb">5 écrans</span></div>
+<div class="grid3">
+
+  <!-- HOME -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+      <div class="pbody">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+          <div><div class="slbl">BIENVENUE</div><div style="font-size:22px;font-weight:800">iba</div></div>
+          <div style="display:flex;align-items:center;gap:5px"><div class="ldot"></div><div class="av">IM</div></div>
+        </div>
+        <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:8px;padding:6px 9px;margin-bottom:9px;display:flex;align-items:center;gap:5px">
+          <span>⚡</span><div style="flex:1"><div style="font-size:9px;font-weight:700;color:var(--orange)">2 matchs à pronostiquer</div><div style="font-size:8px;color:var(--t2)">PSG-Bayern dans 1h 34min</div></div><span style="font-size:9px;color:var(--orange)">›</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:11px;font-weight:700">Mes Leagues</div><div style="font-size:9px;color:var(--cyan)">Gérer</div></div>
+        <div class="card ared"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span style="font-size:12px;font-weight:700">Friends</span><span class="badge b-purple">Privée</span></div><div style="display:flex;align-items:center;gap:4px"><span class="badge b-live">● LIVE</span><span style="font-size:8px;color:var(--t2)">OKC vs BOS</span></div></div>
+        <div class="card aorange"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span style="font-size:12px;font-weight:700">LIGA</span><span class="badge b-purple">Privée</span></div><div style="display:flex;align-items:center;gap:4px"><span class="badge b-orange">⚡ URGENT</span><span style="font-size:8px;color:var(--t2)">PSG-Bayern dans 1h</span></div></div>
+        <div class="card acyan"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><span style="font-size:12px;font-weight:700">Ligue 1</span><span class="badge b-purple">Privée</span></div><div style="display:flex;align-items:center;gap:4px"><span class="badge b-green">✓ À JOUR</span><span style="font-size:8px;color:var(--t2)">Aucun match</span></div></div>
+      </div>
+      <div class="bnav"><div class="bni on"><div class="bni-i">🏠</div>Accueil</div><div class="bni"><div class="bni-i">🏆</div>Class.</div><div class="bni"><div class="bni-live">●</div>Live</div><div class="bni"><div class="bni-i">📊</div>Résultats</div><div class="bni"><div class="bni-i">👤</div>Profil</div></div>
+    </div>
+    <div class="plabel">Home Dashboard</div>
+  </div>
+
+  <!-- LIVE -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px"><div class="ldot"></div><div style="font-size:18px;font-weight:800">En Direct</div></div>
+        <div style="font-size:9px;color:var(--t2);margin-bottom:9px">3 matchs en cours</div>
+        <div class="tabs"><div class="tab rd on">🏅 Tous</div><div class="tab">⚽ Football</div><div class="tab">🏀 Basketball</div><div class="tab">🎾</div></div>
+        <div class="match" style="border-left:3px solid var(--blue)">
+          <div class="mteams"><div class="mteam">PSG</div><div class="mscore">2 – 1</div><div class="mteam r">Bayern</div></div>
+          <div class="mmeta"><span class="badge b-live">● 67'</span><span>UCL</span><span style="color:var(--green);font-size:8px">✓ Mon prono PSG 2-1</span></div>
+        </div>
+        <div class="match" style="border-left:3px solid var(--orange)">
+          <div class="mteams"><div class="mteam">OKC</div><div class="mscore" style="font-size:11px">104–98</div><div class="mteam r">BOS</div></div>
+          <div class="mmeta"><span class="badge b-live">● Q3</span><span>NBA</span><span style="color:var(--orange);font-size:8px">⚡ Prono: 112-108</span></div>
+        </div>
+        <div class="match" style="border-left:3px solid var(--green)">
+          <div class="mteams"><div class="mteam">Djokovic</div><div class="mscore" style="font-size:10px">6-4 3-</div><div class="mteam r">Alcaraz</div></div>
+          <div class="mmeta"><span class="badge b-live">● Set 2</span><span>Roland Garros</span></div>
+        </div>
+      </div>
+      <div class="bnav"><div class="bni"><div class="bni-i">🏠</div>Accueil</div><div class="bni"><div class="bni-i">🏆</div>Class.</div><div class="bni on" style="color:var(--red)"><div class="bni-live">●</div>Live</div><div class="bni"><div class="bni-i">📊</div>Résultats</div><div class="bni"><div class="bni-i">👤</div>Profil</div></div>
+    </div>
+    <div class="plabel">Live Screen</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+      <div class="pbody">
+        <div style="display:flex;align-items:center;gap:4px;margin-bottom:9px"><span style="font-size:9px;color:var(--t3)">←</span><div style="font-size:18px;font-weight:800">Résultats</div></div>
+        <div class="tabs"><div class="tab fb on">⚽ Football</div><div class="tab bk">🏀 Basketball</div><div class="tab tn">🎾 Tennis</div></div>
+        <div class="tbar"><div class="tbar-o">À venir</div><div class="tbar-o on">Terminés</div></div>
+        <div class="li"><div class="li-ic">⚽</div><div class="li-info"><div class="li-main">Champions League</div><div class="li-sub">24 matchs terminés</div></div><div class="li-r">›</div></div>
+        <div class="li"><div class="li-ic">⚽</div><div class="li-info"><div class="li-main">Premier League</div><div class="li-sub">312 matchs</div></div><div class="li-r">›</div></div>
+        <div class="li"><div class="li-ic">⚽</div><div class="li-info"><div class="li-main">Ligue 1</div><div class="li-sub">251 matchs</div></div><div class="li-r">›</div></div>
+        <div class="li"><div class="li-ic">⚽</div><div class="li-info"><div class="li-main">La Liga</div><div class="li-sub">267 matchs</div></div><div class="li-r">›</div></div>
+        <div class="li"><div class="li-ic">⚽</div><div class="li-info"><div class="li-main">Bundesliga</div><div class="li-sub">224 matchs</div></div><div class="li-r">›</div></div>
+      </div>
+      <div class="bnav"><div class="bni"><div class="bni-i">🏠</div>Accueil</div><div class="bni"><div class="bni-i">🏆</div>Class.</div><div class="bni"><div class="bni-live">●</div>Live</div><div class="bni on"><div class="bni-i">📊</div>Résultats</div><div class="bni"><div class="bni-i">👤</div>Profil</div></div>
+    </div>
+    <div class="plabel">Results</div>
+  </div>
+</div>
+
+<!-- LEADERBOARD + PROFILE -->
+<div class="grid2">
+  <!-- LEADERBOARD -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+      <div class="pbody">
+        <div style="font-size:18px;font-weight:800;margin-bottom:9px">Classements</div>
+        <div class="tabs"><div class="tab on">Global</div><div class="tab">Par Sport</div><div class="tab">Compétition</div></div>
+        <!-- Podium -->
+        <div style="display:flex;align-items:flex-end;justify-content:center;gap:8px;margin-bottom:11px">
+          <div style="text-align:center;flex:1"><div class="av sm pu" style="margin:0 auto 2px">JD</div><div style="font-size:8px;font-weight:700">Jean D.</div><div style="background:#94a3b8;border-radius:5px 5px 0 0;height:32px;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:3px">🥈</div><div style="font-family:var(--fc);font-size:8px;color:var(--t2)">2 210</div></div>
+          <div style="text-align:center;flex:1"><div style="font-size:8px;color:var(--gold);font-weight:700;margin-bottom:1px">👑</div><div class="av sm" style="margin:0 auto 2px">IM</div><div style="font-size:8px;font-weight:700">iba</div><div style="background:var(--gold);border-radius:5px 5px 0 0;height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:3px">🥇</div><div style="font-family:var(--fc);font-size:9px;color:var(--cyan)">2 840</div></div>
+          <div style="text-align:center;flex:1"><div class="av sm gr" style="margin:0 auto 2px">AM</div><div style="font-size:8px;font-weight:700">Alice M.</div><div style="background:#cd7f32;border-radius:5px 5px 0 0;height:24px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:3px">🥉</div><div style="font-family:var(--fc);font-size:8px;color:var(--t2)">1 870</div></div>
+        </div>
+        <div class="lb-row"><div class="lb-rk" style="color:var(--t2)">4</div><div class="av sm or">CB</div><div style="flex:1;margin-left:5px"><div class="lb-nm">Carlos B.</div><div class="lb-st">32/80 · 40%</div></div><div class="lb-pts">1 540</div></div>
+        <div class="lb-row"><div class="lb-rk" style="color:var(--t2)">5</div><div class="av sm pk">SM</div><div style="flex:1;margin-left:5px"><div class="lb-nm">Sophie M.</div><div class="lb-st">29/75 · 38%</div></div><div class="lb-pts">1 320</div></div>
+      </div>
+      <div class="bnav"><div class="bni"><div class="bni-i">🏠</div>Accueil</div><div class="bni on"><div class="bni-i">🏆</div>Class.</div><div class="bni"><div class="bni-live">●</div>Live</div><div class="bni"><div class="bni-i">📊</div>Résultats</div><div class="bni"><div class="bni-i">👤</div>Profil</div></div>
+    </div>
+    <div class="plabel">Leaderboard Global</div>
+  </div>
+
+  <!-- PROFILE -->
+  <div>
+    <div class="phone">
+      <div class="notch"><div class="notch-pill"></div></div>
+      <div class="status"><span>9:41</span><span>5G 🔋</span></div>
+      <div class="pbody">
+        <div class="slbl">MON COMPTE</div>
+        <div style="font-size:18px;font-weight:800;margin-bottom:11px">Profil</div>
+        <div style="background:var(--s2);border-radius:11px;padding:13px;margin-bottom:9px;text-align:center;border:1px solid var(--b)">
+          <div class="av lg" style="margin:0 auto 8px">IM</div>
+          <div style="font-size:15px;font-weight:800">iba moulinga</div>
+          <div style="font-size:9px;color:var(--cyan);margin-bottom:2px">@moulingaiba_q2q7p</div>
+          <div style="font-size:8px;color:var(--t2);margin-bottom:8px">moulingaiba@gmail.com</div>
+          <div style="display:inline-block;background:var(--s3);border-radius:9999px;padding:2px 9px;font-size:8px;color:var(--t2)">Membre depuis mars 2026</div>
+          <div style="margin-top:9px"><div style="font-size:8px;color:var(--t2);margin-bottom:2px">Niveau 7 · 3 420 / 5 000 XP</div><div class="prog"><div class="prog-f" style="width:68%"></div></div></div>
+          <div style="display:flex;gap:8px;margin-top:9px;justify-content:center">
+            <div style="text-align:center"><div style="font-size:15px;font-weight:800;color:var(--cyan);font-family:var(--fc)">247</div><div style="font-size:8px;color:var(--t2)">pronos</div></div>
+            <div style="width:1px;background:var(--b)"></div>
+            <div style="text-align:center"><div style="font-size:15px;font-weight:800;color:var(--green);font-family:var(--fc)">38%</div><div style="font-size:8px;color:var(--t2)">corrects</div></div>
+            <div style="width:1px;background:var(--b)"></div>
+            <div style="text-align:center"><div style="font-size:15px;font-weight:800;color:var(--orange);font-family:var(--fc)">🔥7</div><div style="font-size:8px;color:var(--t2)">streak</div></div>
+          </div>
+        </div>
+        <div class="gh">PARAMÈTRES</div>
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b);overflow:hidden;margin-bottom:8px">
+          <div class="ap-row"><div><div class="ap-lbl">Paramètres</div><div class="ap-sub">Préférences</div></div><span style="color:var(--t3)">›</span></div>
+          <div class="ap-row"><div><div class="ap-lbl">Notifications</div><div class="ap-sub">Alertes et rappels</div></div><span style="color:var(--t3)">›</span></div>
+          <div class="ap-row" style="border-bottom:none"><div class="ap-lbl">Langue</div><div class="ap-val">Français</div></div>
+        </div>
+        <div style="background:var(--s2);border-radius:9px;border:1px solid var(--b)">
+          <div class="ap-row" style="border-bottom:none"><div><div class="ap-lbl" style="color:var(--red)">Déconnexion</div><div class="ap-sub">Se déconnecter</div></div><span style="color:var(--red)">›</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="plabel">Profile</div>
+  </div>
+</div>
+
+<div style="margin-top:44px;padding:20px 0;border-top:1px solid var(--b);text-align:center;color:var(--t3);font-size:11px">
+  PronoApp · Fichier 1/5 — Auth & Navigation principale · <a href="screens-2-ligues-matchs.html" style="color:var(--cyan);text-decoration:none">Suivant → Ligues & Matchs</a>
+</div>
+</div></body></html>

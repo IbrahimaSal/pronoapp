@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/@prisma/client-ds"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["ds"]
+}
+
+// ============================================================================
+// SPORTS & COMPÉTITIONS
+// ============================================================================
+
+model DsSport {
+  id              String    @id @default(uuid()) @db.Uuid
+  slug            SportType @unique
+  stale_watermark DateTime? @db.Timestamptz(6) // borne basse du prochain scan stale-resolver
+
+  competitions DsCompetition[]
+  fixtures     DsFixture[]
+
+  @@map("ds_sports")
+  @@schema("ds")
+}
+
+model DsCompetition {
+  id          String  @id @default(uuid()) @db.Uuid
+  sport_id    String  @db.Uuid
+  external_id String  @db.VarChar(50)
+  season_year Int     @default(0)
+  name        String  @db.VarChar(150)
+  country     String? @db.VarChar(100)
+  logo_url    String? @db.VarChar(500)
+  is_active        Boolean   @default(true)
+  is_live_tracked  Boolean   @default(false)
+  season_start     DateTime? @db.Timestamptz(6)
+  season_end       DateTime? @db.Timestamptz(6)
+
+  sport     DsSport      @relation(fields: [sport_id], references: [id])
+  fixtures  DsFixture[]
+  sync_logs DsSyncLog[]
+
+  @@unique([sport_id, external_id, season_year])
+  @@index([sport_id, is_active])
+  @@map("ds_competitions")
+  @@schema("ds")
+}
+
+model DsFixture {
+  id             String        @id @default(uuid()) @db.Uuid
+  sport_id       String        @db.Uuid
+  competition_id String        @db.Uuid
+  external_id    String        @db.VarChar(50)
+  home_name      String        @db.VarChar(150)
+  away_name      String        @db.VarChar(150)
+  home_logo      String?       @db.VarChar(500)
+  away_logo      String?       @db.VarChar(500)
+  scheduled_at   DateTime      @db.Timestamptz(6)
+  status         FixtureStatus @default(SCHEDULED)
+  home_score     Int?
+  away_score     Int?
+  minute         Int?
+  period         String?       @db.VarChar(30)
+  matchday       Int?
+  round          String?       @db.VarChar(100)
+  odds_home      Decimal?      @db.Decimal(5, 2)
+  odds_draw      Decimal?      @db.Decimal(5, 2)
+  odds_away      Decimal?      @db.Decimal(5, 2)
+  created_at     DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime      @default(now()) @updatedAt @db.Timestamptz(6)
+
+  sport       DsSport       @relation(fields: [sport_id], references: [id])
+  competition DsCompetition @relation(fields: [competition_id], references: [id])
+
+  @@unique([sport_id, external_id])
+  @@index([scheduled_at, status])
+  @@index([status])
+  @@index([competition_id, scheduled_at])
+  @@map("ds_fixtures")
+  @@schema("ds")
+}
+
+model DsSyncLog {
+  id             String    @id @default(uuid()) @db.Uuid
+  type           SyncType
+  sport          String?   @db.VarChar(20)  // FOOTBALL | BASKETBALL | TENNIS
+  competition_id String?   @db.Uuid         // FK optionnelle (null pour FIRST_SEED global)
+  from_date      DateTime? @db.Timestamptz(6)
+  to_date        DateTime? @db.Timestamptz(6)
+  executed_at    DateTime  @default(now()) @db.Timestamptz(6)
+  competitions   Int       @default(0)
+  fixtures       Int       @default(0)
+  details        Json?
+
+  competition DsCompetition? @relation(fields: [competition_id], references: [id])
+
+  @@index([sport, type, executed_at(sort: Desc)])
+  @@map("ds_sync_logs")
+  @@schema("ds")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum SportType {
+  FOOTBALL
+
+  @@schema("ds")
+}
+
+enum SyncType {
+  FIRST_SEED
+  UPDATE_SEED
+  BOOTSTRAP_CALENDAR
+
+  @@schema("ds")
+}
+
+enum FixtureStatus {
+  SCHEDULED
+  LIVE
+  SUSPENDED
+  FINISHED
+  CANCELLED
+  POSTPONED
+
+  @@schema("ds")
+}
+
