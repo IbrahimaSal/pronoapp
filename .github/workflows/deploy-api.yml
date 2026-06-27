@@ -47,4 +47,7 @@ jobs:
           host: ${{ env.EC2_HOST }}
           username: ec2-user
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
-          script: ./deploy.sh
+          script: |
+            docker stop pronoapp-api || true
+            docker rm pronoapp-api || true
+            ./deploy.sh
