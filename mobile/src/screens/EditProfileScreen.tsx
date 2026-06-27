@@ -25,11 +25,8 @@ import type { User } from '../types/auth.types';
 export const AVATAR_ID_KEY = '@pronoapp:avatarId';
 
 const NUM_COLS = 5;
-const SCREEN_WIDTH = 375;
 const H_PADDING = spacing.lg;
 const GAP = spacing.sm;
-const ITEM_SIZE = Math.floor((SCREEN_WIDTH - H_PADDING * 2 - GAP * (NUM_COLS - 1)) / NUM_COLS);
-const GRID_HEIGHT = ITEM_SIZE * 4 + GAP * 3;
 
 const EditProfileScreen: React.FC = () => {
   const navigation = useNavigation();
@@ -37,11 +34,8 @@ const EditProfileScreen: React.FC = () => {
   const [user, setUser] = useState<User | null>(null);
   const [username, setUsername] = useState('');
   const [avatarId, setAvatarId] = useState<string | null>(null);
-
-  // valeurs initiales pour détecter les changements
   const [initUsername, setInitUsername] = useState('');
   const [initAvatarId, setInitAvatarId] = useState<string | null>(null);
-
   const [isSaving, setIsSaving] = useState(false);
   const [usernameError, setUsernameError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -61,8 +55,7 @@ const EditProfileScreen: React.FC = () => {
     init();
   }, []);
 
-  const hasChanges =
-    username.trim() !== initUsername || avatarId !== initAvatarId;
+  const hasChanges = username.trim() !== initUsername || avatarId !== initAvatarId;
 
   const initials = user
     ? `${(user.firstName?.[0] ?? '').toUpperCase()}${(user.lastName?.[0] ?? '').toUpperCase()}`
@@ -135,7 +128,6 @@ const EditProfileScreen: React.FC = () => {
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={0}
       >
         <View style={styles.container}>
 
@@ -155,7 +147,7 @@ const EditProfileScreen: React.FC = () => {
             ) : null}
           </View>
 
-          {/* ── Aperçu avatar sélectionné ── */}
+          {/* ── Aperçu avatar ── */}
           <View style={styles.previewRow}>
             {selectedSource ? (
               <Image source={selectedSource} style={styles.previewAvatar} />
@@ -164,7 +156,7 @@ const EditProfileScreen: React.FC = () => {
                 <Text style={styles.previewInitials}>{initials}</Text>
               </View>
             )}
-            <View style={styles.previewInfo}>
+            <View style={styles.flex}>
               <Text style={styles.previewName}>
                 {user ? `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim() : ''}
               </Text>
@@ -172,9 +164,9 @@ const EditProfileScreen: React.FC = () => {
             </View>
           </View>
 
-          {/* ── Grille avatars (4 lignes scrollables) ── */}
+          {/* ── Grille avatars — flex:1, remplit tout l'espace disponible ── */}
           <Text style={styles.gridLabel}>CHOISIR UN AVATAR</Text>
-          <View style={[styles.gridWrapper, { height: GRID_HEIGHT }]}>
+          <View style={styles.gridWrapper}>
             <FlatList
               data={AVATAR_LIST}
               keyExtractor={item => item.id}
@@ -188,10 +180,14 @@ const EditProfileScreen: React.FC = () => {
             />
           </View>
 
-          {/* ── Champs ── */}
+          {/* ── Séparateur ── */}
+          <View style={styles.divider} />
+
+          {/* ── Champs fixes ── */}
           <View style={styles.fields}>
             {/* Pseudo */}
             <View>
+              <Text style={styles.fieldLabel}>PSEUDO</Text>
               <View style={[styles.inputRow, usernameError ? styles.inputError : null]}>
                 <Text style={styles.atSign}>@</Text>
                 <TextInput
@@ -205,19 +201,27 @@ const EditProfileScreen: React.FC = () => {
                   placeholder="ton_pseudo"
                 />
               </View>
-              {usernameError
-                ? <Text style={styles.errorHint}>{usernameError}</Text>
-                : null}
+              {usernameError ? (
+                <Text style={styles.errorHint}>{usernameError}</Text>
+              ) : null}
             </View>
 
             {/* Email */}
-            <View style={[styles.inputRow, styles.inputReadonly]}>
-              <Text style={styles.readonlyText} numberOfLines={1}>{user?.email ?? ''}</Text>
-              <Text style={styles.lockIcon}>🔒</Text>
+            <View>
+              <View style={styles.emailLabelRow}>
+                <Text style={styles.fieldLabel}>EMAIL</Text>
+                <View style={styles.readonlyBadge}>
+                  <Text style={styles.readonlyBadgeText}>LECTURE SEULE</Text>
+                </View>
+              </View>
+              <View style={[styles.inputRow, styles.inputReadonly]}>
+                <Text style={styles.readonlyText} numberOfLines={1}>{user?.email ?? ''}</Text>
+                <Text style={styles.lockIcon}>🔒</Text>
+              </View>
             </View>
           </View>
 
-          {/* ── CTA ── */}
+          {/* ── Bouton Enregistrer ── */}
           <TouchableOpacity
             style={[styles.ctaBtn, (!hasChanges || isSaving) && styles.ctaDisabled]}
             onPress={handleSave}
@@ -241,51 +245,57 @@ const EditProfileScreen: React.FC = () => {
 const styles = StyleSheet.create({
   safe:      { flex: 1, backgroundColor: colors.bg },
   flex:      { flex: 1 },
-  container: { flex: 1, paddingHorizontal: H_PADDING, paddingBottom: spacing.lg },
+  container: { flex: 1, paddingHorizontal: H_PADDING, paddingBottom: spacing.md },
 
   // Header
-  header:       { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.lg, paddingBottom: spacing.md },
-  backBtn:      { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
-  backChevron:  { fontSize: 20, color: colors.t1, lineHeight: 22 },
-  headerLabel:  { fontSize: 10, fontWeight: '700', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 2 },
-  headerTitle:  { fontSize: 20, fontWeight: '900', color: colors.t1 },
-  successPill:  { backgroundColor: colors.greenDim, borderWidth: 1, borderColor: colors.greenBorder, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 4 },
+  header:          { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.md },
+  backBtn:         { width: 36, height: 36, borderRadius: 8, backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.border, justifyContent: 'center', alignItems: 'center' },
+  backChevron:     { fontSize: 20, color: colors.t1, lineHeight: 22 },
+  headerLabel:     { fontSize: 10, fontWeight: '700', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 2 },
+  headerTitle:     { fontSize: 20, fontWeight: '900', color: colors.t1 },
+  successPill:     { backgroundColor: colors.greenDim, borderWidth: 1, borderColor: colors.greenBorder, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 4 },
   successPillText: { fontSize: 11, fontWeight: '700', color: colors.green },
 
   // Preview
   previewRow:      { flexDirection: 'row', alignItems: 'center', gap: spacing.md, backgroundColor: colors.s3, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.border, padding: spacing.md, marginBottom: spacing.md },
-  previewAvatar:   { width: 56, height: 56, borderRadius: 28 },
+  previewAvatar:   { width: 52, height: 52, borderRadius: 26 },
   previewFallback: { backgroundColor: colors.cyanDim, justifyContent: 'center', alignItems: 'center' },
-  previewInitials: { fontSize: 20, fontWeight: '900', color: colors.cyan },
-  previewInfo:     { flex: 1 },
+  previewInitials: { fontSize: 18, fontWeight: '900', color: colors.cyan },
   previewName:     { fontSize: 15, fontWeight: '800', color: colors.t1 },
-  previewUsername: { fontSize: 12, color: colors.cyan, marginTop: 2 },
+  previewUsername: { fontSize: 12, color: colors.cyan, marginTop: 1 },
 
   // Grid
   gridLabel:   { fontSize: 10, fontWeight: '700', color: colors.t3, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: spacing.sm },
-  gridWrapper: { marginBottom: spacing.md },
+  gridWrapper: { flex: 1 },
   gridRow:     { gap: GAP, marginBottom: GAP },
-  gridItem:    { width: ITEM_SIZE, height: ITEM_SIZE, borderRadius: ITEM_SIZE / 2, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
+  gridItem:    { width: (375 - H_PADDING * 2 - GAP * (NUM_COLS - 1)) / NUM_COLS, aspectRatio: 1, borderRadius: 999, borderWidth: 2, borderColor: 'transparent', overflow: 'hidden' },
   gridItemSelected: { borderColor: colors.cyan },
   gridAvatar:  { width: '100%', height: '100%' },
   checkBadge:  { position: 'absolute', bottom: 0, right: 0, width: 16, height: 16, borderRadius: 8, backgroundColor: colors.cyan, justifyContent: 'center', alignItems: 'center' },
   checkText:   { fontSize: 9, fontWeight: '900', color: colors.bg },
 
+  // Divider
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
+
   // Fields
-  fields:       { gap: spacing.sm, marginBottom: spacing.md },
-  inputRow:     { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.s3, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, height: 48 },
-  inputError:   { borderColor: colors.red },
-  inputReadonly:{ opacity: 0.5 },
-  atSign:       { fontSize: 15, color: colors.t3, marginRight: 4 },
-  textInput:    { flex: 1, fontSize: 15, fontWeight: '600', color: colors.t1, height: 48 },
-  readonlyText: { flex: 1, fontSize: 14, color: colors.t3 },
-  lockIcon:     { fontSize: 13 },
-  errorHint:    { fontSize: 11, color: colors.red, marginTop: 3, marginLeft: 4 },
+  fields:           { gap: spacing.sm, marginBottom: spacing.md },
+  fieldLabel:       { fontSize: 10, fontWeight: '700', color: colors.t3, textTransform: 'uppercase', letterSpacing: 1.5, marginBottom: spacing.sm },
+  emailLabelRow:    { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  readonlyBadge:    { backgroundColor: 'rgba(59,130,246,.12)', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
+  readonlyBadgeText:{ fontSize: 8, fontWeight: '700', color: colors.blue },
+  inputRow:         { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.s3, borderRadius: 8, borderWidth: 1.5, borderColor: colors.border, paddingHorizontal: spacing.md, height: 48 },
+  inputError:       { borderColor: colors.red },
+  inputReadonly:    { opacity: 0.5 },
+  atSign:           { fontSize: 15, color: colors.t3, marginRight: 4 },
+  textInput:        { flex: 1, fontSize: 15, fontWeight: '600', color: colors.t1, height: 48 },
+  readonlyText:     { flex: 1, fontSize: 14, color: colors.t3 },
+  lockIcon:         { fontSize: 13 },
+  errorHint:        { fontSize: 11, color: colors.red, marginTop: 3 },
 
   // CTA
-  ctaBtn:         { height: 50, borderRadius: radius.md, backgroundColor: colors.cyan, justifyContent: 'center', alignItems: 'center' },
-  ctaDisabled:    { backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.border },
-  ctaLabel:       { fontSize: 15, fontWeight: '800', color: colors.bg },
+  ctaBtn:           { height: 50, borderRadius: radius.md, backgroundColor: colors.cyan, justifyContent: 'center', alignItems: 'center' },
+  ctaDisabled:      { backgroundColor: colors.s3, borderWidth: 1, borderColor: colors.border },
+  ctaLabel:         { fontSize: 15, fontWeight: '800', color: colors.bg },
   ctaLabelDisabled: { color: colors.t3 },
 });
 
