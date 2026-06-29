@@ -1,0 +1,61 @@
+name: Deploy Data Service
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data-service/**'
+      - '.github/workflows/deploy-data-service.yml'
+  workflow_dispatch:
+
+env:
+  AWS_REGION: eu-west-3
+  ECR_REGISTRY: 813176029343.dkr.ecr.eu-west-3.amazonaws.com
+  ECR_REPOSITORY: pronoapp-data-service
+  EC2_HOST: 15.237.90.56
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push Docker image
+        run: |
+          docker build \
+            --platform linux/amd64 \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:latest \
+            -t $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }} \
+            -f data-service/Dockerfile .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ env.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          script: |
+            aws ecr get-login-password --region eu-west-3 | docker login --username AWS --password-stdin 813176029343.dkr.ecr.eu-west-3.amazonaws.com
+            docker pull 813176029343.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-data-service:latest
+            docker stop pronoapp-data-service || true
+            docker rm pronoapp-data-service || true
+            docker run -d \
+              --name pronoapp-data-service \
+              --restart unless-stopped \
+              -p 3001:3001 \
+              --env-file ~/.env \
+              -e NODE_ENV=production \
+              -e PORT=3001 \
+              813176029343.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-data-service:latest
