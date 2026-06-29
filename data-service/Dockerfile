@@ -25,6 +25,7 @@ RUN addgroup -g 1001 -S nodejs && \
 COPY --from=builder /app/dist/data-service ./dist/data-service
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/data-service/node_modules/@prisma/client-ds ./data-service/node_modules/@prisma/client-ds
+COPY --from=builder /app/data-service/prisma ./data-service/prisma
 
 COPY data-service/entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./entrypoint.sh && chown -R nestjs:nodejs /app
