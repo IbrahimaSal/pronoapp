@@ -1,7 +1,8 @@
 import { Controller, Get, Inject, Param, Res, Sse } from '@nestjs/common';
 import { Observable, Subject } from 'rxjs';
 import { Redis } from 'ioredis';
-import { Response } from 'express';
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Response = any;
 import { REDIS_CLIENT } from '../shared/redis/redis.provider';
 import { LiveSubscriptionService } from './live-subscription.service';
 
