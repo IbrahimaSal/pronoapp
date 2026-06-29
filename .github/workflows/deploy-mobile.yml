@@ -7,6 +7,7 @@ on:
       - 'mobile/**'
       - '!mobile/ios/**'
       - '.github/workflows/deploy-mobile.yml'
+  workflow_dispatch:
 
 jobs:
   build-and-distribute:
