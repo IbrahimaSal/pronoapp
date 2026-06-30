@@ -1,5 +1,4 @@
 import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../prisma/prisma.service';
 import { SEED_SCORING_RULES } from './seed-scoring-rules';
 import { SEED_BADGES } from './seed-badges';
@@ -10,16 +9,10 @@ import { randomUUID } from 'crypto';
 export class SeedService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SeedService.name);
 
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly configService: ConfigService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async onApplicationBootstrap() {
-    const nodeEnv = this.configService.get<string>('NODE_ENV', 'development');
-    if (nodeEnv !== 'production') {
-      await this.seed();
-    }
+    await this.seed();
   }
 
   async seed() {
