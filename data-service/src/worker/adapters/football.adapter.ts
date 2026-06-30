@@ -40,6 +40,16 @@ function mapStatus(fdStatus: string): FixtureStatus {
   }
 }
 
+// For penalty shootout matches, return the pre-shootout score (extraTime = the draw).
+// Penalty scores are excluded from prediction scoring.
+function preShootoutScore(m: FdMatch): { home: number | null; away: number | null } {
+  if (m.score?.duration === 'PENALTY_SHOOTOUT') {
+    const et = m.score.extraTime;
+    if (et?.home != null && et?.away != null) return et;
+  }
+  return m.score?.fullTime ?? { home: null, away: null };
+}
+
 export const footballAdapter: SportAdapter<FdMatch> = {
   toMatchExternalId: (m) => String(m.id),
 
@@ -56,20 +66,23 @@ export const footballAdapter: SportAdapter<FdMatch> = {
 
   toFixtureStatus: (m) => mapStatus(m.status),
 
-  toHomeScore: (m) => m.score?.fullTime?.home ?? null,
+  toHomeScore: (m) => preShootoutScore(m).home ?? null,
 
-  toAwayScore: (m) => m.score?.fullTime?.away ?? null,
+  toAwayScore: (m) => preShootoutScore(m).away ?? null,
 
   toMatchday: (m) => m.matchday ?? null,
 
   toRound: (m) => (m.group ? `${m.stage}:${m.group}` : m.stage ?? null),
 
-  toLiveHash: (m): LiveHash => ({
-    homeScore: String(m.score?.fullTime?.home ?? 0),
-    awayScore: String(m.score?.fullTime?.away ?? 0),
-    minute:    String(m.minute ?? ''),
-    period:    m.status,
-  }),
+  toLiveHash: (m): LiveHash => {
+    const score = preShootoutScore(m);
+    return {
+      homeScore: String(score.home ?? 0),
+      awayScore: String(score.away ?? 0),
+      minute:    String(m.minute ?? ''),
+      period:    m.status,
+    };
+  },
 
   toSeasonYear: (m) => new Date(m.season.startDate).getFullYear(),
 };

@@ -29,8 +29,9 @@ export interface FdTeam {
 export interface FdScore {
   winner: string | null;
   duration: string;
-  fullTime: { home: number | null; away: number | null };
-  halfTime: { home: number | null; away: number | null };
+  fullTime:  { home: number | null; away: number | null };
+  halfTime:  { home: number | null; away: number | null };
+  extraTime?: { home: number | null; away: number | null } | null;
 }
 
 export interface FdMatch {

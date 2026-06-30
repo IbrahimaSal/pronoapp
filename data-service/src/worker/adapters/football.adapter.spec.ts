@@ -82,9 +82,57 @@ describe('footballAdapter', () => {
   });
 
   it('toHomeScore returns value after FINISHED', () => {
-    const m = makeMatch({ score: { winner: 'HOME_TEAM', duration: 'REGULAR', fullTime: { home: 2, away: 1 }, halfTime: { home: 1, away: 0 } } });
+    const m = makeMatch({ score: { winner: 'HOME_TEAM', duration: 'REGULAR', fullTime: { home: 2, away: 1 }, halfTime: { home: 1, away: 0 }, extraTime: null } });
     expect(footballAdapter.toHomeScore(m)).toBe(2);
     expect(footballAdapter.toAwayScore(m)).toBe(1);
+  });
+
+  it('toHomeScore returns pre-shootout draw score (extraTime) when duration is PENALTY_SHOOTOUT', () => {
+    const m = makeMatch({
+      status: 'FINISHED',
+      score: {
+        winner: 'HOME_TEAM',
+        duration: 'PENALTY_SHOOTOUT',
+        fullTime:  { home: 1, away: 1 },
+        halfTime:  { home: 0, away: 0 },
+        extraTime: { home: 1, away: 1 },
+      },
+    });
+    expect(footballAdapter.toHomeScore(m)).toBe(1);
+    expect(footballAdapter.toAwayScore(m)).toBe(1);
+  });
+
+  it('toHomeScore falls back to fullTime when extraTime is null in PENALTY_SHOOTOUT', () => {
+    const m = makeMatch({
+      status: 'FINISHED',
+      score: {
+        winner: 'AWAY_TEAM',
+        duration: 'PENALTY_SHOOTOUT',
+        fullTime:  { home: 0, away: 0 },
+        halfTime:  { home: 0, away: 0 },
+        extraTime: null,
+      },
+    });
+    expect(footballAdapter.toHomeScore(m)).toBe(0);
+    expect(footballAdapter.toAwayScore(m)).toBe(0);
+  });
+
+  it('toLiveHash uses pre-shootout score during PENALTY_SHOOTOUT status', () => {
+    const m = makeMatch({
+      status: 'PENALTY_SHOOTOUT',
+      minute: 120,
+      score: {
+        winner: null,
+        duration: 'PENALTY_SHOOTOUT',
+        fullTime:  { home: 2, away: 2 },
+        halfTime:  { home: 1, away: 0 },
+        extraTime: { home: 2, away: 2 },
+      },
+    });
+    const hash = footballAdapter.toLiveHash(m);
+    expect(hash.homeScore).toBe('2');
+    expect(hash.awayScore).toBe('2');
+    expect(hash.period).toBe('PENALTY_SHOOTOUT');
   });
 
   it('toRound includes group when present', () => {
