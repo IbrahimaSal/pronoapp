@@ -203,7 +203,7 @@ export class CalculatePointsForEventUseCase {
         SELECT id, ROW_NUMBER() OVER (ORDER BY total_points DESC) as new_rank
         FROM rankings
         WHERE scope = ${scope}::"RankingScope"
-        AND (scope_id = ${scopeId} OR (${scopeId} IS NULL AND scope_id IS NULL))
+        AND (scope_id = ${scopeId}::uuid OR (${scopeId}::uuid IS NULL AND scope_id IS NULL))
       ) sub
       WHERE r.id = sub.id
     `;
