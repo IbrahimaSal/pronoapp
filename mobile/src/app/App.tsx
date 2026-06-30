@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { AppState } from 'react-native';
+import { AppStatus, AppStateEvent } from '../types/app-state';
 import { NavigationContainer } from '@react-navigation/native';
 import { AvatarProvider } from '../contexts/AvatarContext';
 import { presenceService } from '../services/presence.service';
@@ -90,9 +91,9 @@ export const App = () => {
   useEffect(() => {
     liveService.connect();
     presenceService.wake();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') presenceService.wake();
-      if (state === 'background' || state === 'inactive') presenceService.sleep();
+    const sub = AppState.addEventListener(AppStateEvent.Change, (state) => {
+      if (state === AppStatus.Active) presenceService.wake();
+      if (state === AppStatus.Background || state === AppStatus.Inactive) presenceService.sleep();
     });
     const hb = setInterval(() => presenceService.wake(), 30_000);
     return () => {

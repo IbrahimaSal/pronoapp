@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
+  AppState,
   View,
   Text,
   StyleSheet,
@@ -7,6 +8,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { AppStatus, AppStateEvent } from '../types/app-state';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -150,6 +152,15 @@ const SportEventsScreen: React.FC = () => {
       if (events.length > 0) fetchPronoStatuses(events);
     }, [events, fetchPronoStatuses]),
   );
+
+  useEffect(() => {
+    const sub = AppState.addEventListener(AppStateEvent.Change, (state) => {
+      if (state === AppStatus.Active && selectedCompetition) {
+        loadEventsForCompetition(selectedCompetition.id);
+      }
+    });
+    return () => sub.remove();
+  }, [selectedCompetition, loadEventsForCompetition]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
