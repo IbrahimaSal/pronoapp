@@ -1,4 +1,4 @@
-import { countries, terms, competitions } from './fr';
+import { countries, terms, competitions, rounds } from './fr';
 
 // Lookup insensible à la casse — construit une fois au démarrage.
 const competitionsLower: Record<string, string> = Object.fromEntries(
@@ -15,6 +15,12 @@ export function translateCountry(name: string): string {
 export function translateCompetition(name: string): string {
   if (!name) return name;
   return competitions[name] ?? competitionsLower[name.toLowerCase()] ?? name;
+}
+
+// Traduit un slug de tour/stade (football-data.org). Fallback = slug original.
+export function translateRound(slug: string): string {
+  if (!slug) return slug;
+  return rounds[slug] ?? slug;
 }
 
 // Traduit un terme métier. Fallback = clé.

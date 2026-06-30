@@ -173,6 +173,21 @@ export const terms: Record<string, string> = {
   settings:     'Paramètres',
 };
 
+export const rounds: Record<string, string> = {
+  // football-data.org round/stage slugs
+  'GROUP_STAGE':                     'Phase de groupes',
+  'LAST_32':                         'Tour des 32',
+  'LAST_16':                         'Huitièmes de finale',
+  'QUARTER_FINALS':                  'Quarts de finale',
+  'SEMI_FINALS':                     'Demi-finales',
+  'THIRD_PLACE':                     '3e place',
+  'FINAL':                           'Finale',
+  'REGULAR_SEASON':                  'Saison régulière',
+  'PLAYOFFS':                        'Playoffs',
+  'PROMOTION_PLAY_OFF_SEMI_FINALS':  'Barrages (demi)',
+  'PROMOTION_PLAY_OFF_FINALS':       'Barrages (finale)',
+};
+
 export const competitions: Record<string, string> = {
   // Whitelist football-data.org (codes → noms retournés par l'API)
   'FIFA World Cup':                    'Coupe du Monde FIFA',        // WC

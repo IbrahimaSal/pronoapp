@@ -22,6 +22,7 @@ import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import type { League } from '../types/league.types';
 import type { EventDetail } from '../types/event.types';
+import { translateRound } from '../i18n';
 
 type RootStackParamList = {
   Dashboard: undefined;
@@ -72,7 +73,7 @@ const matchdayKey = (e: EventDetail): string => {
 
 const journeeLabel = (e: EventDetail): string => {
   if (e.matchday != null) return `J${e.matchday}`;
-  if (e.round) return e.round.slice(0, 14);
+  if (e.round) return translateRound(e.round);
   return '';
 };
 
