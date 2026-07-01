@@ -31,6 +31,12 @@ export class UserPrismaRepository implements UserRepositoryContract {
   async findById(id: string): Promise<User | null> {
     const user = await this.prisma.users.findUnique({
       where: { id },
+      select: {
+        id: true, email: true, username: true,
+        first_name: true, last_name: true, date_of_birth: true,
+        created_at: true, role: true, password_hash: true,
+        is_suspended: true, avatar_url: true,
+      },
     });
 
     return user ? User.fromPersistence(user) : null;
@@ -85,7 +91,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
     return count > 0;
   }
 
-  async update(id: string, data: Partial<User>): Promise<User> {
+  async update(id: string, data: Partial<User> & { avatarUrl?: string | null }): Promise<User> {
     const updated = await this.prisma.users.update({
       where: { id },
       data: {
@@ -94,6 +100,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
         ...(data.firstName && { first_name: data.firstName }),
         ...(data.lastName && { last_name: data.lastName }),
         ...(data.dateOfBirth && { date_of_birth: data.dateOfBirth }),
+        ...(data.avatarUrl !== undefined && { avatar_url: data.avatarUrl }),
       },
     });
 

@@ -1,4 +1,4 @@
-import { IsString, IsDateString, IsOptional, MinLength, MaxLength, Matches } from 'class-validator';
+import { IsString, IsDateString, IsOptional, MinLength, MaxLength, Matches, IsUrl } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateUserDto {
@@ -26,4 +26,10 @@ export class UpdateUserDto {
     @IsOptional()
     @IsDateString()
     dateOfBirth?: string;
+
+    @ApiProperty({ example: 'i005', description: 'ID avatar local (ex: i005) ou URL externe', required: false })
+    @IsOptional()
+    @IsString()
+    @MaxLength(500)
+    avatarUrl?: string;
   }

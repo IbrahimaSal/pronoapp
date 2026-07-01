@@ -1,6 +1,7 @@
 import {
     Controller,
     Post,
+    Patch,
     Body,
     HttpCode,
     HttpStatus,
@@ -22,6 +23,8 @@ import {
 import { JwtAuthGuard } from '../guards/jwt-auth-guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { Public } from '../../../common/decorators/public.decorator';
+import { UsersService } from '../../users/users.service';
+import { UpdateUserDto } from '../../users/dto/update-user.dto';
   
   /**
    * Controller Auth
@@ -36,7 +39,10 @@ import { Public } from '../../../common/decorators/public.decorator';
   @ApiTags('Authentication')
   @Controller('auth')
   export class AuthController {
-    constructor(private readonly authService: AuthService) {}
+    constructor(
+      private readonly authService: AuthService,
+      private readonly usersService: UsersService,
+    ) {}
   
     /**
      * Inscription d'un nouvel utilisateur
@@ -227,7 +233,21 @@ import { Public } from '../../../common/decorators/public.decorator';
       },
     })
     async getCurrentUser(@CurrentUser('sub') userId: string) {
-      // Appel direct au repository (query simple)
       return this.authService.getCurrentUser(userId);
+    }
+
+    @Patch('me')
+    @ApiBearerAuth()
+    @UseGuards(JwtAuthGuard)
+    @ApiOperation({ summary: 'Mettre à jour son profil (avatar, username…)' })
+    @ApiResponse({ status: 200, description: 'Profil mis à jour' })
+    async updateMe(
+      @CurrentUser('sub') userId: string,
+      @Body() dto: UpdateUserDto,
+    ) {
+      return this.usersService.update(userId, {
+        ...dto,
+        ...(dto.dateOfBirth && { dateOfBirth: new Date(dto.dateOfBirth) }),
+      });
     }
   }

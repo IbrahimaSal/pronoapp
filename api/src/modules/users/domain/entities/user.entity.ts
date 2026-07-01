@@ -12,6 +12,7 @@ export class User {
       public readonly role: Role = Role.USER,
       public readonly passwordHash?: string | null,
       public readonly isSuspended: boolean = false,
+      public readonly avatarUrl?: string | null,
     ) {}
 
     static create(data: {
@@ -48,6 +49,7 @@ export class User {
       role?: string | null;
       password_hash?: string | null;
       is_suspended?: boolean | null;
+      avatar_url?: string | null;
     }): User {
       return new User(
         data.id,
@@ -60,6 +62,7 @@ export class User {
         (data.role as Role) ?? Role.USER,
         data.password_hash,
         data.is_suspended ?? false,
+        data.avatar_url ?? null,
       );
     }
 
@@ -81,6 +84,7 @@ export class User {
         dateOfBirth: this.dateOfBirth,
         createdAt: this.createdAt,
         role: this.role,
+        avatarUrl: this.avatarUrl ?? null,
       };
     }
   }
