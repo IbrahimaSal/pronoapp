@@ -252,10 +252,10 @@ export class AuthService {
       role: user.role,
     };
 
-    // Access Token (court, 15min)
+    // Access Token (1h30)
     const accessToken = this.jwtService.sign(payload, {
       secret: this.configService.get('JWT_SECRET'),
-      expiresIn: this.configService.get('JWT_EXPIRATION', '15m'),
+      expiresIn: this.configService.get('JWT_EXPIRATION', '2h'),
     });
 
     // Refresh Token (long, 7 jours)
@@ -280,7 +280,7 @@ export class AuthService {
     return {
       accessToken,
       refreshToken: refreshTokenString,
-      expiresIn: 900, // 15 minutes en secondes
+      expiresIn: 7200, // 2 heures en secondes
     };
   }
 

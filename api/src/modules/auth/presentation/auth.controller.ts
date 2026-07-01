@@ -67,7 +67,7 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
           },
           accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
           refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          expiresIn: 900,
+          expiresIn: 7200,
         },
       },
     })
@@ -101,7 +101,7 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
           },
           accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
           refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          expiresIn: 900,
+          expiresIn: 7200,
         },
       },
     })
@@ -173,7 +173,7 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
           },
           accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
           refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          expiresIn: 900,
+          expiresIn: 7200,
         },
       },
     })
@@ -203,7 +203,7 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
           },
           accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
           refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          expiresIn: 900,
+          expiresIn: 7200,
         },
       },
     })

@@ -35,7 +35,7 @@ import { ProvidersModule } from '../providers/providers.module';
       useFactory: async (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
         signOptions: {
-          expiresIn: configService.get('JWT_EXPIRATION', '15m'),
+          expiresIn: configService.get('JWT_EXPIRATION', '2h'),
         },
       }),
       inject: [ConfigService],
