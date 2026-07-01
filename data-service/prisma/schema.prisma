@@ -5,8 +5,9 @@ generator client {
 
 datasource db {
   provider   = "postgresql"
-  url        = env("DATABASE_URL")
-  directUrl  = env("DIRECT_URL")
+  // data-service est un worker sans concurrence élevée → connexion directe (pas pooler)
+  // Évite les problèmes de cache schéma PgBouncer sur Neon
+  url        = env("DIRECT_URL")
   schemas    = ["ds"]
 }
 
