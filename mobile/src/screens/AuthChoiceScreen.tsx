@@ -17,9 +17,11 @@ import { MicrosoftAuthWebView } from '../components/MicrosoftAuthWebView';
 import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.service';
 import { colors } from '../theme';
 import { spacing, radius } from '../theme/spacing';
+import { useAvatar } from '../contexts/AvatarContext';
 
 const AuthChoiceScreen: React.FC = () => {
   const navigation = useNavigation();
+  const { refreshAvatar } = useAvatar();
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -78,7 +80,7 @@ const AuthChoiceScreen: React.FC = () => {
 
       console.log('Google sign-in successful:', response.user);
 
-      // Navigate to Dashboard
+      await refreshAvatar();
       navigation.navigate('Dashboard' as never);
     } catch (err: any) {
       const errorMessage = err.message || 'Erreur lors de la connexion avec Google';
@@ -109,6 +111,7 @@ const AuthChoiceScreen: React.FC = () => {
 
       console.log('Microsoft sign-in successful:', response.user);
 
+      await refreshAvatar();
       navigation.navigate('Dashboard' as never);
     } catch (err: any) {
       const errorMessage = err.message || 'Erreur lors de la connexion avec Microsoft';

@@ -12,6 +12,7 @@ import {
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useNavigation } from '@react-navigation/native';
 import { apiService } from '../services/api.service';
 import { tokenStorage } from '../utils/tokenStorage';
@@ -49,8 +50,11 @@ const EditProfileScreen: React.FC = () => {
         setUsername(stored.username ?? '');
         setInitUsername(stored.username ?? '');
       }
-      setAvatarId(ctxAvatarId);
-      setInitAvatarId(ctxAvatarId);
+      // Lire depuis AsyncStorage directement pour éviter la race avec le contexte
+      const localId = await AsyncStorage.getItem(AVATAR_ID_KEY);
+      const id = localId ?? ctxAvatarId;
+      setAvatarId(id);
+      setInitAvatarId(id);
     };
     init();
   }, []);

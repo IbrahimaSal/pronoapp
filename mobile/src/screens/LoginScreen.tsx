@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { authService } from '../services/auth.service';
+import { useAvatar } from '../contexts/AvatarContext';
 import type { ApiError } from '../types/auth.types';
 import { MicrosoftAuthWebView } from '../components/MicrosoftAuthWebView';
 import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.service';
@@ -23,6 +24,7 @@ import { spacing, radius } from '../theme/spacing';
 const LoginScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute();
+  const { refreshAvatar } = useAvatar();
   const params = route.params as { email?: string } | undefined;
 
   const [email, setEmail] = useState('');
@@ -60,7 +62,7 @@ const LoginScreen: React.FC = () => {
 
       console.log('Login successful:', response.user);
 
-      // Navigate to Dashboard
+      await refreshAvatar();
       navigation.navigate('Dashboard' as never);
     } catch (err) {
       const apiError = err as ApiError;
@@ -83,7 +85,7 @@ const LoginScreen: React.FC = () => {
 
       console.log('Google sign-in successful:', response.user);
 
-      // Navigate to Dashboard
+      await refreshAvatar();
       navigation.navigate('Dashboard' as never);
     } catch (err: any) {
       const errorMessage = err.message || 'Erreur lors de la connexion avec Google';
@@ -113,6 +115,7 @@ const LoginScreen: React.FC = () => {
 
       console.log('Microsoft sign-in successful:', response.user);
 
+      await refreshAvatar();
       navigation.navigate('Dashboard' as never);
     } catch (err: any) {
       const errorMessage = err.message || 'Erreur lors de la connexion avec Microsoft';
