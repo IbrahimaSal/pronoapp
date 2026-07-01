@@ -7,6 +7,7 @@ export interface User {
   dateOfBirth?: string;
   createdAt?: string;
   role?: 'USER' | 'ADMIN' | 'SUPERADMIN';
+  avatarUrl?: string | null;
 }
 
 export interface LoginRequest {

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AVATAR_LIST } from '../assets/avatars/avatarList';
+import { authService } from '../services/auth.service';
 
 export const AVATAR_ID_KEY = '@pronoapp:avatarId';
 
@@ -20,7 +21,24 @@ export const AvatarProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [avatarId, setAvatarId] = useState<string | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(AVATAR_ID_KEY).then(id => { if (id) setAvatarId(id); });
+    (async () => {
+      // 1. Charger depuis AsyncStorage (rapide, évite le flash)
+      const local = await AsyncStorage.getItem(AVATAR_ID_KEY);
+      if (local) {
+        setAvatarId(local);
+        return;
+      }
+      // 2. Aucun avatar local → tenter de récupérer depuis le profil serveur
+      try {
+        const user = await authService.getCurrentUser();
+        if (user.avatarUrl) {
+          setAvatarId(user.avatarUrl);
+          await AsyncStorage.setItem(AVATAR_ID_KEY, user.avatarUrl);
+        }
+      } catch {
+        // non authentifié ou réseau — silencieux
+      }
+    })();
   }, []);
 
   const avatarSource = avatarId
@@ -31,6 +49,8 @@ export const AvatarProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setAvatarId(id);
     if (id) await AsyncStorage.setItem(AVATAR_ID_KEY, id);
     else await AsyncStorage.removeItem(AVATAR_ID_KEY);
+    // Persister sur le serveur (silencieux si erreur)
+    authService.updateAvatar(id).catch(() => {});
   }, []);
 
   return (

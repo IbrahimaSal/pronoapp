@@ -25,6 +25,7 @@ export const API_CONFIG = {
       LOGOUT: '/api/auth/logout',
       LOGOUT_ALL: '/api/auth/logout-all',
       ME: '/api/auth/me',
+      UPDATE_ME: '/api/auth/me',
     },
     SPORTS: '/api/sports',
     COMPETITIONS: '/api/competitions',

@@ -115,6 +115,10 @@ export class AuthService {
     return await apiService.get<User>(API_CONFIG.ENDPOINTS.AUTH.ME);
   }
 
+  async updateAvatar(avatarId: string | null): Promise<void> {
+    await apiService.patch(API_CONFIG.ENDPOINTS.AUTH.UPDATE_ME, { avatarUrl: avatarId });
+  }
+
   /**
    * Check if user is authenticated
    */

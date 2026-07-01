@@ -158,17 +158,19 @@ const LeaderboardScreen: React.FC = () => {
   // ── Render list ──────────────────────────────────────────────────────────────
 
   const compRows = rankItems(compEntries).map(e => ({
-    userId: e.userId,
-    name:   e.user.username,
-    points: e.totalPoints,
-    rank:   e.rank ?? e.computedRank,
+    userId:    e.userId,
+    name:      e.user.username,
+    points:    e.totalPoints,
+    rank:      e.rank ?? e.computedRank,
+    avatarUrl: e.user.avatarUrl ?? null,
   }));
 
   const leagueRows = rankItems(leagueMembers).map(m => ({
-    userId: m.userId,
-    name:   m.user.username,
-    points: m.totalPoints,
-    rank:   m.rank ?? m.computedRank,
+    userId:    m.userId,
+    name:      m.user.username,
+    points:    m.totalPoints,
+    rank:      m.rank ?? m.computedRank,
+    avatarUrl: m.user.avatarUrl ?? null,
   }));
 
   const rows = activeTab === 'GLOBAL' ? compRows : leagueRows;
@@ -229,6 +231,7 @@ const LeaderboardScreen: React.FC = () => {
                   points={item.points}
                   isCurrentUser={isSelf}
                   avatarSource={isSelf ? (avatarSource ?? undefined) : undefined}
+                  avatarUrl={item.avatarUrl}
                 />
               );
             }}

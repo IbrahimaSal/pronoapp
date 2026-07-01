@@ -3,6 +3,7 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
+import { resolveAvatar } from '../../utils/resolveAvatar';
 
 interface LeaderboardRowProps {
   rank:           number;
@@ -11,6 +12,7 @@ interface LeaderboardRowProps {
   delta?:         number;
   isCurrentUser?: boolean;
   avatarSource?:  number;
+  avatarUrl?:     string | null;
 }
 
 const RANK_COLOR: Record<number, string> = {
@@ -18,29 +20,34 @@ const RANK_COLOR: Record<number, string> = {
 };
 
 export const LeaderboardRow: React.FC<LeaderboardRowProps> = ({
-  rank, name, points, delta, isCurrentUser = false, avatarSource,
-}) => (
-  <View style={[styles.row, isCurrentUser && styles.highlighted]}>
-    <Text style={[styles.rank, { color: RANK_COLOR[rank] ?? colors.t3 }]}>{rank}</Text>
-    {/* Avatar ou initiale */}
-    {isCurrentUser && avatarSource ? (
-      <Image source={avatarSource} style={styles.avatar} />
-    ) : (
-      <View style={[styles.initialsCircle, isCurrentUser && styles.initialsCircleSelf]}>
-        <Text style={[styles.initialsText, isCurrentUser && styles.initialsTextSelf]}>
-          {(name[0] ?? '?').toUpperCase()}
+  rank, name, points, delta, isCurrentUser = false, avatarSource, avatarUrl,
+}) => {
+  const source = isCurrentUser && avatarSource
+    ? avatarSource
+    : resolveAvatar(avatarUrl);
+
+  return (
+    <View style={[styles.row, isCurrentUser && styles.highlighted]}>
+      <Text style={[styles.rank, { color: RANK_COLOR[rank] ?? colors.t3 }]}>{rank}</Text>
+      {source ? (
+        <Image source={source} style={styles.avatar} />
+      ) : (
+        <View style={[styles.initialsCircle, isCurrentUser && styles.initialsCircleSelf]}>
+          <Text style={[styles.initialsText, isCurrentUser && styles.initialsTextSelf]}>
+            {(name[0] ?? '?').toUpperCase()}
+          </Text>
+        </View>
+      )}
+      <Text style={[styles.name, isCurrentUser && styles.nameSelf]} numberOfLines={1}>{name}</Text>
+      {delta != null && (
+        <Text style={[styles.delta, delta > 0 ? styles.up : delta < 0 ? styles.down : styles.flat]}>
+          {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '—'}
         </Text>
-      </View>
-    )}
-    <Text style={[styles.name, isCurrentUser && styles.nameSelf]} numberOfLines={1}>{name}</Text>
-    {delta != null && (
-      <Text style={[styles.delta, delta > 0 ? styles.up : delta < 0 ? styles.down : styles.flat]}>
-        {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '—'}
-      </Text>
-    )}
-    <Text style={styles.points}>{points} pts</Text>
-  </View>
-);
+      )}
+      <Text style={styles.points}>{points} pts</Text>
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   row:                { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderBottomWidth: 1, borderBottomColor: colors.border },
