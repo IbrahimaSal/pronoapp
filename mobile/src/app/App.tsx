@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { AppStatus, AppStateEvent } from '../types/app-state';
 import { NavigationContainer } from '@react-navigation/native';
+import { navigationRef } from '../utils/navigationRef';
 import { AvatarProvider } from '../contexts/AvatarContext';
 import { presenceService } from '../services/presence.service';
 import { liveService } from '../services/live.service';
@@ -106,7 +107,7 @@ export const App = () => {
 
   return (
     <AvatarProvider>
-    <NavigationContainer>
+    <NavigationContainer ref={navigationRef}>
       <Stack.Navigator
         id="root-stack"
         initialRouteName="Splash"

@@ -67,9 +67,12 @@ export class AuthService {
       { refreshToken }
     );
 
-    // Update tokens
-    await tokenStorage.setAccessToken(response.accessToken);
-    await tokenStorage.setRefreshToken(response.refreshToken);
+    await tokenStorage.setTokens(
+      response.accessToken,
+      response.refreshToken,
+      undefined,
+      response.expiresIn,
+    );
 
     return response;
   }
