@@ -50,18 +50,6 @@ describe('FixtureRepository (integration)', () => {
     });
   });
 
-  describe('updateSportWatermark', () => {
-    it('stores and retrieves watermark', async () => {
-      const sport = await repo.upsertSport('FOOTBALL');
-      const mark  = new Date('2026-03-01T00:00:00Z');
-
-      await repo.updateSportWatermark(sport.id, mark);
-
-      const found = await repo.findSportBySlug('FOOTBALL');
-      expect(found!.stale_watermark!.toISOString()).toBe(mark.toISOString());
-    });
-  });
-
   // ── Fixture ───────────────────────────────────────────────────────────────
 
   describe('findStaleFixtures', () => {

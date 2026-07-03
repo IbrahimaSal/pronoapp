@@ -46,13 +46,6 @@ export class FixtureRepository {
     });
   }
 
-  updateSportWatermark(sportId: string, watermark: Date): Promise<DsSport> {
-    return this.prisma.dsSport.update({
-      where: { id: sportId },
-      data:  { stale_watermark: watermark },
-    });
-  }
-
   // ─── Competition ─────────────────────────────────────────────────────────────
 
   upsertCompetition(

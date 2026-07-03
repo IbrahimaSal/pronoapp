@@ -16,9 +16,8 @@ datasource db {
 // ============================================================================
 
 model DsSport {
-  id              String    @id @default(uuid()) @db.Uuid
-  slug            SportType @unique
-  stale_watermark DateTime? @db.Timestamptz(6) // borne basse du prochain scan stale-resolver
+  id   String    @id @default(uuid()) @db.Uuid
+  slug SportType @unique
 
   competitions DsCompetition[]
   fixtures     DsFixture[]
