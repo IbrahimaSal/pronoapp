@@ -66,6 +66,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-082](./US-082.md) | Limitation de débit des endpoints d'authentification (sécurité) | 3 | 📋 Backlog |
+| [BUG-028](./BUG-028.md) | Connexion Google/Microsoft sur un compte email non vérifié (sécurité) | 2 | 📋 Backlog |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
@@ -99,6 +101,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
+| [BUG-027](./BUG-027.md) | Compteur d'essais du code de vérification non atomique (sécurité) | 1      | 📋 Backlog                   |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
 | [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint)     | 4      | ⛔ V1-désactivé               |
@@ -227,8 +230,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-081**
-- Dernier BUG : **BUG-026**
+- Dernier US : **US-082**
+- Dernier BUG : **BUG-028**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
