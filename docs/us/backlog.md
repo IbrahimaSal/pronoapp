@@ -66,7 +66,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-081](./US-081.md) | Vérification de l'email par code à l'inscription | 5 | 📋 Backlog |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
@@ -167,6 +166,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-081](./US-081.md) | Vérification de l'email par code à l'inscription — dérogation, sécurité : 4 points ouverts | 5 | 2026-12-01 |
 | [US-078](./US-078.md) | Basculement automatique vers la nouvelle saison | 5 | 2026-12-01 |
 | [BUG-026](./BUG-026.md) | Libellés et affichages incohérents (création de ligue, saisons admin, déconnexion Google) | 2 | 2026-12-01 |
 | [BUG-025](./BUG-025.md) | Le démarrage des conteneurs peut supprimer des tables en production — baseline Neon au déploiement | 2 | 2026-12-01 |

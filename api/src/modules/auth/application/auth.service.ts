@@ -1,4 +1,4 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { OAuth2Client } from 'google-auth-library';
@@ -11,6 +11,7 @@ import { randomUUID } from 'crypto';
 import { RefreshToken } from '../domain/entities/refresh-token.entity';
 import { User } from '../../users/domain/entities/user.entity';
 import { generateUsername } from '../../users/domain/generate-username';
+import { EmailVerificationService } from './email-verification.service';
 
 /**
  * Service Auth - Orchestrateur
@@ -23,6 +24,8 @@ import { generateUsername } from '../../users/domain/generate-username';
  */
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     private readonly registerUserUseCase: RegisterUserUseCase,
     private readonly loginUserUseCase: LoginUserUseCase,
@@ -33,6 +36,7 @@ export class AuthService {
     private readonly refreshTokenRepository: RefreshTokenRepositoryContract,
     @Inject(USER_REPOSITORY)
     private readonly userRepository: UserRepositoryContract,
+    private readonly emailVerification: EmailVerificationService,
   ) {}
 
   /**
@@ -46,17 +50,31 @@ export class AuthService {
     lastName?: string;
     dateOfBirth?: Date;
   }) {
-    // 1. Exécuter le use case
+    // 1. Créer le compte (non vérifié : aucun jeton tant que le code n'est pas validé — US-081)
     const user = await this.registerUserUseCase.execute(input);
 
-    // 2. Générer les tokens JWT
-    const tokens = await this.generateTokens(user);
+    // 2. Envoyer le code ; en cas d'échec le compte existe, l'utilisateur pourra « Renvoyer le code »
+    try {
+      await this.emailVerification.sendCode(user);
+    } catch (err: any) {
+      this.logger.error(`verification email failed for user ${user.id}: ${err.message}`);
+    }
 
-    // 3. Retourner la réponse formatée
-    return {
-      user: user.toJSON(),
-      ...tokens,
-    };
+    return { verificationRequired: true, email: user.email };
+  }
+
+  /**
+   * Valider le code reçu par email puis connecter l'utilisateur (US-081)
+   */
+  async verifyEmail(input: { email: string; code: string }) {
+    const user = await this.emailVerification.verify(input.email, input.code);
+    const tokens = await this.generateTokens(user);
+    return { user: user.toJSON(), ...tokens };
+  }
+
+  async resendVerificationCode(email: string) {
+    await this.emailVerification.resend(email);
+    return { message: 'Nouveau code envoyé' };
   }
 
   /**
@@ -65,6 +83,14 @@ export class AuthService {
   async login(input: { email: string; password: string }) {
     // 1. Exécuter le use case
     const user = await this.loginUserUseCase.execute(input);
+
+    // Compte non vérifié : nouveau code (hors délai de renvoi), pas de jetons — US-081
+    if (!user.isEmailVerified()) {
+      await this.emailVerification.sendCodeIfDue(user).catch((err) =>
+        this.logger.error(`verification email failed for user ${user.id}: ${err.message}`),
+      );
+      throw new ForbiddenException({ message: 'Email non vérifié', error: 'EMAIL_NOT_VERIFIED' });
+    }
 
     // 2. Générer les tokens JWT
     const tokens = await this.generateTokens(user);
@@ -162,6 +188,7 @@ export class AuthService {
           firstName: firstName || null,
           lastName: lastName || null,
           passwordHash: null, // Pas de mot de passe pour OAuth
+          emailVerifiedAt: new Date(), // adresse garantie par le fournisseur
         });
 
         await this.userRepository.create(user);
@@ -218,6 +245,7 @@ export class AuthService {
           firstName: firstName || (name ? name.split(' ')[0] : null),
           lastName: lastName || (name ? name.split(' ').slice(1).join(' ') || null : null),
           passwordHash: null, // Pas de mot de passe pour OAuth
+          emailVerifiedAt: new Date(), // adresse garantie par le fournisseur
         });
 
         await this.userRepository.create(user);

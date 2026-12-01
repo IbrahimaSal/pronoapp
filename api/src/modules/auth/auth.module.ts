@@ -17,6 +17,11 @@ import { REFRESH_TOKEN_REPOSITORY } from './domain/contracts/refresh-token.repos
 import { RefreshTokenPrismaRepository } from './infrastructure/refresh-token.prisma.repository';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { SuperAdminBootstrapService } from './application/bootstrap/superadmin-bootstrap.service';
+import { EmailVerificationService } from './application/email-verification.service';
+import { EMAIL_VERIFICATION_REPOSITORY } from './domain/contracts/email-verification.repository.contract';
+import { EmailVerificationPrismaRepository } from './infrastructure/email-verification.prisma.repository';
+import { MAIL_SENDER } from './domain/contracts/mail-sender.contract';
+import { BrevoMailSender } from './infrastructure/brevo-mail-sender';
 
 // Modules externes
 import { UsersModule } from '../users/users.module';
@@ -48,8 +53,11 @@ import { ProvidersModule } from '../providers/providers.module';
     RegisterUserUseCase,
     LoginUserUseCase,
     RefreshTokenUseCase,
+    EmailVerificationService,
 
     // Infrastructure Layer
+    { provide: EMAIL_VERIFICATION_REPOSITORY, useClass: EmailVerificationPrismaRepository },
+    { provide: MAIL_SENDER, useClass: BrevoMailSender },
     {
       provide: REFRESH_TOKEN_REPOSITORY,
       useClass: RefreshTokenPrismaRepository,

@@ -22,6 +22,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
         last_name: user.lastName,
         date_of_birth: user.dateOfBirth,
         role: user.role as any,
+        email_verified_at: user.emailVerifiedAt,
       },
     });
 
@@ -35,7 +36,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
         id: true, email: true, username: true,
         first_name: true, last_name: true, date_of_birth: true,
         created_at: true, role: true, password_hash: true,
-        is_suspended: true, avatar_url: true,
+        is_suspended: true, avatar_url: true, email_verified_at: true,
       },
     });
 
@@ -55,6 +56,7 @@ export class UserPrismaRepository implements UserRepositoryContract {
         created_at: true,
         role: true,
         is_suspended: true,
+        email_verified_at: true,
       },
     });
 
@@ -105,6 +107,10 @@ export class UserPrismaRepository implements UserRepositoryContract {
     });
 
     return User.fromPersistence(updated);
+  }
+
+  async markEmailVerified(id: string): Promise<void> {
+    await this.prisma.users.update({ where: { id }, data: { email_verified_at: new Date() } });
   }
 
   async delete(id: string): Promise<void> {

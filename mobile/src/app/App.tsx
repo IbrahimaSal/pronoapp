@@ -13,8 +13,6 @@ import HomeScreen from '../screens/HomeScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import AuthScreen from '../screens/AuthScreen';
 import AuthChoiceScreen from '../screens/AuthChoiceScreen';
-import LoginScreen from '../screens/LoginScreen';
-import RegisterScreen from '../screens/RegisterScreen';
 import SportEventsScreen from '../screens/SportEventsScreen';
 import EventDetailScreen from '../screens/EventDetailScreen';
 import PredictionFormScreen from '../screens/PredictionFormScreen';
@@ -60,8 +58,6 @@ type RootStackParamList = {
   EditProfile: undefined;
   Auth: undefined;
   AuthChoice: undefined;
-  Login: undefined;
-  Register: undefined;
   SportEvents: { sportId: string; sportName: string; sportIcon: string };
   EventDetail: { eventId: string };
   PredictionForm: { eventId: string; sportSlug: string; homeTeam: string; awayTeam: string; startsAt: string };
@@ -123,8 +119,6 @@ export const App = () => {
         <Stack.Screen name="EditProfile" component={EditProfileScreen} />
         <Stack.Screen name="Auth" component={AuthScreen} />
         <Stack.Screen name="AuthChoice" component={AuthChoiceScreen} />
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
         <Stack.Screen name="SportEvents" component={SportEventsScreen} />
         <Stack.Screen name="EventDetail" component={EventDetailScreen} />
         <Stack.Screen name="PredictionForm" component={PredictionFormScreen} />

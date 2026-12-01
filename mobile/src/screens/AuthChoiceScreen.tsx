@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -21,10 +21,15 @@ import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.se
 import { colors } from '../theme';
 import { spacing, radius } from '../theme/spacing';
 import { useAvatar } from '../contexts/AvatarContext';
+import { EMAIL_NOT_VERIFIED } from '../types/auth.types';
 import type { ApiError, CheckEmailResponse } from '../types/auth.types';
 
-// email → saisie ; login → compte à mot de passe ; google → compte créé via Google ; register → nouveau compte
-type Step = 'email' | 'login' | 'google' | 'register';
+// email → saisie ; login → compte à mot de passe ; google → compte créé via Google ; register → nouveau compte ;
+// verify → code reçu par email (US-081)
+type Step = 'email' | 'login' | 'google' | 'register' | 'verify';
+
+const CODE_LENGTH = 6;
+const RESEND_COOLDOWN_S = 60;
 
 const isGoogleMailbox = (email: string) => /@(gmail|googlemail)\.com$/i.test(email.trim());
 
@@ -46,6 +51,16 @@ const AuthChoiceScreen: React.FC = () => {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   const [showMicrosoftWebView, setShowMicrosoftWebView] = useState(false);
+  const [code, setCode] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+  const [info, setInfo] = useState('');
+  const codeInputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const timer = setTimeout(() => setResendIn(s => s - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendIn]);
 
   const busy = loading || googleLoading;
 
@@ -83,7 +98,18 @@ const AuthChoiceScreen: React.FC = () => {
     setPassword('');
     setConfirmPassword('');
     setAcceptTerms(false);
+    setCode('');
+    setInfo('');
     setError('');
+  };
+
+  const goToVerify = () => {
+    setStep('verify');
+    setPassword('');
+    setConfirmPassword('');
+    setCode('');
+    setInfo('');
+    setResendIn(RESEND_COOLDOWN_S);
   };
 
   const handleLogin = async () => {
@@ -97,6 +123,10 @@ const AuthChoiceScreen: React.FC = () => {
       await authService.login({ email: email.trim(), password });
       await goToDashboard();
     } catch (err) {
+      if ((err as ApiError)?.error === EMAIL_NOT_VERIFIED) {
+        goToVerify();
+        return;
+      }
       setError(toMessage(err, 'Erreur de connexion'));
     } finally {
       setLoading(false);
@@ -112,11 +142,41 @@ const AuthChoiceScreen: React.FC = () => {
     setLoading(true);
     try {
       await authService.register({ email: email.trim(), password });
-      await goToDashboard();
+      goToVerify();
     } catch (err) {
       setError(toMessage(err, 'Erreur lors de l\'inscription'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleVerify = async () => {
+    setError('');
+    setInfo('');
+    setLoading(true);
+    try {
+      await authService.verifyEmail({ email: email.trim(), code });
+      await goToDashboard();
+    } catch (err) {
+      setError(toMessage(err, 'Erreur de vérification'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setError('');
+    setInfo('');
+    try {
+      await authService.resendCode(email.trim());
+      setCode('');
+      setInfo('Nouveau code envoyé');
+      setResendIn(RESEND_COOLDOWN_S);
+    } catch (err) {
+      const message = toMessage(err, 'Erreur lors de l\'envoi du code');
+      const wait = /(\d+) s$/.exec(message);
+      if (wait) setResendIn(Number(wait[1]));
+      else setError(message);
     }
   };
 
@@ -199,7 +259,7 @@ const AuthChoiceScreen: React.FC = () => {
 
   const readOnlyEmail = (
     <View>
-      <Text style={styles.fieldLabel}>EMAIL</Text>
+      <Text style={styles.fieldLabel}>{step === 'verify' ? 'CODE ENVOYÉ À' : 'EMAIL'}</Text>
       <View style={styles.emailReadOnly}>
         <Text style={styles.emailReadOnlyText} numberOfLines={1}>{email.trim()}</Text>
         <TouchableOpacity onPress={handleEditEmail} disabled={busy} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
@@ -230,10 +290,15 @@ const AuthChoiceScreen: React.FC = () => {
 
   const isRegister = step === 'register';
   const isGmailRegister = isRegister && isGoogleMailbox(email);
-  const title = step === 'email' ? 'Bienvenue !' : isRegister ? 'Créer votre compte' : 'Bon retour !';
+  const title =
+    step === 'email' ? 'Bienvenue !'
+    : isRegister ? 'Créer votre compte'
+    : step === 'verify' ? 'Vérifiez votre email'
+    : 'Bon retour !';
   const subtitle =
     step === 'email' ? 'Entrez votre email pour commencer'
     : step === 'login' ? 'Entrez votre mot de passe'
+    : step === 'verify' ? 'Saisissez le code reçu par email'
     : step === 'register' && !isGmailRegister ? 'Choisissez un mot de passe'
     : null;
 
@@ -247,7 +312,7 @@ const AuthChoiceScreen: React.FC = () => {
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          {!isRegister && (
+          {(step === 'email' || step === 'login' || step === 'google') && (
             <View style={styles.logoBox}>
               <Text style={styles.logoText}>BIF</Text>
             </View>
@@ -265,6 +330,12 @@ const AuthChoiceScreen: React.FC = () => {
               {googleButton()}
             </View>
           )}
+
+          {info ? (
+            <View style={styles.infoBanner}>
+              <Text style={styles.infoBannerText}>{info}</Text>
+            </View>
+          ) : null}
 
           {error ? (
             <View style={styles.errorContainer}>
@@ -302,6 +373,36 @@ const AuthChoiceScreen: React.FC = () => {
                 {primaryButton('SE CONNECTER', handleLogin)}
                 {divider('OU')}
                 {googleButton()}
+              </>
+            ) : step === 'verify' ? (
+              <>
+                {readOnlyEmail}
+                <TouchableOpacity style={styles.codeRow} activeOpacity={1} onPress={() => codeInputRef.current?.focus()}>
+                  {Array.from({ length: CODE_LENGTH }, (_, i) => (
+                    <View key={i} style={[styles.codeBox, i < code.length && styles.codeBoxFilled]}>
+                      <Text style={styles.codeDigit}>{code[i] ?? ''}</Text>
+                    </View>
+                  ))}
+                </TouchableOpacity>
+                <TextInput
+                  ref={codeInputRef}
+                  style={styles.hiddenInput}
+                  value={code}
+                  onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, CODE_LENGTH))}
+                  keyboardType="number-pad"
+                  maxLength={CODE_LENGTH}
+                  autoComplete="sms-otp"
+                  textContentType="oneTimeCode"
+                  autoFocus
+                  editable={!busy}
+                />
+                <Text style={styles.help}>Le code expire dans 15 minutes</Text>
+                <TouchableOpacity onPress={handleResend} disabled={busy || resendIn > 0} style={styles.resend}>
+                  <Text style={[styles.resendText, resendIn > 0 && styles.resendTextWaiting]}>
+                    {resendIn > 0 ? `Renvoyer dans ${resendIn} s` : 'Renvoyer le code'}
+                  </Text>
+                </TouchableOpacity>
+                {primaryButton('VALIDER', handleVerify, code.length < CODE_LENGTH)}
               </>
             ) : step === 'google' ? (
               <>
@@ -627,6 +728,62 @@ const styles = StyleSheet.create({
   },
   btnDisabled: {
     opacity: 0.5,
+  },
+  infoBanner: {
+    width: '100%',
+    maxWidth: 400,
+    padding: spacing.md,
+    backgroundColor: colors.greenDim,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.greenBorder,
+  },
+  infoBannerText: {
+    color: colors.green,
+    fontSize: 13,
+    textAlign: 'center',
+  },
+  codeRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  codeBox: {
+    flex: 1,
+    height: 56,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.borderL,
+    backgroundColor: colors.s2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeBoxFilled: {
+    borderColor: colors.cyan,
+  },
+  codeDigit: {
+    fontSize: 24,
+    fontWeight: '600',
+    color: colors.t1,
+    fontVariant: ['tabular-nums'],
+  },
+  hiddenInput: {
+    position: 'absolute',
+    width: 1,
+    height: 1,
+    opacity: 0,
+  },
+  resend: {
+    alignSelf: 'center',
+    paddingVertical: spacing.md,
+  },
+  resendText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.cyan,
+  },
+  resendTextWaiting: {
+    color: colors.t3,
   },
 });
 

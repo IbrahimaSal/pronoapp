@@ -13,6 +13,7 @@ export class User {
       public readonly passwordHash?: string | null,
       public readonly isSuspended: boolean = false,
       public readonly avatarUrl?: string | null,
+      public readonly emailVerifiedAt: Date | null = null,
     ) {}
 
     static create(data: {
@@ -24,6 +25,7 @@ export class User {
       dateOfBirth?: Date | null;
       role?: Role;
       passwordHash?: string;
+      emailVerifiedAt?: Date | null;
     }): User {
       return new User(
         data.id,
@@ -35,6 +37,9 @@ export class User {
         new Date(),
         data.role ?? Role.USER,
         data.passwordHash,
+        false,
+        null,
+        data.emailVerifiedAt ?? null,
       );
     }
 
@@ -50,6 +55,7 @@ export class User {
       password_hash?: string | null;
       is_suspended?: boolean | null;
       avatar_url?: string | null;
+      email_verified_at?: Date | null;
     }): User {
       return new User(
         data.id,
@@ -63,7 +69,12 @@ export class User {
         data.password_hash,
         data.is_suspended ?? false,
         data.avatar_url ?? null,
+        data.email_verified_at ?? null,
       );
+    }
+
+    isEmailVerified(): boolean {
+      return !!this.emailVerifiedAt;
     }
 
     hasPassword(): boolean {

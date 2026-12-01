@@ -6,6 +6,8 @@ import { AVATAR_ID_KEY } from '../contexts/AvatarContext';
 import type {
   LoginRequest,
   RegisterRequest,
+  RegisterResponse,
+  VerifyEmailRequest,
   AuthResponse,
   RefreshTokenResponse,
   User,
@@ -33,23 +35,23 @@ export class AuthService {
   }
 
   /**
-   * Register new user
+   * Register new user — the account stays unverified until the emailed code is submitted (US-081)
    */
-  async register(data: RegisterRequest): Promise<AuthResponse> {
-    const response = await apiService.post<AuthResponse>(
-      API_CONFIG.ENDPOINTS.AUTH.REGISTER,
-      data
-    );
+  async register(data: RegisterRequest): Promise<RegisterResponse> {
+    return apiService.post<RegisterResponse>(API_CONFIG.ENDPOINTS.AUTH.REGISTER, data);
+  }
 
-    // Store tokens and user
-    await tokenStorage.setTokens(
-      response.accessToken,
-      response.refreshToken,
-      response.user,
-      response.expiresIn
-    );
-
+  /**
+   * Submit the emailed code; on success the user is logged in
+   */
+  async verifyEmail(data: VerifyEmailRequest): Promise<AuthResponse> {
+    const response = await apiService.post<AuthResponse>(API_CONFIG.ENDPOINTS.AUTH.VERIFY_EMAIL, data);
+    await tokenStorage.setTokens(response.accessToken, response.refreshToken, response.user, response.expiresIn);
     return response;
+  }
+
+  async resendCode(email: string): Promise<void> {
+    await apiService.post(API_CONFIG.ENDPOINTS.AUTH.RESEND_CODE, { email });
   }
 
   /**

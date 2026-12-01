@@ -3,10 +3,10 @@
 # ============================================
 
 .PHONY: help \
-        backend backend-local \
+        backend start-backend-local \
         live-ios live-android live-local-ios live-local-android \
         redis-local stop-redis-local infra-up \
-        stop stop-live stop-docker stop-local \
+        stop stop-live stop-docker stop-local stop-backend-local restart-backend-local \
         api data-service ios android up down \
         logs logs-all status tools db-init db-seed db-update-seed db-push db-push-ds db-reset db-studio \
         test-api test-live redis-stream redis-cache \
@@ -18,7 +18,7 @@
 
 ## APIs seules (sans mobile) ─────────────────
 
-backend-local: redis-local ## APIs locales : Redis local + API + data-service (no Docker)
+start-backend-local: redis-local ## APIs locales : Redis local + API + data-service (no Docker)
 	@echo "Starting API + data-service (local Redis)..."
 	pnpm nx serve api & \
 	pnpm nx serve data-service & \
@@ -132,6 +132,19 @@ stop-local: ## Stop processus locaux (API, data-service, Metro) + simulateurs
 	-@xcrun simctl shutdown booted 2>/dev/null; true
 	-@adb emu kill 2>/dev/null; true
 	@echo "Done."
+
+stop-backend-local: ## Stop API (3000) + data-service (3001) locaux, sans toucher à Metro ni à l'émulateur
+	@echo "Stopping API + data-service..."
+	-@pkill -f "nx serve api" 2>/dev/null; true
+	-@pkill -f "nx serve data-service" 2>/dev/null; true
+	-@lsof -tiTCP:3000 -sTCP:LISTEN | xargs kill 2>/dev/null; true
+	-@lsof -tiTCP:3001 -sTCP:LISTEN | xargs kill 2>/dev/null; true
+	@sleep 1
+	@lsof -nP -iTCP:3000 -iTCP:3001 -sTCP:LISTEN >/dev/null 2>&1 && echo "Ports 3000/3001 encore occupés" || echo "Done: ports 3000 et 3001 libres."
+
+restart-backend-local: ## Stop puis relance API + data-service locaux (Redis local inclus)
+	@$(MAKE) stop-backend-local
+	@$(MAKE) start-backend-local
 
 stop-live: stop-local ## Alias de stop-local
 

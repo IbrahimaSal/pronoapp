@@ -42,6 +42,7 @@ export class SuperAdminBootstrapService implements OnApplicationBootstrap {
       dateOfBirth: new Date('1990-01-01'),
       role: Role.SUPERADMIN,
       passwordHash,
+      emailVerifiedAt: new Date(),
     });
 
     await this.userRepository.create(superadmin);

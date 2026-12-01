@@ -24,6 +24,18 @@ export interface RegisterRequest {
   dateOfBirth?: string; // Format: YYYY-MM-DD
 }
 
+export interface RegisterResponse {
+  verificationRequired: true;
+  email: string;
+}
+
+export interface VerifyEmailRequest {
+  email: string;
+  code: string;
+}
+
+export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
+
 export interface CheckEmailResponse {
   exists: boolean;
   hasPassword: boolean;

@@ -49,6 +49,11 @@ export interface UserRepositoryContract {
    * Supprimer un utilisateur
    */
   delete(id: string): Promise<void>;
+
+  /**
+   * Marquer l'email comme vérifié (US-081)
+   */
+  markEmailVerified(id: string): Promise<void>;
 }
 
 /**

@@ -95,12 +95,14 @@ model users {
   avatar_url    String?  @db.VarChar(500)
   role          Role     @default(USER)
   is_suspended  Boolean  @default(false)
+  email_verified_at DateTime? @db.Timestamptz(6)
   xp            Int      @default(0)
   level         Int      @default(1)
   created_at    DateTime @default(now()) @db.Timestamptz(6)
   updated_at    DateTime @default(now()) @updatedAt @db.Timestamptz(6)
 
   refresh_tokens   refresh_tokens[]
+  email_verification_code email_verification_codes?
   user_providers   user_providers[]
   predictions      predictions[]
   league_members   league_members[]
@@ -120,6 +122,19 @@ model refresh_tokens {
   created_at DateTime @default(now()) @db.Timestamptz(6)
 
   user users @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "user_refresh_tokens_pk")
+
+  @@schema("public")
+}
+
+model email_verification_codes {
+  id         String   @id @db.Uuid
+  user_id    String   @unique @db.Uuid
+  code_hash  String   @db.VarChar(64)
+  expires_at DateTime @db.Timestamptz(6)
+  attempts   Int      @default(0)
+  sent_at    DateTime @db.Timestamptz(6)
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@schema("public")
 }

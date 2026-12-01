@@ -21,6 +21,8 @@ export const API_CONFIG = {
     AUTH: {
       LOGIN: '/api/auth/login',
       REGISTER: '/api/auth/register',
+      VERIFY_EMAIL: '/api/auth/verify-email',
+      RESEND_CODE: '/api/auth/resend-code',
       REFRESH: '/api/auth/refresh',
       LOGOUT: '/api/auth/logout',
       LOGOUT_ALL: '/api/auth/logout-all',

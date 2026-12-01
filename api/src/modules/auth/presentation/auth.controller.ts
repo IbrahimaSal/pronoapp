@@ -20,6 +20,7 @@ import {
   import { RefreshTokenDto } from './dto/refresh-token.dto';
   import { GoogleTokenDto } from './dto/google-token.dto';
   import { MicrosoftTokenDto } from './dto/microsoft-token.dto';
+  import { VerifyEmailDto, ResendCodeDto } from './dto/verify-email.dto';
 import { JwtAuthGuard } from '../guards/jwt-auth-guard';
 import { CurrentUser } from '../../../common/decorators/current-user.decorator';
 import { Public } from '../../../common/decorators/public.decorator';
@@ -53,23 +54,8 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
     @ApiOperation({ summary: 'Inscrire un nouvel utilisateur' })
     @ApiResponse({
       status: 201,
-      description: 'Utilisateur créé avec succès',
-      schema: {
-        example: {
-          user: {
-            id: 'uuid',
-            email: 'john.doe@example.com',
-            username: 'johndoe',
-            firstName: 'John',
-            lastName: 'Doe',
-            dateOfBirth: '1990-01-15',
-            createdAt: '2025-01-14T10:00:00Z',
-          },
-          accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-          expiresIn: 7200,
-        },
-      },
+      description: 'Compte créé, non vérifié : un code à 6 chiffres est envoyé par email (US-081)',
+      schema: { example: { verificationRequired: true, email: 'john.doe@example.com' } },
     })
     @ApiResponse({ status: 409, description: 'Email ou username déjà utilisé' })
     @ApiResponse({ status: 400, description: 'Données invalides' })
@@ -106,10 +92,37 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
       },
     })
     @ApiResponse({ status: 401, description: 'Email ou mot de passe incorrect' })
+    @ApiResponse({ status: 403, description: 'Email non vérifié (error: EMAIL_NOT_VERIFIED) : un code est envoyé' })
     async login(@Body() loginDto: LoginDto) {
       return this.authService.login(loginDto);
     }
   
+    /**
+     * Valider le code reçu par email (US-081)
+     */
+    @Public()
+    @Post('verify-email')
+    @HttpCode(HttpStatus.OK)
+    @ApiOperation({ summary: 'Valider l\'email avec le code reçu, puis se connecter' })
+    @ApiResponse({ status: 200, description: 'Email vérifié : mêmes données que la connexion (user + jetons)' })
+    @ApiResponse({ status: 400, description: 'Code incorrect / expiré / trop d\'essais' })
+    async verifyEmail(@Body() dto: VerifyEmailDto) {
+      return this.authService.verifyEmail(dto);
+    }
+
+    /**
+     * Renvoyer un code de vérification (US-081)
+     */
+    @Public()
+    @Post('resend-code')
+    @HttpCode(HttpStatus.ACCEPTED)
+    @ApiOperation({ summary: 'Renvoyer un code de vérification (réponse identique si l\'email est inconnu)' })
+    @ApiResponse({ status: 202, description: 'Nouveau code envoyé', schema: { example: { message: 'Nouveau code envoyé' } } })
+    @ApiResponse({ status: 429, description: 'Renvoi trop rapproché', schema: { example: { message: 'Renvoyer dans 45 s', retryAfter: 45 } } })
+    async resendCode(@Body() dto: ResendCodeDto) {
+      return this.authService.resendVerificationCode(dto.email);
+    }
+
     /**
      * Rafraîchir l'access token
      */
