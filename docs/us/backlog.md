@@ -131,7 +131,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
-| [US-073](./US-073.md)   | Libellé « Pas de prono » et alignement de l'onglet Profil         | 1      | 🟡 En cours             |
+| [US-074](./US-074.md)   | Vérification visuelle des cas restants d'US-073                   | 1      | 📋 Backlog              |
 | [US-065](./US-065.md)   | Bouton retour unifié (BackButton atom + SVG chevron)              | 2      | ✅ Terminé (2026-06-26) |
 | [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | 🔧 À refondre           |
 | [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | 🔧 À refondre           |
@@ -165,6 +165,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-073](./US-073.md) | Libellé « Pas de prono » et alignement de l'onglet Profil (dérogation : 3 cas non vérifiés → US-074) | 1 | 2026-12-01 |
 | [US-053](./US-053.md) | Intégration provider football-data.org v4 (freemium) | 13 | 2026-06-24 |
 | [US-001](./US-001.md) | SUPERADMIN fondation complète | 16 | 2026-05-17 |
 | [US-025](./US-025.md) | Tennis : whitelist Grand Chelems et Masters 1000 | 3 | 2026-05-17 |
@@ -214,7 +215,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-073**
+- Dernier US : **US-074**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
