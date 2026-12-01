@@ -101,6 +101,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
+| [US-083](./US-083.md) | Nom d'application MatchFlair (nom affiché, écran de lancement, fiche de store) | 2      | 📋 Backlog                   |
+| [US-084](./US-084.md) | Icône et logo MatchFlair (application, écran de lancement, Play Store)         | 3      | 📋 Backlog — dépend US-083   |
 | [BUG-027](./BUG-027.md) | Compteur d'essais du code de vérification non atomique (sécurité) | 1      | 📋 Backlog                   |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
@@ -134,6 +136,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
+| [US-085](./US-085.md)   | Niveaux de joueur : Novice, Instinct, Flair, Clairvoyant          | 3      | 📋 Backlog              |
 | [US-074](./US-074.md)   | Vérification visuelle des cas restants d'US-073                   | 1      | 📋 Backlog              |
 | [US-079](./US-079.md)   | Pastille d'initiales lisible quand l'écusson manque               | 1      | 📋 Backlog              |
 | [US-065](./US-065.md)   | Bouton retour unifié (BackButton atom + SVG chevron)              | 2      | ✅ Terminé (2026-06-26) |
@@ -230,7 +233,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-082**
+- Dernier US : **US-085**
 - Dernier BUG : **BUG-028**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
