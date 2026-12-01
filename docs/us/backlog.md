@@ -165,6 +165,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [BUG-023](./BUG-023.md) | Matchs de la 1re journée manquants (fenêtre de backfill trop tardive) — rattrapage Neon au déploiement | 2 | 2026-12-01 |
 | [US-076](./US-076.md) | Compte à rebours lisible et heure du coup d'envoi (matchs à venir) | 2 | 2026-12-01 |
 | [BUG-022](./BUG-022.md) | Clubs affichés avec un drapeau de pays (collision TLA / code FIFA) — rattrapage Neon au déploiement | 3 | 2026-12-01 |
 | [US-075](./US-075.md) | Écussons de club affichés en entier (cartes + détail match) | 2 | 2026-12-01 |
@@ -219,7 +220,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-076**
-- Dernier BUG : **BUG-022**
+- Dernier BUG : **BUG-023**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

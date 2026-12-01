@@ -38,8 +38,9 @@ export class BackfillService {
       return { competition: externalId, fetched: 0 };
     }
 
+    // season_start - 7 days: the provider's startDate can be later than the first matches
     const from = competition.season_start
-      ? toDateString(competition.season_start)
+      ? toDateString(new Date(competition.season_start.getTime() - 7 * 86_400_000))
       : toDateString(new Date(Date.now() - 30 * 86_400_000));
 
     // season_end + 7 days to catch delayed matches
