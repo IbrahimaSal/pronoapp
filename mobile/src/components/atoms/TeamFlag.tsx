@@ -13,12 +13,16 @@ export const TeamFlag: React.FC<TeamFlagProps> = ({ logoUrl, name, width = 28, h
   const [errored, setErrored] = useState(false);
 
   if (logoUrl && !errored) {
+    // Drapeaux de sélections (flagcdn, 3:2) remplissent la boîte ; un écusson de club est affiché en entier, en carré.
+    const isNationalFlag = logoUrl.includes('flagcdn.com');
+    const crestSide = Math.round((height * 4) / 3);
+    const box = isNationalFlag ? { width, height } : { width: crestSide, height: crestSide };
     return (
-      <View style={[styles.wrapper, { width, height }]}>
+      <View style={[styles.wrapper, box]}>
         <Image
           source={{ uri: logoUrl }}
           style={styles.image}
-          resizeMode="cover"
+          resizeMode={isNationalFlag ? 'cover' : 'contain'}
           onError={() => setErrored(true)}
         />
       </View>
