@@ -167,6 +167,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [BUG-024](./BUG-024.md) | Hors connexion, retour forcé à l'écran d'accueil auth toutes les 30 s — dérogation, revérif. avec l'écran unique | 2 | 2026-12-01 |
 | [US-077](./US-077.md) | Saison remplacée masquée de la liste des compétitions | 3 | 2026-12-01 |
 | [BUG-023](./BUG-023.md) | Matchs de la 1re journée manquants (fenêtre de backfill trop tardive) — rattrapage Neon au déploiement | 2 | 2026-12-01 |
 | [US-076](./US-076.md) | Compte à rebours lisible et heure du coup d'envoi (matchs à venir) | 2 | 2026-12-01 |
@@ -223,7 +224,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-079**
-- Dernier BUG : **BUG-023**
+- Dernier BUG : **BUG-024**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

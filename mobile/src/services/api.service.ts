@@ -30,6 +30,9 @@ async function getValidAccessToken(): Promise<string | null> {
 }
 
 async function performRefresh(): Promise<string | null> {
+  // No session to expire: redirecting would yank the user off the Login/Register screens.
+  if (!(await tokenStorage.getRefreshToken())) return null;
+
   if (!refreshPromise) {
     refreshPromise = (async () => {
       const refreshToken = await tokenStorage.getRefreshToken();
