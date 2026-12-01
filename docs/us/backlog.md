@@ -99,6 +99,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
+| [US-077](./US-077.md) | Saison terminée masquée de la liste des compétitions           | 3      | 📋 Backlog                   |
+| [US-078](./US-078.md) | Basculement automatique vers la nouvelle saison                | 5      | 📋 Backlog — dépend BUG-023, US-077 |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
 | [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint)     | 4      | ⛔ V1-désactivé               |
@@ -132,6 +134,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
 | [US-074](./US-074.md)   | Vérification visuelle des cas restants d'US-073                   | 1      | 📋 Backlog              |
+| [US-079](./US-079.md)   | Pastille d'initiales lisible quand l'écusson manque               | 1      | 📋 Backlog              |
 | [US-065](./US-065.md)   | Bouton retour unifié (BackButton atom + SVG chevron)              | 2      | ✅ Terminé (2026-06-26) |
 | [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | 🔧 À refondre           |
 | [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | 🔧 À refondre           |
@@ -219,7 +222,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-076**
+- Dernier US : **US-079**
 - Dernier BUG : **BUG-023**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
