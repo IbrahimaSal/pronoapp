@@ -43,9 +43,9 @@ const slides: Slide[] = [
     title: 'Système de Scoring',
     description:
       'Score exact (+50 pts), Écart ±1 (+20 pts), Buteur (+10 pts), Carton rouge (bonus). Plus tu devines juste, plus tu gagnes!',
-    color: colors.purple,
-    bgColor: colors.purpleDim,
-    shadowColor: colors.purpleBorder,
+    color: colors.cyan,
+    bgColor: colors.cyanDim,
+    shadowColor: colors.cyanBorder,
   },
   {
     id: 3,
@@ -53,9 +53,9 @@ const slides: Slide[] = [
     title: 'Joue avec tes Amis',
     description:
       'Crée des groupes privés, rejoins des compétitions et compare-toi à tes amis dans un classement en direct.',
-    color: colors.purple,
-    bgColor: colors.purpleDim,
-    shadowColor: colors.purpleBorder,
+    color: colors.cyan,
+    bgColor: colors.cyanDim,
+    shadowColor: colors.cyanBorder,
   },
 ];
 

@@ -17,6 +17,7 @@ import { leaguesService } from '../services/leagues.service';
 import { eventsService } from '../services/events.service';
 import { predictionsService } from '../services/predictions.service';
 import { BottomNav } from '../components/organisms/BottomNav';
+import { Logo } from '../components/atoms';
 import { useAvatar } from '../contexts/AvatarContext';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
@@ -265,6 +266,9 @@ const HomeScreen: React.FC = () => {
         {/* Header */}
         <View style={styles.heroHeader}>
           <View style={styles.headerContent}>
+            <View style={styles.headerLogo}>
+              <Logo size={44} />
+            </View>
             <View style={styles.headerLeft}>
               <Text style={styles.welcomeLabel}>Bienvenue</Text>
               <Text style={styles.userName} numberOfLines={1}>{userName || 'Joueur'}</Text>
@@ -337,6 +341,7 @@ const styles = StyleSheet.create({
 
   heroHeader:    { paddingHorizontal: spacing.xl, paddingTop: spacing.xxl, paddingBottom: spacing.lg },
   headerContent: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  headerLogo:    { marginRight: spacing.md },
   headerLeft:    { flex: 1 },
   welcomeLabel:  { fontSize: 13, fontWeight: '900', color: colors.cyan, textTransform: 'uppercase', letterSpacing: 2, marginBottom: 6 },
   userName:      { fontSize: 34, fontWeight: '900', color: colors.t1 },

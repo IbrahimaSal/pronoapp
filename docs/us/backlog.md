@@ -101,8 +101,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
-| [US-083](./US-083.md) | Nom d'application MatchFlair (nom affiché, écran de lancement, fiche de store) | 2      | 📋 Backlog                   |
-| [US-084](./US-084.md) | Icône et logo MatchFlair (application, écran de lancement, Play Store)         | 3      | 📋 Backlog — dépend US-083   |
 | [BUG-027](./BUG-027.md) | Compteur d'essais du code de vérification non atomique (sécurité) | 1      | 📋 Backlog                   |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
@@ -172,6 +170,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-084](./US-084.md) | Icône et logo MatchFlair — dérogation, iOS reporté | 3 | 2026-12-01 |
+| [US-083](./US-083.md) | Nom d'application MatchFlair — dérogation, tiroir d'applications non vérifié | 2 | 2026-12-01 |
 | [US-081](./US-081.md) | Vérification de l'email par code à l'inscription — dérogation, sécurité : 4 points ouverts | 5 | 2026-12-01 |
 | [US-078](./US-078.md) | Basculement automatique vers la nouvelle saison | 5 | 2026-12-01 |
 | [BUG-026](./BUG-026.md) | Libellés et affichages incohérents (création de ligue, saisons admin, déconnexion Google) | 2 | 2026-12-01 |

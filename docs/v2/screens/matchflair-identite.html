@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatchFlair - Identité (logo et écrans)</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080c12; --s1:#0f1520; --s2:#161e2e; --s3:#1e293b; --b:#1e293b; --bl:#2d3f57;
+  --t:#f1f5f9; --t2:#94a3b8; --t3:#4b5e78;
+  --cyan:#00e5ff; --cd:rgba(0,229,255,.12);
+  --gold:#fbbf24; --green:#22c55e;
+  --fu:'Outfit',sans-serif; --fc:'DM Mono',monospace;
+}
+* { box-sizing:border-box; }
+body { background:var(--bg);color:var(--t);font-family:var(--fu);margin:0; }
+.nav-bar { background:var(--s1);border-bottom:1px solid var(--b);padding:12px 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50; }
+.nav-bar strong { color:var(--cyan);margin-right:8px; }
+.nav-bar .pick { font-size:12px;color:var(--t2);margin-left:auto; }
+.nav-bar .pick b { color:var(--cyan); }
+main { max-width:1280px;margin:0 auto;padding:32px 24px; }
+h1 { font-size:24px;font-weight:800;margin:0 0 8px; }
+h2 { font-size:18px;font-weight:700;margin:48px 0 8px; }
+.lead { color:var(--t2);font-size:14px;margin:0 0 24px;max-width:760px; }
+.grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px; }
+.card { background:var(--s2);border:2px solid var(--b);border-radius:16px;padding:16px;cursor:pointer;text-align:center;transition:border-color .15s; }
+.card:hover { border-color:var(--bl); }
+.card.on { border-color:var(--cyan);background:var(--cd); }
+.card .letter { font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--t3);text-transform:uppercase; }
+.card.on .letter { color:var(--cyan); }
+.card .big { margin:12px auto; width:120px;height:120px; }
+.card .name { font-size:15px;font-weight:600; }
+.card .why { font-size:12px;color:var(--t2);margin:4px 0 12px;min-height:32px; }
+.sizes { display:flex;gap:12px;justify-content:center;align-items:center;padding:12px 0 4px;border-top:1px solid var(--b); }
+.sizes .lbl { font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;margin-top:4px; }
+.round { border-radius:9999px;overflow:hidden; }
+.words { display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px; }
+.wcard { background:var(--s2);border:2px solid var(--b);border-radius:16px;padding:24px 16px;cursor:pointer;text-align:center; }
+.wcard.on { border-color:var(--cyan);background:var(--cd); }
+.wcard .letter { font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--t3);margin-bottom:12px; }
+.wcard.on .letter { color:var(--cyan); }
+.screens { display:flex;flex-wrap:wrap;gap:32px;justify-content:center;margin-top:24px; }
+.phone { background:var(--s1);border-radius:26px;border:2px solid var(--bl);width:320px;height:640px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6); }
+.status { display:flex;justify-content:space-between;padding:8px 16px 0;font-size:8px;color:var(--t3);font-family:var(--fc); }
+.label { text-align:center;font-size:10px;color:var(--t3);margin-top:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px; }
+.splash { flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(circle at 50% 38%,rgba(0,229,255,.14),transparent 60%); }
+.tag { color:var(--t2);font-size:14px;text-align:center;padding:0 24px; }
+.dots { display:flex;gap:8px; } .dots i { width:8px;height:8px;border-radius:9999px;background:var(--cyan);opacity:.9; } .dots i:nth-child(2){opacity:.5} .dots i:nth-child(3){opacity:.25}
+.auth { flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;padding:24px; }
+.auth .center { display:flex;flex-direction:column;align-items:center;gap:12px; }
+.title { font-size:24px;font-weight:800;text-align:center; }
+.sub { font-size:14px;color:var(--t2);text-align:center; }
+.input { height:48px;border-radius:8px;border:1px solid var(--bl);background:var(--s2);padding:0 16px;display:flex;align-items:center;font-size:14px;color:var(--t3); }
+.btn { height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700; }
+.btn.p { background:var(--cyan);color:var(--bg); } .btn.g { border:1px solid var(--bl);color:var(--t); }
+.or { text-align:center;font-size:10px;letter-spacing:1.5px;color:var(--t3); }
+.home { flex:1;padding:16px;display:flex;flex-direction:column;gap:16px; }
+.hrow { display:flex;align-items:center;gap:12px; }
+.hello { font-size:10px;font-weight:700;letter-spacing:2px;color:var(--cyan); }
+.user { font-size:20px;font-weight:800; }
+.card2 { background:var(--s2);border:1px solid var(--b);border-radius:16px;padding:20px;text-align:center; }
+.card2 .t { font-size:15px;font-weight:600; } .card2 .s { font-size:12px;color:var(--t2);margin:4px 0 12px; }
+.mini { display:flex;gap:8px;justify-content:center; } .mini .btn { height:40px;padding:0 20px;font-size:12px; }
+.nav { display:flex;border-top:1px solid var(--bl);padding:8px 0;margin-top:auto; }
+.nav div { flex:1;text-align:center;font-size:8px;color:var(--t3); } .nav .a { color:var(--cyan); }
+.keep { background:var(--s2);border:1px solid var(--b);border-radius:16px;padding:16px;margin-top:32px;font-size:13px;color:var(--t2);line-height:1.6; }
+.keep b { color:var(--t); }
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <strong>PronoApp Screens</strong>
+  <a href="screens-auth-unique-email.html" style="color:var(--t2);font-size:11px">🔑 Auth email</a>
+  <span class="pick">Choix actuel : logo <b id="pk-logo">A</b> · écriture <b id="pk-word">1</b></span>
+</div>
+
+<main>
+  <h1>MatchFlair : choisis ton logo et l'écriture du nom</h1>
+  <p class="lead">Clique sur un logo (A à E) puis sur une écriture (1 à 3) : les trois écrans en dessous se mettent à jour. Regarde surtout les petites tailles (icône du téléphone, 48 px) : un logo trop détaillé y devient illisible.</p>
+
+  <h2>1. Logo / icône</h2>
+  <div class="grid" id="logos"></div>
+
+  <h2>2. Écriture du nom</h2>
+  <div class="words" id="words"></div>
+
+  <h2>3. Aperçu sur les écrans</h2>
+  <div class="screens">
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+        <div class="splash">
+          <div class="slot-logo" data-size="112"></div>
+          <div class="slot-word" data-size="30"></div>
+          <div class="tag">Fais confiance à ton flair.</div>
+          <div class="dots"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="label">Écran de lancement</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+        <div class="auth">
+          <div class="center">
+            <div class="slot-logo" data-size="72"></div>
+            <div class="slot-word" data-size="22"></div>
+          </div>
+          <div>
+            <div class="title">Bienvenue !</div>
+            <div class="sub">Entrez votre email pour commencer</div>
+          </div>
+          <div class="input">votre@email.com</div>
+          <div class="btn p">CONTINUER</div>
+          <div class="or">OU</div>
+          <div class="btn g">Continuer avec Google</div>
+        </div>
+      </div>
+      <div class="label">Connexion</div>
+    </div>
+    <div>
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>5G ▌▌▌</span></div>
+        <div class="home">
+          <div class="hrow">
+            <div class="slot-logo" data-size="40"></div>
+            <div><div class="hello">BIENVENUE</div><div class="user">testus080</div></div>
+          </div>
+          <div class="card2">
+            <div class="t">Aucune ligue</div>
+            <div class="s">Créez ou rejoignez une ligue pour commencer</div>
+            <div class="mini"><div class="btn p">Créer</div><div class="btn g">Rejoindre</div></div>
+          </div>
+          <div class="nav"><div class="a">Accueil</div><div>Class.</div><div>Compétitions</div><div>Profil</div></div>
+        </div>
+      </div>
+      <div class="label">Accueil (logo en en-tête)</div>
+    </div>
+  </div>
+
+  <div class="keep">
+    <b>Ce qu'on garde tel quel :</b> toute la palette (cyan sur fond sombre), la structure des écrans, l'identifiant technique <code>com.pronoapp.mobile</code> et les noms internes du code (dossiers, dépôt, API).
+    <br><b>Ce qui change :</b> le nom affiché (« Mobile » devient MatchFlair), le logo « BIF », le texte « Bienvenue sur BIF », l'icône du téléphone, et la signature « Fais confiance à ton flair. ».
+    <br><b>Nouveau sur l'accueil :</b> le petit logo à gauche de « BIENVENUE » (aujourd'hui il n'y a pas de logo à cet endroit). Dis-moi si tu préfères ne pas l'ajouter.
+  </div>
+</main>
+
+<script>
+const CY = '#00e5ff', BG = '#080c12', S1 = '#0f1520', GOLD = '#fbbf24', WH = '#f1f5f9';
+const spark = (cx, cy, r, fill) =>
+  `<path d="M${cx} ${cy-r} L${cx+r*.28} ${cy-r*.28} L${cx+r} ${cy} L${cx+r*.28} ${cy+r*.28} L${cx} ${cy+r} L${cx-r*.28} ${cy+r*.28} L${cx-r} ${cy} L${cx-r*.28} ${cy-r*.28} Z" fill="${fill}"/>`;
+
+// Chaque logo : svg 100x100 (arrière-plan carré arrondi inclus pour l'icône)
+const LOGOS = {
+  A: { name: 'MF + étincelle', why: 'Monogramme net avec l\'étincelle du flair. Le plus lisible en petit.',
+    svg: `<rect x="3" y="3" width="94" height="94" rx="22" fill="${S1}" stroke="${CY}" stroke-width="3"/>
+          <text x="46" y="66" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="46" fill="${CY}" letter-spacing="-2">MF</text>
+          ${spark(79, 22, 13, GOLD)}` },
+  B: { name: 'Ballon + étincelle', why: 'Le plus « jeu / football », mais plus banal et plus fin.',
+    svg: `<rect x="3" y="3" width="94" height="94" rx="22" fill="${S1}" stroke="${CY}" stroke-width="3"/>
+          <circle cx="50" cy="54" r="30" fill="none" stroke="${CY}" stroke-width="4"/>
+          <polygon points="50,40 62.4,49 57.6,63.6 42.4,63.6 37.6,49" fill="${CY}"/>
+          <g stroke="${CY}" stroke-width="3.5" stroke-linecap="round"><line x1="50" y1="40" x2="50" y2="26"/><line x1="62.4" y1="49" x2="76" y2="44"/><line x1="57.6" y1="63.6" x2="66" y2="76"/><line x1="42.4" y1="63.6" x2="34" y2="76"/><line x1="37.6" y1="49" x2="24" y2="44"/></g>
+          ${spark(80, 20, 13, GOLD)}` },
+  C: { name: 'Score 2-1', why: 'Parle de ton jeu (deviner le score). Les chiffres restent lisibles à 48 px.',
+    svg: `<rect x="3" y="3" width="94" height="94" rx="22" fill="${S1}" stroke="${CY}" stroke-width="3"/>
+          <text x="50" y="30" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="15" fill="#94a3b8" letter-spacing="3">MF</text>
+          <text x="50" y="72" text-anchor="middle" font-family="DM Mono,monospace" font-weight="500" font-size="40" fill="${CY}">2-1</text>` },
+  D: { name: 'Écusson de ligue', why: 'Esprit club de supporters. Plus travaillé, un peu plus chargé en petit.',
+    svg: `<path d="M50 5 L88 17 V47 C88 71 70 87 50 95 C30 87 12 71 12 47 V17 Z" fill="${S1}" stroke="${CY}" stroke-width="3.5" stroke-linejoin="round"/>
+          <text x="50" y="64" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="34" fill="${CY}" letter-spacing="-1">MF</text>
+          ${spark(50, 27, 9, GOLD)}` },
+  E: { name: 'MF inversé (plein cyan)', why: 'Fond cyan plein, très contrasté : ressort sur tous les fonds d\'écran.',
+    svg: `<rect x="3" y="3" width="94" height="94" rx="22" fill="${CY}"/>
+          <text x="46" y="66" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="46" fill="${BG}" letter-spacing="-2">MF</text>
+          ${spark(79, 22, 13, BG)}` },
+};
+
+const WORDS = {
+  1: { label: 'Match + Flair', html: s => `<span style="font-family:Outfit;font-weight:800;font-size:${s}px;color:${WH}">Match<span style="color:${CY}">Flair</span></span>` },
+  2: { label: 'MATCH FLAIR (majuscules)', html: s => `<span style="font-family:Outfit;font-weight:700;font-size:${s*.78}px;letter-spacing:${s*.16}px;color:${WH}">MATCH <span style="color:${CY}">FLAIR</span></span>` },
+  3: { label: 'matchflair (minuscules)', html: s => `<span style="font-family:Outfit;font-weight:700;font-size:${s}px;color:${WH}">match<span style="color:${CY}">flair</span></span>` },
+};
+
+let selLogo = 'A', selWord = 1;
+const svgOf = (k, size) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${LOGOS[k].svg}</svg>`;
+
+function renderGallery() {
+  document.getElementById('logos').innerHTML = Object.keys(LOGOS).map(k => `
+    <div class="card ${k === selLogo ? 'on' : ''}" onclick="pickLogo('${k}')">
+      <div class="letter">Option ${k}</div>
+      <div class="big">${svgOf(k, 120)}</div>
+      <div class="name">${LOGOS[k].name}</div>
+      <div class="why">${LOGOS[k].why}</div>
+      <div class="sizes">
+        <div>${svgOf(k, 48)}<div class="lbl">48 px</div></div>
+        <div><div class="round" style="width:48px;height:48px">${svgOf(k, 48).replace('width="48" height="48"', 'width="62" height="62" style="margin:-7px"')}</div><div class="lbl">rond</div></div>
+        <div>${svgOf(k, 32)}<div class="lbl">32 px</div></div>
+      </div>
+    </div>`).join('');
+  document.getElementById('words').innerHTML = Object.keys(WORDS).map(k => `
+    <div class="wcard ${+k === selWord ? 'on' : ''}" onclick="pickWord(${k})">
+      <div class="letter">Écriture ${k}</div>${WORDS[k].html(28)}
+    </div>`).join('');
+}
+function renderScreens() {
+  document.querySelectorAll('.slot-logo').forEach(e => e.innerHTML = svgOf(selLogo, +e.dataset.size));
+  document.querySelectorAll('.slot-word').forEach(e => e.innerHTML = WORDS[selWord].html(+e.dataset.size));
+  document.getElementById('pk-logo').textContent = selLogo;
+  document.getElementById('pk-word').textContent = selWord;
+}
+function pickLogo(k) { selLogo = k; renderGallery(); renderScreens(); }
+function pickWord(k) { selWord = k; renderGallery(); renderScreens(); }
+renderGallery(); renderScreens();
+</script>
+</body>
+</html>

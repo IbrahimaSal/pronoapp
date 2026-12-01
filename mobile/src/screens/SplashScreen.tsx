@@ -15,6 +15,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { tokenStorage } from '../utils/tokenStorage';
 import { apiService } from '../services/api.service';
 import { API_CONFIG } from '../config/api.config';
+import { Logo, Wordmark } from '../components/atoms';
 
 type RootStackParamList = {
   Splash: undefined;
@@ -58,7 +59,15 @@ const SplashScreen: React.FC<SplashScreenProps> = () => {
     loaderOpacityAnim.setValue(0);
     glowAnim.setValue(0);
 
-    // Logo entrance with glow effect
+    // Glow pulses forever on its own: inside the entrance sequence it would never let the text and loader appear
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(glowAnim, { toValue: 1, duration: 1500, useNativeDriver: false }),
+        Animated.timing(glowAnim, { toValue: 0, duration: 1500, useNativeDriver: false }),
+      ])
+    ).start();
+
+    // Logo entrance, then name and loader
     Animated.sequence([
       Animated.parallel([
         Animated.timing(logoScaleAnim, {
@@ -71,20 +80,6 @@ const SplashScreen: React.FC<SplashScreenProps> = () => {
           duration: 700,
           useNativeDriver: true,
         }),
-        Animated.loop(
-          Animated.sequence([
-            Animated.timing(glowAnim, {
-              toValue: 1,
-              duration: 1500,
-              useNativeDriver: false,
-            }),
-            Animated.timing(glowAnim, {
-              toValue: 0,
-              duration: 1500,
-              useNativeDriver: false,
-            }),
-          ])
-        ),
       ]),
       Animated.timing(subtitleOpacityAnim, {
         toValue: 1,
@@ -225,11 +220,7 @@ const SplashScreen: React.FC<SplashScreenProps> = () => {
               ]}
             />
 
-            {/* Logo box - Neon style */}
-            <View style={styles.neonBox}>
-              <Text style={styles.logoText}>BIF</Text>
-              <View style={styles.neonBorder} />
-            </View>
+            <Logo size={120} />
           </Animated.View>
 
           {/* Welcome text */}
@@ -239,9 +230,9 @@ const SplashScreen: React.FC<SplashScreenProps> = () => {
               { opacity: subtitleOpacityAnim },
             ]}
           >
-            <Text style={styles.title}>Bienvenue sur BIF</Text>
+            <Wordmark size={30} />
             <Text style={styles.subtitle}>
-              Prédis, compare, gagne des points
+              Fais confiance à ton flair.
             </Text>
           </Animated.View>
 
@@ -354,6 +345,8 @@ const styles = StyleSheet.create({
   },
   glowEffect: {
     position: 'absolute',
+    top: -10,
+    left: -10,
     width: 140,
     height: 140,
     borderRadius: 40,
@@ -364,47 +357,10 @@ const styles = StyleSheet.create({
     elevation: 15,
     zIndex: -1,
   },
-  neonBox: {
-    width: 120,
-    height: 120,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-    borderWidth: 3,
-    borderColor: '#00d4ff',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#00d4ff',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 25,
-    elevation: 20,
-  },
-  neonBorder: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 21,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 212, 255, 0.4)',
-  },
-  logoText: {
-    fontSize: 56,
-    fontWeight: '900',
-    color: '#00d4ff',
-    textShadowColor: '#00d4ff',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
-    letterSpacing: 2,
-  },
   textContainer: {
     alignItems: 'center',
     marginVertical: 30,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: '#ffffff',
-    marginBottom: 10,
-    textAlign: 'center',
-    letterSpacing: 0.5,
+    gap: 12,
   },
   subtitle: {
     fontSize: 14,

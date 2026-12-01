@@ -16,6 +16,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { apiService } from '../services/api.service';
 import { authService } from '../services/auth.service';
+import { Logo, Wordmark } from '../components/atoms';
 import { MicrosoftAuthWebView } from '../components/MicrosoftAuthWebView';
 import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.service';
 import { colors } from '../theme';
@@ -313,8 +314,9 @@ const AuthChoiceScreen: React.FC = () => {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           {(step === 'email' || step === 'login' || step === 'google') && (
-            <View style={styles.logoBox}>
-              <Text style={styles.logoText}>BIF</Text>
+            <View style={styles.brand}>
+              <Logo size={72} />
+              <Wordmark size={22} />
             </View>
           )}
 
@@ -482,27 +484,9 @@ const styles = StyleSheet.create({
     paddingVertical: 64,
     gap: spacing.xl,
   },
-  logoBox: {
-    paddingVertical: 18,
-    paddingHorizontal: 45,
-    borderWidth: 3,
-    borderColor: colors.cyan,
-    borderRadius: radius.lg,
-    backgroundColor: colors.bg,
-    shadowColor: colors.cyanBorder,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 20,
-    elevation: 10,
-  },
-  logoText: {
-    fontSize: 52,
-    fontWeight: '900',
-    letterSpacing: 4,
-    color: colors.cyan,
-    textShadowColor: colors.cyanBorder,
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 15,
+  brand: {
+    alignItems: 'center',
+    gap: spacing.md,
   },
   header: {
     alignItems: 'center',

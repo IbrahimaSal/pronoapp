@@ -14,3 +14,5 @@ export type { SportSlug } from './SportChip';
 export { Divider } from './Divider';
 export { GradientText } from './GradientText';
 export { GlowContainer } from './GlowContainer';
+export { Logo } from './Logo';
+export { Wordmark } from './Wordmark';
