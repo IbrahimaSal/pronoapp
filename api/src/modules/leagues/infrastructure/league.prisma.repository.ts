@@ -8,6 +8,7 @@ import {
 } from '../domain/contracts/league.repository.contract';
 import { League } from '../domain/entities/league.entity';
 import { LeagueMember } from '../domain/entities/league-member.entity';
+import { findSupersededSeasonIds } from '../../events/domain/superseded-seasons';
 import { PrismaService } from '../../../prisma/prisma.service';
 
 @Injectable()
@@ -162,10 +163,19 @@ export class LeaguePrismaRepository implements LeagueRepositoryContract {
   async findAvailableCompetitions(): Promise<AvailableCompetition[]> {
     const rows = await this.prisma.dsCompetition.findMany({
       where: { is_active: true, is_live_tracked: true },
-      include: { sport: { select: { slug: true } } },
+      include: { sport: { select: { slug: true } }, _count: { select: { fixtures: true } } },
       orderBy: [{ sport: { slug: 'asc' } }, { name: 'asc' }],
     });
-    return rows.map((r) => ({
+    const superseded = findSupersededSeasonIds(
+      rows.map((r) => ({
+        id: r.id,
+        externalId: r.external_id,
+        sportSlug: r.sport.slug,
+        seasonYear: r.season_year,
+        fixtureCount: r._count.fixtures,
+      })),
+    );
+    return rows.filter((r) => !superseded.has(r.id)).map((r) => ({
       id: r.id,
       name: r.name,
       country: r.country ?? null,

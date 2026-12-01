@@ -99,7 +99,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
-| [US-077](./US-077.md) | Saison terminée masquée de la liste des compétitions           | 3      | 📋 Backlog                   |
 | [US-078](./US-078.md) | Basculement automatique vers la nouvelle saison                | 5      | 📋 Backlog — dépend BUG-023, US-077 |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
@@ -168,6 +167,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-077](./US-077.md) | Saison remplacée masquée de la liste des compétitions | 3 | 2026-12-01 |
 | [BUG-023](./BUG-023.md) | Matchs de la 1re journée manquants (fenêtre de backfill trop tardive) — rattrapage Neon au déploiement | 2 | 2026-12-01 |
 | [US-076](./US-076.md) | Compte à rebours lisible et heure du coup d'envoi (matchs à venir) | 2 | 2026-12-01 |
 | [BUG-022](./BUG-022.md) | Clubs affichés avec un drapeau de pays (collision TLA / code FIFA) — rattrapage Neon au déploiement | 3 | 2026-12-01 |

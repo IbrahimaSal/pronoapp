@@ -5,6 +5,7 @@ import {
   EventRepositoryContract,
   FixtureWithRelations,
 } from '../domain/contracts/event.repository.contract';
+import { findSupersededSeasonIds } from '../domain/superseded-seasons';
 import { PrismaService } from '../../../prisma/prisma.service';
 
 const fixtureInclude = {
@@ -169,9 +170,25 @@ export class EventPrismaRepository implements EventRepositoryContract {
       orderBy: { name: 'asc' },
     });
 
+    const fixtureCounts = await this.prisma.dsFixture.groupBy({
+      by: ['competition_id'],
+      where: { competition_id: { in: competitions.map((c) => c.id) } },
+      _count: { _all: true },
+    });
+    const countById = new Map(fixtureCounts.map((r) => [r.competition_id, r._count._all]));
+    const superseded = findSupersededSeasonIds(
+      competitions.map((c) => ({
+        id: c.id,
+        externalId: c.external_id,
+        sportSlug: c.sport.slug,
+        seasonYear: c.season_year,
+        fixtureCount: countById.get(c.id) ?? 0,
+      })),
+    );
+
     const now = new Date();
     return Promise.all(
-      competitions.map(async (c) => {
+      competitions.filter((c) => !superseded.has(c.id)).map(async (c) => {
         const scheduledCount = await this.prisma.dsFixture.count({
           where: { competition_id: c.id, status: 'SCHEDULED', scheduled_at: { gt: now } },
         });
