@@ -100,7 +100,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
-| [US-078](./US-078.md) | Basculement automatique vers la nouvelle saison                | 5      | 📋 Backlog — dépend BUG-023, US-077 |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
 | [US-038](./US-038.md) | Tennis LIVE : temps forts commentés par set (pointbypoint)     | 4      | ⛔ V1-désactivé               |
@@ -168,6 +167,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-078](./US-078.md) | Basculement automatique vers la nouvelle saison | 5 | 2026-12-01 |
 | [BUG-026](./BUG-026.md) | Libellés et affichages incohérents (création de ligue, saisons admin, déconnexion Google) | 2 | 2026-12-01 |
 | [BUG-025](./BUG-025.md) | Le démarrage des conteneurs peut supprimer des tables en production — baseline Neon au déploiement | 2 | 2026-12-01 |
 | [US-080](./US-080.md) | Connexion et inscription par email sur un écran unique — dérogation, revérif. avec US-081 | 5 | 2026-12-01 |

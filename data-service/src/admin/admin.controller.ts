@@ -4,6 +4,7 @@ import { SportType } from '@prisma/client-ds';
 import { REDIS_CLIENT } from '../shared/redis/redis.provider';
 import { JobProducer } from '../worker/producers/job.producer';
 import { BackfillService } from './backfill.service';
+import { SeasonRolloverService } from '../worker/season-rollover.service';
 
 @Controller('admin')
 export class AdminController {
@@ -11,6 +12,7 @@ export class AdminController {
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
     private readonly jobProducer: JobProducer,
     private readonly backfillService: BackfillService,
+    private readonly seasonRollover: SeasonRolloverService,
   ) {}
 
   @Get('status')
@@ -36,6 +38,12 @@ export class AdminController {
     const results = await this.backfillService.backfill(sport as SportType | undefined);
     const total = results.reduce((acc, r) => acc + r.fetched, 0);
     return { message: `Backfill complete`, total, details: results };
+  }
+
+  @Post('season-rollover')
+  async triggerSeasonRollover(@Query('dryRun') dryRun?: string) {
+    const created = await this.seasonRollover.run({ dryRun: dryRun === 'true' });
+    return { dryRun: dryRun === 'true', created };
   }
 
   @Post('backfill/single')

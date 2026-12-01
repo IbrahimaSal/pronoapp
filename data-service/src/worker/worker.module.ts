@@ -7,6 +7,7 @@ import { PresenceService } from '../shared/presence/presence.service';
 import { CatchUpService } from './catch-up.service';
 import { BootstrapCalendarSyncService } from './bootstrap-calendar-sync.service';
 import { BackfillService } from '../admin/backfill.service';
+import { SeasonRolloverService } from './season-rollover.service';
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { FixtureStateMachine } from './state-machine/fixture.state-machine';
 import { FixtureUpsertService } from './fixture-upsert.service';
@@ -62,7 +63,8 @@ const QUEUES = ['sync-daily', 'livescore', 'stale-resolver', 'fixture-enrichment
     SchedulerService,
     BackfillService,
     BackfillSingleConsumer,
+    SeasonRolloverService,
   ],
-  exports: [JobProducer, PrismaService, FixtureRepository, SyncLogRepository, FixtureStateMachine, FixtureUpsertService, BackfillService],
+  exports: [JobProducer, PrismaService, FixtureRepository, SyncLogRepository, FixtureStateMachine, FixtureUpsertService, BackfillService, SeasonRolloverService],
 })
 export class WorkerModule {}

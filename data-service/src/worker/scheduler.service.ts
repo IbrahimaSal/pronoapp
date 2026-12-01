@@ -3,6 +3,7 @@ import { Cron } from '@nestjs/schedule';
 import { JobProducer } from './producers/job.producer';
 import { CatchUpService } from './catch-up.service';
 import { BootstrapCalendarSyncService } from './bootstrap-calendar-sync.service';
+import { SeasonRolloverService } from './season-rollover.service';
 
 @Injectable()
 export class SchedulerService implements OnApplicationBootstrap {
@@ -12,6 +13,7 @@ export class SchedulerService implements OnApplicationBootstrap {
     private readonly jobProducer: JobProducer,
     private readonly catchUp: CatchUpService,
     private readonly bootstrapCalendar: BootstrapCalendarSyncService,
+    private readonly seasonRollover: SeasonRolloverService,
   ) {}
 
   async onApplicationBootstrap() {
@@ -21,6 +23,12 @@ export class SchedulerService implements OnApplicationBootstrap {
     await this.bootstrapCalendar.run();
     this.logger.log('Bootstrap: enqueuing full sync-daily job');
     await this.jobProducer.enqueueSyncDaily('full');
+  }
+
+  // Daily new-season check at 04:00 (after the 03:00 full sync) — 1 provider call per tracked competition
+  @Cron('0 4 * * *')
+  async rolloverSeasons() {
+    await this.seasonRollover.run();
   }
 
   // Daily full calendar refresh at 03:00

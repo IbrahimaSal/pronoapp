@@ -90,6 +90,28 @@ export class FixtureRepository {
     });
   }
 
+  /** New season of an existing competition; idempotent on (sport, external_id, season_year). */
+  createCompetitionSeason(
+    previous: DsCompetition,
+    season: { seasonYear: number; seasonStart: Date; seasonEnd: Date },
+  ): Promise<DsCompetition> {
+    const key = { sport_id: previous.sport_id, external_id: previous.external_id, season_year: season.seasonYear };
+    return this.prisma.dsCompetition.upsert({
+      where:  { sport_id_external_id_season_year: key },
+      update: {},
+      create: {
+        ...key,
+        name:            previous.name,
+        country:         previous.country,
+        logo_url:        previous.logo_url,
+        is_active:       previous.is_active,
+        is_live_tracked: previous.is_live_tracked,
+        season_start:    season.seasonStart,
+        season_end:      season.seasonEnd,
+      },
+    });
+  }
+
   extendSeasonEnd(competitionId: string, newEnd: Date): Promise<DsCompetition> {
     return this.prisma.dsCompetition.update({
       where: { id: competitionId },
