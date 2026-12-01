@@ -66,6 +66,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [BUG-022](./BUG-022.md) | Clubs affichés avec un drapeau de pays (collision TLA / code FIFA) | 3 | 🟡 En cours |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
@@ -217,7 +218,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-075**
-- Dernier BUG : **BUG-020**
+- Dernier BUG : **BUG-022**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002

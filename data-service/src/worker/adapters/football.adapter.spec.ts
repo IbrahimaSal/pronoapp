@@ -55,6 +55,25 @@ describe('footballAdapter', () => {
     expect(p.homeLogo).toBe('https://crests.football-data.org/57.png');
   });
 
+  it('toParticipants keeps the club crest when a club TLA collides with a FIFA code (club competition)', () => {
+    const m = makeMatch({
+      competition: { id: 2019, name: 'Serie A', code: 'SA', emblem: '' },
+      homeTeam: { id: 100, name: 'AS Roma', shortName: 'Roma', tla: 'ROM', crest: 'https://crests.football-data.org/100.svg' },
+      awayTeam: { id: 103, name: 'Bologna FC 1909', shortName: 'Bologna', tla: 'BOL', crest: 'https://crests.football-data.org/103.svg' },
+    });
+    const p = footballAdapter.toParticipants(m);
+    expect(p.homeLogo).toBe('https://crests.football-data.org/100.png');
+    expect(p.awayLogo).toBe('https://crests.football-data.org/103.png');
+  });
+
+  it('toParticipants returns the flag for the same TLA in a national-team competition (EC)', () => {
+    const m = makeMatch({
+      competition: { id: 2018, name: 'European Championship', code: 'EC', emblem: '' },
+      homeTeam: { id: 811, name: 'Romania', shortName: 'Romania', tla: 'ROM', crest: 'https://crests.football-data.org/811.svg' },
+    });
+    expect(footballAdapter.toParticipants(m).homeLogo).toBe('https://flagcdn.com/w40/ro.png');
+  });
+
   // Status mapping — 12 cases
   it.each([
     ['SCHEDULED',         'SCHEDULED'],

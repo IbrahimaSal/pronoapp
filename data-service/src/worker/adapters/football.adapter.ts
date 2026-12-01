@@ -3,13 +3,17 @@ import { FdMatch } from '../../footballdata/football-data.types';
 import { LiveHash, ParticipantData, SportAdapter } from './adapter.interface';
 import { nationalTeamFlagUrl } from './national-team-flags';
 
+// Only national-team competitions of the Tier One plan. The team payload does not
+// distinguish club / national team, and club TLAs can collide with FIFA codes (ROM, BOL…).
+export const NATIONAL_TEAM_COMPETITIONS = new Set(['WC', 'EC']);
+
 /**
  * Resolves the best logo URL for a team.
- * National teams (TLA in mapping) → flagcdn.com PNG.
+ * National teams (national-team competition + TLA in mapping) → flagcdn.com PNG.
  * Club teams → football-data SVG crest converted to PNG.
  */
-function toPng(url: string | null | undefined, tla?: string | null): string | null {
-  const flag = nationalTeamFlagUrl(tla);
+function toPng(url: string | null | undefined, tla: string | null | undefined, competitionCode: string): string | null {
+  const flag = NATIONAL_TEAM_COMPETITIONS.has(competitionCode) ? nationalTeamFlagUrl(tla) : null;
   if (flag) return flag;
   if (!url) return null;
   return url.replace(/\.svg(\?.*)?$/, '.png');
@@ -59,9 +63,9 @@ export const footballAdapter: SportAdapter<FdMatch> = {
 
   toParticipants: (m): ParticipantData => ({
     homeName: m.homeTeam.name || null,
-    homeLogo: toPng(m.homeTeam.crest, m.homeTeam.tla),
+    homeLogo: toPng(m.homeTeam.crest, m.homeTeam.tla, m.competition.code),
     awayName: m.awayTeam.name || null,
-    awayLogo: toPng(m.awayTeam.crest, m.awayTeam.tla),
+    awayLogo: toPng(m.awayTeam.crest, m.awayTeam.tla, m.competition.code),
   }),
 
   toFixtureStatus: (m) => mapStatus(m.status),
