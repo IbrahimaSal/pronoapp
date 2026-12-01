@@ -23,6 +23,7 @@ import { Public } from '../../common/decorators/public.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth-guard';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { CheckEmailResponseDto } from './dto/check-email.response.dto';
 
 /**
  * Controller Users
@@ -105,11 +106,10 @@ export class UsersController {
   @ApiResponse({
     status: 200,
     description: 'Résultat de la vérification',
-    schema: { example: { exists: true } },
+    type: CheckEmailResponseDto,
   })
-  async checkEmail(@Query('email') email: string) {
-    const exists = await this.usersService.existsByEmail(email);
-    return { exists };
+  async checkEmail(@Query('email') email: string): Promise<CheckEmailResponseDto> {
+    return this.usersService.checkEmail(email);
   }
 
   /**

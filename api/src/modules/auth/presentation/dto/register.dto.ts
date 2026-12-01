@@ -1,5 +1,5 @@
-import { IsEmail, IsString, MinLength, MaxLength, IsDateString, Matches } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsEmail, IsString, MinLength, MaxLength, IsDateString, Matches, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RegisterDto {
   @ApiProperty({
@@ -9,17 +9,18 @@ export class RegisterDto {
   @IsEmail({}, { message: 'Email invalide' })
   email: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'johndoe',
-    description: 'Nom d\'utilisateur unique (3-50 caractères, lettres, chiffres et underscore)',
+    description: 'Nom d\'utilisateur unique (3-50 caractères, lettres, chiffres et underscore). Généré depuis l\'email si absent',
   })
+  @IsOptional()
   @IsString()
   @MinLength(3, { message: 'Le nom d\'utilisateur doit contenir au moins 3 caractères' })
   @MaxLength(50, { message: 'Le nom d\'utilisateur ne peut pas dépasser 50 caractères' })
   @Matches(/^[a-zA-Z0-9_]+$/, {
     message: 'Le nom d\'utilisateur ne peut contenir que des lettres, chiffres et underscores',
   })
-  username: string;
+  username?: string;
 
   @ApiProperty({
     example: 'Password123!',
@@ -33,28 +34,31 @@ export class RegisterDto {
   })
   password: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'John',
     description: 'Prénom',
   })
+  @IsOptional()
   @IsString()
   @MinLength(2, { message: 'Le prénom doit contenir au moins 2 caractères' })
   @MaxLength(100, { message: 'Le prénom ne peut pas dépasser 100 caractères' })
-  firstName: string;
+  firstName?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: 'Doe',
     description: 'Nom de famille',
   })
+  @IsOptional()
   @IsString()
   @MinLength(2, { message: 'Le nom doit contenir au moins 2 caractères' })
   @MaxLength(100, { message: 'Le nom ne peut pas dépasser 100 caractères' })
-  lastName: string;
+  lastName?: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     example: '1990-01-15',
     description: 'Date de naissance (format YYYY-MM-DD)',
   })
+  @IsOptional()
   @IsDateString({}, { message: 'Date de naissance invalide (format: YYYY-MM-DD)' })
-  dateOfBirth: string;
+  dateOfBirth?: string;
 }

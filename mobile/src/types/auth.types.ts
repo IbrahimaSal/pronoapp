@@ -2,9 +2,9 @@ export interface User {
   id: string;
   email: string;
   username: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth?: string;
+  firstName: string | null;
+  lastName: string | null;
+  dateOfBirth?: string | null;
   createdAt?: string;
   role?: 'USER' | 'ADMIN' | 'SUPERADMIN';
   avatarUrl?: string | null;
@@ -17,11 +17,16 @@ export interface LoginRequest {
 
 export interface RegisterRequest {
   email: string;
-  username: string;
   password: string;
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string; // Format: YYYY-MM-DD
+  username?: string;
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: string; // Format: YYYY-MM-DD
+}
+
+export interface CheckEmailResponse {
+  exists: boolean;
+  hasPassword: boolean;
 }
 
 export interface AuthResponse {

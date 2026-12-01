@@ -10,6 +10,7 @@ import { UserRepositoryContract, USER_REPOSITORY } from '../../users/domain/cont
 import { randomUUID } from 'crypto';
 import { RefreshToken } from '../domain/entities/refresh-token.entity';
 import { User } from '../../users/domain/entities/user.entity';
+import { generateUsername } from '../../users/domain/generate-username';
 
 /**
  * Service Auth - Orchestrateur
@@ -39,11 +40,11 @@ export class AuthService {
    */
   async register(input: {
     email: string;
-    username: string;
     password: string;
-    firstName: string;
-    lastName: string;
-    dateOfBirth: Date;
+    username?: string;
+    firstName?: string;
+    lastName?: string;
+    dateOfBirth?: Date;
   }) {
     // 1. Exécuter le use case
     const user = await this.registerUserUseCase.execute(input);
@@ -154,16 +155,13 @@ export class AuthService {
       // 4. Si l'utilisateur n'existe pas, le créer
       if (!user) {
         // Générer un username unique basé sur l'email
-        const username = email.split('@')[0] + '_' + Math.random().toString(36).substring(7);
-
         user = User.create({
           id: randomUUID(),
           email,
-          username,
-          firstName: firstName || 'User',
-          lastName: lastName || '',
+          username: generateUsername(email),
+          firstName: firstName || null,
+          lastName: lastName || null,
           passwordHash: null, // Pas de mot de passe pour OAuth
-          dateOfBirth: new Date('1990-01-01'), // Date par défaut
         });
 
         await this.userRepository.create(user);
@@ -213,16 +211,13 @@ export class AuthService {
       // 4. Si l'utilisateur n'existe pas, le créer
       if (!user) {
         // Générer un username unique basé sur l'email
-        const username = email.split('@')[0] + '_' + Math.random().toString(36).substring(7);
-
         user = User.create({
           id: randomUUID(),
           email,
-          username,
-          firstName: firstName || (name ? name.split(' ')[0] : 'User'),
-          lastName: lastName || (name ? name.split(' ').slice(1).join(' ') : ''),
+          username: generateUsername(email),
+          firstName: firstName || (name ? name.split(' ')[0] : null),
+          lastName: lastName || (name ? name.split(' ').slice(1).join(' ') || null : null),
           passwordHash: null, // Pas de mot de passe pour OAuth
-          dateOfBirth: new Date('1990-01-01'), // Date par défaut
         });
 
         await this.userRepository.create(user);

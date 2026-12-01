@@ -5,9 +5,9 @@ export class User {
       public readonly id: string,
       public readonly email: string,
       public readonly username: string,
-      public readonly firstName: string,
-      public readonly lastName: string,
-      public readonly dateOfBirth: Date,
+      public readonly firstName: string | null,
+      public readonly lastName: string | null,
+      public readonly dateOfBirth: Date | null,
       public readonly createdAt: Date,
       public readonly role: Role = Role.USER,
       public readonly passwordHash?: string | null,
@@ -19,9 +19,9 @@ export class User {
       id: string;
       email: string;
       username: string;
-      firstName: string;
-      lastName: string;
-      dateOfBirth: Date;
+      firstName?: string | null;
+      lastName?: string | null;
+      dateOfBirth?: Date | null;
       role?: Role;
       passwordHash?: string;
     }): User {
@@ -29,9 +29,9 @@ export class User {
         data.id,
         data.email,
         data.username,
-        data.firstName,
-        data.lastName,
-        data.dateOfBirth,
+        data.firstName ?? null,
+        data.lastName ?? null,
+        data.dateOfBirth ?? null,
         new Date(),
         data.role ?? Role.USER,
         data.passwordHash,
@@ -42,9 +42,9 @@ export class User {
       id: string;
       email: string;
       username: string;
-      first_name: string;
-      last_name: string;
-      date_of_birth: Date;
+      first_name: string | null;
+      last_name: string | null;
+      date_of_birth: Date | null;
       created_at: Date;
       role?: string | null;
       password_hash?: string | null;
@@ -71,7 +71,7 @@ export class User {
     }
 
     getFullName(): string {
-      return `${this.firstName} ${this.lastName}`;
+      return [this.firstName, this.lastName].filter(Boolean).join(' ');
     }
 
     toJSON() {

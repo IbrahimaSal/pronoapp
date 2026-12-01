@@ -10,61 +10,111 @@ import {
   Platform,
   ActivityIndicator,
   Alert,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { apiService } from '../services/api.service';
+import { authService } from '../services/auth.service';
 import { MicrosoftAuthWebView } from '../components/MicrosoftAuthWebView';
 import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.service';
 import { colors } from '../theme';
 import { spacing, radius } from '../theme/spacing';
 import { useAvatar } from '../contexts/AvatarContext';
+import type { ApiError, CheckEmailResponse } from '../types/auth.types';
+
+// email → saisie ; login → compte à mot de passe ; google → compte créé via Google ; register → nouveau compte
+type Step = 'email' | 'login' | 'google' | 'register';
+
+const isGoogleMailbox = (email: string) => /@(gmail|googlemail)\.com$/i.test(email.trim());
+
+const toMessage = (err: unknown, fallback: string) => {
+  const message = (err as ApiError)?.message as unknown;
+  if (Array.isArray(message)) return message.join('\n');
+  return typeof message === 'string' && message ? message : fallback;
+};
 
 const AuthChoiceScreen: React.FC = () => {
   const navigation = useNavigation();
   const { refreshAvatar } = useAvatar();
+  const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   const [showMicrosoftWebView, setShowMicrosoftWebView] = useState(false);
 
-  const validateEmail = (email: string): boolean => {
-    return /\S+@\S+\.\S+/.test(email);
+  const busy = loading || googleLoading;
+
+  const goToDashboard = async () => {
+    await refreshAvatar();
+    navigation.navigate('Dashboard' as never);
   };
 
   const handleContinueWithEmail = async () => {
     setError('');
-
-    // Validation
     if (!email) {
       setError('Veuillez entrer votre adresse email');
       return;
     }
-
-    if (!validateEmail(email)) {
+    if (!/\S+@\S+\.\S+/.test(email)) {
       setError('Email invalide');
       return;
     }
 
     setLoading(true);
-
     try {
-      // Vérifier si l'email existe dans la base de données
-      const response = await apiService.get<{ exists: boolean }>(
-        `/api/users/check/email?email=${encodeURIComponent(email)}`
+      const { exists, hasPassword } = await apiService.get<CheckEmailResponse>(
+        `/api/users/check/email?email=${encodeURIComponent(email.trim())}`
       );
+      setStep(!exists ? 'register' : hasPassword ? 'login' : 'google');
+    } catch (err) {
+      setError(toMessage(err, 'Erreur lors de la vérification'));
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      if (response.exists) {
-        // Email existe → rediriger vers login
-        navigation.navigate('Login' as never, { email } as never);
-      } else {
-        // Email n'existe pas → rediriger vers inscription
-        navigation.navigate('Register' as never, { email } as never);
-      }
-    } catch (err: any) {
-      const errorMessage = err.message || 'Erreur lors de la vérification';
-      setError(errorMessage);
-      Alert.alert('Erreur', errorMessage);
+  const handleEditEmail = () => {
+    setStep('email');
+    setPassword('');
+    setConfirmPassword('');
+    setAcceptTerms(false);
+    setError('');
+  };
+
+  const handleLogin = async () => {
+    setError('');
+    if (!password) {
+      setError('Veuillez entrer votre mot de passe');
+      return;
+    }
+    setLoading(true);
+    try {
+      await authService.login({ email: email.trim(), password });
+      await goToDashboard();
+    } catch (err) {
+      setError(toMessage(err, 'Erreur de connexion'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    setError('');
+    if (password !== confirmPassword) {
+      setError('Les mots de passe ne correspondent pas');
+      return;
+    }
+    setLoading(true);
+    try {
+      await authService.register({ email: email.trim(), password });
+      await goToDashboard();
+    } catch (err) {
+      setError(toMessage(err, 'Erreur lors de l\'inscription'));
     } finally {
       setLoading(false);
     }
@@ -73,17 +123,12 @@ const AuthChoiceScreen: React.FC = () => {
   const handleGoogleAuth = async () => {
     setGoogleLoading(true);
     setError('');
-
     try {
       const { googleAuthService } = await import('../services/googleAuth.service');
-      const response = await googleAuthService.signIn();
-
-      console.log('Google sign-in successful:', response.user);
-
-      await refreshAvatar();
-      navigation.navigate('Dashboard' as never);
-    } catch (err: any) {
-      const errorMessage = err.message || 'Erreur lors de la connexion avec Google';
+      await googleAuthService.signIn();
+      await goToDashboard();
+    } catch (err) {
+      const errorMessage = toMessage(err, 'Erreur lors de la connexion avec Google');
       setError(errorMessage);
       Alert.alert('Erreur Google', errorMessage);
     } finally {
@@ -91,30 +136,14 @@ const AuthChoiceScreen: React.FC = () => {
     }
   };
 
-  const handleAppleAuth = () => {
-    // TODO: Implement Apple OAuth
-    console.log('Apple Auth');
-    Alert.alert('Apple Auth', 'Cette fonctionnalité sera bientôt disponible');
-  };
-
-  const handleMicrosoftAuth = () => {
-    setError('');
-    setShowMicrosoftWebView(true);
-  };
-
   const handleMicrosoftSuccess = async (idToken: string) => {
     setShowMicrosoftWebView(false);
     setLoading(true);
-
     try {
-      const response = await microsoftAuthWebViewService.signIn(idToken);
-
-      console.log('Microsoft sign-in successful:', response.user);
-
-      await refreshAvatar();
-      navigation.navigate('Dashboard' as never);
-    } catch (err: any) {
-      const errorMessage = err.message || 'Erreur lors de la connexion avec Microsoft';
+      await microsoftAuthWebViewService.signIn(idToken);
+      await goToDashboard();
+    } catch (err) {
+      const errorMessage = toMessage(err, 'Erreur lors de la connexion avec Microsoft');
       setError(errorMessage);
       Alert.alert('Erreur Microsoft', errorMessage);
     } finally {
@@ -129,104 +158,191 @@ const AuthChoiceScreen: React.FC = () => {
     Alert.alert('Erreur Microsoft', errorMessage);
   };
 
-  const handleMicrosoftCancel = () => {
-    setShowMicrosoftWebView(false);
-  };
+  const googleButton = (primary = false) => (
+    <TouchableOpacity
+      style={[primary ? styles.btnPrimary : styles.btnGoogle, busy && styles.btnDisabled]}
+      onPress={handleGoogleAuth}
+      activeOpacity={0.8}
+      disabled={busy}
+    >
+      {googleLoading ? (
+        <ActivityIndicator color={primary ? colors.bg : colors.t1} />
+      ) : (
+        <View style={styles.googleButtonContent}>
+          <View style={[styles.googleIconContainer, primary && styles.googleIconOnPrimary]}>
+            <Text style={[styles.googleIcon, primary && styles.googleIconTextOnPrimary]}>G</Text>
+          </View>
+          <Text style={primary ? styles.btnPrimaryText : styles.btnGoogleText}>Continuer avec Google</Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
 
-  const handleClose = () => {
-    navigation.goBack();
-  };
+  const primaryButton = (label: string, onPress: () => void, disabled = false) => (
+    <TouchableOpacity
+      style={[styles.btnPrimary, (busy || disabled) && styles.btnDisabled]}
+      onPress={onPress}
+      activeOpacity={0.8}
+      disabled={busy || disabled}
+    >
+      {loading ? <ActivityIndicator color={colors.bg} /> : <Text style={styles.btnPrimaryText}>{label}</Text>}
+    </TouchableOpacity>
+  );
+
+  const divider = (label: string) => (
+    <View style={styles.divider}>
+      <View style={styles.dividerLine} />
+      <Text style={styles.dividerText}>{label}</Text>
+      <View style={styles.dividerLine} />
+    </View>
+  );
+
+  const readOnlyEmail = (
+    <View>
+      <Text style={styles.fieldLabel}>EMAIL</Text>
+      <View style={styles.emailReadOnly}>
+        <Text style={styles.emailReadOnlyText} numberOfLines={1}>{email.trim()}</Text>
+        <TouchableOpacity onPress={handleEditEmail} disabled={busy} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+          <Text style={styles.editLink}>Modifier</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  const passwordInput = (
+    value: string,
+    onChange: (v: string) => void,
+    autoComplete: 'password' | 'password-new',
+  ) => (
+    <TextInput
+      style={styles.input}
+      placeholder="••••••••"
+      placeholderTextColor={colors.t3}
+      value={value}
+      onChangeText={onChange}
+      secureTextEntry
+      autoCapitalize="none"
+      autoCorrect={false}
+      autoComplete={autoComplete}
+      editable={!busy}
+    />
+  );
+
+  const isRegister = step === 'register';
+  const isGmailRegister = isRegister && isGoogleMailbox(email);
+  const title = step === 'email' ? 'Bienvenue !' : isRegister ? 'Créer votre compte' : 'Bon retour !';
+  const subtitle =
+    step === 'email' ? 'Entrez votre email pour commencer'
+    : step === 'login' ? 'Entrez votre mot de passe'
+    : step === 'register' && !isGmailRegister ? 'Choisissez un mot de passe'
+    : null;
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
 
-      {/* Close Button */}
-      <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
+      <TouchableOpacity style={styles.closeButton} onPress={() => navigation.goBack()}>
         <Text style={styles.closeButtonText}>✕</Text>
       </TouchableOpacity>
 
-      {/* Content */}
-      <View style={styles.content}>
-        {/* Logo */}
-        <View style={styles.logoBox}>
-          <Text style={styles.logoText}>BIF</Text>
-        </View>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {!isRegister && (
+            <View style={styles.logoBox}>
+              <Text style={styles.logoText}>BIF</Text>
+            </View>
+          )}
 
-        <Text style={styles.title}>Bienvenue !</Text>
-        <Text style={styles.subtitle}>Entrez votre email pour commencer</Text>
-
-        {/* Error Message */}
-        {error ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorText}>{error}</Text>
+          <View style={styles.header}>
+            <Text style={styles.title}>{title}</Text>
+            {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
           </View>
-        ) : null}
 
-        {/* Email Input */}
-        <View style={styles.formGroup}>
-          <TextInput
-            style={styles.emailInput}
-            placeholder="votre@email.com"
-            placeholderTextColor="rgb(225, 245, 246)"
-            value={email}
-            onChangeText={setEmail}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            editable={!loading && !googleLoading}
-          />
+          {isGmailRegister && (
+            <View style={styles.callout}>
+              <Text style={styles.calloutTitle}>Adresse Gmail</Text>
+              <Text style={styles.calloutText}>Créez votre compte en un geste avec Google</Text>
+              {googleButton()}
+            </View>
+          )}
 
-          {/* Continue Button */}
-          <TouchableOpacity
-            style={[styles.btnContinue, (loading || googleLoading) && styles.btnDisabled]}
-            onPress={handleContinueWithEmail}
-            activeOpacity={0.8}
-            disabled={loading || googleLoading}
-          >
-            {loading ? (
-              <ActivityIndicator color="rgb(37, 27, 94)" />
-            ) : (
-              <Text style={styles.btnContinueText}>CONTINUER</Text>
-            )}
-          </TouchableOpacity>
-        </View>
+          {error ? (
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>{error}</Text>
+            </View>
+          ) : null}
 
-        {/* Divider */}
-        <View style={styles.divider}>
-          <View style={styles.dividerLine} />
-          <Text style={styles.dividerText}>OU</Text>
-          <View style={styles.dividerLine} />
-        </View>
-
-        {/* OAuth Buttons */}
-        <View style={styles.oauthButtons}>
-          <TouchableOpacity
-            style={[styles.btnOAuthGoogle, (loading || googleLoading) && styles.btnDisabled]}
-            onPress={handleGoogleAuth}
-            activeOpacity={0.8}
-            disabled={loading || googleLoading}
-          >
-            {googleLoading ? (
-              <ActivityIndicator color={colors.t1} />
-            ) : (
-              <View style={styles.googleButtonContent}>
-                <View style={styles.googleIconContainer}>
-                  <Text style={styles.googleIcon}>G</Text>
+          <View style={styles.form}>
+            {step === 'email' ? (
+              <>
+                <TextInput
+                  style={styles.input}
+                  placeholder="votre@email.com"
+                  placeholderTextColor={colors.t3}
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  autoComplete="email"
+                  editable={!busy}
+                />
+                {primaryButton('CONTINUER', handleContinueWithEmail)}
+                {divider('OU')}
+                {googleButton()}
+              </>
+            ) : step === 'login' ? (
+              <>
+                {readOnlyEmail}
+                <View>
+                  <Text style={styles.fieldLabel}>MOT DE PASSE</Text>
+                  {passwordInput(password, setPassword, 'password')}
+                  <Text style={styles.forgotLink}>Mot de passe oublié ?</Text>
                 </View>
-                <Text style={styles.btnOAuthGoogleText}>Continuer avec Google</Text>
-              </View>
+                {primaryButton('SE CONNECTER', handleLogin)}
+                {divider('OU')}
+                {googleButton()}
+              </>
+            ) : step === 'google' ? (
+              <>
+                {readOnlyEmail}
+                <View style={styles.info}>
+                  <Text style={styles.infoTitle}>Ce compte utilise Google</Text>
+                  <Text style={styles.infoText}>Connectez-vous avec votre compte Google</Text>
+                </View>
+                {googleButton(true)}
+              </>
+            ) : (
+              <>
+                {isGmailRegister && divider('OU AVEC UN MOT DE PASSE')}
+                {readOnlyEmail}
+                <View>
+                  <Text style={styles.fieldLabel}>MOT DE PASSE</Text>
+                  {passwordInput(password, setPassword, 'password-new')}
+                  <Text style={styles.help}>8 caractères min., une majuscule, une minuscule, un chiffre</Text>
+                </View>
+                <View>
+                  <Text style={styles.fieldLabel}>CONFIRMER LE MOT DE PASSE</Text>
+                  {passwordInput(confirmPassword, setConfirmPassword, 'password-new')}
+                </View>
+                <TouchableOpacity style={styles.check} onPress={() => setAcceptTerms(v => !v)} disabled={busy}>
+                  <View style={[styles.checkBox, acceptTerms && styles.checkBoxOn]}>
+                    {acceptTerms && <Text style={styles.checkMark}>✓</Text>}
+                  </View>
+                  <Text style={styles.checkText}>J'accepte les conditions d'utilisation</Text>
+                </TouchableOpacity>
+                {primaryButton('CRÉER MON COMPTE', handleRegister, !acceptTerms)}
+              </>
             )}
-          </TouchableOpacity>
-        </View>
-      </View>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
-      {/* Microsoft Auth WebView Modal */}
       <MicrosoftAuthWebView
         visible={showMicrosoftWebView}
         onSuccess={handleMicrosoftSuccess}
         onError={handleMicrosoftError}
-        onCancel={handleMicrosoftCancel}
+        onCancel={() => setShowMicrosoftWebView(false)}
       />
     </SafeAreaView>
   );
@@ -236,6 +352,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  flex: {
+    flex: 1,
   },
   closeButton: {
     position: 'absolute',
@@ -255,10 +374,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
+    paddingVertical: 64,
     gap: spacing.xl,
   },
   logoBox: {
@@ -273,7 +393,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 1,
     shadowRadius: 20,
     elevation: 10,
-    marginBottom: spacing.lg,
   },
   logoText: {
     fontSize: 52,
@@ -284,6 +403,10 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 15,
   },
+  header: {
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   title: {
     fontSize: 28,
     fontWeight: '800',
@@ -292,12 +415,12 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 14,
-    color: colors.t1,
+    color: colors.t2,
     textAlign: 'center',
-    marginBottom: spacing.sm,
   },
   errorContainer: {
     width: '100%',
+    maxWidth: 400,
     padding: spacing.md,
     backgroundColor: colors.redDim,
     borderRadius: radius.sm,
@@ -309,48 +432,109 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: 'center',
   },
-  formGroup: {
+  form: {
     width: '100%',
     maxWidth: 400,
     gap: spacing.md,
   },
-  emailInput: {
+  fieldLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    color: colors.t2,
+    marginBottom: spacing.sm,
+  },
+  input: {
     width: '100%',
-    paddingVertical: spacing.lg,
+    height: 52,
     paddingHorizontal: spacing.lg,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: colors.borderL,
     borderRadius: radius.md,
-    backgroundColor: colors.transparent,
+    backgroundColor: colors.s2,
     color: colors.t1,
     fontSize: 16,
   },
-  btnContinue: {
+  emailReadOnly: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 52,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
+    backgroundColor: colors.s2,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: spacing.md,
+  },
+  emailReadOnlyText: {
+    flex: 1,
+    fontSize: 15,
+    color: colors.t2,
+  },
+  editLink: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.cyan,
+  },
+  forgotLink: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.cyan,
+    textAlign: 'right',
+    marginTop: spacing.md,
+  },
+  help: {
+    fontSize: 12,
+    color: colors.t3,
+    marginTop: spacing.sm,
+  },
+  check: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 48,
+  },
+  checkBox: {
+    width: 22,
+    height: 22,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: colors.cyan,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkBoxOn: {
+    backgroundColor: colors.cyanDim,
+  },
+  checkMark: {
+    color: colors.cyan,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  checkText: {
+    flex: 1,
+    fontSize: 14,
+    color: colors.t2,
+  },
+  btnPrimary: {
     width: '100%',
     height: 56,
     borderRadius: radius.lg,
-    backgroundColor: colors.s2,
+    backgroundColor: colors.cyan,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.cyanBorder,
-    shadowColor: colors.s2,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
   },
-  btnContinueText: {
-    color: colors.t1,
+  btnPrimaryText: {
+    color: colors.bg,
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     width: '100%',
-    maxWidth: 400,
     marginVertical: spacing.sm,
   },
   dividerLine: {
@@ -359,29 +543,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
   },
   dividerText: {
-    fontSize: 12,
-    color: colors.cyan,
-    fontWeight: '600',
+    fontSize: 11,
+    color: colors.t3,
+    fontWeight: '700',
+    letterSpacing: 1.5,
   },
-  oauthButtons: {
+  btnGoogle: {
     width: '100%',
-    maxWidth: 400,
-    gap: spacing.md,
-  },
-  btnOAuthGoogle: {
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.full,
-    backgroundColor: colors.bg,
-    borderWidth: 2,
-    borderColor: colors.cyan,
+    height: 52,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.borderL,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.cyanBorder,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 30,
-    elevation: 8,
+  },
+  btnGoogleText: {
+    color: colors.t1,
+    fontSize: 15,
+    fontWeight: '700',
   },
   googleButtonContent: {
     flexDirection: 'row',
@@ -392,22 +571,62 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: colors.cyan,
+    backgroundColor: colors.t1,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  googleIconOnPrimary: {
+    backgroundColor: colors.bg,
+  },
   googleIcon: {
-    fontSize: 16,
+    fontSize: 13,
     fontWeight: '900',
     color: colors.bg,
   },
-  btnOAuthGoogleText: {
+  googleIconTextOnPrimary: {
     color: colors.cyan,
+  },
+  callout: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: colors.blueDim,
+    borderWidth: 1,
+    borderColor: colors.blueBorder,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  calloutTitle: {
     fontSize: 15,
     fontWeight: '700',
+    color: colors.t1,
+  },
+  calloutText: {
+    fontSize: 13,
+    color: colors.t2,
+    marginBottom: spacing.sm,
+  },
+  info: {
+    backgroundColor: colors.s2,
+    borderWidth: 1,
+    borderColor: colors.borderL,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  infoTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.t1,
+  },
+  infoText: {
+    fontSize: 13,
+    color: colors.t2,
+    textAlign: 'center',
   },
   btnDisabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
 });
 

@@ -2,6 +2,7 @@ import { Inject, Injectable, ConflictException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { User } from '../../../users/domain/entities/user.entity';
 import { UserRepositoryContract, USER_REPOSITORY } from '../../../users/domain/contracts/user.repository.contract';
+import { generateUsername } from '../../../users/domain/generate-username';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
 import { PROVIDER_REPOSITORY, ProviderRepositoryContract } from '../../../providers/domain/provider.repository.contract';
@@ -12,11 +13,8 @@ import { UserProvider } from '../../../providers/entities/providers-entity';
  * 
  * Input:
  * - email
- * - username
  * - password
- * - firstName
- * - lastName
- * - dateOfBirth
+ * - username, firstName, lastName, dateOfBirth (optionnels — pseudo généré depuis l'email si absent)
  * 
  * Output:
  * - User créé (sans password)
@@ -39,11 +37,11 @@ export class RegisterUserUseCase {
 
   async execute(input: {
     email: string;
-    username: string;
     password: string;
-    firstName: string;
-    lastName: string;
-    dateOfBirth: Date;
+    username?: string;
+    firstName?: string;
+    lastName?: string;
+    dateOfBirth?: Date;
   }): Promise<User> {
     const superadminEmail = this.configService.get<string>('SUPERADMIN_EMAIL');
     if (superadminEmail && input.email.toLowerCase() === superadminEmail.toLowerCase()) {
@@ -56,9 +54,9 @@ export class RegisterUserUseCase {
       throw new ConflictException('Cet email est déjà utilisé');
     }
 
-    // 2. Vérifier si le username existe déjà
-    const usernameExists = await this.userRepository.existsByUsername(input.username);
-    if (usernameExists) {
+    // 2. Vérifier le username choisi, ou en générer un libre
+    const username = input.username ?? (await this.generateFreeUsername(input.email));
+    if (input.username && (await this.userRepository.existsByUsername(input.username))) {
       throw new ConflictException('Ce nom d\'utilisateur est déjà pris');
     }
 
@@ -69,7 +67,7 @@ export class RegisterUserUseCase {
     const user = User.create({
       id: randomUUID(),
       email: input.email,
-      username: input.username,
+      username,
       firstName: input.firstName,
       lastName: input.lastName,
       dateOfBirth: input.dateOfBirth,
@@ -89,5 +87,13 @@ export class RegisterUserUseCase {
 
     // 7. Retourner l'utilisateur sans le password
     return createdUser;
+  }
+
+  private async generateFreeUsername(email: string): Promise<string> {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateUsername(email);
+      if (!(await this.userRepository.existsByUsername(candidate))) return candidate;
+    }
+    throw new ConflictException('Impossible de générer un nom d\'utilisateur, réessayez');
   }
 }

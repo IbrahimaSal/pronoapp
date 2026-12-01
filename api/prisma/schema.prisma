@@ -89,9 +89,9 @@ model users {
   email         String   @unique @db.VarChar(255)
   username      String   @unique @db.VarChar(50)
   password_hash String?  @db.VarChar(255)
-  first_name    String   @db.VarChar(100)
-  last_name     String   @db.VarChar(100)
-  date_of_birth DateTime @db.Date
+  first_name    String?  @db.VarChar(100)
+  last_name     String?  @db.VarChar(100)
+  date_of_birth DateTime? @db.Date
   avatar_url    String?  @db.VarChar(500)
   role          Role     @default(USER)
   is_suspended  Boolean  @default(false)

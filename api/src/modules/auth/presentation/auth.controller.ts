@@ -76,7 +76,7 @@ import { UpdateUserDto } from '../../users/dto/update-user.dto';
     async register(@Body() registerDto: RegisterDto) {
       return this.authService.register({
         ...registerDto,
-        dateOfBirth: new Date(registerDto.dateOfBirth),
+        dateOfBirth: registerDto.dateOfBirth ? new Date(registerDto.dateOfBirth) : undefined,
       });
     }
   

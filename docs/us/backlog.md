@@ -66,7 +66,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-080](./US-080.md) | Connexion et inscription par email sur un écran unique | 5 | 📋 Backlog |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
@@ -168,6 +167,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-080](./US-080.md) | Connexion et inscription par email sur un écran unique — dérogation, revérif. avec US-081 | 5 | 2026-12-01 |
 | [BUG-024](./BUG-024.md) | Hors connexion, retour forcé à l'écran d'accueil auth toutes les 30 s — dérogation, revérif. avec l'écran unique | 2 | 2026-12-01 |
 | [US-077](./US-077.md) | Saison remplacée masquée de la liste des compétitions | 3 | 2026-12-01 |
 | [BUG-023](./BUG-023.md) | Matchs de la 1re journée manquants (fenêtre de backfill trop tardive) — rattrapage Neon au déploiement | 2 | 2026-12-01 |

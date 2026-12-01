@@ -1,5 +1,6 @@
 import { ConflictException, Inject, Injectable } from '@nestjs/common';
 import { USER_REPOSITORY, UserRepositoryContract } from './domain/contracts/user.repository.contract';
+import { CheckEmailResponseDto } from './dto/check-email.response.dto';
 
 /**
  * Users Service - Application Layer
@@ -77,6 +78,14 @@ export class UsersService {
    */
   async existsByEmail(email: string): Promise<boolean> {
     return this.userRepository.existsByEmail(email);
+  }
+
+  /**
+   * Existence d'un compte et présence d'un mot de passe (false pour un compte créé via Google)
+   */
+  async checkEmail(email: string): Promise<CheckEmailResponseDto> {
+    const user = await this.userRepository.findByEmailWithPassword(email);
+    return { exists: !!user, hasPassword: !!user?.hasPassword() };
   }
 
   /**
