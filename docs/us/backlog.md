@@ -131,6 +131,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
+| [US-073](./US-073.md)   | Libellé « Pas de prono » et alignement de l'onglet Profil         | 1      | 🟡 En cours             |
 | [US-065](./US-065.md)   | Bouton retour unifié (BackButton atom + SVG chevron)              | 2      | ✅ Terminé (2026-06-26) |
 | [US-031](./US-031.md)   | Test intégration CatchUpService (TestContainers)                  | 2      | 🔧 À refondre           |
 | [US-032](./US-032.md)   | AdminActives : classification sport/section identique à Ajouter   | 3      | 🔧 À refondre           |
@@ -213,7 +214,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-072**
+- Dernier US : **US-073**
 - Dernier BUG : **BUG-020**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

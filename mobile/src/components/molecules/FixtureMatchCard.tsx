@@ -311,10 +311,10 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
         </View>
       )}
 
-      {/* Match terminé non joué */}
+      {/* Match terminé sans prono */}
       {isFinished && !hasProno && (
         <View style={styles.pronoFooter}>
-          <Text style={styles.notPlayedText}>Non joué</Text>
+          <Text style={styles.noPronoText}>Pas de prono</Text>
         </View>
       )}
     </TouchableOpacity>
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
   liveIndicator:         { fontSize: 11, fontWeight: '700' },
   pointsPillLive:        { paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.sm, backgroundColor: colors.orangeDim, borderWidth: 1, borderColor: colors.orangeBorder },
   pointsPillLiveText:    { fontSize: 11, fontWeight: '800', color: colors.orange, lineHeight: 16 },
-  notPlayedText:    { flex: 1, fontSize: 11, color: colors.t3, fontStyle: 'italic', textAlign: 'center' },
+  noPronoText:      { flex: 1, fontSize: 11, color: colors.t3, fontStyle: 'italic', textAlign: 'center' },
   oddsBar:          { flexDirection: 'row', gap: 6, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.borderL },
   oddsCell:         { flex: 1, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: colors.s2, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
   oddsPct:          { fontSize: 13, fontWeight: '800', color: colors.cyan },

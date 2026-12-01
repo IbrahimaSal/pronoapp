@@ -209,7 +209,7 @@ const LeagueTab: React.FC<{
                 <Text style={styles.memberProno}>
                   {m.prediction
                     ? `${m.prediction.homeScore} – ${m.prediction.awayScore}`
-                    : m.revealed ? '— Non joué' : '🔒 Caché'}
+                    : m.revealed ? '— Pas de prono' : '🔒 Caché'}
                 </Text>
               </View>
               <View style={styles.memberRight}>

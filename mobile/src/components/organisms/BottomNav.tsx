@@ -36,13 +36,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeRoute, onNavigate })
             onPress={() => onNavigate(route)}
             activeOpacity={0.7}
           >
-            {isProfile && avatarSource ? (
-              <View style={[styles.avatarWrap, isActive && styles.avatarWrapActive]}>
-                <Image source={avatarSource} style={styles.avatarImg} />
-              </View>
-            ) : (
-              <Text style={[styles.iconBase, isActive && styles.iconActive]}>{icon}</Text>
-            )}
+            <View style={styles.iconSlot}>
+              {isProfile && avatarSource ? (
+                <View style={[styles.avatarWrap, isActive && styles.avatarWrapActive]}>
+                  <Image source={avatarSource} style={styles.avatarImg} />
+                </View>
+              ) : (
+                <Text style={[styles.iconBase, isActive && styles.iconActive]}>{icon}</Text>
+              )}
+            </View>
             <Text style={[styles.labelBase, isActive && styles.labelActive]}>{label}</Text>
           </TouchableOpacity>
         );
@@ -54,7 +56,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeRoute, onNavigate })
 const styles = StyleSheet.create({
   container:       { flexDirection: 'row', backgroundColor: colors.s1, borderTopWidth: 1, borderTopColor: colors.border, paddingHorizontal: spacing.sm, paddingTop: spacing.sm },
   tab:             { flex: 1, alignItems: 'center', gap: spacing.xs },
-  iconBase:        { fontSize: 20, color: colors.t3 },
+  iconSlot:        { height: 28, alignItems: 'center', justifyContent: 'center' },
+  iconBase:        { fontSize: 20, lineHeight: 28, color: colors.t3 },
   iconActive:      { color: colors.cyan },
   labelBase:       { fontSize: 10, fontWeight: '700', color: colors.t3 },
   labelActive:     { color: colors.cyan },
