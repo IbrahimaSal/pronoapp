@@ -168,6 +168,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [BUG-025](./BUG-025.md) | Le démarrage des conteneurs peut supprimer des tables en production — baseline Neon au déploiement | 2 | 2026-12-01 |
 | [US-080](./US-080.md) | Connexion et inscription par email sur un écran unique — dérogation, revérif. avec US-081 | 5 | 2026-12-01 |
 | [BUG-024](./BUG-024.md) | Hors connexion, retour forcé à l'écran d'accueil auth toutes les 30 s — dérogation, revérif. avec l'écran unique | 2 | 2026-12-01 |
 | [US-077](./US-077.md) | Saison remplacée masquée de la liste des compétitions | 3 | 2026-12-01 |
@@ -226,7 +227,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-081**
-- Dernier BUG : **BUG-024**
+- Dernier BUG : **BUG-025**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
