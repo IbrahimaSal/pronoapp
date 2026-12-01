@@ -66,6 +66,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-080](./US-080.md) | Connexion et inscription par email sur un écran unique | 5 | 📋 Backlog |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
 | [BUG-002](./BUG-002.md) | Enum SportType non exhaustif : sports oubliés silencieusement | 2 | ✅ Terminé |
 | [BUG-003](./BUG-003.md) | matchSection : matching name-based potentiellement trop large | 1 | ✅ Terminé |
@@ -223,7 +224,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-079**
+- Dernier US : **US-080**
 - Dernier BUG : **BUG-024**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

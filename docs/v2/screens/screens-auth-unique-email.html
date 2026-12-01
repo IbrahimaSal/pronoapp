@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PronoApp — Auth écran unique email</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080c12; --s1:#0f1520; --s2:#161e2e; --s3:#1e293b; --b:#1e293b; --bl:#2d3f57;
+  --t:#f1f5f9; --t2:#94a3b8; --t3:#4b5e78;
+  --cyan:#00e5ff; --cd:rgba(0,229,255,.12);
+  --blue:#3b82f6; --bd:rgba(59,130,246,.12);
+  --green:#22c55e; --gd:rgba(34,197,94,.12);
+  --orange:#f59e0b; --od:rgba(245,158,11,.12);
+  --red:#ef4444; --rd:rgba(239,68,68,.12);
+  --fu:'Outfit',sans-serif; --fc:'DM Mono',monospace;
+}
+body { background:var(--bg);color:var(--t);font-family:var(--fu);margin:0;padding:0 0 32px; }
+.screens { display:flex;flex-wrap:wrap;gap:32px;justify-content:center;padding:32px; }
+.phone { background:var(--s1);border-radius:26px;border:2px solid var(--bl);width:375px;min-height:720px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.6); }
+.label { text-align:center;font-size:10px;color:var(--t3);margin-top:12px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;max-width:375px; }
+.nav-bar { background:var(--s1);border-bottom:1px solid var(--b);padding:14px 24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:50; }
+.nav-bar a { font-size:11px;color:var(--t2);text-decoration:none;padding:4px 10px;border-radius:6px;border:1px solid var(--b); }
+.nav-bar a:hover { background:var(--s2);color:var(--t); }
+.nav-bar .active { background:var(--cd);color:var(--cyan);border-color:rgba(0,229,255,.25); }
+
+.body { flex:1;display:flex;flex-direction:column;padding:24px 24px 32px; }
+.close { align-self:flex-end;width:40px;height:40px;border-radius:9999px;background:var(--s3);display:flex;align-items:center;justify-content:center;color:var(--t2);font-size:18px; }
+.logo { align-self:center;margin-top:24px;padding:12px 32px;border:3px solid var(--cyan);border-radius:16px;font-size:32px;font-weight:800;letter-spacing:4px;color:var(--cyan);box-shadow:0 0 24px rgba(0,229,255,.25); }
+.title { font-size:24px;font-weight:800;text-align:center;margin-top:24px; }
+.subtitle { font-size:14px;color:var(--t2);text-align:center;margin-top:8px; }
+.spacer { flex:1;min-height:24px; }
+.field-label { font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--t2);text-transform:uppercase;margin-bottom:8px; }
+.input { height:48px;border-radius:8px;border:1px solid var(--bl);background:var(--s2);padding:0 16px;display:flex;align-items:center;font-size:14px;color:var(--t); }
+.input.placeholder { color:var(--t3); }
+.input.focus { border-color:var(--cyan); }
+.email-ro { display:flex;align-items:center;justify-content:space-between;height:48px;border-radius:8px;background:var(--s2);border:1px solid var(--b);padding:0 16px;font-size:14px;color:var(--t2); }
+.email-ro a { color:var(--cyan);font-size:12px;font-weight:600;text-decoration:none;padding:12px 0 12px 12px; }
+.help { font-size:12px;color:var(--t3);margin-top:8px; }
+.link { font-size:12px;color:var(--cyan);font-weight:600;text-align:right;margin-top:12px;padding:8px 0; }
+.btn { height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700; }
+.btn-primary { background:var(--cyan);color:var(--bg); }
+.btn-google { border:1px solid var(--bl);color:var(--t);height:48px; }
+.btn-google .g { width:24px;height:24px;border-radius:9999px;background:var(--t);color:var(--bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800; }
+.divider { display:flex;align-items:center;gap:12px;margin:20px 0;font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--t3); }
+.divider::before,.divider::after { content:"";flex:1;height:1px;background:var(--b); }
+.check { display:flex;align-items:center;gap:12px;font-size:14px;color:var(--t2);margin-top:16px;min-height:48px; }
+.box { width:20px;height:20px;border-radius:4px;border:2px solid var(--cyan);background:var(--cd);display:flex;align-items:center;justify-content:center;color:var(--cyan);font-size:12px;font-weight:800; }
+.callout { background:var(--bd);border:1px solid rgba(59,130,246,.3);border-radius:16px;padding:16px;margin-top:20px; }
+.callout-title { font-size:15px;font-weight:600; }
+.callout-text { font-size:12px;color:var(--t2);margin-top:4px;margin-bottom:12px; }
+.info { background:var(--s2);border:1px solid var(--bl);border-radius:16px;padding:16px;margin-top:20px;text-align:center; }
+.info-title { font-size:15px;font-weight:600; }
+.info-text { font-size:12px;color:var(--t2);margin-top:4px; }
+.gap16 { height:16px; } .gap12 { height:12px; }
+</style>
+</head>
+<body>
+<div class="nav-bar">
+  <strong style="color:var(--cyan);margin-right:6px">PronoApp Screens</strong>
+  <a href="screens-1-auth-home.html">① Auth</a>
+  <a class="active" href="screens-auth-unique-email.html">🔑 Auth email</a>
+  <a href="screens-2-ligues-matchs.html">② Ligues</a>
+  <a href="screens-3-pronos-scoring.html">③ Pronos</a>
+  <a href="screens-pronos-rapide.html">⚡ Rapide</a>
+  <a href="screens-pronos-approfondi.html">🎯 Approfondi</a>
+  <a href="screens-matchdetail-live.html">🔴 Live</a>
+  <a href="screens-matchdetail-fini.html">✅ Fini</a>
+  <a href="screens-mes-pronos.html">📋 Mes Pronos</a>
+  <a href="screens-progression.html">🏅 Progression</a>
+  <a href="screens-notifications.html">🔔 Notifs</a>
+  <a href="screens-competition.html">🏆 Compét</a>
+  <a href="screens-admin-scoring.html">⚙️ Admin</a>
+</div>
+
+<div class="screens">
+
+<!-- 1. Initial -->
+<div>
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;padding:8px 16px 0;font-size:8px;color:var(--t3);font-family:var(--fc)"><span>9:41</span><span>5G ▌▌▌</span></div>
+  <div class="body">
+    <div class="close">✕</div>
+    <div class="logo">BIF</div>
+    <div class="title">Bienvenue !</div>
+    <div class="subtitle">Entrez votre email pour commencer</div>
+    <div class="spacer"></div>
+    <div class="field-label">Email</div>
+    <div class="input placeholder">votre@email.com</div>
+    <div class="gap16"></div>
+    <div class="btn btn-primary">→ CONTINUER</div>
+    <div class="divider">OU</div>
+    <div class="btn btn-google"><span class="g">G</span>Continuer avec Google</div>
+  </div>
+</div>
+<div class="label">① Initial — email</div>
+</div>
+
+<!-- 2. Compte existant -->
+<div>
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;padding:8px 16px 0;font-size:8px;color:var(--t3);font-family:var(--fc)"><span>9:41</span><span>5G ▌▌▌</span></div>
+  <div class="body">
+    <div class="close">✕</div>
+    <div class="logo">BIF</div>
+    <div class="title">Bon retour !</div>
+    <div class="subtitle">Entrez votre mot de passe</div>
+    <div class="spacer"></div>
+    <div class="field-label">Email</div>
+    <div class="email-ro"><span>jean.dupont@orange.fr</span><a href="#">Modifier</a></div>
+    <div class="gap16"></div>
+    <div class="field-label">Mot de passe</div>
+    <div class="input focus">••••••••</div>
+    <div class="link">Mot de passe oublié ?</div>
+    <div class="gap12"></div>
+    <div class="btn btn-primary">🔓 SE CONNECTER</div>
+    <div class="divider">OU</div>
+    <div class="btn btn-google"><span class="g">G</span>Continuer avec Google</div>
+  </div>
+</div>
+<div class="label">② Compte existant (mot de passe) — même écran, champ ajouté</div>
+</div>
+
+<!-- 3a. Nouveau compte -->
+<div>
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;padding:8px 16px 0;font-size:8px;color:var(--t3);font-family:var(--fc)"><span>9:41</span><span>5G ▌▌▌</span></div>
+  <div class="body">
+    <div class="close">✕</div>
+    <div class="title">Créer votre compte</div>
+    <div class="subtitle">Choisissez un mot de passe</div>
+    <div class="spacer"></div>
+    <div class="field-label">Email</div>
+    <div class="email-ro"><span>jean.dupont@orange.fr</span><a href="#">Modifier</a></div>
+    <div class="gap16"></div>
+    <div class="field-label">Mot de passe</div>
+    <div class="input focus">••••••••</div>
+    <div class="help">8 caractères min., une majuscule, une minuscule, un chiffre</div>
+    <div class="gap16"></div>
+    <div class="field-label">Confirmer le mot de passe</div>
+    <div class="input">••••••••</div>
+    <div class="check"><span class="box">✓</span>J'accepte les conditions d'utilisation</div>
+    <div class="gap16"></div>
+    <div class="btn btn-primary">✓ CRÉER MON COMPTE</div>
+  </div>
+</div>
+<div class="label">③ Nouveau compte — mot de passe + confirmation</div>
+</div>
+
+<!-- 3b. Nouveau compte gmail -->
+<div>
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;padding:8px 16px 0;font-size:8px;color:var(--t3);font-family:var(--fc)"><span>9:41</span><span>5G ▌▌▌</span></div>
+  <div class="body">
+    <div class="close">✕</div>
+    <div class="title">Créer votre compte</div>
+    <div class="callout">
+      <div class="callout-title">Adresse Gmail</div>
+      <div class="callout-text">Créez votre compte en un geste avec Google</div>
+      <div class="btn btn-google"><span class="g">G</span>Continuer avec Google</div>
+    </div>
+    <div class="divider">OU AVEC UN MOT DE PASSE</div>
+    <div class="field-label">Email</div>
+    <div class="email-ro"><span>jean.dupont@gmail.com</span><a href="#">Modifier</a></div>
+    <div class="gap16"></div>
+    <div class="field-label">Mot de passe</div>
+    <div class="input placeholder">••••••••</div>
+    <div class="help">8 caractères min., une majuscule, une minuscule, un chiffre</div>
+    <div class="gap16"></div>
+    <div class="field-label">Confirmer le mot de passe</div>
+    <div class="input placeholder">••••••••</div>
+    <div class="check"><span class="box"></span>J'accepte les conditions d'utilisation</div>
+    <div class="spacer"></div>
+    <div class="btn btn-primary" style="opacity:.5">✓ CRÉER MON COMPTE</div>
+  </div>
+</div>
+<div class="label">③b Nouveau compte Gmail — Google mis en avant</div>
+</div>
+
+<!-- 4. Compte Google -->
+<div>
+<div class="phone">
+  <div style="display:flex;justify-content:space-between;padding:8px 16px 0;font-size:8px;color:var(--t3);font-family:var(--fc)"><span>9:41</span><span>5G ▌▌▌</span></div>
+  <div class="body">
+    <div class="close">✕</div>
+    <div class="logo">BIF</div>
+    <div class="title">Bon retour !</div>
+    <div class="spacer"></div>
+    <div class="field-label">Email</div>
+    <div class="email-ro"><span>jean.dupont@gmail.com</span><a href="#">Modifier</a></div>
+    <div class="info">
+      <div class="info-title">Ce compte utilise Google</div>
+      <div class="info-text">Connectez-vous avec votre compte Google</div>
+    </div>
+    <div class="gap16"></div>
+    <div class="btn btn-primary"><span class="g" style="width:24px;height:24px;border-radius:9999px;background:var(--bg);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">G</span>Continuer avec Google</div>
+  </div>
+</div>
+<div class="label">④ Compte Google sans mot de passe</div>
+</div>
+
+</div>
+</body>
+</html>
