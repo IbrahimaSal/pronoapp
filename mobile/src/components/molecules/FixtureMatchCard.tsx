@@ -139,6 +139,8 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
   // Match SCHEDULED dont kickoff est passé (data-service n'a pas encore basculé en LIVE)
   const isImminent   = isScheduled && hasStarted;
   const canPredict   = isScheduled && !hasStarted;
+  // Au-delà de 24 h, l'heure du coup d'envoi est plus parlante qu'un compte à rebours
+  const showCountdown = canPredict && countdown != null && new Date(event.startsAt).getTime() - now < 86_400_000;
   const hasProno     = prediction != null;
   const hasScore     = event.homeScore != null && event.awayScore != null;
 
@@ -201,7 +203,7 @@ export const FixtureMatchCard: React.FC<FixtureMatchCardProps> = ({
         <View style={[styles.statusPill, statusPillStyle]}>
           <Text style={[styles.statusText, statusPillText]}>{statusLabel}</Text>
         </View>
-        {canPredict && countdown
+        {showCountdown
           ? <Text style={styles.countdown}>⏱ {countdown}</Text>
           : <Text style={styles.time}>{formatTime(event.startsAt)}</Text>
         }

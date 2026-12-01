@@ -206,7 +206,7 @@ const FootballPredictionForm: React.FC<Props> = ({
           </View>
         )}
 
-        {countdown !== '' && (
+        {countdown != null && (
           <View style={styles.countdownRow}>
             <Text style={styles.countdownText}>⏱ Modifiable encore {countdown}</Text>
           </View>

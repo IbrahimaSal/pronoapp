@@ -4,10 +4,12 @@ function formatDiff(diff: number): string {
   if (diff <= 5 * 60_000) {
     const m = Math.floor(diff / 60_000);
     const s = Math.floor((diff % 60_000) / 1_000);
-    return `${m} min ${s}s`;
+    return m > 0 ? `${m}min ${s}s` : `${s}s`;
   }
-  const h = Math.floor(diff / 3_600_000);
+  const d = Math.floor(diff / 86_400_000);
+  const h = Math.floor((diff % 86_400_000) / 3_600_000);
   const m = Math.floor((diff % 3_600_000) / 60_000);
+  if (d > 0) return `${d}j ${h}h`;
   return h > 0 ? `${h}h ${m}min` : `${m}min`;
 }
 
