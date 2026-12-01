@@ -3,6 +3,7 @@
 // Les noms de clubs ne sont pas traduits (noms propres).
 
 export const countries: Record<string, string> = {
+  'World':               'International',
   // UEFA
   'England':             'Angleterre',
   'Germany':             'Allemagne',

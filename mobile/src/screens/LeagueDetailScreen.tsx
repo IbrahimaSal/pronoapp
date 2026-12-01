@@ -106,26 +106,26 @@ const LeagueDetailScreen: React.FC = () => {
   };
 
   const handleLeaveLeague = () => {
-    Alert.alert('Quitter la league', 'Êtes-vous sûr ?', [
+    Alert.alert('Quitter la ligue', 'Êtes-vous sûr ?', [
       { text: 'Annuler', style: 'cancel' },
       {
         text: 'Quitter', style: 'destructive',
         onPress: async () => {
           try { await leaguesService.leaveLeague(leagueId); navigation.goBack(); }
-          catch { Alert.alert('Erreur', 'Impossible de quitter la league'); }
+          catch { Alert.alert('Erreur', 'Impossible de quitter la ligue'); }
         },
       },
     ]);
   };
 
   const handleDeleteLeague = () => {
-    Alert.alert('Supprimer la league', 'Cette action est irréversible.', [
+    Alert.alert('Supprimer la ligue', 'Cette action est irréversible.', [
       { text: 'Annuler', style: 'cancel' },
       {
         text: 'Supprimer', style: 'destructive',
         onPress: async () => {
           try { await leaguesService.deleteLeague(leagueId); navigation.goBack(); }
-          catch { Alert.alert('Erreur', 'Impossible de supprimer la league'); }
+          catch { Alert.alert('Erreur', 'Impossible de supprimer la ligue'); }
         },
       },
     ]);
@@ -248,7 +248,7 @@ const LeagueDetailScreen: React.FC = () => {
 
           {isCreator ? (
             <TouchableOpacity style={styles.deleteBtn} onPress={handleDeleteLeague} activeOpacity={0.7}>
-              <Text style={styles.deleteBtnText}>Supprimer la league</Text>
+              <Text style={styles.deleteBtnText}>Supprimer la ligue</Text>
             </TouchableOpacity>
           ) : (
             <TouchableOpacity style={styles.leaveBtn} onPress={handleLeaveLeague} activeOpacity={0.7}>

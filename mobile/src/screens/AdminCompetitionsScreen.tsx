@@ -47,9 +47,10 @@ function formatDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
 }
 
-function seasonLabel(year: number): string {
+function seasonLabel(year: number, seasonEnd?: string | null): string {
   if (!year) return '';
-  // If the end year is year+1 (cross-season like 2026/27), show both
+  // Single-year tournaments (World Cup, Euro) end the year they start
+  if (seasonEnd && new Date(seasonEnd).getFullYear() === year) return `${year}`;
   return `${year}/${String(year + 1).slice(2)}`;
 }
 
@@ -118,7 +119,7 @@ const SearchCard: React.FC<{
         <Text style={styles.compName}>{item.name}</Text>
         {!!item.seasonYear && (
           <View style={styles.seasonBadge}>
-            <Text style={styles.seasonBadgeText}>{seasonLabel(item.seasonYear)}</Text>
+            <Text style={styles.seasonBadgeText}>{seasonLabel(item.seasonYear, item.seasonEnd)}</Text>
           </View>
         )}
       </View>
@@ -340,7 +341,7 @@ const AdminCompetitionsScreen: React.FC = () => {
                       <Text style={styles.compName}>{item.name}</Text>
                       {!!item.seasonYear && (
                         <View style={styles.seasonBadge}>
-                          <Text style={styles.seasonBadgeText}>{seasonLabel(item.seasonYear)}</Text>
+                          <Text style={styles.seasonBadgeText}>{seasonLabel(item.seasonYear, item.seasonEnd)}</Text>
                         </View>
                       )}
                     </View>

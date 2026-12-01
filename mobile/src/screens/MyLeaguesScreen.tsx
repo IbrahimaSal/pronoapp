@@ -70,7 +70,7 @@ const MyLeaguesScreen: React.FC = () => {
             <View style={styles.emptyState}>
               <Text style={styles.emptyIcon}>🏆</Text>
               <Text style={styles.emptyTitle}>Pas encore de league</Text>
-              <Text style={styles.emptyText}>Créez ou rejoignez une league pour commencer</Text>
+              <Text style={styles.emptyText}>Créez ou rejoignez une ligue pour commencer</Text>
             </View>
           ) : (
             leagues.map((league) => (

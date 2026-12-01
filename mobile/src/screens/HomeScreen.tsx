@@ -292,8 +292,8 @@ const HomeScreen: React.FC = () => {
           {leagues.length === 0 ? (
             <View style={styles.emptyCard}>
               <Text style={styles.emptyIcon}>👥</Text>
-              <Text style={styles.emptyTitle}>Aucune league</Text>
-              <Text style={styles.emptySubtitle}>Créez ou rejoignez une league pour commencer</Text>
+              <Text style={styles.emptyTitle}>Aucune ligue</Text>
+              <Text style={styles.emptySubtitle}>Créez ou rejoignez une ligue pour commencer</Text>
               <View style={styles.emptyActions}>
                 <TouchableOpacity style={styles.emptyButton} onPress={() => navigation.navigate('CreateLeague')}>
                   <Text style={styles.emptyButtonText}>Créer</Text>

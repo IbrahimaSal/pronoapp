@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  SafeAreaView,
   TextInput,
   Pressable,
   Alert,
@@ -12,11 +11,13 @@ import {
   TouchableOpacity,
   Modal,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import type { AvailableCompetition, LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '../types/league.types';
 import { BackButton } from '../components/atoms';
+import { translateCompetition, translateCountry } from '../i18n';
 
 // ─── Preset definitions ───────────────────────────────────────────────────────
 
@@ -219,7 +220,7 @@ const CreateLeagueScreen: React.FC = () => {
         { text: 'OK', onPress: () => navigation.goBack() },
       ]);
     } catch (error: any) {
-      Alert.alert('Erreur', error?.message ?? 'Impossible de créer la league');
+      Alert.alert('Erreur', error?.message ?? 'Impossible de créer la ligue');
     } finally {
       setSubmitting(false);
     }
@@ -233,7 +234,7 @@ const CreateLeagueScreen: React.FC = () => {
         <View style={styles.header}>
           <BackButton onPress={() => { if (step === 2) setStep(1); else navigation.goBack(); }} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.headerTitle}>Créer une league</Text>
+            <Text style={styles.headerTitle}>Créer une ligue</Text>
             <Text style={styles.headerStep}>Étape {step} / 2</Text>
           </View>
         </View>
@@ -334,8 +335,8 @@ const CreateLeagueScreen: React.FC = () => {
                           {selected && <Text style={styles.checkmark}>✓</Text>}
                         </View>
                         <View style={{ flex: 1 }}>
-                          <Text style={styles.compName}>{comp.name}</Text>
-                          {comp.country && <Text style={styles.compCountry}>{comp.country}</Text>}
+                          <Text style={styles.compName}>{translateCompetition(comp.name)}</Text>
+                          {comp.country && <Text style={styles.compCountry}>{translateCountry(comp.country)}</Text>}
                         </View>
                       </Pressable>
                     );
@@ -414,7 +415,7 @@ const CreateLeagueScreen: React.FC = () => {
             >
               {submitting
                 ? <ActivityIndicator color="#FFFFFF" />
-                : <Text style={styles.submitText}>Créer la league</Text>
+                : <Text style={styles.submitText}>Créer la ligue</Text>
               }
             </Pressable>
           </ScrollView>

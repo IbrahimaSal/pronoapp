@@ -81,6 +81,7 @@ export class GoogleAuthService {
    */
   async signOut() {
     try {
+      await this.initialize();
       await GoogleSignin.signOut();
       console.log('[GoogleAuth] User signed out');
     } catch (error) {

@@ -48,7 +48,7 @@ const JoinLeagueScreen: React.FC = () => {
 
         <View style={styles.content}>
           <Text style={styles.description}>
-            Entrez le code d'invitation pour rejoindre une league
+            Entrez le code d'invitation pour rejoindre une ligue
           </Text>
 
           <TextInput
@@ -71,7 +71,7 @@ const JoinLeagueScreen: React.FC = () => {
             {submitting ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.submitText}>Rejoindre la league</Text>
+              <Text style={styles.submitText}>Rejoindre la ligue</Text>
             )}
           </TouchableOpacity>
         </View>
