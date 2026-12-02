@@ -66,11 +66,11 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-086](./US-086.md) | Serveur de production : HTTPS, Redis, API et data-service sur AWS | 5 | 📋 Backlog |
 | [US-087](./US-087.md) | Déploiement continu vers le nouveau compte AWS | 3 | 📋 Backlog — dépend US-086 |
-| [US-088](./US-088.md) | Base Neon en production : baseline et rattrapage des données | 2 | 📋 Backlog — avant le 1er démarrage |
 | [US-089](./US-089.md) | Application en configuration de production (HTTPS, OAuth, AAB signé) | 3 | 📋 Backlog — dépend US-086/087 |
 | [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
+| [US-091](./US-091.md) | Authentifier les routes d'administration du data-service | 2 | 📋 Backlog — contournement Caddy en place |
+| [US-092](./US-092.md) | Tenir dans le quota de calcul Neon en production | 2 | 📋 Backlog — mesure à J+2 (2026-12-05) |
 | [US-082](./US-082.md) | Limitation de débit des endpoints d'authentification (sécurité) | 3 | 📋 Backlog |
 | [BUG-028](./BUG-028.md) | Connexion Google/Microsoft sur un compte email non vérifié (sécurité) | 2 | 📋 Backlog |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
@@ -175,6 +175,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-088](./US-088.md) | Base Neon en production : baseline et rattrapage des données — aucun rattrapage nécessaire | 2 | 2026-12-03 |
+| [US-086](./US-086.md) | Serveur de production : HTTPS, Redis, API et data-service sur AWS | 5 | 2026-12-03 |
 | [US-084](./US-084.md) | Icône et logo MatchFlair — dérogation, iOS reporté | 3 | 2026-12-01 |
 | [US-083](./US-083.md) | Nom d'application MatchFlair — dérogation, tiroir d'applications non vérifié | 2 | 2026-12-01 |
 | [US-081](./US-081.md) | Vérification de l'email par code à l'inscription — dérogation, sécurité : 4 points ouverts | 5 | 2026-12-01 |
