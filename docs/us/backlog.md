@@ -66,6 +66,11 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-086](./US-086.md) | Serveur de production : HTTPS, Redis, API et data-service sur AWS | 5 | 📋 Backlog |
+| [US-087](./US-087.md) | Déploiement continu vers le nouveau compte AWS | 3 | 📋 Backlog — dépend US-086 |
+| [US-088](./US-088.md) | Base Neon en production : baseline et rattrapage des données | 2 | 📋 Backlog — avant le 1er démarrage |
+| [US-089](./US-089.md) | Application en configuration de production (HTTPS, OAuth, AAB signé) | 3 | 📋 Backlog — dépend US-086/087 |
+| [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
 | [US-082](./US-082.md) | Limitation de débit des endpoints d'authentification (sécurité) | 3 | 📋 Backlog |
 | [BUG-028](./BUG-028.md) | Connexion Google/Microsoft sur un compte email non vérifié (sécurité) | 2 | 📋 Backlog |
 | [US-029](./US-029.md) | Presence-Aware Scheduler : sleep mode / active mode | 8 | ✅ Terminé |
@@ -233,7 +238,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-085**
+- Dernier US : **US-090**
 - Dernier BUG : **BUG-028**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
