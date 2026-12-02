@@ -8,6 +8,11 @@ output "ecr_repository_url" {
   value       = aws_ecr_repository.api.repository_url
 }
 
+output "ecr_data_service_repository_url" {
+  description = "ECR repository URL (data-service)"
+  value       = aws_ecr_repository.data_service.repository_url
+}
+
 output "ecr_registry" {
   description = "ECR registry URL (for docker login)"
   value       = split("/", aws_ecr_repository.api.repository_url)[0]
@@ -25,7 +30,7 @@ output "ssh_command" {
 
 output "api_url" {
   description = "API base URL"
-  value       = "http://${aws_eip.app.public_ip}:3000/api"
+  value       = "https://api.${var.domain}/api"
 }
 
 output "ecr_login_command" {
@@ -37,7 +42,9 @@ output "docker_push_commands" {
   description = "Commands to build and push Docker image to ECR"
   value       = <<-EOT
     # From project root:
-    docker build -t ${aws_ecr_repository.api.repository_url}:latest -f api/Dockerfile .
+    docker build --platform linux/amd64 -t ${aws_ecr_repository.api.repository_url}:latest -f api/Dockerfile .
     docker push ${aws_ecr_repository.api.repository_url}:latest
+    docker build --platform linux/amd64 -t ${aws_ecr_repository.data_service.repository_url}:latest -f data-service/Dockerfile .
+    docker push ${aws_ecr_repository.data_service.repository_url}:latest
   EOT
 }

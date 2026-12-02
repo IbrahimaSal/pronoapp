@@ -1,0 +1,11 @@
+; Zone DNS matchflair.app, format BIND, a importer dans Cloudflare (DNS > Records > Import).
+; Les deux sous-domaines pointent vers l'Elastic IP de l'instance AWS (Terraform : output elastic_ip).
+; cf-proxied:false = "DNS seulement" (nuage gris). Le proxy Cloudflare (orange) empecherait
+; l'obtention automatique du certificat HTTPS par Caddy et le WebSocket du direct.
+; TTL 300 s : une correction se propage en 5 minutes.
+;
+; Volontairement absents : la racine (matchflair.app) et www. Ils serviront la page de politique
+; de confidentialite (US-090) et seront ajoutes a ce moment-la.
+
+api.matchflair.app.  300  IN  A  15.236.21.122 ; cf_tags=cf-proxied:false
+live.matchflair.app. 300  IN  A  15.236.21.122 ; cf_tags=cf-proxied:false

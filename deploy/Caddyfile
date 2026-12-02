@@ -1,0 +1,22 @@
+# Automatic HTTPS (Let's Encrypt, renewal included). Requires the api. and live. DNS records to point at this
+# instance in "DNS only" mode (grey cloud on Cloudflare) and ports 80/443 open.
+
+api.matchflair.app {
+	encode gzip zstd
+	reverse_proxy api:3000
+}
+
+# WebSocket (/live namespace) is proxied natively; flush_interval -1 stops Caddy from buffering the SSE stream.
+# The data-service admin routes (sync, backfill, season rollover...) have no authentication: never expose them.
+# Run them from the instance instead (docker compose exec data-service, against http://localhost:3001).
+live.matchflair.app {
+	handle /api/v1/admin/* {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy data-service:3001 {
+			flush_interval -1
+		}
+	}
+}

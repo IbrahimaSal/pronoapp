@@ -31,14 +31,7 @@ resource "aws_security_group" "app" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  # API port
-  ingress {
-    description = "API (NestJS)"
-    from_port   = 3000
-    to_port     = 3000
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  # The API (3000), data-service (3001) and Redis (6379) are not exposed: Caddy on 80/443 is the only entry point.
 
   # All outbound
   egress {

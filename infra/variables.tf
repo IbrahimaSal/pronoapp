@@ -40,6 +40,12 @@ variable "allowed_ssh_cidrs" {
   default     = ["0.0.0.0/0"]
 }
 
+variable "domain" {
+  description = "Public domain (api.<domain> and live.<domain> point at the instance, see deploy/Caddyfile)"
+  type        = string
+  default     = "matchflair.app"
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for the VPC"
   type        = string

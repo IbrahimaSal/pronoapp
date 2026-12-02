@@ -44,7 +44,7 @@ data "aws_ami" "amazon_linux" {
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-x86_64"]
+    values = ["al2023-ami-2023.*-kernel-6.1-x86_64"]
   }
 
   filter {
@@ -67,16 +67,18 @@ resource "aws_instance" "app" {
   vpc_security_group_ids = [aws_security_group.app.id]
   iam_instance_profile   = aws_iam_instance_profile.ec2.name
 
-  user_data = templatefile("${path.module}/user-data.sh", {
-    aws_region  = var.aws_region
-    ecr_url     = aws_ecr_repository.api.repository_url
-    ecr_registry = split("/", aws_ecr_repository.api.repository_url)[0]
-  })
+  # First boot only: swap, Docker, Compose plugin. The stack itself is deployed from deploy/ (see update.sh).
+  user_data = file("${path.module}/../deploy/bootstrap.sh")
 
   root_block_device {
     volume_size = 30
     volume_type = "gp3"
     encrypted   = true
+  }
+
+  # cloud-init runs user_data once: editing it must not stop/start the running instance.
+  lifecycle {
+    ignore_changes = [ami, user_data]
   }
 
   tags = {

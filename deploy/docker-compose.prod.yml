@@ -1,0 +1,92 @@
+# MatchFlair production stack (AWS t3.micro, 1 GB RAM + 2 GB swap).
+# Lives in /opt/matchflair next to its .env (see .env.example). Only Caddy is published: Redis, the API and the
+# data-service are reachable on the internal Docker network only.
+name: matchflair
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # BullMQ queues live here: eviction would silently drop jobs, hence noeviction (writes fail instead).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--maxmemory", "96mb", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    mem_limit: 160m
+    logging: *default-logging
+
+  # Runs `prisma migrate deploy` for the ds schema before starting, so the API can wait for it.
+  data-service:
+    image: ${ECR_REGISTRY}/pronoapp-data-service:${DATA_SERVICE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      NODE_OPTIONS: --max-old-space-size=180
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # The app only listens once the entrypoint's migrations are done.
+      test: ["CMD", "node", "-e", "require('net').connect(3001,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 90s
+    mem_limit: 300m
+    logging: *default-logging
+
+  # Runs `prisma migrate deploy` for the public schema before starting; some API migrations alter ds tables,
+  # so it starts only once the data-service is healthy. The image already defines its own HEALTHCHECK.
+  api:
+    image: ${ECR_REGISTRY}/pronoapp-api:${API_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      NODE_OPTIONS: --max-old-space-size=180
+    depends_on:
+      redis:
+        condition: service_healthy
+      data-service:
+        condition: service_healthy
+    mem_limit: 300m
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates and ACME account: losing this volume would re-request certificates (Let's Encrypt rate limits).
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+      - data-service
+    mem_limit: 64m
+    logging: *default-logging
+
+volumes:
+  redis-data:
+  caddy-data:
+  caddy-config:
