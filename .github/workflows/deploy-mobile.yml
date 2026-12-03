@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-distribute:
+  build-aab:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,30 +39,23 @@ jobs:
       - name: Decode release keystore
         run: echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > mobile/android/app/pronoapp-release.keystore
 
-      - name: Build release APK
+      # Upload key (Play App Signing re-signs with Google's app signing key).
+      - name: Build release AAB
         working-directory: mobile/android
         env:
           PRONOAPP_RELEASE_STORE_FILE: pronoapp-release.keystore
           PRONOAPP_RELEASE_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          PRONOAPP_RELEASE_KEY_ALIAS: pronoapp
+          PRONOAPP_RELEASE_KEY_ALIAS: matchflair-upload
           PRONOAPP_RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           echo "PRONOAPP_RELEASE_STORE_FILE=$PRONOAPP_RELEASE_STORE_FILE" >> gradle.properties
           echo "PRONOAPP_RELEASE_STORE_PASSWORD=$PRONOAPP_RELEASE_STORE_PASSWORD" >> gradle.properties
           echo "PRONOAPP_RELEASE_KEY_ALIAS=$PRONOAPP_RELEASE_KEY_ALIAS" >> gradle.properties
           echo "PRONOAPP_RELEASE_KEY_PASSWORD=$PRONOAPP_RELEASE_KEY_PASSWORD" >> gradle.properties
-          ./gradlew assembleRelease
+          ./gradlew bundleRelease
 
-      - name: Upload APK artifact
+      - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: mobile/android/app/build/outputs/apk/release/app-release.apk
-
-      - name: Upload to Firebase App Distribution
-        uses: wzieba/Firebase-Distribution-Github-Action@v1
-        with:
-          appId: ${{ secrets.FIREBASE_APP_ID }}
-          serviceCredentialsFileContent: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-          groups: testers
-          file: mobile/android/app/build/outputs/apk/release/app-release.apk
+          name: app-release-aab
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab

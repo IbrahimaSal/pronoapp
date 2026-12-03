@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
-const PRODUCTION_API_URL = 'http://15.237.90.56:3000';
-const PRODUCTION_DS_URL  = 'http://15.237.90.56:3001';
+const PRODUCTION_API_URL = 'https://api.matchflair.app';
+const PRODUCTION_DS_URL  = 'https://live.matchflair.app';
 
 const DEV_BASE_URL = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
 const DEV_DS_URL   = Platform.OS === 'android' ? 'http://10.0.2.2:3001' : 'http://localhost:3001';

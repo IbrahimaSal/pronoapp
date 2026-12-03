@@ -31,8 +31,9 @@ android {
         applicationId "com.pronoapp.mobile"
         minSdkVersion 24
         targetSdkVersion 35
+        // Play Store: versionCode must increase with every upload.
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
 
         vectorDrawables.useSupportLibrary = true
     }
