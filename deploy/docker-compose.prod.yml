@@ -77,6 +77,7 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
       # Certificates and ACME account: losing this volume would re-request certificates (Let's Encrypt rate limits).
       - caddy-data:/data
       - caddy-config:/config
