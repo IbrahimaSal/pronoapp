@@ -86,8 +86,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | 🟡 En cours |
-| [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | ✅ Code livré — ⚠️ verrou (BUG-030) et mise en prod à faire |
+| [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | ✅ Code livré — ⚠️ mise en prod de l'API |
+| [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | ✅ Code livré — ⚠️ mise en prod à faire |
 | [US-110](./US-110.md) | Web : créer une ligue et modifier ses compétitions | 5 | ✅ Code livré — ⚠️ appareil et mise en prod à faire |
 | [US-102](./US-102.md) | Web : mes ligues, rejoindre une ligue et classement | 5 | ✅ Code livré — ⚠️ mise en prod à faire |
 | [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — ⚠️ comparaison Android et mise en prod à faire |

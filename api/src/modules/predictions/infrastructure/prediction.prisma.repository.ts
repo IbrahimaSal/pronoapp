@@ -143,7 +143,13 @@ export class PredictionPrismaRepository implements PredictionRepositoryContract 
     return { items, total, page, pageSize };
   }
 
-  async countByLeague(leagueId: string): Promise<number> {
-    return this.prisma.predictions.count({ where: { league_id: leagueId } });
+  async countLeaguePredictionsSince(leagueId: string, since: Date): Promise<number> {
+    return this.prisma.predictions.count({
+      where: {
+        updated_at: { gte: since },
+        user: { league_members: { some: { league_id: leagueId } } },
+        fixture: { competition: { league_competitions: { some: { league_id: leagueId } } } },
+      },
+    });
   }
 }

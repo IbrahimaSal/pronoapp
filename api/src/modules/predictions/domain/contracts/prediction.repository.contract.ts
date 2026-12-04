@@ -44,7 +44,9 @@ export interface PredictionRepositoryContract {
     page: number,
     pageSize: number,
   ): Promise<PaginatedPredictions>;
-  countByLeague(leagueId: string): Promise<number>;
+  // Verrou des règles d'une ligue (BUG-030) : pronostics de ses membres sur ses compétitions, posés ou modifiés
+  // depuis `since` (création de la ligue). Les pronostics sont globaux (league_id nul) : on ne filtre pas dessus.
+  countLeaguePredictionsSince(leagueId: string, since: Date): Promise<number>;
 }
 
 export const PREDICTION_REPOSITORY = Symbol('PREDICTION_REPOSITORY');

@@ -204,15 +204,16 @@ export class LeaguesService {
     leagueId: string,
     rules: Array<{ ruleId: string; points?: number | null; isActive?: boolean | null }>,
   ) {
-    const [league, role, predCount] = await Promise.all([
+    const [league, role] = await Promise.all([
       this.leagueRepo.findById(leagueId),
       this.leagueRepo.getMemberRole(leagueId, userId),
-      this.predictionRepo.countByLeague(leagueId),
     ]);
 
     if (!league) throw new NotFoundException('League not found');
     if (role !== 'ADMIN') throw new ForbiddenException('Only league admins can update scoring rules');
-    if (predCount > 0) throw new ForbiddenException('Scoring rules are locked once the first prediction is submitted');
+    if ((await this.predictionRepo.countLeaguePredictionsSince(leagueId, league.createdAt)) > 0) {
+      throw new ForbiddenException('Scoring rules are locked once the first prediction is submitted');
+    }
 
     const allRules = await this.leagueRepo.getLeagueRules(leagueId);
     const ruleMap = new Map(allRules.map((r) => [r.ruleId, r]));
