@@ -1,6 +1,26 @@
 # Backlog PronoApp
 
-> Dernière mise à jour : 2026-06-24
+> Dernière mise à jour : 2026-11-12 — ajout des tickets FREE (plan d'action freelance)
+
+---
+
+## 🟣 FREE — Publication, sécurité et distribution
+
+> Tickets issus de `dc/PLAN_ACTION_PROJETS.md`. Objectif : dépôt public présentable et application
+> installable pour une prise de mission début janvier 2027. Hors périmètre produit.
+
+| Ticket | Titre | Points | Priorité | Statut |
+|---|---|---|---|---|
+| [FREE-001](./FREE-001.md) | Rotation des identifiants exposés dans l'historique git | 2 | P0 | 🔵 À faire |
+| [FREE-002](./FREE-002.md) | Purge de `.env` de l'historique git et nettoyage de `CLAUDE.md` | 3 | P0 | 🔵 À faire |
+| [FREE-003](./FREE-003.md) | API en HTTPS sur un nom de domaine | 5 | P1 | 🔵 À faire |
+| [FREE-004](./FREE-004.md) | Distribution Android : lien d'installation public et métadonnées | 2 | P2 | 🔵 À faire |
+| [FREE-005](./FREE-005.md) | Démonstration iOS sur appareil personnel (sans programme payant) | 1 | P3 | 🔵 À faire |
+| [FREE-006](./FREE-006.md) | Dépôt public présentable : README, captures, schéma d'architecture | 5 | P1 | 🔵 À faire |
+| [FREE-007](./FREE-007.md) | Hygiène du dépôt et péremption des spécifications | 2 | P2 | 🔵 À faire |
+
+**Ordre impératif** : FREE-001 avant FREE-002 (rotater avant de purger), et FREE-002 avant de rendre
+le dépôt public (FREE-006). FREE-003 conditionne FREE-004 et FREE-005 : sans HTTPS, iOS ne charge rien.
 
 ---
 
@@ -248,6 +268,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ## Compteurs
 - Dernier US : **US-098**
 - Dernier BUG : **BUG-028**
+- Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
 - **US-023** : Absorbé dans US-002
