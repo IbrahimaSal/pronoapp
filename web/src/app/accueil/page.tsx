@@ -5,12 +5,10 @@ import type { User } from '@matchflair/shared-types/auth.types';
 import type { EventDetail } from '@matchflair/shared-types/event.types';
 import type { League } from '@matchflair/shared-types/league.types';
 import { AppShell } from '../../components/app-shell/app-shell';
-import { SubmitButton } from '../../components/submit-button/submit-button';
 import { leagueStatus, type LeagueStatusDetail, type StatusMatch } from '../../lib/leagues/league-status';
 import { getMyLeagues, getMyUpcomingMatches } from '../../server/leagues/leagues';
 import { getMyPredictionStatuses } from '../../server/matches/matches';
 import { callApi } from '../../server/session/session';
-import { logoutAction } from './actions';
 import styles from './accueil.module.css';
 
 const texts = webTexts.accueil;
@@ -133,12 +131,6 @@ export default async function AccueilPage() {
         <Link href="/pronostics" className="btn-secondary">
           {webTexts.mesPronos.titre}
         </Link>
-        <Link href="/android" className="btn-secondary">
-          {texts.android}
-        </Link>
-        <form action={logoutAction}>
-          <SubmitButton className="btn-secondary">{texts.deconnexion}</SubmitButton>
-        </form>
       </div>
     </AppShell>
   );

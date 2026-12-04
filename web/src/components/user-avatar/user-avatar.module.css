@@ -1,0 +1,14 @@
+.avatar {
+  flex: none;
+  border-radius: 999px;
+  object-fit: cover;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-l);
+  background: var(--s3);
+  color: var(--t1);
+  font-weight: 900;
+}
