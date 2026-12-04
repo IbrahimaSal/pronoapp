@@ -9,7 +9,7 @@ import { TabBar } from '../components/molecules/TabBar';
 import { EmptyState } from '../components/molecules/EmptyState';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
-import type { PredictionListItem } from '../types/prediction.types';
+import type { PredictionListItem } from '@matchflair/shared-types/prediction.types';
 
 type RootStackParamList = {
   Profile: undefined;

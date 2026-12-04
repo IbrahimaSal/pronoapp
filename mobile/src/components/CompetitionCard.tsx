@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Competition } from '../types/competition.types';
+import { Competition } from '@matchflair/shared-types/competition.types';
 import { useCountdown } from '../hooks/useCountdown';
 import { colors, typography, spacing } from '../theme';
-import { translateCountry } from '../i18n';
+import { translateCountry } from '@matchflair/i18n';
 
 interface CompetitionCardProps {
   competition: Competition;

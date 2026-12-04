@@ -101,6 +101,11 @@ Contenu, issu de la conception et de l'analyse de la discussion sur les skills N
 
 ## Étape 3 : libs partagées entre web et mobile
 
+> **Révisé le 2026-12-04 (US-098)** : le client API généré n'est pas partagé. Il est obsolète (13 routes sur 83),
+> inutilisé par le mobile, et le Swagger n'a aucune réponse typée. US-098 partage types, i18n et formats
+> (`@matchflair/shared-types`, `@matchflair/i18n`, `@matchflair/format`) ; le web écrit son client serveur typé en
+> US-100. Le texte ci-dessous est l'intention d'origine.
+
 **Ticket :** US-098 · refactor · 3 points · aucune dépendance
 
 **Fichiers :** nouvelles libs NX sous `libs/shared/` : types (depuis `mobile/src/types`), client API généré (depuis

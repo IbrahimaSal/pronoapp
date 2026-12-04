@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { Prediction, PredictionInput, PredictionListItem, BreakdownEntry } from '../types/prediction.types';
+import type { Prediction, PredictionInput, PredictionListItem, BreakdownEntry } from '@matchflair/shared-types/prediction.types';
 
 export interface EventPredictionStatus {
   prediction:   Record<string, any>;

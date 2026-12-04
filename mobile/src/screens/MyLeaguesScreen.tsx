@@ -12,7 +12,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { BackButton } from '../components/atoms';
-import type { League } from '../types/league.types';
+import type { League } from '@matchflair/shared-types/league.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 

@@ -1,4 +1,4 @@
-import type { PredictionListItem } from '../types/prediction.types';
+import type { PredictionListItem } from '@matchflair/shared-types/prediction.types';
 
 export function formatPrediction(item: Pick<PredictionListItem, 'predictionData' | 'fixture'>): string {
   const { predictionData, fixture } = item;

@@ -15,15 +15,15 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService } from '../services/events.service';
 import { predictionsService, LeagueWithPredictions } from '../services/predictions.service';
 import { liveService, LiveScore } from '../services/live.service';
-import type { EventDetail } from '../types/event.types';
-import type { Prediction, BreakdownEntry } from '../types/prediction.types';
+import type { EventDetail } from '@matchflair/shared-types/event.types';
+import type { Prediction, BreakdownEntry } from '@matchflair/shared-types/prediction.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { TeamFlag } from '../components/atoms/TeamFlag';
 import { BackButton } from '../components/atoms';
 import { CompLogo } from '../components/atoms/CompLogo';
 import { useAvatar } from '../contexts/AvatarContext';
-import { translateCountry, translateCompetition } from '../i18n';
+import { translateCountry, translateCompetition } from '@matchflair/i18n';
 
 const SAFE_EDGES = ['top', 'left', 'right'] as const;
 

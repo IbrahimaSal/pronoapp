@@ -1,4 +1,4 @@
-import { Competition } from '../types/competition.types';
+import { Competition } from '@matchflair/shared-types/competition.types';
 
 export const mockCompetitions: Competition[] = [
   {

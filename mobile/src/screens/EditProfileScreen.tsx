@@ -21,7 +21,7 @@ import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { AVATAR_LIST } from '../assets/avatars/avatarList';
 import { useAvatar } from '../contexts/AvatarContext';
-import type { User } from '../types/auth.types';
+import type { User } from '@matchflair/shared-types/auth.types';
 
 export { AVATAR_ID_KEY } from '../contexts/AvatarContext';
 

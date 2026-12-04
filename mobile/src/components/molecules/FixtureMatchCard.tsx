@@ -4,8 +4,8 @@ import { colors } from '../../theme/colors';
 import { spacing, radius } from '../../theme/spacing';
 import { TeamFlag } from '../atoms/TeamFlag';
 import { useCountdown } from '../../hooks/useCountdown';
-import type { EventDetail } from '../../types/event.types';
-import { translateCountry } from '../../i18n';
+import type { EventDetail } from '@matchflair/shared-types/event.types';
+import { translateCountry } from '@matchflair/i18n';
 
 function computeOddsPercentages(
   oddsHome?: number | null,

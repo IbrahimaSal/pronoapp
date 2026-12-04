@@ -11,7 +11,7 @@ import type {
   AuthResponse,
   RefreshTokenResponse,
   User,
-} from '../types/auth.types';
+} from '@matchflair/shared-types/auth.types';
 
 export class AuthService {
   /**

@@ -4,10 +4,9 @@ import { colors } from '../../theme/colors';
 import { radius, spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
 import { Badge } from '../atoms/Badge';
-import type { PredictionListItem } from '../../types/prediction.types';
-import { formatPrediction } from '../../utils/predictionFormat';
-import { formatMatchDate } from '../../utils/dateFormat';
-import { translateCountry, translateCompetition } from '../../i18n';
+import type { PredictionListItem } from '@matchflair/shared-types/prediction.types';
+import { formatMatchDate, formatPrediction } from '@matchflair/format';
+import { translateCountry, translateCompetition } from '@matchflair/i18n';
 
 interface PredictionCardProps {
   item:     PredictionListItem;

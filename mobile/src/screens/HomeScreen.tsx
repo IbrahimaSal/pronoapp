@@ -21,9 +21,9 @@ import { Logo } from '../components/atoms';
 import { useAvatar } from '../contexts/AvatarContext';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
-import type { League } from '../types/league.types';
-import type { EventDetail } from '../types/event.types';
-import { translateRound } from '../i18n';
+import type { League } from '@matchflair/shared-types/league.types';
+import type { EventDetail } from '@matchflair/shared-types/event.types';
+import { translateRound } from '@matchflair/i18n';
 
 type RootStackParamList = {
   Dashboard: undefined;

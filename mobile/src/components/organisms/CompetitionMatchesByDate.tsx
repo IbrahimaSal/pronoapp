@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, RefreshControl, ActivityIndicator, 
 import { colors } from '../../theme/colors';
 import { spacing, radius } from '../../theme/spacing';
 import { FixtureMatchCard, PredictionInfo } from '../molecules/FixtureMatchCard';
-import type { EventDetail } from '../../types/event.types';
+import type { EventDetail } from '@matchflair/shared-types/event.types';
 
 interface DateGroup {
   key: string;

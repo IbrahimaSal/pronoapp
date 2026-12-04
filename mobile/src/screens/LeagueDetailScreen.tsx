@@ -15,11 +15,11 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
 import { tokenStorage } from '../utils/tokenStorage';
-import type { League, LeagueMember, AvailableCompetition } from '../types/league.types';
+import type { League, LeagueMember, AvailableCompetition } from '@matchflair/shared-types/league.types';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { BackButton } from '../components/atoms';
-import { translateCompetition } from '../i18n';
+import { translateCompetition } from '@matchflair/i18n';
 
 const SPORT_ICONS: Record<string, string> = {
   football: '⚽',

@@ -2,7 +2,7 @@ import { apiService } from './api.service';
 import { tokenStorage } from '../utils/tokenStorage';
 import { API_CONFIG } from '../config/api.config';
 import { MICROSOFT_CONFIG } from '../config/microsoft.config';
-import type { AuthResponse } from '../types/auth.types';
+import type { AuthResponse } from '@matchflair/shared-types/auth.types';
 
 /**
  * Service d'authentification Microsoft via WebView

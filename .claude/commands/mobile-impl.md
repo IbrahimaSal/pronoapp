@@ -14,7 +14,7 @@ mobile/src/
 │   └── organisms/          composent des molecules
 ├── services/               <feature>.service.ts → utilise apiService
 ├── hooks/                  use<Feature>.ts
-├── types/                  duplique les DTOs back (synchro Phase 3)
+├── types/                  types propres à React Native ; DTOs → @matchflair/shared-types (Phase 3)
 └── config/api.config.ts    endpoints centralisés
 ```
 

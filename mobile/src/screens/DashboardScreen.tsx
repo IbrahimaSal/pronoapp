@@ -6,7 +6,7 @@ import { GradientBorder } from '../components/GradientBorder';
 import { GlowContainer } from '../components/GlowContainer';
 import { tokenStorage } from '../utils/tokenStorage';
 import { colors, typography, spacing } from '../theme';
-import type { User } from '../types/auth.types';
+import type { User } from '@matchflair/shared-types/auth.types';
 import { GradientText } from '../components/GradientText';
 
 type RootStackParamList = {

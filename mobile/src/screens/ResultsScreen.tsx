@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { eventsService, CompetitionSummary } from '../services/events.service';
-import { translateCompetition } from '../i18n';
+import { translateCompetition } from '@matchflair/i18n';
 import { predictionsService } from '../services/predictions.service';
 import { liveService } from '../services/live.service';
 import type { LiveScore } from '../services/live.service';
@@ -22,10 +22,10 @@ import { CompetitionMatchesByDate } from '../components/organisms/CompetitionMat
 import { PredictionInfo } from '../components/molecules/FixtureMatchCard';
 import { CompLogo } from '../components/atoms/CompLogo';
 import { BackButton } from '../components/atoms';
-import { countryLabel, sportLabel } from '../utils/competition-labels';
+import { countryLabel, sportLabel } from '@matchflair/format';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
-import type { EventDetail } from '../types/event.types';
+import type { EventDetail } from '@matchflair/shared-types/event.types';
 
 interface Sport { id: string; name: string; slug: string; }
 

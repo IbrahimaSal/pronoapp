@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { adminService, ActiveCompetition, SearchResult } from '../services/admin.service';
 import { CompLogo } from '../components/atoms/CompLogo';
-import { countryLabel } from '../utils/competition-labels';
+import { countryLabel } from '@matchflair/format';
 import { BackButton } from '../components/atoms';
 
 type Tab = 'actives' | 'rechercher';

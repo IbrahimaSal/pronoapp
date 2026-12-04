@@ -6,7 +6,7 @@ import { typography } from '../../theme/typography';
 import { Badge } from '../atoms/Badge';
 import { LiveDot } from '../atoms/LiveDot';
 import { TeamLogo } from '../atoms/TeamLogo';
-import { translateCountry, translateCompetition } from '../../i18n';
+import { translateCountry, translateCompetition } from '@matchflair/i18n';
 
 export type MatchStatus = 'LIVE' | 'FINISHED' | 'SCHEDULED';
 

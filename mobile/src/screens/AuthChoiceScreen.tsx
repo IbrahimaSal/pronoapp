@@ -22,8 +22,8 @@ import { microsoftAuthWebViewService } from '../services/microsoftAuthWebView.se
 import { colors } from '../theme';
 import { spacing, radius } from '../theme/spacing';
 import { useAvatar } from '../contexts/AvatarContext';
-import { EMAIL_NOT_VERIFIED } from '../types/auth.types';
-import type { ApiError, CheckEmailResponse } from '../types/auth.types';
+import { EMAIL_NOT_VERIFIED } from '@matchflair/shared-types/auth.types';
+import type { ApiError, CheckEmailResponse } from '@matchflair/shared-types/auth.types';
 
 // email → saisie ; login → compte à mot de passe ; google → compte créé via Google ; register → nouveau compte ;
 // verify → code reçu par email (US-081)

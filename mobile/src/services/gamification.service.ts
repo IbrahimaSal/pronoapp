@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { LeaderboardEntry, UserBadge, Badge } from '../types/gamification.types';
+import type { LeaderboardEntry, UserBadge, Badge } from '@matchflair/shared-types/gamification.types';
 
 class GamificationService {
   async getLeaderboard(

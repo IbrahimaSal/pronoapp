@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
-import type { LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '../types/league.types';
+import type { LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '@matchflair/shared-types/league.types';
 import { BackButton } from '../components/atoms';
 
 type CategoryTab = 'BASE' | 'BONUS_MATCH' | 'MULTIPLIER' | 'PENALTY';

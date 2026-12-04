@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { League, LeagueMember, AvailableCompetition, LeagueRuleView, LeagueRuleOverride } from '../types/league.types';
+import type { League, LeagueMember, AvailableCompetition, LeagueRuleView, LeagueRuleOverride } from '@matchflair/shared-types/league.types';
 
 class LeaguesService {
   async createLeague(data: {
@@ -9,7 +9,7 @@ class LeaguesService {
     maxMembers?: number;
     competitionIds?: string[];
     scoringPreset?: string;
-    rules?: import('../types/league.types').LeagueRuleOverride[];
+    rules?: import('@matchflair/shared-types/league.types').LeagueRuleOverride[];
   }): Promise<League> {
     return apiService.post<League>('/api/leagues', {
       name: data.name,
@@ -22,7 +22,7 @@ class LeaguesService {
     });
   }
 
-  async getGlobalRules(): Promise<import('../types/league.types').LeagueRuleView[]> {
+  async getGlobalRules(): Promise<import('@matchflair/shared-types/league.types').LeagueRuleView[]> {
     return apiService.get('/api/leagues/rules/global');
   }
 

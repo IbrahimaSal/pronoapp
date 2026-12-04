@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { Sport, Competition, Season } from '../types/sport.types';
+import type { Sport, Competition, Season } from '@matchflair/shared-types/sport.types';
 
 class SportsService {
   async getSports(): Promise<Sport[]> {

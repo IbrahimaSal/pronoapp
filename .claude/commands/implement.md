@@ -43,7 +43,7 @@ Diff schéma, nom migration, `migrate status` propre, repositories en place. Sin
 ## Phase 3 — Contrat
 
 1. DTOs back (`request.dto.ts` + `response.dto.ts`) avec `class-validator`.
-2. Types mobile dupliqués dans `mobile/src/types/`.
+2. Types de contrat dans `libs/shared/types` (`@matchflair/shared-types/<fichier>`), lus par le mobile et le web.
 3. Section `## Contrat API` ajoutée à `docs/us/<TICKET>.md` (verbe + path + JSON ex. + codes erreur).
 4. **Si le mobile consomme un nouveau champ d'un endpoint existant** (pas de nouvel endpoint) → lire le return type du service API + le mapping repo → service pour confirmer que le champ est bien émis. Une interface mobile peut déclarer un champ que l'API n'envoie jamais — TypeScript ne détecte pas ce désalignement.
 

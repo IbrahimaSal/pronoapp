@@ -20,7 +20,7 @@ import { BottomNav } from '../components/organisms/BottomNav';
 import { colors } from '../theme/colors';
 import { spacing, radius } from '../theme/spacing';
 import { useAvatar } from '../contexts/AvatarContext';
-import type { User } from '../types/auth.types';
+import type { User } from '@matchflair/shared-types/auth.types';
 
 type RootStackParamList = {
   AuthChoice: undefined;

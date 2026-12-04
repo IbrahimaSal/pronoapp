@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../theme/colors';
 import { radius, spacing } from '../../theme/spacing';
 import { typography } from '../../theme/typography';
-import type { BreakdownEntry } from '../../types/prediction.types';
+import type { BreakdownEntry } from '@matchflair/shared-types/prediction.types';
 
 interface RuleRowProps {
   entry: BreakdownEntry;

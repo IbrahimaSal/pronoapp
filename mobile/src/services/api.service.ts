@@ -1,7 +1,7 @@
 import { API_CONFIG } from '../config/api.config';
 import { tokenStorage } from '../utils/tokenStorage';
 import { navigateToAuth } from '../utils/navigationRef';
-import type { ApiError } from '../types/auth.types';
+import type { ApiError } from '@matchflair/shared-types/auth.types';
 
 // Endpoints qui ne doivent JAMAIS déclencher un refresh
 const NO_REFRESH_PATHS = [

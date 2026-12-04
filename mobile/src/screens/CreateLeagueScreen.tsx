@@ -15,9 +15,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { leaguesService } from '../services/leagues.service';
-import type { AvailableCompetition, LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '../types/league.types';
+import type { AvailableCompetition, LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '@matchflair/shared-types/league.types';
 import { BackButton } from '../components/atoms';
-import { translateCompetition, translateCountry } from '../i18n';
+import { translateCompetition, translateCountry } from '@matchflair/i18n';
 
 // ─── Preset definitions ───────────────────────────────────────────────────────
 

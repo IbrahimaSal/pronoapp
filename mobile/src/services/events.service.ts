@@ -1,5 +1,5 @@
 import { apiService } from './api.service';
-import type { EventDetail } from '../types/event.types';
+import type { EventDetail } from '@matchflair/shared-types/event.types';
 
 export interface CompetitionPlayer {
   name: string;

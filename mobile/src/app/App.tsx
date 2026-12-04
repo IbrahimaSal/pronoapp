@@ -38,7 +38,7 @@ import AdminBadgesScreen from '../screens/AdminBadgesScreen';
 import AdminBadgeEditScreen from '../screens/AdminBadgeEditScreen';
 import EditProfileScreen from '../screens/EditProfileScreen';
 import type { AdminBadge, AdminScoringRule } from '../services/admin.service';
-import type { PredictionListItem } from '../types/prediction.types';
+import type { PredictionListItem } from '@matchflair/shared-types/prediction.types';
 
 // Suppress react-native-screens warning with RN 0.79.x
 const originalWarn = console.warn;
