@@ -1,7 +1,7 @@
 // TU, TDD (US-101) : matchs d'une compétition groupés par jour à l'heure de Paris, jour affiché par défaut.
 
 import { describe, expect, it } from 'vitest';
-import { groupMatchesByDay, isDayKey, parisDayKey, pickDefaultDay } from './match-days';
+import { groupMatchesByDay, isDayKey, parisDayKey, pickDefaultDay, pickNextDay } from './match-days';
 
 const match = (id: string, startsAt: string, status = 'SCHEDULED') => ({ id, startsAt, status });
 
@@ -80,5 +80,35 @@ describe('isDayKey', () => {
     expect(isDayKey('demain')).toBe(false);
     expect(isDayKey(undefined)).toBe(false);
     expect(isDayKey(['2027-01-15'])).toBe(false);
+  });
+});
+
+describe('pickNextDay (journée de ligue)', () => {
+  const NOW = new Date('2027-01-15T12:00:00Z');
+  const day = (key: string, startsAt: string[], hasLive = false, status = 'FINISHED') => ({
+    key,
+    hasLive,
+    matches: startsAt.map((s) => ({ startsAt: s, status: Date.parse(s) > NOW.getTime() ? 'SCHEDULED' : status })),
+  });
+
+  it('prend le jour d\'un match en direct', () => {
+    expect(pickNextDay([day('2027-01-14', ['2027-01-14T20:00:00Z']), day('2027-01-15', [], true)], NOW)).toBe(
+      '2027-01-15',
+    );
+  });
+
+  it('sinon le premier jour avec un match à venir', () => {
+    const days = [day('2027-01-10', ['2027-01-10T20:00:00Z']), day('2027-01-15', ['2027-01-15T10:00:00Z']), day('2027-01-16', ['2027-01-16T20:00:00Z'])];
+    expect(pickNextDay(days, NOW)).toBe('2027-01-16');
+  });
+
+  it('compte comme en direct un match programmé dont le coup d\'envoi est passé', () => {
+    const days = [day('2027-01-15', ['2027-01-15T10:00:00Z'], false, 'SCHEDULED'), day('2027-01-16', ['2027-01-16T20:00:00Z'])];
+    expect(pickNextDay(days, NOW)).toBe('2027-01-15');
+  });
+
+  it('sinon le premier jour', () => {
+    expect(pickNextDay([day('2027-01-10', ['2027-01-10T20:00:00Z'])], NOW)).toBe('2027-01-10');
+    expect(pickNextDay([], NOW)).toBeNull();
   });
 });

@@ -64,3 +64,14 @@ export function pickDefaultDay(days: MatchDay<DatedMatch>[], now: Date): string 
   }
   return best;
 }
+
+// Journée de ligue, comme LeagueMatchdayScreen : le jour d'un match en direct (ou programmé dont le coup d'envoi est
+// passé), sinon le premier jour avec un match à venir, sinon le premier jour.
+export function pickNextDay(days: MatchDay<DatedMatch>[], now: Date): string | null {
+  const time = now.getTime();
+  const started = (m: DatedMatch) => m.status === 'SCHEDULED' && Date.parse(m.startsAt) <= time;
+  const live = days.find((d) => d.hasLive || d.matches.some(started));
+  if (live) return live.key;
+  const next = days.find((d) => d.matches.some((m) => Date.parse(m.startsAt) > time));
+  return next?.key ?? days[0]?.key ?? null;
+}

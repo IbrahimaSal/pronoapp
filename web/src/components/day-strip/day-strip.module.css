@@ -1,0 +1,65 @@
+.days {
+  margin-bottom: var(--space-4);
+}
+
+.dayList {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-1) 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: var(--space-2) var(--space-2);
+  border: 1px solid var(--border-l);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  color: var(--t1);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.day[aria-current='date'] {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--bg);
+}
+
+.dayWeekday,
+.dayMonth {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.dayNumber {
+  font-size: var(--fs-lg);
+  font-weight: 900;
+}
+
+.dayCount {
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--s3);
+  color: var(--t2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.day[aria-current='date'] .dayCount {
+  background: rgba(8, 12, 18, 0.25);
+  color: var(--bg);
+}
+
+.dayCountLive {
+  background: var(--red-dim);
+  color: var(--red-text);
+}

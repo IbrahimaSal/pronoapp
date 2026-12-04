@@ -103,12 +103,34 @@ export const webTexts = {
     sessionExpiree: 'Votre session a expiré, reconnectez-vous',
   },
   // Page protégée provisoire : US-101 la remplace par l'accueil joueur.
+  // Accueil et journée de ligue (US-106) : textes du mobile, sans emoji, passés au vouvoiement.
   accueil: {
     titrePage: 'Accueil',
-    titre: (pseudo: string) => `Bonjour ${pseudo}`,
-    texte: 'Les pronostics arrivent bientôt sur le web. En attendant, ils sont sur Android.',
+    bienvenue: 'Bienvenue',
+    mesLigues: 'Mes ligues',
+    type: { PUBLIC: 'Publique', PRIVATE: 'Privée' } as Record<string, string>,
+    competitions: (n: number) => (n > 1 ? `${n} compétitions` : `${n} compétition`),
+    ouvrir: (ligue: string) => `Ouvrir la journée de ${ligue}`,
+    statut: { live: 'En direct', urgent: 'Urgent', aFaire: 'À faire', aJour: 'À jour' },
+    aucunMatch: 'Aucun match à venir',
+    saisonTerminee: 'Saison terminée',
+    faits: (journee: string) => (journee ? `${journee} — Pronostics faits` : 'Pronostics faits'),
+    manquants: (journee: string, n: number) => {
+      const texte = n > 1 ? `${n} pronostics manquants` : `${n} pronostic manquant`;
+      return journee ? `${journee} — ${texte}` : texte;
+    },
+    matchs: (n: number) => (n > 1 ? `${n} matchs` : `${n} match`),
+    videTitre: 'Aucune ligue',
+    videTexte: 'Créez ou rejoignez une ligue pour commencer',
     android: 'Télécharger pour Android',
     deconnexion: 'Se déconnecter',
+  },
+  journee: {
+    titre: (ligue: string) => `${ligue} · Journée`,
+    retour: 'Accueil',
+    jourVide: 'Aucun match pour cette journée',
+    videTitre: 'Aucun match à venir',
+    videTexte: 'Les prochains matchs de vos compétitions apparaîtront ici',
   },
   // Compétitions, matchs et pronostic (US-101) : textes du mobile, passés au vouvoiement.
   competitions: {
