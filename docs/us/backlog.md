@@ -139,6 +139,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                  | Titre                                                             | Points | Statut                 |
 | ----------------------- | ----------------------------------------------------------------- | ------ | ---------------------- |
+| [US-094](./US-094.md)   | Connexion Microsoft sur le web                                    | 2      | 📋 Backlog — après v1 web |
+| [US-095](./US-095.md)   | Lien d'invitation à une ligue avec aperçu personnalisé            | 3      | 📋 Backlog — après v1 web |
 | [US-085](./US-085.md)   | Niveaux de joueur : Novice, Instinct, Flair, Clairvoyant          | 3      | 📋 Backlog              |
 | [US-074](./US-074.md)   | Vérification visuelle des cas restants d'US-073                   | 1      | 📋 Backlog              |
 | [US-079](./US-079.md)   | Pastille d'initiales lisible quand l'écusson manque               | 1      | 📋 Backlog              |
@@ -241,7 +243,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-093**
+- Dernier US : **US-095**
 - Dernier BUG : **BUG-028**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
