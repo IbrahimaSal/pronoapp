@@ -86,17 +86,17 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-104](./US-104.md) | Web : application installable et passe d'accessibilité | 2 | ✅ Code livré — ⚠️ installation sur appareil, mise en prod |
-| [US-107](./US-107.md) | Web : scores en direct et reprise après la mise en veille | 3 | ✅ Code livré — ⚠️ essai réel et mise en prod |
-| [US-103](./US-103.md) | Web : profil, pseudo et avatar, badges | 5 | ✅ Code livré — ⚠️ mise en prod |
-| [US-108](./US-108.md) | Web : mes pronostics et détail des points | 2 | ✅ Code livré — ⚠️ mise en prod |
-| [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | ✅ Code livré — ⚠️ mise en prod de l'API |
-| [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | ✅ Code livré — ⚠️ mise en prod à faire |
-| [US-110](./US-110.md) | Web : créer une ligue et modifier ses compétitions | 5 | ✅ Code livré — ⚠️ appareil et mise en prod à faire |
-| [US-102](./US-102.md) | Web : mes ligues, rejoindre une ligue et classement | 5 | ✅ Code livré — ⚠️ mise en prod à faire |
-| [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — ⚠️ comparaison Android et mise en prod à faire |
+| [US-104](./US-104.md) | Web : application installable et passe d'accessibilité | 2 | ✅ Code livré — en prod (2026-12-04) — ⚠️ installation sur appareil |
+| [US-107](./US-107.md) | Web : scores en direct et reprise après la mise en veille | 3 | ✅ Code livré — en prod (2026-12-04), direct réel vérifié |
+| [US-103](./US-103.md) | Web : profil, pseudo et avatar, badges | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ parcours connecté à vérifier |
+| [US-108](./US-108.md) | Web : mes pronostics et détail des points | 2 | ✅ Code livré — en prod (2026-12-04) — ⚠️ parcours connecté à vérifier |
+| [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | ✅ Code livré — en prod (2026-12-04) |
+| [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | ✅ Code livré — en prod (2026-12-04) — ⚠️ parcours connecté à vérifier |
+| [US-110](./US-110.md) | Web : créer une ligue et modifier ses compétitions | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ appareil Android |
+| [US-102](./US-102.md) | Web : mes ligues, rejoindre une ligue et classement | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ parcours connecté à vérifier |
+| [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ comparaison Android |
 | [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
-| [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | ✅ Code livré — ⚠️ clavier sur téléphone et mise en prod à faire |
+| [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | ✅ Code livré — en prod (2026-12-04) — ⚠️ clavier sur téléphone |
 | [US-087](./US-087.md) | Déploiement continu vers le nouveau compte AWS (+ secrets de la nouvelle clé d'envoi mobile, repris d'US-089) | 3 | 📋 Backlog |
 | [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
 | [US-091](./US-091.md) | Authentifier les routes d'administration du data-service | 2 | 📋 Backlog — contournement Caddy en place |
