@@ -7,8 +7,10 @@ import { webTexts } from '@matchflair/i18n/web';
 import type { EventDetail } from '@matchflair/shared-types/event.types';
 import type { LeagueWithPredictions, MyPrediction } from '@matchflair/shared-types/prediction.types';
 import { AppShell } from '../../../components/app-shell/app-shell';
+import { LiveProvider, LiveScoreText } from '../../../components/live/live-provider';
 import { Logo } from '../../../components/logo/logo';
 import { ScrollStrip } from '../../../components/scroll-strip/scroll-strip';
+import { liveFixtureIds } from '../../../lib/live/live-url';
 import { predictedScore } from '../../../lib/matches/predicted-score';
 import { PARIS_TZ } from '../../../lib/time-zone';
 import { getLeaguesForMatch, getMatch, getMyPrediction, isUuid } from '../../../server/matches/matches';
@@ -201,67 +203,76 @@ export default async function MatchPage({ params, searchParams }: Props) {
   const competition = translateCompetition(match.competition.name);
   const status = statusLine(match);
   const hasScore = match.homeScore != null && match.awayScore != null;
+  const liveIds = liveFixtureIds([match], now);
   const revealed = now.getTime() >= Date.parse(match.startsAt);
   const { ligue } = await searchParams;
   const activeLeague = leagues.find((l) => l.leagueId === ligue) ?? leagues[0];
 
   return (
     <AppShell active="competitions">
-      <Link href={`/competitions/${match.competition.id}`} className="back-link">
-        <span aria-hidden="true">‹</span> {competition}
-      </Link>
+      <LiveProvider fixtureIds={liveIds}>
+        <Link href={`/competitions/${match.competition.id}`} className="back-link">
+          <span aria-hidden="true">‹</span> {competition}
+        </Link>
 
-      <section className={styles.hero} aria-labelledby="match-titre">
-        <h1 id="match-titre" className="visually-hidden">
-          {texts.titre(home, away)}
-        </h1>
-        <div className={styles.heroTeams}>
-          <div className={styles.heroTeam}>
-            <Logo src={match.homeCompetitor.logoUrl} name={home} size={56} />
-            <span className={styles.heroName}>{home}</span>
+        <section className={styles.hero} aria-labelledby="match-titre">
+          <h1 id="match-titre" className="visually-hidden">
+            {texts.titre(home, away)}
+          </h1>
+          <div className={styles.heroTeams}>
+            <div className={styles.heroTeam}>
+              <Logo src={match.homeCompetitor.logoUrl} name={home} size={56} />
+              <span className={styles.heroName}>{home}</span>
+            </div>
+            <p className={hasScore || liveIds.length > 0 ? styles.heroScore : styles.heroPending}>
+              {liveIds.length > 0 ? (
+                <LiveScoreText fixtureId={match.id} home={match.homeScore} away={match.awayScore} />
+              ) : hasScore ? (
+                `${match.homeScore} – ${match.awayScore}`
+              ) : (
+                webTexts.carteMatch.contre
+              )}
+            </p>
+            <div className={styles.heroTeam}>
+              <Logo src={match.awayCompetitor.logoUrl} name={away} size={56} />
+              <span className={styles.heroName}>{away}</span>
+            </div>
           </div>
-          <p className={hasScore ? styles.heroScore : styles.heroPending}>
-            {hasScore ? `${match.homeScore} – ${match.awayScore}` : webTexts.carteMatch.contre}
-          </p>
-          <div className={styles.heroTeam}>
-            <Logo src={match.awayCompetitor.logoUrl} name={away} size={56} />
-            <span className={styles.heroName}>{away}</span>
-          </div>
-        </div>
-        <p className={`${styles.heroStatus} ${styles[`status_${status.tone}`]}`}>{status.text}</p>
-      </section>
-
-      <MyPronoBand match={match} prediction={prediction} now={now} />
-
-      {activeLeague ? (
-        <section aria-labelledby="ligues">
-          <h2 id="ligues" className="visually-hidden">
-            {texts.ligues}
-          </h2>
-          {leagues.length > 1 ? (
-            <ScrollStrip label={texts.ligues} className={styles.tabs}>
-              <ul className={styles.tabList}>
-                {leagues.map((league) => (
-                  <li key={league.leagueId}>
-                    <Link
-                      href={`${path}?ligue=${league.leagueId}`}
-                      className={styles.tab}
-                      aria-current={league.leagueId === activeLeague.leagueId ? 'page' : undefined}
-                      scroll={false}
-                      replace
-                    >
-                      {league.leagueName}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </ScrollStrip>
-          ) : (
-            <p className={styles.singleLeague}>{activeLeague.leagueName}</p>
-          )}
-          <LeaguePanel league={activeLeague} revealed={revealed} live={match.status === 'LIVE'} />
+          <p className={`${styles.heroStatus} ${styles[`status_${status.tone}`]}`}>{status.text}</p>
         </section>
-      ) : null}
+
+        <MyPronoBand match={match} prediction={prediction} now={now} />
+
+        {activeLeague ? (
+          <section aria-labelledby="ligues">
+            <h2 id="ligues" className="visually-hidden">
+              {texts.ligues}
+            </h2>
+            {leagues.length > 1 ? (
+              <ScrollStrip label={texts.ligues} className={styles.tabs}>
+                <ul className={styles.tabList}>
+                  {leagues.map((league) => (
+                    <li key={league.leagueId}>
+                      <Link
+                        href={`${path}?ligue=${league.leagueId}`}
+                        className={styles.tab}
+                        aria-current={league.leagueId === activeLeague.leagueId ? 'page' : undefined}
+                        scroll={false}
+                        replace
+                      >
+                        {league.leagueName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollStrip>
+            ) : (
+              <p className={styles.singleLeague}>{activeLeague.leagueName}</p>
+            )}
+            <LeaguePanel league={activeLeague} revealed={revealed} live={match.status === 'LIVE'} />
+          </section>
+        ) : null}
+      </LiveProvider>
     </AppShell>
   );
 }

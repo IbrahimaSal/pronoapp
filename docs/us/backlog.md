@@ -86,6 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-107](./US-107.md) | Web : scores en direct et reprise après la mise en veille | 3 | ✅ Code livré — ⚠️ essai réel et mise en prod |
 | [US-103](./US-103.md) | Web : profil, pseudo et avatar, badges | 5 | ✅ Code livré — ⚠️ mise en prod |
 | [US-108](./US-108.md) | Web : mes pronostics et détail des points | 2 | ✅ Code livré — ⚠️ mise en prod |
 | [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | ✅ Code livré — ⚠️ mise en prod de l'API |

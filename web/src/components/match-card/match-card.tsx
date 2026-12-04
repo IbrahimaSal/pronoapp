@@ -8,6 +8,7 @@ import { liveIndicator, matchCardState, oddsPercentages } from '../../lib/matche
 import { predictedScore } from '../../lib/matches/predicted-score';
 import { PARIS_TZ } from '../../lib/time-zone';
 import { Countdown } from '../countdown/countdown';
+import { LiveScoreText } from '../live/live-provider';
 import { Logo } from '../logo/logo';
 import { QuickPrediction } from './quick-prediction';
 import styles from './match-card.module.css';
@@ -76,8 +77,14 @@ export function MatchCard({
       ) : (
         <div className={styles.teams}>
           {homeTeam}
-          <span className={hasScore ? `${styles.score} ${live ? styles.scoreLive : ''}` : styles.scorePending}>
-            {hasScore ? `${match.homeScore} – ${match.awayScore}` : texts.contre}
+          <span className={hasScore || live ? `${styles.score} ${live ? styles.scoreLive : ''}` : styles.scorePending}>
+            {live ? (
+              <LiveScoreText fixtureId={match.id} home={match.homeScore} away={match.awayScore} />
+            ) : hasScore ? (
+              `${match.homeScore} – ${match.awayScore}`
+            ) : (
+              texts.contre
+            )}
           </span>
           {awayTeam}
         </div>

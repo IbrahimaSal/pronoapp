@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { webTexts } from '@matchflair/i18n/web';
 import { AppShell } from '../../../components/app-shell/app-shell';
 import { DayStrip } from '../../../components/day-strip/day-strip';
+import { LiveProvider } from '../../../components/live/live-provider';
+import { liveFixtureIds } from '../../../lib/live/live-url';
 import { MatchCard } from '../../../components/match-card/match-card';
 import { groupMatchesByDay, isDayKey, pickNextDay } from '../../../lib/matches/match-days';
 import { getLeague, getLeagueMatches } from '../../../server/leagues/leagues';
@@ -76,18 +78,20 @@ export default async function LeaguePage({ params, searchParams }: Props) {
           />
           <h2 className="visually-hidden">{webTexts.competitions.matchsDuJour}</h2>
           {selected ? (
-            <ul className={styles.matches}>
-              {selected.matches.map((match) => (
-                <li key={match.id}>
-                  <MatchCard
-                    match={match}
-                    prediction={predictions[match.id]}
-                    now={now}
-                    returnPath={`${path}?jour=${selectedKey}`}
-                  />
-                </li>
-              ))}
-            </ul>
+            <LiveProvider fixtureIds={liveFixtureIds(selected.matches, now)}>
+              <ul className={styles.matches}>
+                {selected.matches.map((match) => (
+                  <li key={match.id}>
+                    <MatchCard
+                      match={match}
+                      prediction={predictions[match.id]}
+                      now={now}
+                      returnPath={`${path}?jour=${selectedKey}`}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </LiveProvider>
           ) : (
             <p className={styles.empty}>{texts.jourVide}</p>
           )}
