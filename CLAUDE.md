@@ -11,7 +11,7 @@
 ## Infrastructure AWS (infra/)
 
 - **Région** : eu-west-3 (Paris)
-- **Instance** : t3.micro (free tier — PAS t2.micro en eu-west-3)
+- **Instance** : t3.small (2 Go, crédits CPU `standard`, hors free tier — passée de t3.micro par US-096)
 - **Elastic IP** : 15.237.90.56
 - **ECR** : 813176029343.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-api
 - **SSH** : `ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56`

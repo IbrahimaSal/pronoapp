@@ -177,6 +177,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-096](./US-096.md) | Passer l'instance de production en t3.small (crédits CPU standard) | 1 | 2026-12-04 |
 | [US-089](./US-089.md) | Application en configuration de production — dérogation, workflow CI reporté à US-087 | 3 | 2026-12-03 |
 | [US-088](./US-088.md) | Base Neon en production : baseline et rattrapage des données — aucun rattrapage nécessaire | 2 | 2026-12-03 |
 | [US-086](./US-086.md) | Serveur de production : HTTPS, Redis, API et data-service sur AWS | 5 | 2026-12-03 |
@@ -243,7 +244,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-095**
+- Dernier US : **US-096**
 - Dernier BUG : **BUG-028**
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001

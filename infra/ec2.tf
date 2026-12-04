@@ -61,7 +61,7 @@ data "aws_ami" "amazon_linux" {
 # --- EC2 Instance ---
 resource "aws_instance" "app" {
   ami                    = data.aws_ami.amazon_linux.id
-  instance_type          = "t3.micro"
+  instance_type          = var.instance_type
   key_name               = aws_key_pair.app.key_name
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.app.id]
@@ -69,6 +69,11 @@ resource "aws_instance" "app" {
 
   # First boot only: swap, Docker, Compose plugin. The stack itself is deployed from deploy/ (see update.sh).
   user_data = file("${path.module}/../deploy/bootstrap.sh")
+
+  # T3 defaults to "unlimited", which bills sustained CPU above baseline: standard caps the bill (throttles instead).
+  credit_specification {
+    cpu_credits = "standard"
+  }
 
   root_block_device {
     volume_size = 30

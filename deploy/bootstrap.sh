@@ -15,7 +15,7 @@ APP_USER=ec2-user
 exec > >(tee -a /var/log/matchflair-bootstrap.log) 2>&1
 echo "=== bootstrap start: $(date) ==="
 
-# --- Swap (the t3.micro has 1 GB of RAM) ---
+# --- Swap (the t3.small has 2 GB of RAM) ---
 if ! swapon --show=NAME --noheadings | grep -qx "$SWAP_FILE"; then
   if [ ! -f "$SWAP_FILE" ]; then
     dd if=/dev/zero of="$SWAP_FILE" bs=1M count="$SWAP_SIZE_MB" status=none
