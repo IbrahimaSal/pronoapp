@@ -1,3 +1,4 @@
+import { buildPredictionPayload } from '@matchflair/format';
 import { apiService } from './api.service';
 import type {
   EventPredictionStatus,
@@ -15,6 +16,18 @@ class PredictionsService {
       fixtureId: eventId,
       prediction,
     });
+  }
+
+  // L'API remplace tout le pronostic : sans relecture, le prono rapide effacerait les bonus du formulaire complet
+  // (BUG-029). Une relecture en échec lève l'erreur plutôt que d'envoyer le score seul.
+  async submitQuickPrediction(
+    eventId: string,
+    score: { homeScore: number; awayScore: number },
+  ): Promise<ReturnType<typeof buildPredictionPayload>> {
+    const existing = await this.getFixturePrediction(eventId);
+    const prediction = buildPredictionPayload(score.homeScore, score.awayScore, existing?.prediction ?? null);
+    await this.createPrediction(eventId, prediction);
+    return prediction;
   }
 
   async getMyPredictionsList(filters: {

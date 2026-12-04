@@ -1,11 +1,12 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { buildPredictionPayload } from '@matchflair/format';
 import { webTexts } from '@matchflair/i18n/web';
 import type { MyPrediction } from '@matchflair/shared-types/prediction.types';
 import { globalPrediction, isUuid, myPredictionPath } from '../../../../server/matches/matches';
 import { predictionErrorKind } from '../../../../server/predictions/prediction-error';
-import { buildPredictionPayload, parseScore } from '../../../../server/predictions/prediction-payload';
+import { parseScore } from '../../../../server/predictions/prediction-payload';
 import { ApiRequestError, ServiceUnavailableError } from '../../../../server/session/errors';
 import { callApiInAction, requireUserInAction } from '../../../../server/session/session';
 

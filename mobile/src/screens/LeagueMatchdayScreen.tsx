@@ -237,10 +237,10 @@ const LeagueMatchdayScreen: React.FC = () => {
   }, [selectedMatchday, groups, loadData]);
 
   const handleQuickSubmit = useCallback(async (eventId: string, prediction: { homeScore: number; awayScore: number }) => {
-    await predictionsService.createPrediction(eventId, prediction);
+    const sent = await predictionsService.submitQuickPrediction(eventId, prediction);
     setPronoMap((prev) => ({
       ...prev,
-      [eventId]: { prediction, submittedAt: new Date().toISOString(), pointsEarned: null },
+      [eventId]: { prediction: sent, submittedAt: new Date().toISOString(), pointsEarned: null },
     }));
   }, []);
 

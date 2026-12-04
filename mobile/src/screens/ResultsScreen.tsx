@@ -218,8 +218,8 @@ const ResultsScreen: React.FC = () => {
   };
 
   const handleQuickSubmit = useCallback(async (eventId: string, prediction: { homeScore: number; awayScore: number }) => {
-    await predictionsService.createPrediction(eventId, prediction);
-    setPredictions(prev => ({ ...prev, [eventId]: { prediction } }));
+    const sent = await predictionsService.submitQuickPrediction(eventId, prediction);
+    setPredictions(prev => ({ ...prev, [eventId]: { prediction: sent } }));
   }, []);
 
   return (

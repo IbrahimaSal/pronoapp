@@ -86,6 +86,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
+| [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | 📋 Backlog |
 | [US-087](./US-087.md) | Déploiement continu vers le nouveau compte AWS (+ secrets de la nouvelle clé d'envoi mobile, repris d'US-089) | 3 | 📋 Backlog |
 | [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
 | [US-091](./US-091.md) | Authentifier les routes d'administration du data-service | 2 | 📋 Backlog — contournement Caddy en place |
@@ -270,8 +272,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-105** (US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web, US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101)
-- Dernier BUG : **BUG-028**
+- Dernier US : **US-109** (US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web, US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web)
+- Dernier BUG : **BUG-029**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
