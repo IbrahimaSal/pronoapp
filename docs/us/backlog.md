@@ -86,6 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-110](./US-110.md) | Web : créer une ligue et modifier ses compétitions | 5 | 📋 Backlog — prochain |
 | [US-102](./US-102.md) | Web : mes ligues, rejoindre une ligue et classement | 5 | ✅ Code livré — ⚠️ mise en prod à faire |
 | [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — ⚠️ comparaison Android et mise en prod à faire |
 | [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
