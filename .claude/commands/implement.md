@@ -6,7 +6,7 @@ Tu reçois un numéro de ticket (ex: `US-050`) et tu l'implémentes end-to-end e
 
 ## Stack
 
-NestJS (API 3000, data-service 3001) · Prisma 6 · PostgreSQL Neon · React Native Hermes · NX + pnpm (jamais npx) · Jest + Supertest.
+NestJS (API 3000, data-service 3001) · Prisma 6 · PostgreSQL Neon · React Native Hermes · Next.js (web) · NX + pnpm (jamais npx) · Jest + Supertest.
 
 ## Skills mobilisés
 
@@ -17,6 +17,7 @@ NestJS (API 3000, data-service 3001) · Prisma 6 · PostgreSQL Neon · React Nat
 | 3 Contrat | — | — |
 | 4 Backend | `/back-impl` | `/api-guards` si auth/rôles |
 | 5 Mobile | `/mobile-impl` | `/mobile-ui` si UI atomic fine |
+| 5 bis Web | `/web-impl` | `frontend-design` si mise en page desktop ou textes |
 | 6 Intégration | — | — |
 | 7 Clôture | `/simplify`, `/commit`, `/validate` | `/security-review` si auth/admin |
 
@@ -57,9 +58,13 @@ Contrat figé avant tout code service/écran. Casse silencieuse back↔mobile é
 
 `/mobile-impl`. Si atomic UI fine → `/mobile-ui`. **Vérification visuelle obligatoire** sur device (cf. `/mobile-impl`).
 
+## Phase 5 bis — Web
+
+Si le ticket touche l'app web : `/web-impl`. Mise en page desktop ou textes → `frontend-design`. **Vérification visuelle obligatoire** (cf. `/web-impl`).
+
 ## Phase 6 — Intégration end-to-end
 
-Exécuter le **guide de test rédigé en Phase 1** — backend + mobile lancés, utilisateur réel.
+Exécuter le **guide de test rédigé en Phase 1** — backend + mobile et/ou web lancés, utilisateur réel.
 
 ### 🚪 Gate 3
 Tous les CA validés en condition réelle. Captures jointes. Aucun crash, aucun spinner infini. Divergence → retour à la phase concernée, pas de raccourci.
