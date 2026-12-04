@@ -5,9 +5,12 @@ export const webTexts = {
     nom: 'MatchFlair',
     motMatch: 'MATCH',
     motFlair: 'FLAIR',
+    // Manifeste de l'application installable (US-104).
+    description: 'Pronostics de football entre amis : ligues, classements et scores en direct.',
   },
   navigation: {
     principale: 'Navigation principale',
+    allerAuContenu: 'Aller au contenu',
     accueil: 'Accueil',
     classement: 'Classement',
     competitions: 'Compétitions',

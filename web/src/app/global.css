@@ -1,5 +1,5 @@
 /* Jetons de mobile/src/theme, avec les corrections WCAG AA de la conception web :
-   --t3 sert au texte (4,5:1 minimum sur bg, s1 et s2), --t3-deco garde la teinte du mobile pour les bordures ;
+   --t3 sert au texte (4,5:1 minimum sur bg, s1, s2 et s3 : relevé de #7889a3 en US-104, 4,11:1 sur les cartes), --t3-deco garde la teinte du mobile pour les bordures ;
    --red-text sert aux petits textes rouges. */
 :root {
   --bg: #080c12;
@@ -11,7 +11,7 @@
 
   --t1: #f1f5f9;
   --t2: #94a3b8;
-  --t3: #7889a3;
+  --t3: #8293ad;
   --t3-deco: #4b5e78;
 
   --cyan: #00e5ff;
@@ -104,6 +104,24 @@ svg {
   outline: 2px solid var(--cyan);
   outline-offset: 3px;
   border-radius: 4px;
+}
+
+/* Lien d'évitement (WCAG 2.4.1) : premier arrêt de tabulation, visible seulement au focus. */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--cyan);
+  color: var(--bg);
+  font-weight: 800;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
 }
 
 /* Titre ou libellé lu par les lecteurs d'écran, sans place à l'écran. */

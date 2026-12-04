@@ -86,6 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-104](./US-104.md) | Web : application installable et passe d'accessibilité | 2 | ✅ Code livré — ⚠️ installation sur appareil, mise en prod |
 | [US-107](./US-107.md) | Web : scores en direct et reprise après la mise en veille | 3 | ✅ Code livré — ⚠️ essai réel et mise en prod |
 | [US-103](./US-103.md) | Web : profil, pseudo et avatar, badges | 5 | ✅ Code livré — ⚠️ mise en prod |
 | [US-108](./US-108.md) | Web : mes pronostics et détail des points | 2 | ✅ Code livré — ⚠️ mise en prod |
@@ -280,7 +281,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-111** (US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
+- Dernier US : **US-111** (US-102 à US-104 et US-106 à US-111 rédigés et livrés le 2026-12-04 ; US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
 - Dernier BUG : **BUG-030**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**

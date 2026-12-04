@@ -88,8 +88,9 @@
   background: var(--s3);
 }
 
+/* Bord en pointillés plutôt qu'une opacité réduite, qui ferait passer le texte sous 4,5:1. */
 .inactive {
-  opacity: 0.75;
+  border-style: dashed;
 }
 
 .state {

@@ -213,6 +213,9 @@ Classement. Sur ordinateur, journée et classement côte à côte dans le détai
 
 **Ticket :** US-104 · web · 2 points · dépend des étapes 6, 7 et 8
 
+> **2026-12-04** : étapes 6 à 9 livrées en code (US-101 à US-104, US-106 à US-111) ; restent les vérifications sur
+> appareil et la mise en production.
+
 - [ ] Manifeste et icônes dérivées du logo ; installation vérifiée sur Chrome Android et Safari iOS (ajout à l'écran
       d'accueil, ouverture en plein écran).
 - [ ] Parcours complet au clavier sur ordinateur : connexion, ligue, pronostic.

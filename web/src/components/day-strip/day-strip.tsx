@@ -29,16 +29,19 @@ export function DayStrip({
   selectedKey: string | null;
 }) {
   return (
-    <ScrollStrip label={label} className={styles.days}>
+    <ScrollStrip label={label} className={styles.days} roving>
       <ul className={styles.dayList}>
-        {days.map((day) => {
+        {days.map((day, index) => {
           const text = dayLabel(day.key);
+          // Un seul jour dans l'ordre de tabulation : le jour affiché (ou le premier) ; les flèches font le reste.
+          const current = day.key === selectedKey || (selectedKey === null && index === 0);
           return (
             <li key={day.key}>
               <Link
                 href={`${basePath}?jour=${day.key}`}
                 className={styles.day}
                 aria-current={day.key === selectedKey ? 'date' : undefined}
+                tabIndex={current ? 0 : -1}
                 scroll={false}
                 replace
               >

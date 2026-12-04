@@ -273,7 +273,7 @@
 }
 
 .locked {
-  opacity: 0.7;
+  border-style: dashed;
 }
 
 .rarity {

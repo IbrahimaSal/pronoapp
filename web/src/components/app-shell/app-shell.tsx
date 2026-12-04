@@ -55,6 +55,9 @@ export function AppShell({
   const texts = webTexts.navigation;
   return (
     <div className={aside ? `${styles.shell} ${styles.withAside}` : styles.shell}>
+      <a href="#contenu" className="skip-link">
+        {texts.allerAuContenu}
+      </a>
       <nav className={styles.nav} aria-label={texts.principale}>
         <div className={styles.navBrand}>
           <Brand size="sm" />
@@ -85,7 +88,7 @@ export function AppShell({
           ))}
         </ul>
       </nav>
-      <main className={styles.main}>
+      <main id="contenu" tabIndex={-1} className={styles.main}>
         <div className={styles.content}>{children}</div>
       </main>
       {aside ? <aside className={styles.aside}>{aside}</aside> : null}
