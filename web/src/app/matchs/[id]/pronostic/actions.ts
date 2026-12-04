@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { buildPredictionPayload } from '@matchflair/format';
 import { webTexts } from '@matchflair/i18n/web';
 import type { MyPrediction } from '@matchflair/shared-types/prediction.types';
+import { safeReturnPath } from '../../../../server/auth/return-path';
 import { globalPrediction, isUuid, myPredictionPath } from '../../../../server/matches/matches';
 import { predictionErrorKind } from '../../../../server/predictions/prediction-error';
 import { parseScore } from '../../../../server/predictions/prediction-payload';
@@ -18,15 +19,22 @@ export type SavePredictionState =
   | { status: 'ferme' }
   | { status: 'erreur'; message: string };
 
-// Appelable sans passer par la page : la session est vérifiée d'abord, chaque champ est revalidé. Une session
-// expirée lève la redirection de callApiInAction, qui ne doit pas être interceptée ici.
+// Appelable sans passer par la page : la session est vérifiée d'abord, chaque champ est revalidé, l'adresse de
+// retour n'est suivie que si c'est un chemin interne. Une session expirée lève la redirection de
+// callApiInAction, qui ne doit pas être interceptée ici.
 export async function savePredictionAction(
   _previous: SavePredictionState,
   formData: FormData,
 ): Promise<SavePredictionState> {
   const matchId = formData.get('match');
   const valid = typeof matchId === 'string' && isUuid(matchId);
-  const returnPath = valid ? `/matchs/${matchId}/pronostic` : '/competitions';
+  // `retour` : liste d'où vient un prono rapide (US-109), à retrouver après une session expirée.
+  const retour = formData.get('retour');
+  const returnPath = !valid
+    ? '/competitions'
+    : typeof retour === 'string' && retour !== ''
+      ? safeReturnPath(retour)
+      : `/matchs/${matchId}/pronostic`;
   await requireUserInAction(returnPath);
   if (!valid) return { status: 'erreur', message: errors.generique };
 

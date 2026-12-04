@@ -130,7 +130,12 @@ export default async function CompetitionPage({ params, searchParams }: Props) {
           <ul className={styles.matches}>
             {selected?.matches.map((match) => (
               <li key={match.id}>
-                <MatchCard match={match} prediction={predictions[match.id]} now={now} />
+                <MatchCard
+                  match={match}
+                  prediction={predictions[match.id]}
+                  now={now}
+                  returnPath={`${path}?jour=${selectedKey}`}
+                />
               </li>
             ))}
           </ul>

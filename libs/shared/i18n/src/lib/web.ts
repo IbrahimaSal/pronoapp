@@ -147,6 +147,12 @@ export const webTexts = {
     },
     cotes: { victoire: 'Vict.', nul: 'Nul' },
     cotesLibelle: 'Probabilités des bookmakers',
+    detail: (domicile: string, exterieur: string) => `Détail du match ${domicile} – ${exterieur}`,
+    rapide: {
+      enregistrement: 'Enregistrement…',
+      enregistre: 'Prono enregistré',
+      misAJour: 'Prono mis à jour',
+    },
   },
   detailMatch: {
     titre: (domicile: string, exterieur: string) => `${domicile} vs ${exterieur}`,
