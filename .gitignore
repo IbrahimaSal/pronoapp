@@ -123,3 +123,8 @@ vite.config.*.timestamp*
 vitest.config.*.timestamp*
 # Built APK served by the public site (deploy/site), never committed
 deploy/site/*.apk
+
+# Next.js
+.next
+out
+*.tsbuildinfo

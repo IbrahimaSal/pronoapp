@@ -1,0 +1,150 @@
+/* Téléphone d'abord : onglets fixés en bas, contenu pleine largeur. */
+.shell {
+  min-height: 100dvh;
+}
+
+.nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  border-top: 1px solid var(--border);
+  background: var(--s1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.navBrand {
+  display: none;
+}
+
+.navList {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--tabbar-height);
+  padding: var(--space-2) 0;
+  color: var(--t3);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.navLink:hover {
+  color: var(--t1);
+}
+
+.navLink[aria-current='page'] {
+  color: var(--cyan);
+}
+
+.navIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+
+/* Texte agrandi (zoom 200 %) : le libellé reste dans son onglet, coupé par une ellipse ; le nom accessible du lien
+   reste complet. */
+.navLabel {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.main {
+  min-width: 0;
+  padding: var(--space-6) var(--space-4) calc(var(--tabbar-height) + var(--space-6) + env(safe-area-inset-bottom));
+}
+
+.content {
+  max-width: var(--reading-width);
+  margin: 0 auto;
+}
+
+.aside {
+  display: none;
+}
+
+/* Tablette : barre latérale, plus d'onglets en bas. */
+@media (min-width: 640px) {
+  .shell {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .nav {
+    position: sticky;
+    top: 0;
+    inset: auto;
+    align-self: start;
+    height: 100dvh;
+    padding: var(--space-6) var(--space-3);
+    border-top: 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .navBrand {
+    display: block;
+    padding: 0 var(--space-1) var(--space-8);
+  }
+
+  .navList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .navLink {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: var(--touch);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--t2);
+  }
+
+  .navLink[aria-current='page'] {
+    background: var(--cyan-dim);
+  }
+
+  .navLabel {
+    font-size: var(--fs-base);
+    font-weight: 600;
+  }
+
+  .main {
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+/* Ordinateur : panneau annexe à droite, contenu à largeur de lecture. */
+@media (min-width: 1024px) {
+  .shell.withAside {
+    grid-template-columns: 15rem minmax(0, 1fr) 20rem;
+  }
+
+  .aside {
+    display: block;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: var(--space-8) var(--space-6);
+    border-left: 1px solid var(--border);
+  }
+}

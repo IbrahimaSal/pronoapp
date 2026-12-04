@@ -21,12 +21,19 @@ live.matchflair.app {
 	}
 }
 
-# Public site: landing page, APK download, privacy policy. Static files live in /opt/matchflair/site.
+# Web app (Next.js). Only the APK is still served from /opt/matchflair/site, by Caddy itself.
 matchflair.app {
 	encode gzip zstd
-	root * /srv/site
-	header /*.apk Content-Type application/vnd.android.package-archive
-	file_server
+
+	handle /matchflair.apk {
+		root * /srv/site
+		header Content-Type application/vnd.android.package-archive
+		file_server
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
 }
 
 www.matchflair.app {

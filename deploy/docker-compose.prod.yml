@@ -1,5 +1,5 @@
-# MatchFlair production stack (AWS t3.small, 2 GB RAM + 2 GB swap). Memory limits leave ~850 MB for the
-# upcoming web container and the OS.
+# MatchFlair production stack (AWS t3.small, 2 GB RAM + 2 GB swap). Memory limits total ~1.3 GB and leave ~600 MB
+# for the OS.
 # Lives in /opt/matchflair next to its .env (see .env.example). Only Caddy is published: Redis, the API and the
 # data-service are reachable on the internal Docker network only.
 name: matchflair
@@ -70,6 +70,21 @@ services:
     mem_limit: 384m
     logging: *default-logging
 
+  # Next.js app (matchflair.app). Holds no state yet; the session (US-100) will live in Redis.
+  # The image defines its own HEALTHCHECK on /android.
+  # Memory measured in production (US-099, static pages only): 35 MB at rest, 40 MB after 200 requests. 256m keeps
+  # a 6x margin for the server-rendered screens and the Redis session of US-100 to US-103: measure again then.
+  web:
+    image: ${ECR_REGISTRY}/pronoapp-web:${WEB_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NODE_OPTIONS: --max-old-space-size=192
+    mem_limit: 256m
+    logging: *default-logging
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
@@ -85,6 +100,7 @@ services:
     depends_on:
       - api
       - data-service
+      - web
     mem_limit: 128m
     logging: *default-logging
 

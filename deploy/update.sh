@@ -1,6 +1,7 @@
 #!/bin/bash
 # Pulls the images from ECR and (re)starts the stack. Run on the instance from /opt/matchflair.
-# Usage: ./update.sh [api_tag] [data_service_tag]   (tags default to API_TAG / DATA_SERVICE_TAG, then "latest")
+# Usage: ./update.sh [api_tag] [data_service_tag] [web_tag]
+#        (tags default to API_TAG / DATA_SERVICE_TAG / WEB_TAG, then "latest")
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,6 +13,7 @@ aws ecr get-login-password --region "$REGION" | docker login --username AWS --pa
 
 export API_TAG="${1:-${API_TAG:-latest}}"
 export DATA_SERVICE_TAG="${2:-${DATA_SERVICE_TAG:-latest}}"
+export WEB_TAG="${3:-${WEB_TAG:-latest}}"
 
 docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d --remove-orphans

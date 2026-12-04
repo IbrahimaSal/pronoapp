@@ -17,6 +17,7 @@
     "paths": {
       "@matchflair/shared-types/*": ["libs/shared/types/src/lib/*"],
       "@matchflair/i18n": ["libs/shared/i18n/src/index.ts"],
+      "@matchflair/i18n/web": ["libs/shared/i18n/src/lib/web.ts"],
       "@matchflair/format": ["libs/shared/format/src/index.ts"]
     }
   },

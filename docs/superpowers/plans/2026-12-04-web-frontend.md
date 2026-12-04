@@ -137,11 +137,11 @@ i18n (depuis `mobile/src/i18n`), formats (depuis `mobile/src/utils/dateFormat.ts
 sur téléphone, barre latérale à partir de 640 px, panneau annexe à partir de 1024 px), la page `/android` (reprise
 de `deploy/site/index.html`), une page `/connexion` sans logique, les pages d'erreur et d'introuvable.
 
-- [ ] `pnpm nx build web` passe, l'image tourne dans le compose, `https://matchflair.app/android` affiche la page de
+- [x] `pnpm nx build web` passe, l'image tourne dans le compose, `https://matchflair.app/android` affiche la page de
       téléchargement, `/matchflair.apk` télécharge toujours le même fichier (même sha256).
-- [ ] Gabarit vérifié à 320, 360, 768 et 1440 px : aucun défilement horizontal (point de vigilance 3).
-- [ ] Mémoire du conteneur web mesurée sous charge légère et limite fixée dans le compose.
-- [ ] Commit.
+- [x] Gabarit vérifié à 320, 360, 768 et 1440 px : aucun défilement horizontal (point de vigilance 3).
+- [x] Mémoire du conteneur web mesurée sous charge légère et limite fixée dans le compose.
+- [x] Commit.
 
 ## Étape 5 : session BFF et connexion email et Google
 

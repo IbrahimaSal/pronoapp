@@ -1,0 +1,138 @@
+/* Jetons de mobile/src/theme, avec les corrections WCAG AA de la conception web :
+   --t3 sert au texte (4,5:1 minimum sur bg, s1 et s2), --t3-deco garde la teinte du mobile pour les bordures ;
+   --red-text sert aux petits textes rouges. */
+:root {
+  --bg: #080c12;
+  --s1: #0f1520;
+  --s2: #161e2e;
+  --s3: #1e293b;
+  --border: #1e293b;
+  --border-l: #2d3f57;
+
+  --t1: #f1f5f9;
+  --t2: #94a3b8;
+  --t3: #7889a3;
+  --t3-deco: #4b5e78;
+
+  --cyan: #00e5ff;
+  --blue: #3b82f6;
+  --green: #22c55e;
+  --orange: #f59e0b;
+  --red: #ef4444;
+  --red-text: #f26060;
+  --purple: #a78bfa;
+  --gold: #fbbf24;
+
+  --cyan-dim: rgba(0, 229, 255, 0.12);
+  --cyan-border: rgba(0, 229, 255, 0.25);
+  --red-dim: rgba(239, 68, 68, 0.12);
+  --red-border: rgba(239, 68, 68, 0.3);
+
+  /* Tailles en rem : 0.75rem = 12 px, plancher du web. */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+
+  --touch: 2.75rem;
+  --reading-width: 45rem;
+  --tabbar-height: 4rem;
+
+  --font-ui: var(--font-outfit), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font-ui);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Bouton principal partagé par les pages (lien ou bouton). */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  padding: var(--space-4) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--cyan);
+  color: var(--bg);
+  font: inherit;
+  font-size: var(--fs-base);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

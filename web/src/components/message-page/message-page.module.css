@@ -1,0 +1,40 @@
+.page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-12) var(--space-4);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 30rem;
+}
+
+.title {
+  margin-top: var(--space-6);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.text {
+  color: var(--t2);
+  font-size: var(--fs-lg);
+}
+
+.action {
+  margin-top: var(--space-4);
+}
+
+.action > * {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .action > * {
+    width: auto;
+  }
+}

@@ -13,6 +13,11 @@ output "ecr_data_service_repository_url" {
   value       = aws_ecr_repository.data_service.repository_url
 }
 
+output "ecr_web_repository_url" {
+  description = "ECR repository URL (web)"
+  value       = aws_ecr_repository.web.repository_url
+}
+
 output "ecr_registry" {
   description = "ECR registry URL (for docker login)"
   value       = split("/", aws_ecr_repository.api.repository_url)[0]

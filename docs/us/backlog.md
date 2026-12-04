@@ -197,6 +197,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-099](./US-099.md) | Socle web MatchFlair : app Next.js, thème, gabarit et mise en ligne | 5 | 2026-12-04 |
 | [US-098](./US-098.md) | Libs partagées web et mobile : types, i18n, formats | 3 | 2026-12-04 |
 | [US-097](./US-097.md) | Skill `/web-impl` : couche web Next.js de `/implement` | 2 | 2026-12-04 |
 | [US-096](./US-096.md) | Passer l'instance de production en t3.small (crédits CPU standard) | 1 | 2026-12-04 |
@@ -266,7 +267,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-098**
+- Dernier US : **US-099**
 - Dernier BUG : **BUG-028**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**

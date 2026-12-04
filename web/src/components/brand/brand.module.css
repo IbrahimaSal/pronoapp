@@ -1,0 +1,43 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mark {
+  flex: none;
+}
+
+.wordmark {
+  font-weight: 800;
+  letter-spacing: 0.25rem;
+  line-height: 1.1;
+}
+
+.accent {
+  color: var(--cyan);
+}
+
+.lg .mark {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.lg .wordmark {
+  font-size: var(--fs-2xl);
+}
+
+.sm {
+  gap: var(--space-3);
+}
+
+.sm .mark {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.sm .wordmark {
+  font-size: var(--fs-base);
+  letter-spacing: 0.1rem;
+  white-space: nowrap;
+}
