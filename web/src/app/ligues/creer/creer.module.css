@@ -1,0 +1,143 @@
+.title {
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 36rem;
+}
+
+.step {
+  color: var(--cyan);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.fields[hidden] {
+  display: none;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  padding: 0;
+  font-weight: 700;
+}
+
+.input {
+  min-height: var(--touch);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-l);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  color: var(--t1);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--t3);
+}
+
+.textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.choices {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch);
+  border: 1px solid var(--border-l);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.choice:has(:checked),
+.preset:has(:checked) {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+.choice:has(:focus-visible),
+.preset:has(:focus-visible) {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.sectionTitle {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+}
+
+.help {
+  color: var(--t3);
+  font-size: var(--fs-sm);
+}
+
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.preset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--s3);
+  cursor: pointer;
+}
+
+.presetTitle {
+  font-weight: 800;
+}
+
+.preset:has(:checked) .help {
+  color: var(--t2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.error {
+  color: var(--red-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}

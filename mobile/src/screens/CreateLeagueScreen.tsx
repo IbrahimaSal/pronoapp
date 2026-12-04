@@ -18,42 +18,7 @@ import { leaguesService } from '../services/leagues.service';
 import type { AvailableCompetition, LeagueRuleView, LeagueRuleOverride, ScoringPreset } from '@matchflair/shared-types/league.types';
 import { BackButton } from '../components/atoms';
 import { translateCompetition, translateCountry } from '@matchflair/i18n';
-
-// ─── Preset definitions ───────────────────────────────────────────────────────
-
-type PresetOverride = { key: string; points?: number; isActive?: boolean };
-
-const PRESET_OVERRIDES: Record<ScoringPreset, PresetOverride[]> = {
-  STANDARD: [],
-  COMPETITIF: [
-    { key: 'football_correct_winner', points: 40 },
-    { key: 'football_exact_score', points: 80 },
-    { key: 'football_correct_goal_diff', points: 30 },
-    { key: 'meta_early_bird_72h', points: 10 },
-    { key: 'meta_early_bird_24h', points: 5 },
-    { key: 'meta_early_bird_1h', points: 2 },
-    { key: 'meta_full_matchday', points: 15 },
-    { key: 'meta_streak_3', isActive: false },
-    { key: 'penalty_no_prediction', points: -10, isActive: true },
-    { key: 'penalty_exact_opposite', points: -20 },
-    { key: 'penalty_wrong_5_goals', points: -15 },
-  ],
-  FUN: [
-    { key: 'football_btts', points: 25 },
-    { key: 'football_comeback', points: 70 },
-    { key: 'football_own_goal', points: 50 },
-    { key: 'meta_early_bird_72h', points: 30 },
-    { key: 'meta_streak_3', points: 25 },
-    { key: 'meta_streak_5', points: 50 },
-    { key: 'meta_full_matchday', points: 40 },
-    { key: 'meta_upset_predicted', points: 60 },
-    { key: 'meta_jackpot', points: 150 },
-    { key: 'penalty_exact_opposite', points: -5 },
-    { key: 'penalty_wrong_5_goals', points: -5 },
-    { key: 'penalty_no_prediction', isActive: false },
-  ],
-  CUSTOM: [],
-};
+import { presetRuleOverrides } from '@matchflair/format';
 
 const PRESET_META: Record<ScoringPreset, { label: string; description: string; icon: string }> = {
   STANDARD: { label: 'Standard', description: 'Valeurs globales par défaut', icon: '⚖️' },
@@ -127,16 +92,8 @@ const CreateLeagueScreen: React.FC = () => {
 
   // ─── Preset application ────────────────────────────────────────────────────
 
-  const applyPreset = (preset: ScoringPreset, rules: LeagueRuleView[]) => {
-    const keyToId = new Map(rules.map((r) => [r.key, r.ruleId]));
-    const overrides = new Map<string, { points?: number | null; isActive?: boolean | null }>();
-    for (const o of PRESET_OVERRIDES[preset]) {
-      const ruleId = keyToId.get(o.key);
-      if (!ruleId) continue;
-      overrides.set(ruleId, { points: o.points ?? null, isActive: o.isActive ?? null });
-    }
-    return overrides;
-  };
+  const applyPreset = (preset: ScoringPreset, rules: LeagueRuleView[]) =>
+    new Map<string, { points?: number | null; isActive?: boolean | null }>(presetRuleOverrides(preset, rules));
 
   const handlePresetSelect = (preset: ScoringPreset) => {
     setSelectedPreset(preset);

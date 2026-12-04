@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: texts.titre,
 };
 
-// Mes ligues (MyLeaguesScreen) : chaque ligue mène à son classement. Créer une ligue arrive avec US-110.
+// Mes ligues (MyLeaguesScreen) : chaque ligue mène à son classement.
 export default async function LeaguesPage() {
   const leagues = await getMyLeagues('/ligues');
 
@@ -22,6 +22,9 @@ export default async function LeaguesPage() {
       </Link>
       <h1 className={styles.title}>{texts.titre}</h1>
       <div className={styles.actions}>
+        <Link href="/ligues/creer" className="btn-primary">
+          {texts.creer}
+        </Link>
         <Link href="/ligues/rejoindre" className="btn-secondary">
           {texts.rejoindre}
         </Link>

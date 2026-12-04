@@ -109,9 +109,14 @@ export default async function AccueilPage() {
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>{texts.videTitre}</p>
             <p className={styles.muted}>{texts.videTexte}</p>
-            <Link href="/ligues/rejoindre" className={`btn-primary ${styles.emptyAction}`}>
-              {webTexts.ligues.rejoindreUneLigue}
-            </Link>
+            <div className={styles.emptyActions}>
+              <Link href="/ligues/creer" className="btn-primary">
+                {webTexts.ligues.creerUneLigue}
+              </Link>
+              <Link href="/ligues/rejoindre" className="btn-secondary">
+                {webTexts.ligues.rejoindreUneLigue}
+              </Link>
+            </div>
           </div>
         ) : (
           <ul className={styles.leagues}>

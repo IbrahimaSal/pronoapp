@@ -5,15 +5,19 @@ import { translateCompetition } from '@matchflair/i18n';
 import { webTexts } from '@matchflair/i18n/web';
 import type { User } from '@matchflair/shared-types/auth.types';
 import { AppShell } from '../../../../components/app-shell/app-shell';
-import { getLeague, getLeaderboard } from '../../../../server/leagues/leagues';
+import { getCompetitionChoices, getLeague, getLeaderboard } from '../../../../server/leagues/leagues';
 import { isUuid } from '../../../../server/matches/matches';
 import { callApi } from '../../../../server/session/session';
+import { EditCompetitions } from './edit-competitions';
 import { LeagueExit } from './league-exit';
 import styles from './classement.module.css';
 
 const texts = webTexts.ligues;
 
-type Props = { params: Promise<{ id: string }> };
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -25,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const PODIUM = ['gold', 'silver', 'bronze'] as const;
 
 // Détail d'une ligue (LeagueDetailScreen) : infos, compétitions, classement, quitter ou supprimer.
-export default async function LeagueRankingPage({ params }: Props) {
+export default async function LeagueRankingPage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const path = `/ligues/${id}/classement`;
@@ -39,12 +43,19 @@ export default async function LeagueRankingPage({ params }: Props) {
 
   const competitions = league.competitions ?? [];
   const isCreator = league.creatorId === user.id;
+  const { creee } = await searchParams;
+  const choices = isCreator ? await getCompetitionChoices(path) : [];
 
   return (
     <AppShell active="accueil">
       <Link href="/ligues" className="back-link">
         <span aria-hidden="true">‹</span> {texts.retour}
       </Link>
+      {creee === '1' && league.inviteCode ? (
+        <p role="status" className={styles.created}>
+          {texts.creation.creee(league.inviteCode)}
+        </p>
+      ) : null}
       <h1 className={styles.title}>{league.name}</h1>
       <div className={styles.badges}>
         <span className={styles.badge}>{webTexts.accueil.type[league.type]}</span>
@@ -69,6 +80,15 @@ export default async function LeagueRankingPage({ params }: Props) {
           ))}
         </ul>
       )}
+      {isCreator ? (
+        <div className={styles.editWrap}>
+          <EditCompetitions
+            leagueId={league.id}
+            choices={choices}
+            selected={competitions.map((c) => c.competitionId)}
+          />
+        </div>
+      ) : null}
       <Link href={`/ligues/${league.id}`} className={`btn-primary ${styles.matchesLink}`}>
         {texts.voirMatchs}
       </Link>

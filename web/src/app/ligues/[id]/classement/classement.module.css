@@ -175,3 +175,31 @@
   font-size: var(--fs-sm);
   font-weight: 600;
 }
+
+.created {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--green);
+  border-radius: var(--radius-md);
+  background: var(--green-dim);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.editWrap {
+  margin-top: var(--space-3);
+}
+
+.edit {
+  min-height: var(--touch);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-l);
+  border-radius: var(--radius-lg);
+  background: var(--s1);
+}

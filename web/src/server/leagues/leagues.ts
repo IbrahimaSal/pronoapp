@@ -1,7 +1,8 @@
 import 'server-only';
 import { cache } from 'react';
 import type { EventDetail } from '@matchflair/shared-types/event.types';
-import type { League, LeagueMember } from '@matchflair/shared-types/league.types';
+import { translateCompetition, translateCountry } from '@matchflair/i18n';
+import type { AvailableCompetition, League, LeagueMember } from '@matchflair/shared-types/league.types';
 import { ApiRequestError } from '../session/errors';
 import { callApi } from '../session/session';
 
@@ -39,6 +40,22 @@ export async function getLeaderboard(returnPath: string, leagueId: string): Prom
     if (error instanceof ApiRequestError && (error.status === 404 || error.status === 403)) return null;
     throw error;
   }
+}
+
+// Choix proposé par le sélecteur de compétitions : seulement ce qu'affiche le composant client.
+export interface CompetitionChoice {
+  id: string;
+  name: string;
+  country: string | null;
+}
+
+export async function getCompetitionChoices(returnPath: string): Promise<CompetitionChoice[]> {
+  const competitions = await callApi<AvailableCompetition[]>(returnPath, '/leagues/competitions');
+  return competitions.map((c) => ({
+    id: c.id,
+    name: translateCompetition(c.name),
+    country: c.country ? translateCountry(c.country) : null,
+  }));
 }
 
 // Matchs des compétitions de la ligue : à venir, en direct et terminés, sans doublon, par heure de coup d'envoi.
