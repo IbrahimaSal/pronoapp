@@ -86,6 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | 📋 Backlog — prochain |
 | [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
 | [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | ✅ Code livré — ⚠️ clavier sur téléphone et mise en prod à faire |
 | [US-087](./US-087.md) | Déploiement continu vers le nouveau compte AWS (+ secrets de la nouvelle clé d'envoi mobile, repris d'US-089) | 3 | 📋 Backlog |
@@ -272,7 +273,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-109** (US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web, US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web)
+- Dernier US : **US-109** (US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
 - Dernier BUG : **BUG-029**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**

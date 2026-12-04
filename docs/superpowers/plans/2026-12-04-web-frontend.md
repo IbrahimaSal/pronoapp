@@ -189,6 +189,9 @@ pronostics, Résultats, Barème.
 
 **Ticket :** US-102 · web · 5 points · dépend de l'étape 5
 
+> **2026-12-04** : la journée de ligue passe dans US-106 (destination des cartes de l'accueil). Le reste (7 écrans
+> au départ, environ 2 400 lignes mobiles) dépasse 5 points : US-102 sera redécoupé à sa rédaction.
+
 **Écrans :** Mes ligues, Créer une ligue, Rejoindre une ligue (par code), Détail ligue, Journée de ligue, Règles,
 Classement. Sur ordinateur, journée et classement côte à côte dans le détail d'une ligue.
 
