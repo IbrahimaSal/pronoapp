@@ -28,7 +28,7 @@ export default async function LeaguePage({ params, searchParams }: Props) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const path = `/ligues/${id}`;
-  const { jour } = await searchParams;
+  const { jour, rejointe } = await searchParams;
   const now = new Date();
 
   const league = await getLeague(path, id);
@@ -46,9 +46,19 @@ export default async function LeaguePage({ params, searchParams }: Props) {
       <Link href="/accueil" className="back-link">
         <span aria-hidden="true">‹</span> {texts.retour}
       </Link>
+      {rejointe === '1' ? (
+        <p role="status" className={styles.welcome}>
+          {webTexts.ligues.bienvenue(league.name)}
+        </p>
+      ) : null}
       <header className={styles.header}>
-        <h1 className={styles.title}>{texts.titre(league.name)}</h1>
-        {competitionCount > 0 ? <p className={styles.muted}>{webTexts.accueil.competitions(competitionCount)}</p> : null}
+        <div className={styles.headerText}>
+          <h1 className={styles.title}>{texts.titre(league.name)}</h1>
+          {competitionCount > 0 ? <p className={styles.muted}>{webTexts.accueil.competitions(competitionCount)}</p> : null}
+        </div>
+        <Link href={`/ligues/${league.id}/classement`} className={`btn-secondary ${styles.rankingLink}`}>
+          {webTexts.ligues.classementBouton}
+        </Link>
       </header>
 
       {days.length === 0 ? (

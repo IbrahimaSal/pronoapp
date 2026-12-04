@@ -97,13 +97,21 @@ export default async function AccueilPage() {
       </header>
 
       <section aria-labelledby="mes-ligues">
-        <h2 id="mes-ligues" className={styles.sectionTitle}>
-          {texts.mesLigues}
-        </h2>
+        <div className={styles.sectionHeader}>
+          <h2 id="mes-ligues" className={styles.sectionTitle}>
+            {texts.mesLigues}
+          </h2>
+          <Link href="/ligues" className={styles.manage}>
+            {webTexts.ligues.gerer}
+          </Link>
+        </div>
         {leagues.length === 0 ? (
           <div className={styles.empty}>
             <p className={styles.emptyTitle}>{texts.videTitre}</p>
             <p className={styles.muted}>{texts.videTexte}</p>
+            <Link href="/ligues/rejoindre" className={`btn-primary ${styles.emptyAction}`}>
+              {webTexts.ligues.rejoindreUneLigue}
+            </Link>
           </div>
         ) : (
           <ul className={styles.leagues}>

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import type { EventDetail } from '@matchflair/shared-types/event.types';
-import type { League } from '@matchflair/shared-types/league.types';
+import type { League, LeagueMember } from '@matchflair/shared-types/league.types';
 import { ApiRequestError } from '../session/errors';
 import { callApi } from '../session/session';
 
@@ -30,6 +30,16 @@ export const getLeague = cache(async (returnPath: string, leagueId: string): Pro
     throw error;
   }
 });
+
+// Classement trié par points (API) ; null pour une ligue inconnue ou d'un autre joueur, comme getLeague.
+export async function getLeaderboard(returnPath: string, leagueId: string): Promise<LeagueMember[] | null> {
+  try {
+    return await callApi<LeagueMember[]>(returnPath, `/leagues/${leagueId}/leaderboard`);
+  } catch (error) {
+    if (error instanceof ApiRequestError && (error.status === 404 || error.status === 403)) return null;
+    throw error;
+  }
+}
 
 // Matchs des compétitions de la ligue : à venir, en direct et terminés, sans doublon, par heure de coup d'envoi.
 export async function getLeagueMatches(returnPath: string, league: League, now: Date): Promise<EventDetail[]> {

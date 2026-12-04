@@ -20,10 +20,29 @@
   overflow-wrap: anywhere;
 }
 
-.sectionTitle {
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+
+.sectionTitle {
   font-size: var(--fs-xl);
   font-weight: 900;
+}
+
+/* Lien texte, zone de 44 px pour le doigt. */
+.manage {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-2);
+  color: var(--cyan);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .leagues {
@@ -160,6 +179,10 @@
 .emptyTitle {
   margin-bottom: var(--space-1);
   font-weight: 700;
+}
+
+.emptyAction {
+  margin-top: var(--space-4);
 }
 
 .actions {
