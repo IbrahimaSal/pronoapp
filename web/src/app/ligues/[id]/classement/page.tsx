@@ -5,6 +5,7 @@ import { translateCompetition } from '@matchflair/i18n';
 import { webTexts } from '@matchflair/i18n/web';
 import type { User } from '@matchflair/shared-types/auth.types';
 import { AppShell } from '../../../../components/app-shell/app-shell';
+import { RankingList } from '../../../../components/ranking-list/ranking-list';
 import { getCompetitionChoices, getLeague, getLeaderboard } from '../../../../server/leagues/leagues';
 import { isUuid } from '../../../../server/matches/matches';
 import { callApi } from '../../../../server/session/session';
@@ -24,9 +25,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const league = isUuid(id) ? await getLeague(`/ligues/${id}/classement`, id) : null;
   return { title: league ? `${league.name} · ${texts.sectionClassement}` : texts.titre };
 }
-
-// Comme le mobile : or, argent, bronze pour le podium.
-const PODIUM = ['gold', 'silver', 'bronze'] as const;
 
 // Détail d'une ligue (LeagueDetailScreen) : infos, compétitions, classement, quitter ou supprimer.
 export default async function LeagueRankingPage({ params, searchParams }: Props) {
@@ -94,22 +92,18 @@ export default async function LeagueRankingPage({ params, searchParams }: Props)
       </Link>
 
       <h2 className={styles.section}>{texts.sectionClassement}</h2>
-      <ol className={styles.ranking}>
-        {members.map((member, index) => {
-          const rank = member.rank ?? index + 1;
-          const podium = index < PODIUM.length ? styles[PODIUM[index]] : '';
-          return (
-            <li key={member.id} className={styles.row}>
-              <span className={`${styles.rank} ${podium}`}>{texts.rang(rank)}</span>
-              <span className={styles.avatar} aria-hidden="true">
-                {member.user.username.charAt(0).toUpperCase()}
-              </span>
-              <span className={styles.player}>{member.user.username}</span>
-              <span className={styles.points}>{texts.points(member.totalPoints)}</span>
-            </li>
-          );
-        })}
-      </ol>
+      <RankingList
+        rows={members.map((member, index) => ({
+          id: member.id,
+          rank: member.rank ?? index + 1,
+          name: member.user.username,
+          points: member.totalPoints,
+          isMe: member.userId === user.id,
+        }))}
+      />
+      <Link href={`/ligues/${league.id}/regles`} className={`btn-secondary ${styles.rulesLink}`}>
+        {webTexts.regles.titre}
+      </Link>
 
       <div className={styles.exit}>
         <LeagueExit leagueId={league.id} mode={isCreator ? 'supprimer' : 'quitter'} />

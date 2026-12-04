@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import type { EventDetail } from '@matchflair/shared-types/event.types';
 import { translateCompetition, translateCountry } from '@matchflair/i18n';
-import type { AvailableCompetition, League, LeagueMember } from '@matchflair/shared-types/league.types';
+import type { AvailableCompetition, League, LeagueMember, LeagueRuleView } from '@matchflair/shared-types/league.types';
 import { ApiRequestError } from '../session/errors';
 import { callApi } from '../session/session';
 
@@ -36,6 +36,16 @@ export const getLeague = cache(async (returnPath: string, leagueId: string): Pro
 export async function getLeaderboard(returnPath: string, leagueId: string): Promise<LeagueMember[] | null> {
   try {
     return await callApi<LeagueMember[]>(returnPath, `/leagues/${leagueId}/leaderboard`);
+  } catch (error) {
+    if (error instanceof ApiRequestError && (error.status === 404 || error.status === 403)) return null;
+    throw error;
+  }
+}
+
+// Règles de la ligue (membres seulement) ; null pour une ligue inconnue ou d'un autre joueur.
+export async function getLeagueRules(returnPath: string, leagueId: string): Promise<LeagueRuleView[] | null> {
+  try {
+    return await callApi<LeagueRuleView[]>(returnPath, `/leagues/${leagueId}/rules`);
   } catch (error) {
     if (error instanceof ApiRequestError && (error.status === 404 || error.status === 403)) return null;
     throw error;

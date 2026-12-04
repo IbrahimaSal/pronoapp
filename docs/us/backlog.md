@@ -86,7 +86,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | 📋 Backlog — prochain |
+| [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | 🟡 En cours |
+| [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | ✅ Code livré — ⚠️ verrou (BUG-030) et mise en prod à faire |
 | [US-110](./US-110.md) | Web : créer une ligue et modifier ses compétitions | 5 | ✅ Code livré — ⚠️ appareil et mise en prod à faire |
 | [US-102](./US-102.md) | Web : mes ligues, rejoindre une ligue et classement | 5 | ✅ Code livré — ⚠️ mise en prod à faire |
 | [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — ⚠️ comparaison Android et mise en prod à faire |
@@ -277,7 +278,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-111** (US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
-- Dernier BUG : **BUG-029**
+- Dernier BUG : **BUG-030**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
