@@ -151,17 +151,17 @@ de `deploy/site/index.html`), une page `/connexion` sans logique, les pages d'er
 client API authentifié, avec renouvellement transparent), la protection des pages joueur (redirection vers
 `/connexion?retour=<chemin>`), et la déconnexion.
 
-- [ ] Connexion email, inscription, saisie du code de vérification, renvoi du code.
-- [ ] Connexion Google via Google Identity Services et le client web existant (projet 860088209326), `idToken`
+- [x] Connexion email, inscription, saisie du code de vérification, renvoi du code.
+- [x] Connexion Google via Google Identity Services et le client web existant (projet 860088209326), `idToken`
       transmis à `POST /auth/google`.
-- [ ] Cookie `httpOnly`, `Secure`, `SameSite=Lax`, valeur opaque ; aucun jeton dans le HTML, le JavaScript ou le
+- [x] Cookie `httpOnly`, `Secure`, `SameSite=Lax`, valeur opaque ; aucun jeton dans le HTML, le JavaScript ou le
       stockage du navigateur (à vérifier dans les outils de développement).
-- [ ] Cinq requêtes simultanées avec un jeton d'accès expiré déclenchent un seul `POST /auth/refresh`.
-- [ ] Jeton de renouvellement expiré ou révoqué : redirection vers `/connexion` puis retour à la page d'origine
+- [x] Cinq requêtes simultanées avec un jeton d'accès expiré déclenchent un seul `POST /auth/refresh`.
+- [x] Jeton de renouvellement expiré ou révoqué : redirection vers `/connexion` puis retour à la page d'origine
       (point de vigilance 2).
-- [ ] Redis arrêté : page d'erreur, aucune boucle de redirection (point de vigilance 4).
-- [ ] Déconnexion : clé `web:session:<id>` supprimée et `POST /auth/logout` appelé.
-- [ ] Commit, puis `/security-review`.
+- [x] Redis arrêté : page d'erreur, aucune boucle de redirection (point de vigilance 4).
+- [x] Déconnexion : clé `web:session:<id>` supprimée et `POST /auth/logout` appelé.
+- [x] Commit, puis `/security-review`.
 
 ## Étape 6 : écrans pronostics et matchs
 

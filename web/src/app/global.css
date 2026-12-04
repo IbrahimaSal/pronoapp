@@ -27,6 +27,8 @@
   --cyan-border: rgba(0, 229, 255, 0.25);
   --red-dim: rgba(239, 68, 68, 0.12);
   --red-border: rgba(239, 68, 68, 0.3);
+  --green-dim: rgba(34, 197, 94, 0.12);
+  --green-border: rgba(34, 197, 94, 0.3);
 
   /* Tailles en rem : 0.75rem = 12 px, plancher du web. */
   --fs-xs: 0.75rem;
@@ -102,8 +104,9 @@ svg {
   border-radius: 4px;
 }
 
-/* Bouton principal partagé par les pages (lien ou bouton). */
-.btn-primary {
+/* Boutons partagés par les pages (lien ou bouton) : principal plein, secondaire en contour, même gabarit. */
+.btn-primary,
+.btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -122,8 +125,20 @@ svg {
   transition: filter 150ms ease;
 }
 
+.btn-secondary {
+  box-shadow: inset 0 0 0 1px var(--border-l);
+  background: transparent;
+  color: var(--t1);
+}
+
 .btn-primary:hover {
   filter: brightness(1.1);
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 @media (prefers-reduced-motion: reduce) {

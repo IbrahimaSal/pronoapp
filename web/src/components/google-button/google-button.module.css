@@ -1,0 +1,8 @@
+/* Hauteur réservée avant le chargement du bouton de Google : pas de saut de mise en page. */
+.button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--touch);
+  color-scheme: light;
+}

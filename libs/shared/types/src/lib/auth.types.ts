@@ -36,6 +36,9 @@ export interface VerifyEmailRequest {
 
 export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
 
+// Délai entre deux envois du code de vérification (RESEND_COOLDOWN_MS de l'API).
+export const RESEND_COOLDOWN_S = 60;
+
 export interface CheckEmailResponse {
   exists: boolean;
   hasPassword: boolean;

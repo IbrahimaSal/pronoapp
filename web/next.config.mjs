@@ -8,12 +8,6 @@ const nextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.join(import.meta.dirname, '..'),
   poweredByHeader: false,
-  async redirects() {
-    return [
-      // Temporaire : US-100 remplace cette redirection par celle qui dépend de la session.
-      { source: '/', destination: '/android', permanent: false },
-    ];
-  },
 };
 
 export default nextConfig;
