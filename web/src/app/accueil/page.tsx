@@ -130,6 +130,9 @@ export default async function AccueilPage() {
       </section>
 
       <div className={styles.actions}>
+        <Link href="/pronostics" className="btn-secondary">
+          {webTexts.mesPronos.titre}
+        </Link>
         <Link href="/android" className="btn-secondary">
           {texts.android}
         </Link>

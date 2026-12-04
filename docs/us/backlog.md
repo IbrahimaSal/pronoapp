@@ -86,6 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [US-108](./US-108.md) | Web : mes pronostics et détail des points | 2 | ✅ Code livré — ⚠️ mise en prod |
 | [BUG-030](./BUG-030.md) | Les règles d'une ligue ne se verrouillent jamais | 2 | ✅ Code livré — ⚠️ mise en prod de l'API |
 | [US-111](./US-111.md) | Web : classement global et règles de la ligue | 8 | ✅ Code livré — ⚠️ mise en prod à faire |
 | [US-110](./US-110.md) | Web : créer une ligue et modifier ses compétitions | 5 | ✅ Code livré — ⚠️ appareil et mise en prod à faire |

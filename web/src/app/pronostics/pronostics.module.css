@@ -1,0 +1,225 @@
+.title {
+  margin-bottom: var(--space-4);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-l);
+  border-radius: 999px;
+  background: var(--s2);
+  color: var(--t1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.filter[aria-current='page'] {
+  border-color: var(--cyan);
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--s3);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--t2);
+  font-size: var(--fs-sm);
+}
+
+.competition {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.team {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.teamAway {
+  text-align: right;
+}
+
+.score,
+.vs {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  font-weight: 900;
+}
+
+.vs {
+  color: var(--t3);
+  font-size: var(--fs-sm);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-l);
+  color: var(--t2);
+  font-size: var(--fs-sm);
+}
+
+.footer strong {
+  color: var(--t1);
+}
+
+.badge {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+}
+
+.badge_pending {
+  background: var(--s2);
+  color: var(--t2);
+}
+
+.badge_won {
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.badge_lost {
+  background: var(--red-dim);
+  color: var(--red-text);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--cyan);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.total strong {
+  color: var(--cyan);
+  font-size: var(--fs-lg);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  font-size: var(--fs-sm);
+  font-weight: 800;
+}
+
+.muted {
+  color: var(--t3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.rules {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  color: var(--t2);
+  font-size: var(--fs-sm);
+}
+
+.ruleOk {
+  color: var(--t1);
+}
+
+.rulePoints {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.formula {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+  color: var(--t2);
+  text-align: center;
+}
+
+.emptyTitle {
+  color: var(--t1);
+  font-size: var(--fs-lg);
+}
+
+.more {
+  margin-top: var(--space-4);
+}
