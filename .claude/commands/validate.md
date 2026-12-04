@@ -17,9 +17,10 @@ Clôture le ticket courant, dresse le bilan, ouvre les tickets de suite.
    ### ⚠️ Points ouverts
    - <CA non cochés, retours deferred, limitations constatées>
    ```
-3. **Marquer Terminé** dans `docs/us/<TICKET>.md` : statut `✅ Terminé`, CA cochés, déplacer dans `## ✅ Terminés` de `backlog.md`.
-4. **Proposer** des tickets pour les points ouverts non triviaux (priorité suggérée). Ne pas créer automatiquement.
-5. **Choix utilisateur** :
+3. **Contrôle des preuves (BLOQUANT)** si le ticket touche le mobile : vérifier que chaque écran des CA a une capture ou description avec verdict `✅ Conforme` (Gate 3 de `/implement`), et que les libellés affichés correspondent à la section `## Libellés`. Si une preuve manque ou si `NON VÉRIFIÉ VISUELLEMENT` est présent → **ne pas clôturer**, lister ce qui manque.
+4. **Marquer Terminé** dans `docs/us/<TICKET>.md` : statut `✅ Terminé`, CA cochés, déplacer dans `## ✅ Terminés` de `backlog.md`.
+5. **Proposer** des tickets pour les points ouverts non triviaux (priorité suggérée). Ne pas créer automatiquement.
+6. **Choix utilisateur** :
    ```
    A) Créer un ticket prioritaire pour <résumé point ouvert>
    B) Passer au prochain ticket : <numéro + titre>

@@ -22,7 +22,7 @@ mobile/src/
 
 1. **Tous les appels HTTP via `apiService`** — jamais `axios`/`fetch` brut.
 2. **Endpoints dans `api.config.ts`** — jamais d'URL inline.
-3. **Base URL via `__DEV__`** — dev `localhost:3000`, prod `15.237.90.56`. Pas de hardcode.
+3. **Base URL via `__DEV__`** — dev `localhost:3000` (`10.0.2.2` sur émulateur Android), prod dans `api.config.ts`. Pas de hardcode ailleurs.
 4. **Atomic strict** : atom → pas de service/nav ; molecule → reçoit handlers ; organism → fetching simple ou hooks ; screen → orchestre.
 5. **Types DTO** synchronisés en Phase 3 (Contrat), pas d'extension silencieuse.
 
@@ -44,13 +44,25 @@ mobile/src/
 > `tsc --noEmit` qui passe ≠ UI fonctionnelle. Aucun écran livré sans observation sur device.
 
 1. **Lister tous les écrans cités** dans les CA (explicites ET implicites — un écran non modifié mais affecté par la donnée modifiée est dans le scope).
-2. **Pour chaque écran** : lancer l'app (`pnpm --filter mobile android` ou `ios`), naviguer, vérifier :
+2. **Pour chaque écran** : lancer l'app (`make start-backend-local` puis `make android`), demander à l'utilisateur de naviguer jusqu'à l'écran, puis capturer et lire (voir « Outillage »). Vérifier :
    - Pas de texte/chip tronqué (emojis Android).
    - Pas de slug brut.
    - Pas de spinner infini ni zone vide silencieuse.
    - Pas de crash sur back, refresh, edge cases.
+   - **Libellés** : conformes à la section `## Libellés` du ticket ; chaque mot a un seul sens à l'écran ; aucun libellé ne contredit un autre élément visible (ex. « Non joué » sous « TERMINÉ »).
+   - **Vraisemblance des données** : chiffres cohérents avec la réalité sportive (ex. Serie A = 380 matchs, 10 par journée ; un total ou une journée incomplète = anomalie data à signaler).
    - **Vérifier sur Android** si l'écran a été testé sur iOS (engines de rendu non équivalents).
 3. **Joindre capture ou description** + verdict `✅ Conforme` / `❌ Anomalie : <description>`.
+
+### Outillage (émulateur Android)
+
+```bash
+adb devices                                               # emulator-5554 doit être listé
+adb exec-out screencap -p > <scratchpad>/<ecran>.png      # puis lire l'image (Read)
+adb logcat -d -t 400 | grep -E "ReactNativeJS|AndroidRuntime|FATAL"   # erreurs JS / crash
+```
+
+Lecture seule : ne pas utiliser `adb shell input` (taps, saisie) sans accord explicite de l'utilisateur.
 
 ### Anti-patterns
 - "`tsc` passe → ✅ Terminé." ❌

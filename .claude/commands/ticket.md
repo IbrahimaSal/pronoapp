@@ -45,6 +45,10 @@ Si le ticket crée ou modifie un écran :
 
 Règle : pas de CA visuels sans maquette → le ticket serait non-Testable.
 
+**Libellés** : chaque texte affiché par le ticket est fixé dans la section `## Libellés` (texte exact par état). Contrôles :
+- Un même mot n'a qu'un seul sens sur un écran (ex. « joué » = match disputé **ou** prono posé, jamais les deux).
+- Le libellé décrit l'état du point de vue utilisateur, sans contredire un autre élément visible (ex. « Non joué » sous « TERMINÉ »).
+
 ## Étape 5 — Rédaction du ticket
 
 Créer `docs/us/US-XXX.md` :
@@ -75,6 +79,12 @@ Créer `docs/us/US-XXX.md` :
 
 - [ ] <CA observable, formulé en comportement, pas en code>
 - [ ] ...
+
+## Libellés *(si UI)*
+
+| Écran / état | Texte affiché |
+|---|---|
+| <écran — état> | `<texte exact>` |
 
 ## Notes techniques *(si besoin)*
 
