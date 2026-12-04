@@ -1,0 +1,209 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-l);
+  border-radius: var(--radius-lg);
+  background: var(--s3);
+  color: var(--t1);
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.card:hover {
+  border-color: var(--border-l);
+}
+
+.aFaire {
+  border-left-color: var(--orange);
+}
+
+.fait {
+  border-left-color: var(--green);
+  background: color-mix(in srgb, var(--green) 7%, var(--s3));
+}
+
+.live {
+  border-left-color: var(--red);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pill {
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pill_aFaire {
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+.pill_fait {
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.pill_live {
+  background: var(--red-dim);
+  color: var(--red-text);
+}
+
+.pill_neutre {
+  background: var(--s2);
+  color: var(--t2);
+}
+
+.time {
+  color: var(--t2);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.team {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.teamAway {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.teamName {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.score,
+.scorePending {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score {
+  font-size: var(--fs-lg);
+  font-weight: 900;
+}
+
+.scoreLive {
+  background: var(--red-dim);
+  color: var(--red-text);
+}
+
+.scorePending {
+  color: var(--t3);
+  font-size: var(--fs-sm);
+}
+
+.odds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.oddsCell {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+}
+
+.oddsLabel {
+  color: var(--t3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.oddsPct {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-l);
+  color: var(--t2);
+  font-size: var(--fs-sm);
+}
+
+.footerValue {
+  color: var(--t1);
+}
+
+.noProno {
+  color: var(--t3);
+}
+
+.indicateur_exact,
+.indicateur_bonneVoie {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.indicateur_compromis {
+  color: var(--red-text);
+  font-weight: 700;
+}
+
+.indicateur_attente {
+  color: var(--t2);
+}
+
+.points,
+.pointsWon,
+.pointsLive {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  font-weight: 800;
+}
+
+.points {
+  background: var(--s2);
+  color: var(--t2);
+}
+
+.pointsWon {
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.pointsLive {
+  background: var(--orange-dim);
+  color: var(--orange);
+}

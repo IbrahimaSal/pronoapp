@@ -1,0 +1,20 @@
+/* Sur téléphone, la bande va d'un bord à l'autre de l'écran et défile seule : la page ne défile jamais en largeur. */
+.strip {
+  margin-inline: calc(-1 * var(--space-4));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip > ul {
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  .strip {
+    margin-inline: 0;
+  }
+
+  .strip > ul {
+    padding-inline: 0;
+  }
+}

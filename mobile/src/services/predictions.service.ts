@@ -1,30 +1,13 @@
 import { apiService } from './api.service';
-import type { Prediction, PredictionInput, PredictionListItem, BreakdownEntry } from '@matchflair/shared-types/prediction.types';
+import type {
+  EventPredictionStatus,
+  LeagueWithPredictions,
+  Prediction,
+  PredictionInput,
+  PredictionListItem,
+} from '@matchflair/shared-types/prediction.types';
 
-export interface EventPredictionStatus {
-  prediction:   Record<string, any>;
-  submittedAt:  string | null;
-  pointsEarned: number | null;
-  pointsLive:   number | null;
-}
-
-export interface LeagueMemberPrediction {
-  userId:       string;
-  displayName:  string;
-  avatarUrl:    string | null;
-  prediction:   { homeScore: number; awayScore: number } | null;
-  pointsEarned: number | null;
-  pointsLive:   number | null;
-  breakdown:    BreakdownEntry[] | null;
-  revealed:     boolean;
-  isMe:         boolean;
-}
-
-export interface LeagueWithPredictions {
-  leagueId:   string;
-  leagueName: string;
-  members:    LeagueMemberPrediction[];
-}
+export type { EventPredictionStatus, LeagueWithPredictions };
 
 class PredictionsService {
   async createPrediction(eventId: string, prediction: PredictionInput): Promise<Prediction> {

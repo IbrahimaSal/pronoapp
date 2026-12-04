@@ -167,17 +167,22 @@ client API authentifié, avec renouvellement transparent), la protection des pag
 
 **Ticket :** US-101 · web · 5 points · dépend de l'étape 5
 
+> **Découpage du 2026-12-04** (rédaction d'US-101) : 8 écrans dépassaient 5 points, et `DashboardScreen` et
+> `SportEventsScreen` ne sont plus atteignables sur mobile. US-101 (5 pts) : compétitions, détail d'un match,
+> pronostic, vigilances 1, 3 et 5. US-106 (3 pts) : accueil et navigation. US-107 (3 pts) : live et reprise après
+> veille. US-108 (2 pts) : Mes pronostics et détail des points. Le texte ci-dessous est l'intention d'origine.
+
 **Écrans :** Accueil, Dashboard, Événements par sport, Détail match (live par socket.io direct vers
 `wss://live.matchflair.app/live` ; le gateway accepte déjà toutes les origines), Formulaire de pronostic, Mes
 pronostics, Résultats, Barème.
 
 - [ ] Parité fonctionnelle avec le mobile, vérifiée écran par écran à 360 et 1440 px.
-- [ ] Heures de match identiques au rendu serveur et après hydratation (point de vigilance 1).
-- [ ] Bouton de validation visible avec le clavier numérique ouvert (point de vigilance 3).
-- [ ] Coup d'envoi passé entre l'affichage et la validation : message clair et formulaire verrouillé (point de
+- [x] Heures de match identiques au rendu serveur et après hydratation (point de vigilance 1).
+- [x] Bouton de validation visible avec le clavier numérique ouvert (point de vigilance 3).
+- [x] Coup d'envoi passé entre l'affichage et la validation : message clair et formulaire verrouillé (point de
       vigilance 5).
 - [ ] Le live reprend après la mise en veille du téléphone.
-- [ ] Commit.
+- [x] Commit.
 
 ## Étape 7 : écrans ligues
 

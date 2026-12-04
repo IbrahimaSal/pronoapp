@@ -1,0 +1,195 @@
+.title {
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.muted {
+  color: var(--t3);
+  font-size: var(--fs-sm);
+}
+
+.sport {
+  margin: var(--space-4) 0;
+}
+
+.sportChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  background: var(--blue);
+  color: var(--t1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.list,
+.matches,
+.dayList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list,
+.matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.competition {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--touch);
+  padding: var(--space-4);
+  border: 1px solid var(--border-l);
+  border-radius: var(--radius-md);
+  background: var(--s3);
+  color: var(--t1);
+  text-decoration: none;
+  transition: border-color 150ms ease;
+}
+
+.competition:hover {
+  border-color: var(--t3-deco);
+}
+
+.competitionText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.competitionName {
+  font-weight: 700;
+}
+
+.competitionMeta {
+  color: var(--t2);
+  font-size: var(--fs-sm);
+}
+
+.badge {
+  flex: none;
+  padding: var(--space-1) var(--space-2);
+  border: 1.5px solid currentColor;
+  border-radius: 0.375rem;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge_aVenir {
+  background: var(--cyan-dim);
+  color: var(--cyan);
+}
+
+.badge_enCours {
+  background: var(--green-dim);
+  color: var(--green);
+}
+
+.badge_terminee {
+  background: var(--s2);
+  color: var(--t2);
+}
+
+.badge_live {
+  background: var(--red-dim);
+  color: var(--red-text);
+}
+
+.empty {
+  margin-top: var(--space-8);
+  color: var(--t2);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin-bottom: var(--space-2);
+  color: var(--t1);
+  font-size: var(--fs-lg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.headerText {
+  flex: 1;
+  min-width: 0;
+}
+
+.days {
+  margin-bottom: var(--space-4);
+}
+
+.dayList {
+  display: flex;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 3.5rem;
+  padding: var(--space-2) var(--space-2);
+  border: 1px solid var(--border-l);
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  color: var(--t1);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.day[aria-current='date'] {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--bg);
+}
+
+.dayWeekday,
+.dayMonth {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.dayNumber {
+  font-size: var(--fs-lg);
+  font-weight: 900;
+}
+
+.dayCount {
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--s3);
+  color: var(--t2);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.day[aria-current='date'] .dayCount {
+  background: rgba(8, 12, 18, 0.25);
+  color: var(--bg);
+}
+
+.dayCountLive {
+  background: var(--red-dim);
+  color: var(--red-text);
+}

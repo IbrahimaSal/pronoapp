@@ -45,30 +45,57 @@ export const readSession = cache(async (): Promise<SessionState> => {
   return session ? { kind: 'active', user: session.user } : { kind: 'inconnue' };
 });
 
-// Pour une page protégée : l'utilisateur connecté, ou une redirection vers la connexion avec retour.
-export async function requireUser(returnPath: string): Promise<SessionUser> {
+type ApiOptions = { method?: string; body?: unknown };
+type OnExpired = (returnPath: string) => Promise<never>;
+
+const loginPath = (returnPath: string) => `/connexion?retour=${encodeURIComponent(returnPath)}`;
+
+// Page ou Route Handler : le rendu ne peut pas écrire de cookie, /session-expiree s'en charge.
+const expireFromPage: OnExpired = async (returnPath) => redirect(expiredPath(returnPath));
+
+// Server Action : elle peut écrire le cookie, l'efface elle-même et mène directement à la connexion. Passer par
+// /session-expiree laisserait l'adresse du navigateur sur ce Route Handler, où les actions du formulaire de connexion
+// échouent.
+const expireFromAction: OnExpired = async (returnPath) => {
+  await clearSessionCookie();
+  redirect(`/connexion?${new URLSearchParams({ expiree: '1', retour: returnPath }).toString()}`);
+};
+
+async function userOrRedirect(returnPath: string, onExpired: OnExpired): Promise<SessionUser> {
   const state = await readSession();
-  if (state.kind === 'aucune') redirect(`/connexion?retour=${encodeURIComponent(returnPath)}`);
-  if (state.kind === 'inconnue') redirect(expiredPath(returnPath));
+  if (state.kind === 'aucune') redirect(loginPath(returnPath));
+  if (state.kind === 'inconnue') return onExpired(returnPath);
   return state.user;
 }
 
-// Appel authentifié à l'API depuis une page, une Server Action ou un Route Handler. Sans cookie : connexion ;
-// session absente ou renouvellement refusé : expiration.
-export async function callApi<T>(
+// Sans cookie : connexion ; session absente ou renouvellement refusé : expiration.
+async function callOrRedirect<T>(
   returnPath: string,
   path: string,
-  options?: { method?: string; body?: unknown },
+  options: ApiOptions | undefined,
+  onExpired: OnExpired,
 ): Promise<T> {
   const id = await sessionId();
-  if (!id) redirect(`/connexion?retour=${encodeURIComponent(returnPath)}`);
+  if (!id) redirect(loginPath(returnPath));
   try {
     return await sessionServices().api.call<T>(id, path, options);
   } catch (error) {
-    if (error instanceof SessionExpiredError) redirect(expiredPath(returnPath));
+    if (error instanceof SessionExpiredError) return onExpired(returnPath);
     throw error;
   }
 }
+
+// Pour une page protégée : l'utilisateur connecté, ou une redirection vers la connexion avec retour.
+export const requireUser = (returnPath: string) => userOrRedirect(returnPath, expireFromPage);
+
+// Appel authentifié à l'API depuis une page ou un Route Handler. Une Server Action utilise callApiInAction.
+export const callApi = <T>(returnPath: string, path: string, options?: ApiOptions) =>
+  callOrRedirect<T>(returnPath, path, options, expireFromPage);
+
+export const requireUserInAction = (returnPath: string) => userOrRedirect(returnPath, expireFromAction);
+
+export const callApiInAction = <T>(returnPath: string, path: string, options?: ApiOptions) =>
+  callOrRedirect<T>(returnPath, path, options, expireFromAction);
 
 // Server Action ou Route Handler seulement : pose le cookie.
 export async function startSession(auth: AuthResponse): Promise<void> {

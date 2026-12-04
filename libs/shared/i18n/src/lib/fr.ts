@@ -147,7 +147,6 @@ export const countries: Record<string, string> = {
   // OFC
   'New Zealand':         'Nouvelle-Zélande',
   // Divers
-  'Kosovo':              'Kosovo',
   'Libya':               'Libye',
   'Sudan':               'Soudan',
   'Israel':              'Israël',

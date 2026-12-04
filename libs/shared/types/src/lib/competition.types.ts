@@ -20,3 +20,15 @@ export interface Competition {
   successRate: number;
   totalPredictions: number;
 }
+
+// GET /api/events/competitions : compétitions suivies, saisons remplacées exclues.
+export interface CompetitionSummary {
+  id: string;
+  externalId: string;
+  name: string;
+  country: string | null;
+  logoUrl: string | null;
+  sportSlug: string;
+  finishedCount: number;
+  scheduledCount: number;
+}

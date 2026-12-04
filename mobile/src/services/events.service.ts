@@ -1,22 +1,14 @@
 import { apiService } from './api.service';
 import type { EventDetail } from '@matchflair/shared-types/event.types';
+import type { CompetitionSummary } from '@matchflair/shared-types/competition.types';
+
+export type { CompetitionSummary };
 
 export interface CompetitionPlayer {
   name: string;
   teamName: string;
   number: string | null;
   position: string | null;
-}
-
-export interface CompetitionSummary {
-  id: string;
-  externalId: string;
-  name: string;
-  country: string | null;
-  logoUrl: string | null;
-  sportSlug: string;
-  finishedCount: number;
-  scheduledCount: number;
 }
 
 class EventsService {

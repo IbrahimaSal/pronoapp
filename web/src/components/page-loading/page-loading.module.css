@@ -1,0 +1,27 @@
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.block {
+  border-radius: var(--radius-md);
+  background: var(--s2);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.title {
+  width: 60%;
+  height: 2rem;
+  margin-bottom: var(--space-3);
+}
+
+.card {
+  height: 6.5rem;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

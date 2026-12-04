@@ -198,6 +198,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Terminé le |
 |---|---|---|---|
+| [US-101](./US-101.md) | Web : compétitions, détail d'un match et pronostic — dérogation, 44 px et focus non mesurés | 5 | 2026-12-04 |
 | [US-100](./US-100.md) | Web : session sécurisée et connexion email et Google — dérogation, fenêtre Google fermée non vérifiée | 5 | 2026-12-04 |
 | [US-099](./US-099.md) | Socle web MatchFlair : app Next.js, thème, gabarit et mise en ligne | 5 | 2026-12-04 |
 | [US-098](./US-098.md) | Libs partagées web et mobile : types, i18n, formats | 3 | 2026-12-04 |
@@ -269,7 +270,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-105** (US-101 à US-104 réservés aux écrans web, plan du 2026-12-04)
+- Dernier US : **US-105** (US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web, US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101)
 - Dernier BUG : **BUG-028**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**
