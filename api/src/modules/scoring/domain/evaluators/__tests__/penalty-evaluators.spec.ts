@@ -1,17 +1,18 @@
 /**
  * US-008 — Évaluateurs PENALTY : exact_opposite (−15), wrong_5_goals (−10)
- * Niveau : TU — fonctions pures, zéro DB
+ * Niveau : TU — fonctions pures, zéro DB (assertions écrites en US-112)
  */
 import { ExactOppositeEvaluator } from '../exact-opposite.evaluator';
 import { Wrong5GoalsEvaluator } from '../wrong-5-goals.evaluator';
 import { ScoringContext } from '../evaluator.interface';
 
-function footballCtx(
-  prediction: Record<string, any>,
-  result: Record<string, any>,
-): ScoringContext {
+// Une pénalité « s'applique » quand l'évaluateur la déclare obtenue : le pipeline retranche ses points.
+const POINTS = 15;
+
+function footballCtx(prediction: Record<string, any>, result: Record<string, any>): ScoringContext {
   return { prediction, result, odds: null, sportSlug: 'football' };
 }
+const score = (homeScore: number, awayScore: number) => ({ homeScore, awayScore });
 
 // ─── ExactOppositeEvaluator ───────────────────────────────────────────────────
 
@@ -19,37 +20,29 @@ describe('ExactOppositeEvaluator (penalty: score inversé)', () => {
   const ev = new ExactOppositeEvaluator();
 
   it('applies penalty when home/away scores are exactly swapped (2-0 vs 0-2)', () => {
-    const c = footballCtx({ homeScore: 2, awayScore: 0 }, { homeScore: 0, awayScore: 2 });
-    const r = ev.evaluate(c, -15);
-    expect(r.earned).toBe(true);
-    expect(r.points).toBe(-15);
+    expect(ev.evaluate(footballCtx(score(2, 0), score(0, 2)), POINTS)).toEqual({ earned: true, points: POINTS });
   });
 
   it('applies penalty for symmetric swap (1-0 vs 0-1)', () => {
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(1, 0), score(0, 1)), POINTS).earned).toBe(true);
   });
 
   it('does not apply when scores are wrong but not exactly swapped (2-1 vs 0-2)', () => {
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(2, 1), score(0, 2)), POINTS)).toEqual({ earned: false, points: 0 });
   });
 
   it('does not apply when prediction matches result exactly (correct prediction)', () => {
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(2, 1), score(2, 1)), POINTS).earned).toBe(false);
   });
 
   it('does not apply when result is a draw (0-0 vs 0-0 is correct, not swapped)', () => {
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(0, 0), score(0, 0)), POINTS).earned).toBe(false);
+    expect(ev.evaluate(footballCtx(score(1, 1), score(1, 1)), POINTS).earned).toBe(false);
   });
 
   it('does not apply for non-football sports', () => {
-    const c: ScoringContext = {
-      prediction: { winner: 'home', sets: [{ home: 6, away: 3 }, { home: 6, away: 4 }] },
-      result: { winner: 'away', totalSetsWon: { home: 0, away: 2 } },
-      odds: null,
-      sportSlug: 'tennis',
-    };
-    const r = ev.evaluate(c, -15);
-    expect(r.earned).toBe(false);
+    const ctx: ScoringContext = { prediction: score(2, 0), result: score(0, 2), odds: null, sportSlug: 'basketball' };
+    expect(ev.evaluate(ctx, POINTS)).toEqual({ earned: false, points: 0 });
   });
 });
 
@@ -60,26 +53,24 @@ describe('Wrong5GoalsEvaluator (penalty: mauvais vainqueur + écart ≥ 5 buts)'
 
   it('applies penalty when wrong winner AND result margin is exactly 5', () => {
     // pred: home wins 2-1, actual: away wins 5-0 → margin=5, wrong winner
-    const c = footballCtx({ homeScore: 2, awayScore: 1 }, { homeScore: 0, awayScore: 5 });
-    const r = ev.evaluate(c, -10);
-    expect(r.earned).toBe(true);
-    expect(r.points).toBe(-10);
+    expect(ev.evaluate(footballCtx(score(2, 1), score(0, 5)), POINTS)).toEqual({ earned: true, points: POINTS });
   });
 
   it('applies penalty when margin is 6 (> 5)', () => {
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(2, 1), score(0, 6)), POINTS).earned).toBe(true);
   });
 
   it('does not apply when winner is correct, even with large margin', () => {
     // pred: home wins, actual: home wins 6-0 → correct winner, no penalty
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(1, 0), score(6, 0)), POINTS)).toEqual({ earned: false, points: 0 });
   });
 
   it('does not apply when wrong winner but margin is only 4', () => {
-    expect(true).toBe(false);
+    expect(ev.evaluate(footballCtx(score(2, 1), score(0, 4)), POINTS).earned).toBe(false);
   });
 
   it('does not apply when margin is 5 but result is a draw (impossible physically, but guard)', () => {
-    expect(true).toBe(false);
+    // Un nul a un écart de 0 : la condition d'écart ne peut pas être remplie.
+    expect(ev.evaluate(footballCtx(score(5, 0), score(3, 3)), POINTS).earned).toBe(false);
   });
 });
