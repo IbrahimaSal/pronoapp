@@ -87,8 +87,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
 | [BUG-031](./BUG-031.md) | Direct limité à 3 connexions pour tout le site derrière Caddy | 2 | ✅ Code livré — ⚠️ mise en prod du data-service |
-| [BUG-032](./BUG-032.md) | Le seed de l'API écrase les réglages du barème à chaque démarrage | 1 | 🟡 En cours |
-| [BUG-033](./BUG-033.md) | Mobile : le direct ne reçoit rien et le détail des points range tout en base | 3 | 📋 Backlog |
+| [BUG-032](./BUG-032.md) | Le seed de l'API écrase les réglages du barème à chaque démarrage | 1 | ✅ Code livré — ⚠️ mise en prod de l'API |
+| [BUG-033](./BUG-033.md) | Mobile : le direct ne reçoit rien et le détail des points range tout en base | 3 | 🟡 En cours |
 | [US-112](./US-112.md) | Tests réels des évaluateurs de scoring | 3 | 📋 Backlog |
 | [US-104](./US-104.md) | Web : application installable et passe d'accessibilité | 2 | ✅ Code livré — en prod (2026-12-04) — ⚠️ installation sur appareil |
 | [US-107](./US-107.md) | Web : scores en direct et reprise après la mise en veille | 3 | ✅ Code livré — en prod (2026-12-04), direct réel vérifié |
