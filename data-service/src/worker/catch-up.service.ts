@@ -47,9 +47,12 @@ export class CatchUpService {
 
       try {
         const lastLog = await this.syncLog.getLastUpdateLogForCompetition(comp.id);
-        const from = lastLog?.to_date
+        const watermark = lastLog?.to_date
           ? new Date(lastLog.to_date)
           : new Date(Date.now() - CATCHUP_WINDOW_DAYS * 86_400_000);
+        // Fixtures left open before the watermark (service down) would otherwise never be closed.
+        const oldestOpen = await this.repo.findOldestOpenFixtureDate(comp.id, watermark);
+        const from = oldestOpen ?? watermark;
 
         const fromStr = toDateString(from);
         const toStr   = toDateString(today);

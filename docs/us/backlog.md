@@ -86,7 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [BUG-034](./BUG-034.md) | Horaires de match jamais mis à jour et matchs passés jamais clos | 3 | 📋 Backlog |
+| [BUG-034](./BUG-034.md) | Horaires de match jamais mis à jour et matchs passés jamais clos | 3 | ✅ Code livré — ⚠️ mise en prod du data-service |
 | [BUG-031](./BUG-031.md) | Direct limité à 3 connexions pour tout le site derrière Caddy | 2 | ✅ Terminé (en prod 2026-12-05) |
 | [BUG-032](./BUG-032.md) | Le seed de l'API écrase les réglages du barème à chaque démarrage | 1 | ✅ En prod — ⚠️ revue du barème |
 | [BUG-033](./BUG-033.md) | Mobile : le direct ne reçoit rien et le détail des points range tout en base | 3 | ✅ Code livré — ⚠️ appareil, distribution |

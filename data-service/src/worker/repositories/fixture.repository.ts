@@ -26,6 +26,12 @@ export interface UpdateFixtureStatusData {
   period?:     string;
 }
 
+export interface UpdateFixtureScheduleData {
+  scheduled_at: Date;
+  matchday:     number | null;
+  round:        string | null;
+}
+
 export type FixtureWithSport = DsFixture & { sport: DsSport };
 
 @Injectable()
@@ -124,11 +130,28 @@ export class FixtureRepository {
   findFixtureByExternalId(
     sportId: string,
     externalId: string,
-  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score' | 'home_logo' | 'away_logo'> | null> {
+  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score' | 'home_logo' | 'away_logo' | 'scheduled_at' | 'matchday' | 'round'> | null> {
     return this.prisma.dsFixture.findFirst({
       where:  { sport_id: sportId, external_id: externalId },
-      select: { id: true, status: true, home_score: true, away_score: true, home_logo: true, away_logo: true },
+      select: {
+        id: true, status: true, home_score: true, away_score: true, home_logo: true, away_logo: true,
+        scheduled_at: true, matchday: true, round: true,
+      },
     });
+  }
+
+  updateFixtureSchedule(id: string, data: UpdateFixtureScheduleData): Promise<DsFixture> {
+    return this.prisma.dsFixture.update({ where: { id }, data });
+  }
+
+  /** Oldest kick-off of a fixture still SCHEDULED or LIVE before `before`, or null. */
+  async findOldestOpenFixtureDate(competitionId: string, before: Date): Promise<Date | null> {
+    const fixture = await this.prisma.dsFixture.findFirst({
+      where:   { competition_id: competitionId, status: { in: ['SCHEDULED', 'LIVE'] }, scheduled_at: { lt: before } },
+      orderBy: { scheduled_at: 'asc' },
+      select:  { scheduled_at: true },
+    });
+    return fixture?.scheduled_at ?? null;
   }
 
   updateFixtureOdds(

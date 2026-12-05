@@ -72,6 +72,17 @@ export class FixtureUpsertService {
       return 'created';
     }
 
+    // The provider publishes placeholder kick-offs early in the season, then the real ones.
+    const matchday = adapter.toMatchday(rawMatch);
+    const round    = adapter.toRound(rawMatch);
+    if (
+      existing.scheduled_at.getTime() !== scheduledAt.getTime() ||
+      existing.matchday !== matchday ||
+      existing.round !== round
+    ) {
+      await this.repo.updateFixtureSchedule(existing.id, { scheduled_at: scheduledAt, matchday, round });
+    }
+
     // Apply state machine for live transitions
     const currentStatus = existing.status as FixtureStatus;
     if (currentStatus !== newStatus) {
