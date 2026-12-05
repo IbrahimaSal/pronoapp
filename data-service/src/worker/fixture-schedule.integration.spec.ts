@@ -122,17 +122,18 @@ describe('upsertFixture — horaire', () => {
 });
 
 describe('catch-up — matchs ouverts anciens', () => {
-  it('redemande depuis le plus ancien match passé encore ouvert et le clôt par la machine à états', async () => {
+  it('redemande depuis le plus ancien match passé encore ouvert, marge comprise, et le clôt par la machine à états', async () => {
     const lastTo = daysAgo(3);
     await syncLog.createLog({ type: 'UPDATE_SEED', competition_id: competitionId, from_date: daysAgo(10), to_date: lastTo, competitions: 1, fixtures: 0 });
+    // Placeholder kick-off one day after the real one (Sunday placeholder, played on Saturday).
     const old = await createFixture('550001', daysAgo(100));
     fd.getMatches.mockResolvedValue([
-      makeMatch({ id: 550001, utcDate: daysAgo(100).toISOString(), status: 'FINISHED', score: { winner: 'HOME_TEAM', duration: 'REGULAR', fullTime: { home: 2, away: 0 }, halfTime: { home: 1, away: 0 } } }),
+      makeMatch({ id: 550001, utcDate: daysAgo(101).toISOString(), status: 'FINISHED', score: { winner: 'HOME_TEAM', duration: 'REGULAR', fullTime: { home: 2, away: 0 }, halfTime: { home: 1, away: 0 } } }),
     ]);
 
     await catchUp.run();
 
-    expect(fd.getMatches).toHaveBeenCalledWith('SA', dateStr(daysAgo(100)), dateStr(new Date()));
+    expect(fd.getMatches).toHaveBeenCalledWith('SA', dateStr(daysAgo(107)), dateStr(new Date()));
     expect(stateMachine.transition).toHaveBeenCalledWith(old.id, 'FINISHED', expect.anything());
   });
 

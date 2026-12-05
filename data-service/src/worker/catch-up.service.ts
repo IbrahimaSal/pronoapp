@@ -9,6 +9,7 @@ function toDateString(d: Date): string {
 
 const DELAY_MS = 6_000;
 const CATCHUP_WINDOW_DAYS = 30;
+const OPEN_FIXTURE_MARGIN_DAYS = 7;
 
 function delay(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
@@ -51,8 +52,11 @@ export class CatchUpService {
           ? new Date(lastLog.to_date)
           : new Date(Date.now() - CATCHUP_WINDOW_DAYS * 86_400_000);
         // Fixtures left open before the watermark (service down) would otherwise never be closed.
+        // Their stored kick-off may be a placeholder later than the real one, hence the margin.
         const oldestOpen = await this.repo.findOldestOpenFixtureDate(comp.id, watermark);
-        const from = oldestOpen ?? watermark;
+        const from = oldestOpen
+          ? new Date(oldestOpen.getTime() - OPEN_FIXTURE_MARGIN_DAYS * 86_400_000)
+          : watermark;
 
         const fromStr = toDateString(from);
         const toStr   = toDateString(today);
