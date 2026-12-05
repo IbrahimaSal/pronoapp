@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { webTexts } from '@matchflair/i18n/web';
 import { FINE_COUNTDOWN_MS, formatCountdown } from '../../lib/matches/countdown';
 
-// Durée avant le coup d'envoi. Le rendu serveur et le premier rendu client affichent `fallback` (heure fixe) ; la
-// durée n'apparaît qu'après le montage, ce qui évite tout écart d'hydratation.
+// Durée avant le coup d'envoi. Le rendu serveur et le premier rendu client affichent `fallback` ; la durée n'apparaît
+// qu'après le montage, ce qui évite tout écart d'hydratation.
 export function Countdown({
   startsAt,
   fallback,
@@ -30,5 +30,5 @@ export function Countdown({
   }, [startsAt]);
 
   if (text === null) return <>{fallback}</>;
-  return <>{variant === 'formulaire' ? webTexts.pronostic.modifiable(text) : text}</>;
+  return <>{variant === 'formulaire' ? webTexts.pronostic.modifiable(text) : webTexts.carteMatch.restant(text)}</>;
 }

@@ -26,6 +26,7 @@ function mapToFixtureWithRelations(row: any): FixtureWithRelations {
     id: row.id,
     externalId: row.external_id,
     startsAt: row.scheduled_at,
+    kickoffConfirmed: row.kickoff_confirmed,
     status: row.status,
     matchday: row.matchday ?? null,
     round: row.round ?? null,

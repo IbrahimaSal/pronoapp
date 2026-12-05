@@ -18,6 +18,7 @@ export interface SportAdapter<TMatch> {
   toMatchExternalId(m: TMatch): string;
   toCompetitionExternalId(m: TMatch): string;
   toScheduledAt(m: TMatch): Date;
+  toKickoffConfirmed(m: TMatch): boolean;
   toParticipants(m: TMatch): ParticipantData;
   toFixtureStatus(m: TMatch): FixtureStatus;
   toHomeScore(m: TMatch): number | null;

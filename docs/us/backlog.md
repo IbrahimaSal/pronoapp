@@ -86,8 +86,8 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
-| [BUG-035](./BUG-035.md) | Le compte à rebours se lit comme une heure de match | 2 | 📋 Backlog |
-| [US-113](./US-113.md) | Horaire à confirmer | 5 | 📋 Backlog |
+| [BUG-035](./BUG-035.md) | Le compte à rebours se lit comme une heure de match | 2 | ✅ Code livré — ⚠️ mise en prod web, appareil |
+| [US-113](./US-113.md) | Horaire à confirmer | 5 | ✅ Code livré — ⚠️ mise en prod (data-service, API, web), appareil |
 | [BUG-034](./BUG-034.md) | Horaires de match jamais mis à jour et matchs passés jamais clos | 3 | ✅ Code livré — ⚠️ mise en prod du data-service |
 | [BUG-031](./BUG-031.md) | Direct limité à 3 connexions pour tout le site derrière Caddy | 2 | ✅ Terminé (en prod 2026-12-05) |
 | [BUG-032](./BUG-032.md) | Le seed de l'API écrase les réglages du barème à chaque démarrage | 1 | ✅ En prod — ⚠️ revue du barème |

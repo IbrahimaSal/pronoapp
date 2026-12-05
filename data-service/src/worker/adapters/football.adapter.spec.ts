@@ -171,4 +171,16 @@ describe('footballAdapter', () => {
   it('toSeasonYear extracts start year from season', () => {
     expect(footballAdapter.toSeasonYear(makeMatch())).toBe(2026);
   });
+
+  describe('toKickoffConfirmed (US-113)', () => {
+    it('is false for a provisional date (SCHEDULED)', () => {
+      expect(footballAdapter.toKickoffConfirmed(makeMatch({ status: 'SCHEDULED' }))).toBe(false);
+    });
+
+    it('is true once the league fixed the time (TIMED) or the match started', () => {
+      expect(footballAdapter.toKickoffConfirmed(makeMatch({ status: 'TIMED' }))).toBe(true);
+      expect(footballAdapter.toKickoffConfirmed(makeMatch({ status: 'IN_PLAY' }))).toBe(true);
+      expect(footballAdapter.toKickoffConfirmed(makeMatch({ status: 'FINISHED' }))).toBe(true);
+    });
+  });
 });

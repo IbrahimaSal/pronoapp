@@ -50,6 +50,7 @@ export class FixtureUpsertService {
 
     const newStatus   = adapter.toFixtureStatus(rawMatch);
     const scheduledAt = adapter.toScheduledAt(rawMatch);
+    const kickoffConfirmed = adapter.toKickoffConfirmed(rawMatch);
 
     const existing = await this.repo.findFixtureByExternalId(sportRecord.id, externalMatchId);
 
@@ -63,6 +64,7 @@ export class FixtureUpsertService {
         home_logo:      participants.homeLogo ?? undefined,
         away_logo:      participants.awayLogo ?? undefined,
         scheduled_at:   scheduledAt,
+        kickoff_confirmed: kickoffConfirmed,
         status:         newStatus,
         home_score:     adapter.toHomeScore(rawMatch),
         away_score:     adapter.toAwayScore(rawMatch),
@@ -77,10 +79,11 @@ export class FixtureUpsertService {
     const round    = adapter.toRound(rawMatch);
     if (
       existing.scheduled_at.getTime() !== scheduledAt.getTime() ||
+      existing.kickoff_confirmed !== kickoffConfirmed ||
       existing.matchday !== matchday ||
       existing.round !== round
     ) {
-      await this.repo.updateFixtureSchedule(existing.id, { scheduled_at: scheduledAt, matchday, round });
+      await this.repo.updateFixtureSchedule(existing.id, { scheduled_at: scheduledAt, kickoff_confirmed: kickoffConfirmed, matchday, round });
     }
 
     // Apply state machine for live transitions

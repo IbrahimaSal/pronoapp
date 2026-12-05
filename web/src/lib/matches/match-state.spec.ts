@@ -20,6 +20,16 @@ describe('matchCardState', () => {
     expect(matchCardState(event(), true, NOW)).toMatchObject({ statut: 'pronostique', tone: 'fait', canPredict: true });
   });
 
+  it('horaire non confirmé : ni heure ni compte à rebours, pronostic possible (US-113)', () => {
+    expect(matchCardState(event({ kickoffConfirmed: false }), false, NOW)).toMatchObject({
+      kickoffPending: true,
+      showCountdown: false,
+      canPredict: true,
+    });
+    expect(matchCardState(event({ kickoffConfirmed: true }), false, NOW).kickoffPending).toBe(false);
+    expect(matchCardState(event(), false, NOW).kickoffPending).toBe(false);
+  });
+
   it('compte à rebours sous 24 h seulement', () => {
     expect(matchCardState(event(), false, NOW).showCountdown).toBe(true);
     expect(matchCardState(event({ startsAt: '2027-01-17T20:00:00Z' }), false, NOW).showCountdown).toBe(false);

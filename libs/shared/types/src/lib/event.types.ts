@@ -16,6 +16,8 @@ export interface EventCompetitor {
 export interface EventDetail {
   id: string;
   startsAt: string;
+  // Faux : date provisoire du fournisseur, heure à ne pas afficher (US-113). Absent d'une ancienne API : confirmé.
+  kickoffConfirmed?: boolean;
   status: EventStatus;
   matchday: number | null;
   round: string | null;

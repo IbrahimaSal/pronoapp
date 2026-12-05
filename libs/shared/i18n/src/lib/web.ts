@@ -334,6 +334,9 @@ export const webTexts = {
       termine: 'Terminé',
     },
     contre: '– vs –',
+    // Après l'heure du coup d'envoi, à moins de 24 h (BUG-035).
+    restant: (duree: string) => ` · dans ${duree}`,
+    horaireAConfirmer: 'Horaire à confirmer',
     monProno: 'Mon prono :',
     pasDeProno: 'Pas de prono',
     points: (points: number) => (points > 0 ? `+${points} pts` : '0 pt'),
@@ -356,6 +359,7 @@ export const webTexts = {
   detailMatch: {
     titre: (domicile: string, exterieur: string) => `${domicile} vs ${exterieur}`,
     statutAVenir: (jour: string, heure: string) => `À venir · ${jour} · ${heure}`,
+    horaireAConfirmer: 'horaire à confirmer',
     statutTermine: (jour: string) => `Terminé · ${jour}`,
     statutLive: 'Live',
     statutMiTemps: 'Live · Mi-temps',

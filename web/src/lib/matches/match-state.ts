@@ -20,12 +20,15 @@ export interface MatchCardState {
   tone: MatchTone;
   canPredict: boolean;
   showCountdown: boolean;
+  // Date provisoire du fournisseur : l'heure n'est pas affichée (US-113).
+  kickoffPending: boolean;
 }
 
 interface MatchLike {
   startsAt: string;
   status: string;
   period?: string | null;
+  kickoffConfirmed?: boolean;
 }
 
 const LIVE_PERIODS: Record<string, MatchStatusLabel> = {
@@ -40,20 +43,22 @@ export function matchCardState(match: MatchLike, hasProno: boolean, now: Date): 
   // Coup d'envoi passé alors que le data-service n'a pas encore basculé le match en direct.
   const imminent = scheduled && untilKickoff <= 0;
   const canPredict = scheduled && untilKickoff > 0;
+  const kickoffPending = canPredict && match.kickoffConfirmed === false;
 
   if (match.status === 'LIVE') {
     const statut = (match.period && LIVE_PERIODS[match.period]) || 'live';
-    return { statut, tone: 'live', canPredict, showCountdown: false };
+    return { statut, tone: 'live', canPredict, showCountdown: false, kickoffPending };
   }
-  if (imminent) return { statut: 'enDirect', tone: 'live', canPredict, showCountdown: false };
+  if (imminent) return { statut: 'enDirect', tone: 'live', canPredict, showCountdown: false, kickoffPending };
   if (match.status === 'FINISHED') {
-    return { statut: 'termine', tone: 'neutre', canPredict, showCountdown: false };
+    return { statut: 'termine', tone: 'neutre', canPredict, showCountdown: false, kickoffPending };
   }
   return {
     statut: hasProno ? 'pronostique' : 'disponible',
     tone: canPredict ? (hasProno ? 'fait' : 'aFaire') : 'neutre',
     canPredict,
-    showCountdown: canPredict && untilKickoff < DAY_MS,
+    showCountdown: canPredict && !kickoffPending && untilKickoff < DAY_MS,
+    kickoffPending,
   };
 }
 

@@ -42,7 +42,8 @@ const MatchHero: React.FC<{ event: EventDetail }> = ({ event }) => {
   const isFinished = event.status === 'FINISHED';
   const hasScore   = event.homeScore != null && event.awayScore != null;
 
-  let statusLabel = `À VENIR · ${formatDateLong(event.startsAt)} · ${formatTime(event.startsAt)}`;
+  const kickoff = event.kickoffConfirmed === false ? 'HORAIRE À CONFIRMER' : formatTime(event.startsAt);
+  let statusLabel = `À VENIR · ${formatDateLong(event.startsAt)} · ${kickoff}`;
   let statusColor = colors.cyan;
   if (isLive) {
     statusLabel = event.minute != null

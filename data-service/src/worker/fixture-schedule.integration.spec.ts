@@ -111,8 +111,24 @@ describe('upsertFixture — horaire', () => {
     expect((await fixture('558508')).scheduled_at.toISOString()).toBe('2026-12-05T19:45:00.000Z');
   });
 
+  it("confirme l'horaire quand le fournisseur passe de SCHEDULED à TIMED (US-113)", async () => {
+    await upsert.upsertFixture('FOOTBALL', makeMatch({ status: 'SCHEDULED', utcDate: '2027-01-17T00:00:00Z' }));
+    expect((await fixture('558508')).kickoff_confirmed).toBe(false);
+
+    await upsert.upsertFixture('FOOTBALL', makeMatch({ status: 'TIMED', utcDate: '2027-01-16T19:45:00Z' }));
+
+    const f = await fixture('558508');
+    expect(f.kickoff_confirmed).toBe(true);
+    expect(f.scheduled_at.toISOString()).toBe('2027-01-16T19:45:00.000Z');
+  });
+
   it("ne réécrit pas un match dont l'horaire n'a pas changé", async () => {
-    await createFixture('558508', new Date('2026-12-05T19:45:00Z'));
+    await repo.createFixture({
+      sport_id: sportId, competition_id: competitionId, external_id: '558508',
+      home_name: 'SSC Napoli', away_name: 'US Lecce', scheduled_at: new Date('2026-12-05T19:45:00Z'),
+      kickoff_confirmed: true, status: 'SCHEDULED', home_score: null, away_score: null, matchday: 14,
+      round: 'REGULAR_SEASON',
+    });
     const update = jest.spyOn(repo, 'updateFixtureSchedule');
 
     await upsert.upsertFixture('FOOTBALL', makeMatch());

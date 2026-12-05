@@ -61,6 +61,9 @@ export const footballAdapter: SportAdapter<FdMatch> = {
 
   toScheduledAt: (m) => new Date(m.utcDate),
 
+  // SCHEDULED : date provisoire ; TIMED et au-delà : horaire fixé par la ligue.
+  toKickoffConfirmed: (m) => m.status !== 'SCHEDULED',
+
   toParticipants: (m): ParticipantData => ({
     homeName: m.homeTeam.name || null,
     homeLogo: toPng(m.homeTeam.crest, m.homeTeam.tla, m.competition.code),

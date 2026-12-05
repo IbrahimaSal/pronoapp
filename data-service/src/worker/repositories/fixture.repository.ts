@@ -11,6 +11,7 @@ export interface CreateFixtureData {
   home_logo?:     string;
   away_logo?:     string;
   scheduled_at:   Date;
+  kickoff_confirmed?: boolean;
   status:         FixtureStatus;
   home_score:     number | null;
   away_score:     number | null;
@@ -28,6 +29,7 @@ export interface UpdateFixtureStatusData {
 
 export interface UpdateFixtureScheduleData {
   scheduled_at: Date;
+  kickoff_confirmed: boolean;
   matchday:     number | null;
   round:        string | null;
 }
@@ -130,12 +132,12 @@ export class FixtureRepository {
   findFixtureByExternalId(
     sportId: string,
     externalId: string,
-  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score' | 'home_logo' | 'away_logo' | 'scheduled_at' | 'matchday' | 'round'> | null> {
+  ): Promise<Pick<DsFixture, 'id' | 'status' | 'home_score' | 'away_score' | 'home_logo' | 'away_logo' | 'scheduled_at' | 'kickoff_confirmed' | 'matchday' | 'round'> | null> {
     return this.prisma.dsFixture.findFirst({
       where:  { sport_id: sportId, external_id: externalId },
       select: {
         id: true, status: true, home_score: true, away_score: true, home_logo: true, away_logo: true,
-        scheduled_at: true, matchday: true, round: true,
+        scheduled_at: true, kickoff_confirmed: true, matchday: true, round: true,
       },
     });
   }

@@ -58,7 +58,8 @@ export function MatchCard({
       <div className={styles.meta}>
         <span className={`${styles.pill} ${styles[`pill_${state.tone}`]}`}>{texts.statut[state.statut]}</span>
         <span className={styles.time}>
-          {state.showCountdown ? <Countdown startsAt={match.startsAt} fallback={kickoff} variant="carte" /> : kickoff}
+          {state.kickoffPending ? texts.horaireAConfirmer : kickoff}
+          {state.showCountdown ? <Countdown startsAt={match.startsAt} fallback="" variant="carte" /> : null}
         </span>
       </div>
 

@@ -92,6 +92,7 @@ export class EventsService {
       id: f.id,
       externalId: f.externalId,
       startsAt: f.startsAt,
+      kickoffConfirmed: f.kickoffConfirmed,
       status: f.status,
       matchday: f.matchday,
       round: f.round,

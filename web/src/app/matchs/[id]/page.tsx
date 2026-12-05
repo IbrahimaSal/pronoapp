@@ -31,7 +31,10 @@ function statusLine(match: EventDetail): { text: string; tone: 'aVenir' | 'live'
   }
   if (match.status === 'FINISHED') return { text: texts.statutTermine(formatLongDay(match.startsAt, PARIS_TZ)), tone: 'termine' };
   return {
-    text: texts.statutAVenir(formatLongDay(match.startsAt, PARIS_TZ), formatKickoffTime(match.startsAt, PARIS_TZ)),
+    text: texts.statutAVenir(
+      formatLongDay(match.startsAt, PARIS_TZ),
+      match.kickoffConfirmed === false ? texts.horaireAConfirmer : formatKickoffTime(match.startsAt, PARIS_TZ),
+    ),
     tone: 'aVenir',
   };
 }

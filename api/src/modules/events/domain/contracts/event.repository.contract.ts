@@ -4,6 +4,7 @@ export interface FixtureWithRelations {
   id: string;
   externalId: string;
   startsAt: Date;
+  kickoffConfirmed: boolean;
   status: FixtureStatus;
   matchday: number | null;
   round: string | null;
