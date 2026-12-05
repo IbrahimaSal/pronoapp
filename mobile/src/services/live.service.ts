@@ -1,4 +1,5 @@
 import { io, Socket } from 'socket.io-client';
+import { parseLiveMessage, type LiveMessage } from '@matchflair/format';
 import { API_CONFIG } from '../config/api.config';
 
 export interface LiveSetScore {
@@ -75,11 +76,23 @@ function mapDsFixture(f: DsFixture): LiveEventDto {
   };
 }
 
+type ScoreHandler = (score: LiveScore) => void;
+type EventHandler = (event: string) => void;
+
+// Direct par la passerelle /live du data-service (ws.gateway.ts) : `subscribe` { fixtureId }, puis `snapshot` et
+// `update` qui portent le fixtureId (BUG-033 : l'ancien protocole `subscribe:match` / `score.updated` était celui de
+// l'API, auquel l'app ne se connecte pas). La passerelle coupe une connexion inactive : on se reconnecte et on se
+// réabonne aux matchs suivis.
 class LiveService {
   private socket: Socket | null = null;
+  private readonly scoreHandlers = new Map<string, Set<ScoreHandler>>();
+  private readonly eventHandlers = new Map<string, Set<EventHandler>>();
 
   connect() {
-    if (this.socket?.connected) return;
+    if (this.socket) {
+      if (!this.socket.connected) this.socket.connect();
+      return;
+    }
 
     this.socket = io(`${API_CONFIG.WS_URL}/live`, {
       path: '/socket.io',
@@ -87,38 +100,52 @@ class LiveService {
       autoConnect: true,
     });
 
-    this.socket.on('connect', () => console.log('[LiveService] connected'));
-    this.socket.on('disconnect', () => console.log('[LiveService] disconnected'));
+    this.socket.on('connect', () => {
+      for (const fixtureId of this.scoreHandlers.keys()) this.socket?.emit('subscribe', { fixtureId });
+    });
+    this.socket.on('disconnect', (reason) => {
+      if (reason === 'io server disconnect' && this.scoreHandlers.size > 0) this.socket?.connect();
+    });
+    this.socket.on('snapshot', (payload: unknown) => this.dispatch(parseLiveMessage('snapshot', payload)));
+    this.socket.on('update', (payload: unknown) => this.dispatch(parseLiveMessage('update', payload)));
   }
 
-  subscribeToMatch(
-    fixtureId: string,
-    onScore: (score: LiveScore) => void,
-    onEvent?: (event: string) => void,
-  ) {
+  private dispatch(message: LiveMessage | null) {
+    if (!message) return;
+    const { fixtureId, score, event } = message;
+    if (score) {
+      const live: LiveScore = {
+        homeScore: String(score.homeScore),
+        awayScore: String(score.awayScore),
+        minute: score.minute != null ? String(score.minute) : null,
+        period: score.period,
+        updatedAt: new Date().toISOString(),
+      };
+      this.scoreHandlers.get(fixtureId)?.forEach((handler) => handler(live));
+    }
+    if (event) this.eventHandlers.get(fixtureId)?.forEach((handler) => handler(event));
+  }
+
+  subscribeToMatch(fixtureId: string, onScore: ScoreHandler, onEvent?: EventHandler) {
     if (!this.socket) this.connect();
-
-    this.socket!.emit('subscribe:match', { matchId: fixtureId });
-
-    const handler = (data: { homeScore: string; awayScore: string; minute: string | null; period: string | null; updatedAt: string }) => {
-      onScore({
-        homeScore: data.homeScore ?? '0',
-        awayScore: data.awayScore ?? '0',
-        minute: data.minute ?? null,
-        period: data.period ?? null,
-        updatedAt: data.updatedAt ?? new Date().toISOString(),
-      });
-    };
-
-    this.socket!.on('score.updated', handler);
-
+    const first = !this.scoreHandlers.has(fixtureId);
+    if (first) this.scoreHandlers.set(fixtureId, new Set());
+    this.scoreHandlers.get(fixtureId)!.add(onScore);
+    if (onEvent) {
+      if (!this.eventHandlers.has(fixtureId)) this.eventHandlers.set(fixtureId, new Set());
+      this.eventHandlers.get(fixtureId)!.add(onEvent);
+    }
+    if (first && this.socket?.connected) this.socket.emit('subscribe', { fixtureId });
     return () => {
-      this.socket?.off('score.updated', handler);
+      this.scoreHandlers.get(fixtureId)?.delete(onScore);
+      if (onEvent) this.eventHandlers.get(fixtureId)?.delete(onEvent);
     };
   }
 
   unsubscribeFromMatch(fixtureId: string) {
-    this.socket?.emit('unsubscribe:match', { matchId: fixtureId });
+    this.scoreHandlers.delete(fixtureId);
+    this.eventHandlers.delete(fixtureId);
+    this.socket?.emit('unsubscribe', { fixtureId });
   }
 
   async getLiveEvents(sport?: string): Promise<LiveEventDto[]> {

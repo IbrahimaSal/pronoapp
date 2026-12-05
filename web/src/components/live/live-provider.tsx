@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { parseLiveMessage, type LiveScore } from '../../lib/live/live-protocol';
+import { parseLiveMessage, type LiveScore } from '@matchflair/format';
 import { LIVE_URL } from '../../lib/live/live-url';
 
 const LiveScores = createContext<Record<string, LiveScore>>({});

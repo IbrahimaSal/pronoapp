@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { formatMatchDate, formatPrediction } from '@matchflair/format';
+import { formatMatchDate, formatPrediction, groupBreakdown } from '@matchflair/format';
 import type { PredictionListItem, BreakdownEntry } from '@matchflair/shared-types/prediction.types';
 import { ScreenShell } from '../components/organisms/ScreenShell';
 import { RuleRow } from '../components/molecules/RuleRow';
@@ -21,16 +21,7 @@ const ScoringBreakdownScreen: React.FC = () => {
 
   const breakdown: BreakdownEntry[] = item.breakdown ?? [];
   const { base: baseRules, bonus: bonusRules, multiplier: multiplierRules, penalty: penaltyRules } =
-    breakdown.reduce(
-      (acc, e) => {
-        if (e.ruleKey.startsWith('BONUS')) acc.bonus.push(e);
-        else if (e.ruleKey.startsWith('PENALTY')) acc.penalty.push(e);
-        else if (e.ruleKey.startsWith('MULTI')) acc.multiplier.push(e);
-        else acc.base.push(e);
-        return acc;
-      },
-      { base: [] as BreakdownEntry[], bonus: [] as BreakdownEntry[], multiplier: [] as BreakdownEntry[], penalty: [] as BreakdownEntry[] },
-    );
+    groupBreakdown(breakdown);
 
   const hasDetail = breakdown.length > 0;
   const status = item.fixture.status as MatchStatus;

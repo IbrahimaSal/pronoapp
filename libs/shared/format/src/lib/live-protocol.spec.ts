@@ -1,6 +1,5 @@
-// TU, TDD (US-107) : messages socket.io du data-service (/live) traduits en score et en événement.
+// TU (US-107, partagé par BUG-033) : messages socket.io du data-service (/live), web et mobile.
 
-import { describe, expect, it } from 'vitest';
 import { parseLiveMessage } from './live-protocol';
 
 describe('parseLiveMessage', () => {

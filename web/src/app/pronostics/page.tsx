@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { formatMatchDate } from '@matchflair/format';
+import { formatMatchDate, groupBreakdown } from '@matchflair/format';
 import { translateCompetition, translateCountry } from '@matchflair/i18n';
 import { webTexts } from '@matchflair/i18n/web';
 import type { BreakdownEntry, PredictionListItem } from '@matchflair/shared-types/prediction.types';
 import { AppShell } from '../../components/app-shell/app-shell';
-import { formulaParts, groupBreakdown, predictionBadge, STATUS_KEYS, statusFilter } from '../../lib/predictions/breakdown';
+import { formulaParts, predictionBadge, STATUS_KEYS, statusFilter } from '../../lib/predictions/breakdown';
 import { PARIS_TZ } from '../../lib/time-zone';
 import { callApi } from '../../server/session/session';
 import styles from './pronostics.module.css';
