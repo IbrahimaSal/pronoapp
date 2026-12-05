@@ -12,6 +12,7 @@ import { Inject, Logger } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { Redis } from 'ioredis';
 import { REDIS_CLIENT } from '../shared/redis/redis.provider';
+import { clientIp } from './client-ip';
 import { LiveSubscriptionService } from './live-subscription.service';
 
 const MAX_FIXTURES_PER_CONNECTION = 5;
@@ -43,7 +44,7 @@ export class WsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayD
   }
 
   handleConnection(client: Socket) {
-    const ip = client.handshake.address;
+    const ip = clientIp(client.handshake);
     const connections = ipConnections.get(ip) ?? new Set<string>();
 
     if (connections.size >= MAX_CONNECTIONS_PER_IP) {
@@ -68,7 +69,7 @@ export class WsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayD
   }
 
   async handleDisconnect(client: Socket) {
-    const ip = client.handshake.address;
+    const ip = clientIp(client.handshake);
     const connections = ipConnections.get(ip);
     if (connections) {
       connections.delete(client.id);
@@ -132,15 +133,7 @@ export class WsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayD
     this.clientFixtures.set(client.id, fixtures);
     this.clientCallbacks.get(client.id)!.set(fixtureId, cb);
 
-    // Reset timeout
-    const timer = this.clientTimers.get(client.id);
-    if (timer) {
-      clearTimeout(timer);
-      this.clientTimers.set(
-        client.id,
-        setTimeout(() => client.disconnect(true), CONNECTION_TIMEOUT_MS),
-      );
-    }
+    this.resetTimeout(client);
   }
 
   @SubscribeMessage('unsubscribe')
@@ -162,6 +155,15 @@ export class WsGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayD
 
   @SubscribeMessage('ping')
   handlePing(@ConnectedSocket() client: Socket) {
+    this.resetTimeout(client);
     client.emit('pong', { ts: Date.now() });
+  }
+
+  // Délai d'inactivité remis à zéro par un abonnement ou un ping (BUG-031 : seul l'abonnement le faisait).
+  private resetTimeout(client: Socket) {
+    const timer = this.clientTimers.get(client.id);
+    if (!timer) return;
+    clearTimeout(timer);
+    this.clientTimers.set(client.id, setTimeout(() => client.disconnect(true), CONNECTION_TIMEOUT_MS));
   }
 }
