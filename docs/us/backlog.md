@@ -86,6 +86,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket | Titre | Points | Statut |
 |---|---|---|---|
+| [BUG-034](./BUG-034.md) | Horaires de match jamais mis à jour et matchs passés jamais clos | 3 | 📋 Backlog |
 | [BUG-031](./BUG-031.md) | Direct limité à 3 connexions pour tout le site derrière Caddy | 2 | ✅ Terminé (en prod 2026-12-05) |
 | [BUG-032](./BUG-032.md) | Le seed de l'API écrase les réglages du barème à chaque démarrage | 1 | ✅ En prod — ⚠️ revue du barème |
 | [BUG-033](./BUG-033.md) | Mobile : le direct ne reçoit rien et le détail des points range tout en base | 3 | ✅ Code livré — ⚠️ appareil, distribution |
@@ -286,7 +287,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 ## Compteurs
 - Dernier US : **US-112** (US-102 à US-104 et US-106 à US-111 rédigés et livrés le 2026-12-04 ; US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
-- Dernier BUG : **BUG-033**
+- Dernier BUG : **BUG-034**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**
 - **US-005** : Absorbé dans US-001
