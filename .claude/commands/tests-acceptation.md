@@ -47,8 +47,9 @@ Complète `/test-strategy` : `/tests-acceptation` dit **quoi** prouver (comporte
 | Unitaire | Jest (api, data-service, libs) / Vitest (web) | Règle pure : calcul de points, formats, état d'une carte |
 | Intégration | TestContainers PostgreSQL | Repository, synchronisation, idempotence |
 | E2E API | Supertest | Contrat HTTP, rôles, codes d'erreur |
-| E2E web | Playwright (suite rejouable : voir backlog) | Parcours visibles dans le navigateur |
-| Appareil | Vérification manuelle (`/mobile-impl`) | Écrans mobiles |
+| E2E web | Playwright (suite rejouable : US-114) | Parcours visibles dans le navigateur |
+| E2E mobile | Maestro sur émulateur Android (US-115), simulateur iOS (US-116) | Parcours critiques de l'app : peu de scénarios, la logique partagée reste en unitaire |
+| Appareil | Vérification manuelle (`/mobile-impl`) | Rendu visuel (troncatures, emojis), tant qu'aucune suite ne le couvre |
 
 ## Démarrage
 
