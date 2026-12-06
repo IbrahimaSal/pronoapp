@@ -24,27 +24,45 @@
 
 - **App ID** : `1:860088209326:android:8b52e7695c1f3240b5023f`
 - **Package** : `com.pronoapp.mobile`
-- **SHA-1 release** : `1A:FA:38:7E:74:DB:37:DA:C4:98:D5:A1:30:46:E4:F2:6A:64:85:B2`
-- **Distribution** : Firebase App Distribution, groupe "testers"
+- **SHA-1 release** (clé d'envoi `matchflair-upload`, `~/.matchflair/`, US-089) : `BA:44:1B:99:EC:AE:37:1E:E6:06:24:9B:65:B2:32:57:0E:5E:B1:47`
+- **Distribution** : Google Play (US-090) ; Firebase App Distribution abandonné (US-089, reste du plugin : US-093)
 
 ## CI/CD (GitHub Actions)
 
-4 workflows dans `.github/workflows/` :
+5 workflows dans `.github/workflows/`. Les 3 déploiements (US-087) suivent la même séquence : tests du service →
+OIDC AWS → Docker build → ECR push (`latest` + SHA du commit) → SSH : `compose pull <svc>` puis
+`up -d --no-deps --wait <svc>` (rouge si le conteneur n'est pas sain). Un test rouge arrête tout avant AWS.
+Un déploiement à la fois par service (`concurrency`, jamais annulé). Tous rejouables par `workflow_dispatch`.
+Les services se déploient indépendamment, parfois en parallèle : **un commit qui ajoute une migration `ds` dont
+l'API dépend se pousse en deux fois** (data-service d'abord, API ensuite), sinon l'API peut migrer avant le
+data-service (ADR-009). Le data-service met ~13 min à devenir sain (DETTE-001) : `start_period` 900 s, attente 960 s.
 
-| Workflow | Trigger | Actions |
+| Workflow | Trigger (push `main`) | Tests avant image |
 |---|---|---|
 | `ci.yml` | PR | lint + build |
-| `deploy-api.yml` | push main (si `api/` modifié) | Docker build → ECR push → SSH : `compose pull/up -d --no-deps api` |
-| `deploy-data-service.yml` | push main (si `data-service/` modifié) | Docker build → ECR push → SSH : `compose pull/up -d --no-deps data-service` (direct coupé ~10 min au démarrage) |
-| `deploy-mobile.yml` | push main (si `mobile/` modifié) | Build AAB signé → artefact GitHub |
+| `deploy-api.yml` | `api/**`, `package.json`, `pnpm-lock.yaml`, `tsconfig.base.json`, `nx.json` | `nx test api` |
+| `deploy-data-service.yml` | `data-service/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `nx.json` | `nx test data-service` (TestContainers) ; direct coupé ~13 min au démarrage |
+| `deploy-web.yml` | `web/**`, `libs/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `tsconfig.base.json`, `nx.json` | tests `web` + libs partagées (TestContainers Redis) |
+| `deploy-mobile.yml` | `mobile/**` (hors `ios/`) | Build AAB signé `matchflair-upload` → artefact GitHub |
 
-Le web n'a pas de workflow : déploiement manuel (`compose pull web` + `up -d --no-deps web`).
+Chaque workflow se déclenche aussi quand son propre fichier change.
 
-### Secrets GitHub configurés (9)
+### Accès AWS de la CI (OIDC, pas de clé)
 
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `EC2_SSH_PRIVATE_KEY`,
-`GOOGLE_SERVICES_JSON`, `RELEASE_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
-`KEY_PASSWORD`, `FIREBASE_APP_ID`, `FIREBASE_SERVICE_ACCOUNT_JSON`
+Rôle `arn:aws:iam::588153325310:role/pronoapp-github-deploy` (`infra/ci.tf`), assumable seulement par
+`repo:IbrahimaSal/pronoapp:ref:refs/heads/main`, droits limités au push vers les 3 dépôts ECR. L'instance tire les
+images avec son propre rôle (lecture ECR). Dépôt privé sur GitHub Free : pas d'environnement protégé, le secret SSH
+est lisible par un workflow de n'importe quelle branche.
+
+### Secrets GitHub configurés (5)
+
+| Secret | Rôle |
+|---|---|
+| `EC2_SSH_PRIVATE_KEY` | Clé de déploiement `matchflair-deploy` (`~/.matchflair/`), distincte de `~/.ssh/pronoapp-key` |
+| `GOOGLE_SERVICES_JSON` | `google-services.json` du build Android (base64) |
+| `RELEASE_KEYSTORE_BASE64` | Keystore de la clé d'envoi `matchflair-upload` (base64) |
+| `KEYSTORE_PASSWORD` | Mot de passe du keystore |
+| `KEY_PASSWORD` | Mot de passe de la clé `matchflair-upload` |
 
 ## Commandes utiles
 
@@ -54,6 +72,14 @@ docker build --platform linux/amd64 -t 588153325310.dkr.ecr.eu-west-3.amazonaws.
 aws ecr get-login-password --region eu-west-3 | docker login --username AWS --password-stdin 588153325310.dkr.ecr.eu-west-3.amazonaws.com
 docker push 588153325310.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-<svc>:latest
 ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker compose -f docker-compose.prod.yml pull <svc> && docker compose -f docker-compose.prod.yml up -d --no-deps <svc>"
+
+# Retour arrière d'un service vers une image précédente (<SVC>_TAG = API_TAG | DATA_SERVICE_TAG | WEB_TAG).
+# Ne jamais écrire le tag dans .env : le déploiement CI suivant resterait sur l'ancienne version.
+# API et data-service : pas de retour avant une migration Prisma appliquée depuis (le schéma ne recule pas).
+# data-service : un retour arrière coupe aussi le direct ~13 min (DETTE-001).
+aws ecr describe-images --region eu-west-3 --repository-name pronoapp-<svc> --query 'sort_by(imageDetails,&imagePushedAt)[].[imagePushedAt,imageTags]' --output text
+ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && <SVC>_TAG=<sha> docker compose -f docker-compose.prod.yml up -d --no-deps --wait <svc>"
+# Retour à la dernière version : même commande sans <SVC>_TAG (latest)
 
 # Build AAB release
 cd mobile/android && ./gradlew bundleRelease

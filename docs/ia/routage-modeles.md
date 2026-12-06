@@ -50,6 +50,9 @@ Le coût de chaque ligne se retrouve par l'étiquette : `python3 scripts/ia/cout
 
 | Date | Sprint | Ticket | Étiquette | Modèle | Résultat | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-06 | 1 | US-087 | [R4] | opus | retouché | 33 scénarios + 18 questions ; 14 questions tranchées par lecture du dépôt, scénarios fusionnés à 27, commits vides remplacés par `workflow_dispatch` |
+| 2026-12-06 | 1 | US-087 | [R1] | haiku | ok | 8 pages (OIDC Terraform 5.100, configure-aws-credentials v6, ssh-action v1.2.5, compose --wait, actionlint, concurrence, environnements) ; README tronqué signalé par l'agent |
+| 2026-12-06 | 1 | US-087 | [R5] | opus | ok | 11 constats dont 2 BLOQUANTS confirmés (test sur base locale, délai de santé du data-service) que les tests locaux ne voyaient pas |
 
 ## Historique de la politique
 

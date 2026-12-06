@@ -7,25 +7,57 @@ on:
       - 'api/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
+      - 'tsconfig.base.json'
+      - 'nx.json'
       - '.github/workflows/deploy-api.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+# One deploy at a time per ref (a test dispatch never replaces a pending main deploy); never cancelled.
+concurrency:
+  group: deploy-api-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   AWS_REGION: eu-west-3
+  AWS_ROLE_ARN: arn:aws:iam::588153325310:role/pronoapp-github-deploy
   ECR_REGISTRY: 588153325310.dkr.ecr.eu-west-3.amazonaws.com
   ECR_REPOSITORY: pronoapp-api
   EC2_HOST: 15.236.21.122
+  EC2_HOST_FINGERPRINT: SHA256:TAoiuOv4zysWXFXN4wlhOLyU68l3YccE+RcQ6waZ31o
+  NX_NO_CLOUD: 'true'
 
 jobs:
-  build-and-deploy:
+  test-build-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      - uses: pnpm/action-setup@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          version: 9.8.0
+          run_install: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm prisma:generate
+
+      # Before any AWS access: a failing test leaves ECR and the server untouched.
+      - name: Unit tests
+        run: pnpm exec nx test api
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
@@ -35,21 +67,23 @@ jobs:
         run: |
           docker build \
             --platform linux/amd64 \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:latest \
-            -t $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }} \
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" \
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}" \
             -f api/Dockerfile .
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}"
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
 
       - name: Deploy to EC2
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ env.EC2_HOST }}
           username: ec2-user
+          fingerprint: ${{ env.EC2_HOST_FINGERPRINT }}
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
             set -e
             cd /opt/matchflair
-            aws ecr get-login-password --region eu-west-3 | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+            aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
             docker compose -f docker-compose.prod.yml pull api
-            docker compose -f docker-compose.prod.yml up -d --no-deps api
+            docker compose -f docker-compose.prod.yml up -d --no-deps --wait --wait-timeout 120 api
+            docker image prune -f

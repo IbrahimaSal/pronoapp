@@ -1,9 +1,9 @@
+import { execSync } from 'child_process';
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { PrismaService } from '../../shared/prisma/prisma.service';
 import { FixtureRepository } from './fixture.repository';
 
-// Uses the local dev DB (Docker socket not accessible from Node.js in this env).
-// Swap beforeAll/afterAll to TestContainers when Docker socket is available.
-const TEST_DB_URL = 'postgresql://postgres:postgres@localhost:5432/pronoapp?schema=ds';
+// PostgreSQL éphémère (TestContainers, Docker requis), schéma ds migré.
 
 async function truncateAll(prisma: PrismaService): Promise<void> {
   await prisma.$executeRawUnsafe('TRUNCATE ds.ds_fixtures CASCADE');
@@ -14,20 +14,27 @@ async function truncateAll(prisma: PrismaService): Promise<void> {
 // ─── Suite ───────────────────────────────────────────────────────────────────
 
 describe('FixtureRepository (integration)', () => {
+  let container: StartedPostgreSqlContainer;
   let prisma: PrismaService;
   let repo: FixtureRepository;
 
   // ── Setup / Teardown ──────────────────────────────────────────────────────
 
   beforeAll(async () => {
-    prisma = new PrismaService({ datasources: { db: { url: TEST_DB_URL } } });
+    container = await new PostgreSqlContainer('postgres:16-alpine').start();
+    const url = `${container.getConnectionUri()}?schema=ds`;
+    execSync('pnpm exec prisma migrate deploy --schema=data-service/prisma/schema.prisma', {
+      env: { ...process.env, DIRECT_URL: url },
+      stdio: 'ignore',
+    });
+    prisma = new PrismaService({ datasources: { db: { url } } });
     await prisma.$connect();
     repo = new FixtureRepository(prisma);
-  }, 30_000);
+  }, 120_000);
 
   afterAll(async () => {
-    await truncateAll(prisma);
-    await prisma.$disconnect();
+    await prisma?.$disconnect();
+    await container?.stop();
   });
 
   beforeEach(async () => {
@@ -152,7 +159,7 @@ describe('FixtureRepository (integration)', () => {
 
   describe('findZombieFixtures', () => {
     it('returns SCHEDULED and LIVE fixtures within the day range', async () => {
-      const sport = await repo.upsertSport('BASKETBALL');
+      const sport = await repo.upsertSport('FOOTBALL');
       const comp  = await repo.upsertCompetition(sport.id, 'nba', 2026, 'NBA', 'USA');
       await prisma.dsCompetition.update({ where: { id: comp.id }, data: { is_live_tracked: true } });
 
@@ -178,7 +185,7 @@ describe('FixtureRepository (integration)', () => {
 
   describe('countFixturesForPeriod', () => {
     it('counts only fixtures in the given period', async () => {
-      const sport = await repo.upsertSport('TENNIS');
+      const sport = await repo.upsertSport('FOOTBALL');
       const comp  = await repo.upsertCompetition(sport.id, 'wimbledon', 2026, 'Wimbledon', 'UK');
 
       await repo.createFixture({

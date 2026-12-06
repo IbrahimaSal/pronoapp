@@ -53,3 +53,8 @@ output "docker_push_commands" {
     docker push ${aws_ecr_repository.data_service.repository_url}:latest
   EOT
 }
+
+output "github_deploy_role_arn" {
+  description = "IAM role assumed by the deploy workflows through GitHub OIDC"
+  value       = aws_iam_role.github_deploy.arn
+}
