@@ -1,9 +1,9 @@
-# ADR-004 — Web en Next.js BFF, sessions Redis derrière un cookie opaque
+# ADR-027 — Web en Next.js BFF, sessions Redis derrière un cookie opaque
 
-- **Statut :** Accepté (décision du 2026-12-03, conception du 2026-12-04, consignée ici le 2026-12-06)
+- **Statut :** Accepté (décision du 2026-12-03, conception du 2026-12-04)
 - **Date :** 2026-12-04
 - **Décideurs :** utilisateur
-- **Décisions liées :** ADR-005
+- **Décisions liées :** ADR-003, ADR-025, ADR-028
 - **Tickets :** US-096 (t3.small), US-099 (socle web), US-100 (session et connexion)
 
 ## Contexte
@@ -43,7 +43,7 @@ Actions. Les jetons restent côté serveur dans Redis (`web:session:<id>`), le n
 
 ## Conditions de réévaluation
 
-- Mémoire de l'instance saturée, ou Redis évincé (`noeviction`, 96 Mo partagés avec BullMQ).
+- Mémoire de l'instance saturée, ou Redis plein (`noeviction`, 96 Mo partagés avec BullMQ).
 - Besoin d'un rendu statique massif ou de plusieurs régions.
 
 ## Références

@@ -117,17 +117,17 @@ Les notions du chapitre ont déjà un équivalent concret :
 
 | Notion du chapitre | Dans MatchFlair | Où |
 |---|---|---|
-| Pas de best practice universelle | Deux services, une base partagée, une seule machine : défendables pour un développeur seul, discutables à plus grande échelle | ADR-001, ADR-002, ADR-005 |
-| Données opérationnelles | Fixtures (`ds`), pronostics, points (`public`) | ADR-002 |
+| Pas de best practice universelle | Deux services, une base partagée, une seule machine : défendables pour un développeur seul, discutables à plus grande échelle | ADR-008, ADR-009, ADR-025 |
+| Données opérationnelles | Fixtures (`ds`), pronostics, points (`public`) | ADR-009 |
 | Données analytiques | Classements et statistiques calculés à partir des pronostics | `api/src/modules/` |
 | ADR | Cinq décisions reconstituées, dont quatre en `Proposé` faute de motivation écrite | `docs/architecture/adr/` |
-| Fitness function atomique | « Aucun appel Prisma hors repository » ; « l'API n'écrit jamais dans `ds` » | ADR-002, registre de dette |
-| Fitness function holistique | « Aucun match terminé depuis plus d'une heure avec des pronostics non notés » | ADR-003 |
-| Chorégraphie | Le data-service publie `MATCH_FINISHED`, l'API réagit | ADR-003 |
-| Communication asynchrone et ses coûts | Redis pub/sub livre au plus une fois : rattrapage au démarrage de l'API | ADR-003 |
-| Architecture vs design | Base partagée (architecture) vs DDD allégé par module (design) | ADR-002, `/back-impl` |
+| Fitness function atomique | « Aucun appel Prisma hors repository » ; « l'API n'écrit jamais dans `ds` » | ADR-009, registre de dette |
+| Fitness function holistique | « Aucun match terminé depuis plus d'une heure avec des pronostics non notés » | ADR-010 |
+| Chorégraphie | Le data-service publie `MATCH_FINISHED`, l'API réagit | ADR-010 |
+| Communication asynchrone et ses coûts | Redis pub/sub livre au plus une fois : rattrapage au démarrage de l'API | ADR-010 |
+| Architecture vs design | Base partagée (architecture) vs DDD allégé par module (design) | ADR-009, `/back-impl` |
 
-**Exercice ouvert :** les ADR-001, 002, 003 et 005 attendent leurs motivations. Les retrouver et les défendre avec la
+**Exercice ouvert :** les ADR-001, 008, 009 et 010 attendent leurs motivations. Les retrouver et les défendre avec la
 grille du chapitre (contexte, options, compromis, conditions de réévaluation) est la meilleure mise en pratique.
 
 ## 5. Exemple de raisonnement : REST ou Kafka entre Order et Payment

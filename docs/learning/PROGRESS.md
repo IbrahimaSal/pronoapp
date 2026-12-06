@@ -38,7 +38,7 @@ Fil rouge : **MatchFlair** (ce dépôt), architecture réelle dans `docs/archite
    - la direction veut immédiatement 12 microservices, Kafka et Kubernetes.
    Le choix « monolithe modulaire » a été sélectionné sans justification. Demander le raisonnement, le challenger,
    examiner les hypothèses avant tout ADR.
-2. **Application à MatchFlair** : donner les motivations des ADR-001, 002, 003 et 005 (`docs/architecture/adr/`),
+2. **Application à MatchFlair** : donner les motivations des ADR-001, 008, 009 et 010 (`docs/architecture/adr/`),
    les défendre avec la grille du chapitre, puis décider de leur acceptation.
 
 ## Règle de validation

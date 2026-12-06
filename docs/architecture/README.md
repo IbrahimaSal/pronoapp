@@ -5,6 +5,7 @@ Documents vivants de l'architecture réelle du projet. Ils servent aussi de terr
 
 | Document | Rôle | Répond à |
 |---|---|---|
+| [HISTORY.md](./HISTORY.md) | Histoire de l'architecture, d'octobre 2025 à aujourd'hui | Comment en est-on arrivé là ? |
 | [ARCHITECTURE_OVERVIEW.md](./ARCHITECTURE_OVERVIEW.md) | Vue d'ensemble : composants, flux, données, déploiement | Comment le système est-il construit ? |
 | [adr/](./adr/README.md) | Architecture Decision Records | Pourquoi ce choix, et avec quelles conséquences ? |
 | [ARCHITECTURE_DEBT_REGISTER.md](./ARCHITECTURE_DEBT_REGISTER.md) | Dette architecturale constatée | Quels compromis coûtent aujourd'hui, et que faire ? |

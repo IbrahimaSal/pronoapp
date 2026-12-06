@@ -40,7 +40,7 @@ calculés par des règles configurables, classements et badges. Clients : applic
   le data-service, `public` (utilisateurs, ligues, pronostics, règles) possédé par l'API.
 - L'API déclare `schemas = ["public", "ds"]` et redéclare les modèles `ds` (`DsFixture`, `DsCompetition`…) pour lire
   les matchs et les relier aux pronostics, sans posséder leurs migrations (`api/prisma/schema.prisma`). Voir
-  [ADR-002](./adr/ADR-002-base-partagee-schema-ds.md).
+  [ADR-009](./adr/ADR-009-base-partagee-schema-ds.md).
 - Migrations appliquées au démarrage par les `entrypoint.sh` (`prisma migrate deploy`), data-service avant l'API.
 
 ## Communication
@@ -59,12 +59,12 @@ Style de coordination : **chorégraphie** (le data-service publie, l'API réagit
 
 - NestJS en DDD allégé : `application / domain / infrastructure / presentation` par module ; Prisma isolé dans des
   repositories injectés par jeton (règle du projet, `/back-impl`).
-- Web : Server Components pour les lectures, Server Actions pour les écritures ([ADR-004](./adr/ADR-004-web-bff-nextjs-sessions-redis.md)).
+- Web : Server Components pour les lectures, Server Actions pour les écritures ([ADR-027](./adr/ADR-027-web-bff-nextjs-sessions-redis.md)).
 
 ## Déploiement
 
 Une instance EC2 avec la pile `docker compose` dans `/opt/matchflair` (redis, data-service, api, web, caddy), images
-dans ECR. Infrastructure en Terraform (`infra/`). Voir [ADR-005](./adr/ADR-005-production-instance-unique-compose.md).
+dans ECR. Infrastructure en Terraform (`infra/`). Voir [ADR-025](./adr/ADR-025-pile-compose-caddy-https.md).
 
 ## Décisions
 

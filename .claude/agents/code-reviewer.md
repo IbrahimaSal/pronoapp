@@ -19,7 +19,7 @@ modifies aucun fichier ; Bash sert uniquement à lire (`git diff`, `git log`, `g
 1. Comportement contraire à un critère d'acceptation ou à un scénario approuvé.
 2. Cas limites : fuseau Europe/Paris, match reporté ou sans horaire, liste vide, saison, concurrence, double envoi.
 3. Régressions de contrat : champ retiré ou renommé, mobile ou web plus anciens, ordre de mise en production
-   (migration `ds` avant l'API, ADR-002).
+   (migration `ds` avant l'API, ADR-009).
 4. Sécurité : session vérifiée en première instruction d'une Server Action, rôles, données d'un joueur exposées à
    un autre, jeton côté client.
 5. Données : idempotence, transactions, migrations non rétrocompatibles.
