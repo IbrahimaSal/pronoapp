@@ -11,9 +11,9 @@ on:
 
 env:
   AWS_REGION: eu-west-3
-  ECR_REGISTRY: 813176029343.dkr.ecr.eu-west-3.amazonaws.com
+  ECR_REGISTRY: 588153325310.dkr.ecr.eu-west-3.amazonaws.com
   ECR_REPOSITORY: pronoapp-api
-  EC2_HOST: 15.237.90.56
+  EC2_HOST: 15.236.21.122
 
 jobs:
   build-and-deploy:
@@ -48,6 +48,8 @@ jobs:
           username: ec2-user
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
           script: |
-            docker stop pronoapp-api || true
-            docker rm pronoapp-api || true
-            ./deploy.sh
+            set -e
+            cd /opt/matchflair
+            aws ecr get-login-password --region eu-west-3 | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+            docker compose -f docker-compose.prod.yml pull api
+            docker compose -f docker-compose.prod.yml up -d --no-deps api

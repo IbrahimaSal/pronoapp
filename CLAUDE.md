@@ -12,9 +12,12 @@
 
 - **Région** : eu-west-3 (Paris)
 - **Instance** : t3.small (2 Go, crédits CPU `standard`, hors free tier — passée de t3.micro par US-096)
-- **Elastic IP** : 15.237.90.56
-- **ECR** : 813176029343.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-api
-- **SSH** : `ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56`
+- **Compte AWS** : 588153325310 (l'ancien compte 813176029343 et l'IP 15.237.90.56 sont fermés)
+- **Elastic IP** : 15.236.21.122
+- **ECR** : 588153325310.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-{api,data-service,web}
+- **SSH** : `ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122`
+- **Pile** : `/opt/matchflair` sur l'instance, `docker-compose.prod.yml` (redis, data-service, api, web, caddy)
+- **Domaines** : `matchflair.app` (web), `api.matchflair.app`, `live.matchflair.app` (data-service)
 - **AMI** : Amazon Linux 2023, volume root minimum 30 GB
 
 ## Firebase (Android)
@@ -26,13 +29,16 @@
 
 ## CI/CD (GitHub Actions)
 
-3 workflows dans `.github/workflows/` :
+4 workflows dans `.github/workflows/` :
 
 | Workflow | Trigger | Actions |
 |---|---|---|
 | `ci.yml` | PR | lint + build |
-| `deploy-api.yml` | push main (si `api/` modifié) | Docker build → ECR push → SSH deploy EC2 |
-| `deploy-mobile.yml` | push main (si `mobile/` modifié) | Build APK → Firebase App Distribution |
+| `deploy-api.yml` | push main (si `api/` modifié) | Docker build → ECR push → SSH : `compose pull/up -d --no-deps api` |
+| `deploy-data-service.yml` | push main (si `data-service/` modifié) | Docker build → ECR push → SSH : `compose pull/up -d --no-deps data-service` (direct coupé ~10 min au démarrage) |
+| `deploy-mobile.yml` | push main (si `mobile/` modifié) | Build AAB signé → artefact GitHub |
+
+Le web n'a pas de workflow : déploiement manuel (`compose pull web` + `up -d --no-deps web`).
 
 ### Secrets GitHub configurés (9)
 
@@ -43,17 +49,17 @@
 ## Commandes utiles
 
 ```bash
-# Deploy manuel API (depuis la racine)
-docker build --platform linux/amd64 -t 813176029343.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-api:latest -f api/Dockerfile .
-aws ecr get-login-password --region eu-west-3 | docker login --username AWS --password-stdin 813176029343.dkr.ecr.eu-west-3.amazonaws.com
-docker push 813176029343.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-api:latest
-ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56 "./deploy.sh"
+# Deploy manuel d'un service (depuis la racine ; <svc> = api | data-service | web)
+docker build --platform linux/amd64 -t 588153325310.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-<svc>:latest -f <svc>/Dockerfile .
+aws ecr get-login-password --region eu-west-3 | docker login --username AWS --password-stdin 588153325310.dkr.ecr.eu-west-3.amazonaws.com
+docker push 588153325310.dkr.ecr.eu-west-3.amazonaws.com/pronoapp-<svc>:latest
+ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker compose -f docker-compose.prod.yml pull <svc> && docker compose -f docker-compose.prod.yml up -d --no-deps <svc>"
 
-# Build APK release
-cd mobile/android && ./gradlew assembleRelease
+# Build AAB release
+cd mobile/android && ./gradlew bundleRelease
 
 # Logs EC2
-ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56 "docker logs pronoapp-api"
+ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker compose -f docker-compose.prod.yml logs --tail 200 api"
 ```
 
 ## Stratégie Git
@@ -72,7 +78,7 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.237.90.56 "docker logs pronoapp-api"
 
 - Docker : toujours `--platform linux/amd64` (Mac Apple Silicon → EC2 x86)
 - Terraform : `$$` pour échapper `$` bash dans les templates
-- API config mobile : `__DEV__` switch entre localhost (dev) et 15.237.90.56 (prod)
+- API config mobile : `__DEV__` switch entre localhost (dev) et `https://api.matchflair.app` / `https://live.matchflair.app` (prod)
 
 ## Règle de travail — IMPORTANT
 
