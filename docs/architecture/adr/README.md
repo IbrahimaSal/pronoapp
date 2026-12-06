@@ -50,6 +50,7 @@ le choix et ses conséquences. Pas d'ADR pour un détail d'implémentation local
 | [028](./ADR-028-libs-partagees-web-et-mobile.md) | Types, i18n et formats partagés web et mobile | Accepté (rétroactif) | 2026-12-04 |
 | [029](./ADR-029-vitest-comme-outil-de-test-cible.md) | Vitest comme outil de test cible | Accepté (rétroactif) | 2026-12-04 |
 | [030](./ADR-030-routage-des-modeles-des-sous-agents.md) | Routage des modèles des sous-agents, revu à chaque sprint | Accepté | 2026-12-06 |
+| [031](./ADR-031-assistant-joueur-client-de-l-api.md) | Assistant joueur : composant client de l'API, jeton délégué en lecture seule | Proposé | 2026-12-06 |
 
 **À confirmer par l'utilisateur :** ADR-001, 008, 009, 010 (motivations) ; les passages « à confirmer » des ADR-002,
 003, 005, 011, 015, 016 et 025.

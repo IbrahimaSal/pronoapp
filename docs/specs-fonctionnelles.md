@@ -36,6 +36,22 @@
 
 **Modèle :** Application gratuite (v1). Aucun paiement réel impliqué — les points sont virtuels.
 
+### 1.1 Principe premier : la performance
+
+La performance perçue par **un joueur** est un principe premier, au même rang que l'exactitude des points
+(décision de l'utilisateur, 2026-12-06) :
+
+- **Jamais de lenteur perçue** : chaque écran s'affiche et réagit vite, sur téléphone et réseau mobile ; une attente
+  inévitable est signalée (état de chargement), jamais un écran figé.
+- **Aucune requête non optimisée** : pas de requête en boucle (N+1), pas de donnée chargée puis jetée, pas d'appel
+  réseau ou de requête SQL superflu ; le nombre de requêtes d'un écran ne grandit pas avec le volume de données.
+- **Exception assumée** : le polling (fournisseur football, rafraîchissements périodiques) est un choix par défaut,
+  imposé par les contraintes du fournisseur ; il n'est pas compté comme une requête non optimisée.
+- **Périmètre** : la performance d'un utilisateur, pas la montée en charge. La mesure en situation (simulation
+  d'usage, type k6) est un outil en cours d'écriture par l'utilisateur.
+- **Contrôle** : revue de performance à chaque fin de sprint, sur les parcours des tests de bout en bout
+  (`/fin-sprint`), seuils et méthode dans `docs/architecture/QUALITY_ATTRIBUTES.md`.
+
 ---
 
 ## 2. Authentification & Compte

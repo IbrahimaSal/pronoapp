@@ -104,6 +104,8 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker 
 
 - Docker : toujours `--platform linux/amd64` (Mac Apple Silicon → EC2 x86)
 - Terraform : `$$` pour échapper `$` bash dans les templates
+- Navigation dans le code : outil LSP (`documentSymbol`, `findReferences`, `incomingCalls`) avant de lire un fichier
+  entier ; ripgrep pour le texte ; `docs/architecture/` pour la carte (mesure en cours : ticket de banc d'essai)
 - API config mobile : `__DEV__` switch entre localhost (dev) et `https://api.matchflair.app` / `https://live.matchflair.app` (prod)
 
 ## Architecture documentée et formation

@@ -38,6 +38,8 @@ Hypothèses ou risques plausibles, non classés comme dette tant qu'un constat n
 | Routes d'authentification sans limite de débit | Quota Brevo et essais de mots de passe exposés (US-082) | Revue de sécurité ; journaux de l'API |
 | Base à Londres, application à Paris | Latence à chaque requête (ADR-004) | Mesurer le temps des requêtes en production |
 | Types partagés écrits à la main | Rien ne garantit leur accord avec les réponses de l'API (ADR-028) | Comparer au Swagger ; compter les écarts trouvés en Phase 3 |
+| Masquage des pronostics d'autrui avant le coup d'envoi non testé | `getLeaguesForFixture` masque (`revealed = now >= scheduled_at`) mais aucun test ne le couvre ; `insights`, `live`, `gamification` non audités (ADR-031) | Test e2e du masquage ; audit des endpoints de lecture qui renvoient des pronostics |
+| Notation d'un match : requêtes par pronostic (N+1) | `CalculatePointsForEventUseCase.execute` boucle sur les pronostics ; pour chacun : mise à jour du pronostic, 3 × (`rankings.findFirst` + `update`/`create`), `users.update`, `league_members.updateMany` (code lu le 2026-12-06) ; principe de performance (specs § 1.1) et quota Neon (US-092) | Compter les requêtes SQL et mesurer la durée de notation d'un match à N pronostics (log Prisma) |
 | Plugin Firebase encore appliqué | Vestige d'ADR-007 (US-093) | Vérifier le build Android |
 
 ## Règles de clôture

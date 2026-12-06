@@ -11,11 +11,17 @@ Bilan du sprint en cours, revues d'architecture et de modèles, ouverture du spr
    cours, non commencés ; tickets ajoutés en cours de sprint. Commits de la période :
    `git log --oneline --since=<début> --until=<fin>`.
 3. **Mises en production** de la période (sections « Mise en production » des tickets) et incidents.
-4. **`/revue-archi`** sur la période du sprint.
-5. **`/revue-modeles`**.
-6. **Coût** de la période : `python3 scripts/ia/couts-claude.py --depuis <début>` (fil principal, sous-agents).
-7. **Décisions de l'utilisateur** : propositions des deux revues, tickets reportés, objectif du sprint suivant.
-8. **Écrire** le bilan dans `SPRINT-NN.md` (section « Bilan »), puis créer `SPRINT-NN+1.md` (dates, objectif,
+4. **Revue de performance mono-utilisateur** (principe premier, `docs/specs-fonctionnelles.md` § 1.1) : sur les
+   parcours des tests de bout en bout, relever et comparer au sprint précédent les mesures et seuils de
+   `docs/architecture/QUALITY_ATTRIBUTES.md` (ligne Performance) : temps d'affichage et de réaction des écrans,
+   durée des appels API, nombre de requêtes SQL par appel (N+1), appels réseau superflus. Hors périmètre : la montée
+   en charge ; le polling, choix par défaut. Toute régression ou requête non optimisée → ticket proposé, avec la
+   mesure en preuve. Mesure impossible (outil absent) → le dire, ne rien estimer.
+5. **`/revue-archi`** sur la période du sprint.
+6. **`/revue-modeles`**.
+7. **Coût** de la période : `python3 scripts/ia/couts-claude.py --depuis <début>` (fil principal, sous-agents).
+8. **Décisions de l'utilisateur** : propositions des trois revues, tickets reportés, objectif du sprint suivant.
+9. **Écrire** le bilan dans `SPRINT-NN.md` (section « Bilan »), puis créer `SPRINT-NN+1.md` (dates, objectif,
    tickets engagés choisis par l'utilisateur) et mettre à jour `docs/sprints/README.md`.
 
 ## Hors scope
