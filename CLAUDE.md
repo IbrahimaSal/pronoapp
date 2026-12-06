@@ -87,6 +87,10 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker 
 - `docs/learning/` : formation *Software Architecture: The Hard Parts*, fil rouge MatchFlair (`/formation-archi`).
 - Skills : `/decision-archi`, `/adr`, `/revue-archi`, `/tests-acceptation` ; subagents `test-designer` et
   `code-reviewer` (`.claude/agents/`), appelés par `/implement`.
+- **Modèles** : avant toute délégation à un sous-agent, appliquer `docs/ia/routage-modeles.md` (règle, modèle, effort,
+  étiquette `[Rn]` en tête de description) et noter le résultat dans son journal. Ne jamais demander à
+  l'utilisateur de changer le modèle du fil principal.
+- **Sprints** : `docs/sprints/`, clôture par `/fin-sprint` (bilan, `/revue-archi`, `/revue-modeles`).
 
 ## Règle de travail — IMPORTANT
 

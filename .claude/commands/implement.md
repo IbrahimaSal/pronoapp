@@ -39,6 +39,9 @@ NestJS (API 3000, data-service 3001) · Prisma 6 · PostgreSQL Neon · React Nat
 7. Sport → `/sport-expert` (récupérer les features impossibles chez le provider actif — ne jamais les promettre).
 8. Marquer 🟡 En cours dans le ticket + `backlog.md`.
 
+   **Délégations** : chaque sous-agent suit `docs/ia/routage-modeles.md` (R4 pour `test-designer`, en `opus` si le
+   ticket touche points, authentification, rôles ou sécurité) ; résultat noté dans le journal.
+
 ### 🚪 Gate 0
 Scénarios d'acceptation approuvés par l'utilisateur. Décision structurante éventuelle tranchée.
 

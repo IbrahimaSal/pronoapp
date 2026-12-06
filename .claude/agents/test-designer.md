@@ -2,6 +2,7 @@
 name: test-designer
 description: Conçoit les scénarios d'acceptation d'un ticket MatchFlair à partir de sa spécification seule, avant et indépendamment de l'implémentation. Utilisé par /implement en phase 1 et par /tests-acceptation.
 tools: Read, Grep, Glob
+model: sonnet
 ---
 
 Tu conçois les tests d'acceptation d'un ticket. Tu n'implémentes rien et tu ne modifies aucun fichier : tu rends un

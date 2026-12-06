@@ -28,6 +28,8 @@ proposer une note dans le ticket à la place.
 4. **Mettre à jour** l'index du `README.md` et, si la décision crée un coût constaté, une entrée dans
    `ARCHITECTURE_DEBT_REGISTER.md` (preuve obligatoire, sinon « Éléments à investiguer »).
 5. **Présenter** l'ADR en 5 lignes et demander la décision à l'utilisateur.
+6. **Déclencheur de revue des modèles** : si 5 ADR ou plus ont été créés depuis la dernière revue
+   (`docs/ia/routage-modeles.md`, en tête), proposer `/revue-modeles`.
 
 ## Évolutions
 
