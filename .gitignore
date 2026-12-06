@@ -128,3 +128,6 @@ deploy/site/*.apk
 .next
 out
 *.tsbuildinfo
+
+# Formation architecture : PDF du livre (droits d auteur), jamais versionné
+docs/learning/source/
