@@ -37,7 +37,8 @@ resource "aws_iam_role" "github_deploy" {
   }
 }
 
-# Push only: the instance pulls with its own role.
+# Push only: the instance pulls with its own role. BatchGetImage lets Docker check the manifest (HEAD) before
+# pushing it; layers stay unreadable (no GetDownloadUrlForLayer).
 resource "aws_iam_role_policy" "github_deploy_ecr_push" {
   name = "${var.project_name}-ecr-push"
   role = aws_iam_role.github_deploy.id
@@ -60,6 +61,7 @@ resource "aws_iam_role_policy" "github_deploy_ecr_push" {
           "ecr:UploadLayerPart",
           "ecr:CompleteLayerUpload",
           "ecr:PutImage",
+          "ecr:BatchGetImage",
         ]
         Resource = [
           aws_ecr_repository.api.arn,
