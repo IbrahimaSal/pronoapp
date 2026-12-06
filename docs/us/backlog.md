@@ -104,7 +104,6 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ comparaison Android |
 | [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
 | [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | ✅ Code livré — en prod (2026-12-04) — ⚠️ clavier sur téléphone |
-| [US-087](./US-087.md) | Déploiement continu (API, data-service, web) vers le nouveau compte AWS : OIDC, tests avant image, secrets mobiles | 5 | 🟡 En cours |
 | [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
 | [US-091](./US-091.md) | Authentifier les routes d'administration du data-service | 2 | 📋 Backlog — contournement Caddy en place |
 | [US-092](./US-092.md) | Tenir dans le quota de calcul Neon en production | 2 | 📋 Backlog — mesure à J+2 (2026-12-05) |
@@ -225,6 +224,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-098](./US-098.md) | Libs partagées web et mobile : types, i18n, formats | 3 | 2026-12-04 |
 | [US-097](./US-097.md) | Skill `/web-impl` : couche web Next.js de `/implement` | 2 | 2026-12-04 |
 | [US-096](./US-096.md) | Passer l'instance de production en t3.small (crédits CPU standard) | 1 | 2026-12-04 |
+| [US-087](./US-087.md) | Déploiement continu (API, data-service, web) : OIDC, tests avant image, secrets mobiles | 5 | 2026-12-06 |
 | [US-089](./US-089.md) | Application en configuration de production — dérogation, workflow CI reporté à US-087 | 3 | 2026-12-03 |
 | [US-088](./US-088.md) | Base Neon en production : baseline et rattrapage des données — aucun rattrapage nécessaire | 2 | 2026-12-03 |
 | [US-086](./US-086.md) | Serveur de production : HTTPS, Redis, API et data-service sur AWS | 5 | 2026-12-03 |
