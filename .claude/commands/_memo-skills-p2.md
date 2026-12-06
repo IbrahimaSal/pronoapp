@@ -30,7 +30,10 @@ Couvert par l'existant ou prématuré :
 | Tâche | Couvert par |
 |---|---|
 | Revue qualité code | `/simplify` |
+| Revue de bugs indépendante | subagent `code-reviewer` (`.claude/agents/`) |
 | Revue sécurité | `/security-review` |
 | Gestion backlog | `/chef-projet` |
-| Tests | `/test-strategy` + inclus dans chaque skill couche |
+| Tests | `/tests-acceptation` (quoi prouver, subagent `test-designer`) + `/test-strategy` (comment) + skills couche |
+| Décisions d'architecture | `/decision-archi`, `/adr`, `/revue-archi` (`docs/architecture/`) |
+| Formation architecture | `/formation-archi` (`docs/learning/`) |
 | Sport data | `/sport-expert` → expert provider |

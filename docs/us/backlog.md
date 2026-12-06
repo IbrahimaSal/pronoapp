@@ -144,6 +144,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 
 | Ticket                | Titre                                                          | Points | Statut                       |
 | --------------------- | -------------------------------------------------------------- | ------ | ---------------------------- |
+| [US-114](./US-114.md) | Suite E2E Playwright rejouable pour le web                     | 5      | 📋 Backlog                   |
 | [BUG-027](./BUG-027.md) | Compteur d'essais du code de vérification non atomique (sécurité) | 1      | 📋 Backlog                   |
 | [US-004](./US-004.md) | Gestion des utilisateurs (ADMIN + SUPERADMIN)                  | 8      | ✅ Terminé                    |
 | [US-037](./US-037.md) | MatchDetail LIVE : compos, stats et timeline en cours de match | 8      | ⛔ V1-désactivé               |
@@ -288,7 +289,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-113** (US-102 à US-104 et US-106 à US-111 rédigés et livrés le 2026-12-04 ; US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
+- Dernier US : **US-114** (US-114 suite E2E Playwright web, 2026-12-06 ; US-102 à US-104 et US-106 à US-111 rédigés et livrés le 2026-12-04 ; US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
 - Dernier BUG : **BUG-035**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**

@@ -80,6 +80,14 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker 
 - Terraform : `$$` pour échapper `$` bash dans les templates
 - API config mobile : `__DEV__` switch entre localhost (dev) et `https://api.matchflair.app` / `https://live.matchflair.app` (prod)
 
+## Architecture documentée et formation
+
+- `docs/architecture/` : vue d'ensemble, ADR (`adr/`), registre de dette, attributs de qualité, journal des revues.
+  Un ADR n'est `Accepté` que par l'utilisateur ; une dette n'est inscrite qu'avec une preuve.
+- `docs/learning/` : formation *Software Architecture: The Hard Parts*, fil rouge MatchFlair (`/formation-archi`).
+- Skills : `/decision-archi`, `/adr`, `/revue-archi`, `/tests-acceptation` ; subagents `test-designer` et
+  `code-reviewer` (`.claude/agents/`), appelés par `/implement`.
+
 ## Règle de travail — IMPORTANT
 
 - **Ne jamais modifier le code sans demande explicite.** Par défaut, répondre uniquement par une analyse, une spec, ou une explication.
