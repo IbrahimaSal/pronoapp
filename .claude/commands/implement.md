@@ -18,6 +18,7 @@ NestJS (API 3000, data-service 3001) · Prisma 6 · PostgreSQL Neon · React Nat
 | 4 Backend | `/back-impl` | `/api-guards` si auth/rôles |
 | 5 Mobile | `/mobile-impl` | `/mobile-ui` si UI atomic fine |
 | 5 bis Web | `/web-impl` | `frontend-design` si mise en page desktop ou textes |
+| 5 ter Infra | `/infra-impl` | `/security-review` en phase 7 si IAM, secrets ou exposition réseau |
 | 6 Intégration | — | — |
 | 7 Clôture | subagent `code-reviewer`, `/simplify`, `/commit`, `/validate` | `/security-review` si auth/admin |
 
@@ -73,6 +74,10 @@ Contrat figé avant tout code service/écran. Casse silencieuse back↔mobile é
 ## Phase 5 bis — Web
 
 Si le ticket touche l'app web : `/web-impl`. Mise en page desktop ou textes → `frontend-design`. **Vérification visuelle obligatoire** (cf. `/web-impl`).
+
+## Phase 5 ter — Infra
+
+Si le ticket touche `infra/`, `.github/workflows/`, `deploy/`, les secrets GitHub ou l'instance : `/infra-impl`. **`plan` avant `apply` et preuve par commande en production** (cf. `/infra-impl`).
 
 ## Phase 6 — Intégration end-to-end
 
