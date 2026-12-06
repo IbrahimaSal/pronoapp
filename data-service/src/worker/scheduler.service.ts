@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { JobProducer } from './producers/job.producer';
 import { CatchUpService } from './catch-up.service';
@@ -6,7 +6,7 @@ import { BootstrapCalendarSyncService } from './bootstrap-calendar-sync.service'
 import { SeasonRolloverService } from './season-rollover.service';
 
 @Injectable()
-export class SchedulerService implements OnApplicationBootstrap {
+export class SchedulerService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(SchedulerService.name);
 
   constructor(
@@ -16,13 +16,34 @@ export class SchedulerService implements OnApplicationBootstrap {
     private readonly seasonRollover: SeasonRolloverService,
   ) {}
 
-  async onApplicationBootstrap() {
-    this.logger.log('Bootstrap: running catch-up sync');
-    await this.catchUp.run();
-    this.logger.log('Bootstrap: running per-competition calendar sync');
-    await this.bootstrapCalendar.run();
-    this.logger.log('Bootstrap: enqueuing full sync-daily job');
-    await this.jobProducer.enqueueSyncDaily('full');
+  private stopping = false;
+
+  // Not awaited: Nest only opens the port once bootstrap hooks resolve, and this sync can take minutes (DETTE-001).
+  onApplicationBootstrap() {
+    void this.runStartupSync();
+  }
+
+  onApplicationShutdown() {
+    this.stopping = true;
+  }
+
+  private async runStartupSync(): Promise<void> {
+    const steps: [string, () => Promise<unknown>][] = [
+      ['catch-up sync', () => this.catchUp.run()],
+      ['per-competition calendar sync', () => this.bootstrapCalendar.run()],
+      ['full sync-daily enqueue', () => this.jobProducer.enqueueSyncDaily('full')],
+    ];
+    for (const [name, run] of steps) {
+      if (this.stopping) return;
+      const startedAt = Date.now();
+      this.logger.log(`Bootstrap: running ${name}`);
+      try {
+        await run();
+        this.logger.log(`Bootstrap: ${name} done in ${Date.now() - startedAt} ms`);
+      } catch (err) {
+        this.logger.error(`Bootstrap: ${name} failed: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
   }
 
   // Daily new-season check at 04:00 (after the 03:00 full sync) — 1 provider call per tracked competition

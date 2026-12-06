@@ -104,7 +104,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ comparaison Android |
 | [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
 | [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | ✅ Code livré — en prod (2026-12-04) — ⚠️ clavier sur téléphone |
-| [US-119](./US-119.md) | Démarrer le data-service sans couper le direct (DETTE-001) | 3 | 📋 Backlog |
+| [US-119](./US-119.md) | Démarrer le data-service sans couper le direct (DETTE-001) | 3 | 🟡 En cours |
 | [US-118](./US-118.md) | Noter un match sans requêtes par pronostic (N+1) | 5 | 📋 Backlog |
 | [US-120](./US-120.md) | Banc d'essai : navigation du code par LSP | 2 | 📋 Backlog — P3 |
 | [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
