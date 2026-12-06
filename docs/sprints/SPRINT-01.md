@@ -20,6 +20,11 @@
 
 | Date | Ticket | Raison |
 |---|---|---|
+| 2026-12-06 | US-087 ✅ | Déploiement continu, terminé le 2026-12-06 |
+| 2026-12-06 | US-117 | Équité : masquage des pronostics non testé (audit ADR-031) |
+| 2026-12-06 | US-119 | DETTE-001, principe de performance |
+| 2026-12-06 | US-118 | N+1 de la notation, principe de performance |
+| 2026-12-06 | US-120 | Banc d'essai d'indexation (proposition de l'utilisateur) |
 
 ## Bilan
 
