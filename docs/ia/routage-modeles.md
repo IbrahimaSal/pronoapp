@@ -56,6 +56,7 @@ Le coût de chaque ligne se retrouve par l'étiquette : `python3 scripts/ia/cout
 | 2026-12-06 | 1 | US-117 | [R4] | opus | retouché | 23 scénarios + 9 questions ; 16 retenus, 2 règles nouvelles laissées ouvertes (Q5, Q8) |
 | 2026-12-06 | 1 | US-117 | [R5] | opus | ok | Aucun bloquant ; registre non mis à jour et e2e hors CI relevés, TA-8 renforcé |
 | 2026-12-06 | 1 | US-119 | [R4] | sonnet | retouché | 27 scénarios + 13 questions ; 17 retenus, niveau INT allégé (Nest réel, services doublés), Q5 et Q7 laissés ouverts |
+| 2026-12-06 | 1 | US-119 | [R5] | opus | ok | Aucun bloquant ; test de rejet non géré inopérant sous Jest et lignes de journal non testées relevés, corrigés |
 
 ## Historique de la politique
 

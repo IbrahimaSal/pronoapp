@@ -104,9 +104,9 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-106](./US-106.md) | Web : accueil joueur et journée de ligue (prono rapide) | 5 | ✅ Code livré — en prod (2026-12-04) — ⚠️ comparaison Android |
 | [BUG-029](./BUG-029.md) | Le prono rapide mobile efface les prédictions bonus | 2 | ✅ Code livré — ⚠️ vérif appareil à faire |
 | [US-109](./US-109.md) | Web : prono rapide sur la carte de match (avant US-106) | 3 | ✅ Code livré — en prod (2026-12-04) — ⚠️ clavier sur téléphone |
-| [US-119](./US-119.md) | Démarrer le data-service sans couper le direct (DETTE-001) | 3 | 🟡 En cours |
 | [US-118](./US-118.md) | Noter un match sans requêtes par pronostic (N+1) | 5 | 📋 Backlog |
 | [US-120](./US-120.md) | Banc d'essai : navigation du code par LSP | 2 | 📋 Backlog — P3 |
+| [US-121](./US-121.md) | Développement piloté par commandes : tickets en entrée, questions fermées seulement | 3 | 📋 Backlog |
 | [US-090](./US-090.md) | Publication Google Play (fiche, confidentialité, tests, production) | 5 | 📋 Backlog — dépend US-089 |
 | [US-091](./US-091.md) | Authentifier les routes d'administration du data-service | 2 | 📋 Backlog — contournement Caddy en place |
 | [US-092](./US-092.md) | Tenir dans le quota de calcul Neon en production | 2 | 📋 Backlog — mesure à J+2 (2026-12-05) |
@@ -227,6 +227,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 | [US-098](./US-098.md) | Libs partagées web et mobile : types, i18n, formats | 3 | 2026-12-04 |
 | [US-097](./US-097.md) | Skill `/web-impl` : couche web Next.js de `/implement` | 2 | 2026-12-04 |
 | [US-096](./US-096.md) | Passer l'instance de production en t3.small (crédits CPU standard) | 1 | 2026-12-04 |
+| [US-119](./US-119.md) | Démarrer le data-service sans couper le direct (DETTE-001) | 3 | 2026-12-06 |
 | [US-117](./US-117.md) | Masquage des pronostics d'autrui verrouillé par un test e2e | 2 | 2026-12-06 |
 | [US-087](./US-087.md) | Déploiement continu (API, data-service, web) : OIDC, tests avant image, secrets mobiles | 5 | 2026-12-06 |
 | [US-089](./US-089.md) | Application en configuration de production — dérogation, workflow CI reporté à US-087 | 3 | 2026-12-03 |
@@ -295,7 +296,7 @@ La robustesse du système (live, résultats, sync) passe avant toute refonte UI.
 ---
 
 ## Compteurs
-- Dernier US : **US-120** (US-117 masquage des pronos, US-118 N+1 de la notation, US-119 DETTE-001, US-120 banc d'essai LSP, 2026-12-06 ; US-114 E2E web Playwright, US-115 E2E Android Maestro, US-116 E2E iOS, 2026-12-06 ; US-102 à US-104 et US-106 à US-111 rédigés et livrés le 2026-12-04 ; US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
+- Dernier US : **US-121** (US-121 développement piloté par commandes, 2026-12-06 ; US-117 masquage des pronos, US-118 N+1 de la notation, US-119 DETTE-001, US-120 banc d'essai LSP, 2026-12-06 ; US-114 E2E web Playwright, US-115 E2E Android Maestro, US-116 E2E iOS, 2026-12-06 ; US-102 à US-104 et US-106 à US-111 rédigés et livrés le 2026-12-04 ; US-110 créer une ligue web, US-111 règles et classement global web réservés par le découpage d'US-102 ; US-102 à US-104 réservés aux écrans web, plan du 2026-12-04 ; US-106 accueil web et journée de ligue (rédigé), US-107 live web, US-108 Mes pronostics web réservés par le découpage d'US-101 ; US-109 prono rapide web ; US-102 à redécouper à sa rédaction, journée de ligue passée dans US-106)
 - Dernier BUG : **BUG-035**
 - Tickets FREE : **FREE-001 à FREE-007** (hors produit)
 - Derniers retours : **RETOUR-001-H**

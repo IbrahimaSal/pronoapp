@@ -46,8 +46,9 @@ services:
       interval: 15s
       timeout: 3s
       retries: 5
-      # The boot sync runs before the port opens: ~13 min in production (DETTE-001).
-      start_period: 900s
+      # The port opens right after the entrypoint's migrations (US-119); the boot sync runs in the background.
+      # Measured start to healthy: 15, 15, 16 s (2026-12-06). Formula: max(60 s, 2 x worst) = 60 s.
+      start_period: 60s
     mem_limit: 384m
     logging: *default-logging
 

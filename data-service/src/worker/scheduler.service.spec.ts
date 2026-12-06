@@ -45,8 +45,6 @@ let calls: string[];
 let catchUp: jest.Mock;
 let calendar: jest.Mock;
 let enqueue: jest.Mock;
-let unhandled: unknown[];
-const onUnhandled = (reason: unknown) => unhandled.push(reason);
 
 async function start(): Promise<number> {
   const moduleRef = await Test.createTestingModule({
@@ -72,13 +70,12 @@ function step(name: Step, impl: () => Promise<void> = () => Promise.resolve()) {
 }
 
 let errorLog: jest.SpyInstance;
+let infoLog: jest.SpyInstance;
 
 beforeEach(() => {
   calls = [];
-  unhandled = [];
-  process.on('unhandledRejection', onUnhandled);
   errorLog = jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-  jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
+  infoLog = jest.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
   catchUp = step('catch-up');
   calendar = step('calendar');
   enqueue = step('enqueue');
@@ -86,7 +83,6 @@ beforeEach(() => {
 
 afterEach(async () => {
   await app?.close();
-  process.off('unhandledRejection', onUnhandled);
   jest.restoreAllMocks();
 });
 
@@ -131,6 +127,10 @@ describe('ordre et isolation des étapes', () => {
     await enqueued;
     await new Promise((r) => setImmediate(r));
     expect(calls).toEqual(['start:catch-up', 'end:catch-up', 'start:calendar', 'end:calendar', 'start:enqueue', 'end:enqueue']);
+    const done = infoLog.mock.calls.map((c) => String(c[0])).filter((l) => / done in \d+ ms$/.test(l));
+    expect(done.map((l) => l.replace(/ done in \d+ ms$/, ''))).toEqual([
+      'Bootstrap: catch-up sync', 'Bootstrap: per-competition calendar sync', 'Bootstrap: full sync-daily enqueue',
+    ]);
   });
 
   it('TA-6 : une erreur du rattrapage est journalisée et la suite s\'exécute', async () => {
@@ -165,7 +165,8 @@ describe('ordre et isolation des étapes', () => {
     expect(await probe(port)).toBe('connect');
   });
 
-  it('TA-9 : un rejet tardif, après l\'ouverture du port, ne laisse aucun rejet non géré', async () => {
+  // Un rejet non géré ferait échouer le test via jest-circus ; le `process` du test est une copie (écouteur inopérant).
+  it('TA-9 : un rejet tardif, après l\'ouverture du port, est journalisé et la suite s\'exécute', async () => {
     const gate = deferred();
     catchUp = step('catch-up', () => gate.promise);
     const enqueued = calledOnce(enqueue);
@@ -176,7 +177,6 @@ describe('ordre et isolation des étapes', () => {
     await enqueued;
     await new Promise((r) => setImmediate(r));
 
-    expect(unhandled).toEqual([]);
     expect(errorLines()).toContain('Bootstrap: catch-up sync failed: late failure');
     expect(calendar).toHaveBeenCalled();
   });

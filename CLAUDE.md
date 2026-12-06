@@ -35,13 +35,14 @@ OIDC AWS → Docker build → ECR push (`latest` + SHA du commit) → SSH : `com
 Un déploiement à la fois par service (`concurrency`, jamais annulé). Tous rejouables par `workflow_dispatch`.
 Les services se déploient indépendamment, parfois en parallèle : **un commit qui ajoute une migration `ds` dont
 l'API dépend se pousse en deux fois** (data-service d'abord, API ensuite), sinon l'API peut migrer avant le
-data-service (ADR-009). Le data-service met ~13 min à devenir sain (DETTE-001) : `start_period` 900 s, attente 960 s.
+data-service (ADR-009). Le data-service est sain ~15 s après son démarrage (US-119 : la synchronisation de démarrage tourne en tâche de
+fond) : `start_period` 60 s, attente 165 s.
 
 | Workflow | Trigger (push `main`) | Tests avant image |
 |---|---|---|
 | `ci.yml` | PR | lint + build |
 | `deploy-api.yml` | `api/**`, `package.json`, `pnpm-lock.yaml`, `tsconfig.base.json`, `nx.json` | `nx test api` |
-| `deploy-data-service.yml` | `data-service/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `nx.json` | `nx test data-service` (TestContainers) ; direct coupé ~13 min au démarrage |
+| `deploy-data-service.yml` | `data-service/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `nx.json` | `nx test data-service` (TestContainers) ; direct coupé ~15 s au redémarrage |
 | `deploy-web.yml` | `web/**`, `libs/**`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `tsconfig.base.json`, `nx.json` | tests `web` + libs partagées (TestContainers Redis) |
 | `deploy-mobile.yml` | `mobile/**` (hors `ios/`) | Build AAB signé `matchflair-upload` → artefact GitHub |
 
@@ -76,7 +77,7 @@ ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && docker 
 # Retour arrière d'un service vers une image précédente (<SVC>_TAG = API_TAG | DATA_SERVICE_TAG | WEB_TAG).
 # Ne jamais écrire le tag dans .env : le déploiement CI suivant resterait sur l'ancienne version.
 # API et data-service : pas de retour avant une migration Prisma appliquée depuis (le schéma ne recule pas).
-# data-service : un retour arrière coupe aussi le direct ~13 min (DETTE-001).
+# data-service : un retour arrière coupe aussi le direct ~15 s (redémarrage du conteneur).
 aws ecr describe-images --region eu-west-3 --repository-name pronoapp-<svc> --query 'sort_by(imageDetails,&imagePushedAt)[].[imagePushedAt,imageTags]' --output text
 ssh -i ~/.ssh/pronoapp-key ec2-user@15.236.21.122 "cd /opt/matchflair && <SVC>_TAG=<sha> docker compose -f docker-compose.prod.yml up -d --no-deps --wait <svc>"
 # Retour à la dernière version : même commande sans <SVC>_TAG (latest)

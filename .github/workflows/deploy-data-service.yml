@@ -75,8 +75,8 @@ jobs:
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:${{ github.sha }}"
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
 
-      # The port only opens after migrations and the boot sync, ~13 min in production (DETTE-001):
-      # the healthcheck start period is 900 s, so --wait sees "healthy" or a real failure, not a slow boot.
+      # The port opens after the migrations only (US-119): healthy ~15 s after the start. start_period 60 s, then
+      # 5 probes of 15 s, so --wait-timeout is 60 + 105 = 165 s and command_timeout adds 60 s.
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.2.5
         with:
@@ -84,11 +84,11 @@ jobs:
           username: ec2-user
           fingerprint: ${{ env.EC2_HOST_FINGERPRINT }}
           key: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
-          command_timeout: 20m
+          command_timeout: 4m
           script: |
             set -e
             cd /opt/matchflair
             aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
             docker compose -f docker-compose.prod.yml pull data-service
-            docker compose -f docker-compose.prod.yml up -d --no-deps --wait --wait-timeout 960 data-service
+            docker compose -f docker-compose.prod.yml up -d --no-deps --wait --wait-timeout 165 data-service
             docker image prune -f

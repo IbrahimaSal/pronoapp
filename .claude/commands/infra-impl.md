@@ -52,7 +52,7 @@ et Compose évoluent ; la version installée fait foi.
   pas de redémarrage de Caddy.
 - **Fichiers du serveur** (`/opt/matchflair`) : comparer à `HEAD` avant d'écraser, garder une copie `.bak-<ticket>`.
 - **Push sur `main`** : accord explicite de l'utilisateur. Un push qui touche `data-service/` coupe le direct
-  ~10 min (DETTE-001) ; un push qui touche `mobile/` ou `deploy-mobile.yml` lance un build AAB.
+  ~15 s (redémarrage du conteneur, US-119) ; un push qui touche `mobile/` ou `deploy-mobile.yml` lance un build AAB.
 - **pnpm uniquement**, jamais `npx`.
 
 ## Bonnes pratiques (relecture obligatoire, étape 5)
